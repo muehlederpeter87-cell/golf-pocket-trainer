@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.46.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.46.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.47.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.47.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2209,6 +2209,7 @@
     .bag-axis-track > b { position: absolute; transform: translateX(-50%); font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
     .bag-axis-track > b:first-child { transform: none; }
     .bag-axis-track > b:last-child { transform: translateX(-100%); }
+    .sc-tee-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid var(--md-sys-color-outline); flex-shrink: 0; }
     .sc-hint { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.45; }
 
     /* Daily 60-Second Golf Check-in Card */
@@ -2870,7 +2871,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.46.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.47.0</span>
           </button>
         </div>
       </div>
@@ -3743,7 +3744,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.46.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.47.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3889,7 +3890,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.46.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.47.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3904,20 +3905,32 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.46.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.47.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.46.0';
+    const APP_VERSION = 'v4.47.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.46.0',
+        version: 'v4.47.0',
         date: 'Aktuell',
-        title: 'Mein Bag: Schläger & Weiten',
+        title: 'GC Sterngartl hinterlegt – mit Spielvorgabe & Stableford',
         latest: true,
+        notes: [
+          'Der GC Sterngartl ist jetzt fest in der Scorekarte hinterlegt: Par, Handicap-Reihenfolge (Hcp) und Längen aller 18 Löcher für die Abschläge Weiß, Gelb, Blau und Rot – direkt von der Club-Website.',
+          'Beim Start wählst du Abschlag, Herren- oder Damenwertung und trägst deinen Handicap-Index ein. Die App rechnet deine Spielvorgabe aus Course Rating und Slope.',
+          'Während der Runde siehst du pro Loch Hcp, Länge, deine Vorgabeschläge und die Netto-Stableford-Punkte.',
+          'Nach 18 Loch zeigt die App das geschätzte Score-Differential nach WHS (mit Netto-Doppelbogey-Kappung).'
+        ]
+      },
+      {
+        version: 'v4.46.0',
+        date: 'Vorherige Version',
+        title: 'Mein Bag: Schläger & Weiten',
+        latest: false,
         notes: [
           'Neu im Menü ⋮ unter Werkzeuge: „Mein Bag“. Stell zusammen, welche Schläger in deinem Bag sind – vom Driver bis zum Putter, auch eigene Schläger wie ein Driving Iron.',
           'Für jeden Schläger trägst du deinen Weiten-Bereich ein (von–bis in Metern, Carry). Ein Standard-Set mit Richtwerten hilft beim Start.',
@@ -3928,7 +3941,7 @@
       },
       {
         version: 'v4.45.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Eigene Scorekarte: Runden Loch für Loch scoren',
         latest: false,
         notes: [
@@ -8876,6 +8889,67 @@
     const COURSES_MAX = 30;
     const DEFAULT_PARS_18 = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
 
+    /* Hinterlegte Plätze (v4.47.0). Quelle GC Sterngartl: golf-sterngartl.at/anlage/golfplatz (Stand 29.11.2026).
+       si = Handicap-Reihenfolge (Hcp) je Loch, len = Längen in Metern, Wertung = Course Rating / Slope. */
+    const COURSE_PRESETS = [
+      {
+        id: 'sterngartl',
+        name: 'GC Sterngartl',
+        aliases: ['sterngartl', 'golfclub sterngartl', 'gc sterngartl', 'golf sterngartl'],
+        pars: [4, 3, 4, 3, 5, 4, 4, 3, 4, 5, 4, 5, 3, 4, 5, 3, 4, 3],
+        si: [5, 17, 7, 11, 1, 9, 3, 15, 13, 8, 6, 4, 12, 2, 10, 14, 16, 18],
+        tees: [
+          { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [366, 132, 293, 181, 556, 344, 384, 149, 296, 478, 367, 481, 175, 382, 436, 219, 345, 141], m: { cr: 70.3, slope: 128 }, w: null },
+          { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [332, 127, 286, 166, 524, 344, 373, 142, 296, 465, 322, 441, 143, 369, 426, 173, 335, 141], m: { cr: 68.6, slope: 128 }, w: null },
+          { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [332, 121, 286, 166, 465, 304, 334, 142, 262, 452, 276, 370, 138, 369, 426, 173, 335, 125], m: { cr: 66.8, slope: 123 }, w: { cr: 72.0, slope: 122 } },
+          { key: 'rot', label: 'Rot', color: '#D23B3B', len: [310, 116, 254, 152, 458, 298, 324, 121, 262, 415, 276, 360, 130, 337, 391, 150, 288, 125], m: { cr: 65.3, slope: 118 }, w: { cr: 70.3, slope: 121 } }
+        ]
+      }
+    ];
+
+    function presetFor(name) {
+      const n = cleanCourseName(name).toLowerCase().replace(/[.\-_]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!n) return null;
+      return COURSE_PRESETS.find(c => c.name.toLowerCase() === n || c.aliases.includes(n)) || null;
+    }
+
+    // Course Handicap nach WHS: HCP-Index × Slope/113 + (Course Rating − Par). Nur für 18-Loch-Runden mit Wertung.
+    function roundCourseHcp(r) {
+      if (!r.tee || r.holes !== 18 || typeof r.hi !== 'number') return null;
+      const par = r.h.reduce((a, x) => a + x.par, 0);
+      return Math.round(r.hi * (r.tee.slope / 113) + (r.tee.cr - par));
+    }
+
+    // Vorgabeschläge auf einem Loch (Plus-Handicaps geben auf den leichtesten Löchern Schläge zurück)
+    function strokesReceived(ch, si) {
+      if (ch === null || !si) return 0;
+      if (ch >= 0) return Math.floor(ch / 18) + (si <= ch % 18 ? 1 : 0);
+      const plus = -ch;
+      return -(Math.floor(plus / 18) + (si > 18 - (plus % 18) ? 1 : 0));
+    }
+
+    function holeStableford(x, rec) {
+      return x.s === null ? 0 : Math.max(0, 2 + x.par + rec - x.s);
+    }
+
+    // Score-Differential (Schätzung): angepasstes Brutto mit Netto-Doppelbogey (ohne HCP: max. Par + 5)
+    function roundDifferential(r) {
+      if (!r.tee || r.holes !== 18 || r.h.some(x => x.s === null)) return null;
+      const ch = roundCourseHcp(r);
+      const ags = r.h.reduce((a, x, i) => {
+        const cap = ch !== null && r.si ? x.par + 2 + strokesReceived(ch, r.si[i]) : x.par + 5;
+        return a + Math.min(x.s, cap);
+      }, 0);
+      return { ags, diff: Math.round(((113 / r.tee.slope) * (ags - r.tee.cr)) * 10) / 10 };
+    }
+
+    function parseHcpInput(v) {
+      const raw = String(v ?? '').trim().replace(',', '.');
+      if (!raw) return null;
+      const n = raw.startsWith('+') ? -Number(raw.slice(1)) : Number(raw);
+      return sanitizeHcp(n) === 'none' ? null : sanitizeHcp(n);
+    }
+
     function escRound(v) {
       return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -8917,13 +8991,30 @@
           holes: r.holes,
           status: r.status === 'active' ? 'active' : 'done',
           cur: sanitizeRoundInt(r.cur, 0, r.holes - 1) || 0,
-          h
+          h,
+          ...sanitizeRoundCourseInfo(r)
         });
       });
       // Höchstens eine laufende Runde (die zuletzt angelegte bleibt offen)
       let activeSeen = false;
       out.forEach(r => { if (r.status === 'active') { if (activeSeen) r.status = 'done'; activeSeen = true; } });
       return out.slice(0, ROUNDS_MAX);
+    }
+
+    function sanitizeRoundCourseInfo(r) {
+      const out = { tee: null, si: null, len: null, hi: null };
+      const arr = (a, min, max) => Array.isArray(a) && a.length === r.holes && a.every(v => sanitizeRoundInt(v, min, max) !== null) ? a.map(Number) : null;
+      out.si = arr(r.si, 1, 18);
+      out.len = arr(r.len, 30, 800);
+      if (isPlainObject(r.tee)) {
+        const cr = Number(r.tee.cr), slope = Number(r.tee.slope);
+        if (Number.isFinite(cr) && cr >= 50 && cr <= 85 && Number.isInteger(slope) && slope >= 55 && slope <= 155) {
+          out.tee = { label: cleanCourseName(r.tee.label).slice(0, 24), cr: Math.round(cr * 10) / 10, slope };
+        }
+      }
+      const hi = typeof r.hi === 'number' ? sanitizeHcp(r.hi) : null;
+      out.hi = typeof hi === 'number' ? hi : null;
+      return out;
     }
 
     function sanitizeSavedCourses(raw) {
@@ -9113,15 +9204,32 @@
     function openNewRoundForm() {
       if (activeScoredRound()) { setRoundsMode('play'); return; }
       const last = finishedRounds()[0];
-      roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18 };
+      roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18, tee: 'gelb', gender: 'm', hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '' };
       setRoundsMode('new');
     }
 
     function updateNewRoundForm(field, value) {
       if (!roundsUi.form) return;
       if (field === 'holes') { roundsUi.form.holes = value === 9 ? 9 : 18; renderRoundsView(); return; }
+      const hadPreset = !!presetFor(roundsUi.form.course);
       roundsUi.form[field] = value;
+      if (field === 'tee' || field === 'gender' || field === 'pickPreset') {
+        if (field === 'pickPreset') roundsUi.form.course = value;
+        renderRoundsView();
+        return;
+      }
       if (field === 'course') {
+        if (hadPreset !== !!presetFor(value)) {
+          // Abschlag-Auswahl ein-/ausblenden, Fokus im Feld behalten
+          renderRoundsView();
+          const inp = document.getElementById('scCourseInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          return;
+        }
+        const hint = document.getElementById('scCourseHint');
+        if (hint) hint.innerHTML = newRoundCourseHint();
+      }
+      if (field === 'hi') {
         const hint = document.getElementById('scCourseHint');
         if (hint) hint.innerHTML = newRoundCourseHint();
       }
@@ -9132,8 +9240,25 @@
       return n ? savedCourses.find(c => c.name.toLowerCase() === n && c.holes === holes) || null : null;
     }
 
+    function presetTeeOf(preset, f) {
+      const tee = preset.tees.find(t => t.key === f.tee) || preset.tees[1] || preset.tees[0];
+      const rating = f.gender === 'w' && tee.w ? tee.w : tee.m;
+      return { tee, rating, women: f.gender === 'w' && !!tee.w };
+    }
+
     function newRoundCourseHint() {
       const f = roundsUi.form;
+      const preset = presetFor(f.course);
+      if (preset) {
+        const par = preset.pars.slice(0, f.holes).reduce((a, b) => a + b, 0);
+        if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: Loch 1–9, Par ${par}, mit Hcp und Längen je Loch. Course Handicap und Stableford gibt es bei 18 Loch.`;
+        const { tee, rating } = presetTeeOf(preset, f);
+        const hi = parseHcpInput(f.hi);
+        const total = tee.len.reduce((a, b) => a + b, 0);
+        const ch = typeof hi === 'number' ? Math.round(hi * (rating.slope / 113) + (rating.cr - par)) : null;
+        return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
+          + (ch !== null ? ` <strong>Deine Spielvorgabe: ${ch < 0 ? `+${-ch}` : ch} Schläge</strong> – die App rechnet Stableford-Punkte mit.` : ' Mit deinem Handicap-Index rechnet die App Spielvorgabe und Stableford-Punkte aus.');
+      }
       const c = courseFor(f.course, f.holes);
       const pars = c ? c.pars : DEFAULT_PARS_18.slice(0, f.holes);
       const total = pars.reduce((a, b) => a + b, 0);
@@ -9146,10 +9271,23 @@
       const f = roundsUi.form;
       if (!f) return;
       const date = isValidIsoDate(f.date) && f.date <= localDateKey() ? f.date : localDateKey();
-      const course = cleanCourseName(f.course);
+      const preset = presetFor(f.course);
+      const course = preset ? preset.name : cleanCourseName(f.course);
       const c = courseFor(course, f.holes);
-      const pars = c ? c.pars.slice() : DEFAULT_PARS_18.slice(0, f.holes);
+      const pars = preset ? preset.pars.slice(0, f.holes) : c ? c.pars.slice() : DEFAULT_PARS_18.slice(0, f.holes);
+      let info = { tee: null, si: null, len: null, hi: null };
+      if (preset) {
+        const { tee, rating, women } = presetTeeOf(preset, f);
+        info = {
+          tee: f.holes === 18 ? { label: `${tee.label}${women ? ' (Damen)' : ''}`, cr: rating.cr, slope: rating.slope } : null,
+          si: preset.si.slice(0, f.holes),
+          len: tee.len.slice(0, f.holes),
+          hi: parseHcpInput(f.hi)
+        };
+        if (f.holes !== 18) info.tee = null;
+      }
       scoredRounds.unshift({
+        ...info,
         id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
         date,
         course: course || 'Golfrunde',
@@ -9303,9 +9441,11 @@
         const pars = idx.map(i => `<td>${r.h[i].par}</td>`).join('');
         const scores = idx.map(i => { const x = r.h[i]; return `<td>${x.s === null ? '·' : `<span class="sc-score ${scoreClass(x.s, x.par)}">${x.s}</span>`}</td>`; }).join('');
         const putts = idx.map(i => `<td>${r.h[i].p === null ? '·' : r.h[i].p}</td>`).join('');
+        const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
         const total = withTotal ? computeRoundStats(r) : null;
         return `<div class="sc-table-wrap"><table class="sc-table">
           <tr><th>Loch</th>${head}<th class="sum">${label}</th>${total ? '<th class="sum">Ges.</th>' : ''}</tr>
+          ${hcpRow}
           <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>
           <tr><td>Score</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
           <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
@@ -9330,6 +9470,32 @@
       else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
       else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
       else root.innerHTML = renderRoundsListHtml(active);
+    }
+
+    function newRoundPresetFieldsHtml() {
+      const f = roundsUi.form;
+      const preset = presetFor(f.course);
+      if (!preset) {
+        return `<div class="sc-chips" style="justify-content: flex-start;">${COURSE_PRESETS.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', '${c.name}')"><span class="material-symbols-rounded">verified</span>${c.name}</button>`).join('')}</div>`;
+      }
+      const { tee } = presetTeeOf(preset, f);
+      return `
+        <div class="sc-field">Abschlag
+          <div class="sc-chips" role="group" aria-label="Abschlag wählen">
+            ${preset.tees.map(t => `<button type="button" class="sc-chip ${t.key === tee.key ? 'on' : ''}" aria-pressed="${t.key === tee.key}" onclick="updateNewRoundForm('tee', '${t.key}')"><span class="sc-tee-dot" style="background: ${t.color};"></span>${t.label}</button>`).join('')}
+          </div>
+        </div>
+        ${f.holes === 18 ? `<div class="sc-row2">
+          <div class="sc-field">Wertung
+            <div class="sc-chips" role="group" aria-label="Herren- oder Damenwertung">
+              <button type="button" class="sc-chip ${f.gender !== 'w' || !tee.w ? 'on' : ''}" onclick="updateNewRoundForm('gender', 'm')">Herren</button>
+              <button type="button" class="sc-chip ${f.gender === 'w' && tee.w ? 'on' : ''}" ${tee.w ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'w')">Damen</button>
+            </div>
+          </div>
+          <label class="sc-field">Handicap-Index
+            <input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 28,4" value="${escRound(f.hi)}" oninput="updateNewRoundForm('hi', this.value)" />
+          </label>
+        </div>` : ''}`;
     }
 
     function renderNewRoundHtml() {
@@ -9358,6 +9524,7 @@
             </div>
           </div>
         </div>
+        ${newRoundPresetFieldsHtml()}
         <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
         <div class="md-home-btns">
           <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
@@ -9374,14 +9541,23 @@
       const quick = [[-1, 'Birdie'], [0, 'Par'], [1, 'Bogey'], [2, 'Doppel']];
       const fwOpts = [['left', 'arrow_back', 'Links'], ['hit', 'check', 'Fairway'], ['right', 'arrow_forward', 'Rechts']];
       const gir = holeHitGir(x);
+      const ch = roundCourseHcp(r);
+      const rec = r.si ? strokesReceived(ch, r.si[r.cur]) : 0;
+      const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+      const holeInfo = [
+        r.si ? `Hcp ${r.si[r.cur]}` : '',
+        r.len ? `${r.len[r.cur]} m` : '',
+        ch !== null && rec ? `${rec > 0 ? `${rec} Vorgabeschlag${rec > 1 ? 'e' : ''}` : `${-rec} Schlag zurück`}` : ''
+      ].filter(Boolean).join(' · ');
       return `
       <article class="md-home-card" aria-live="polite">
         <div class="sc-hole-head">
           <div>
             <div class="md-today-label">${escRound(r.course)} · ${formatRoundDate(r.date)}</div>
             <div class="sc-hole-num">Loch ${r.cur + 1}<span style="font-size: 1rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant);"> / ${r.holes}</span></div>
+            ${holeInfo ? `<div class="md-today-label" style="margin-top: 0.25rem;">${holeInfo}</div>` : ''}
           </div>
-          <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch` : '<strong>–</strong>noch kein Loch'}</div>
+          <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : '<strong>–</strong>noch kein Loch'}</div>
         </div>
 
         <div class="sc-line">
@@ -9392,7 +9568,7 @@
         </div>
 
         <div class="sc-line">
-          <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}</span>` : ''}</div>
+          <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
           <div class="sc-stepper">
             <button type="button" class="sc-step-btn" aria-label="Ein Schlag weniger" onclick="editHole('sStep', -1)"><span class="material-symbols-rounded">remove</span></button>
             <div class="sc-step-val" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
@@ -9464,6 +9640,21 @@
       </div>`;
     }
 
+    function roundHcpSummaryHtml(r) {
+      if (!r.tee) return '';
+      const ch = roundCourseHcp(r);
+      const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+      const d = roundDifferential(r);
+      const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+      return `<div class="md-today-label">Abschlag ${escRound(r.tee.label)} · CR ${formatDec(r.tee.cr)} / Slope ${r.tee.slope}${typeof r.hi === 'number' ? ` · HCP-Index ${formatHcp(r.hi)}` : ''}</div>
+        <div class="sc-kpis">
+          ${kpi(ch === null ? '–' : (ch < 0 ? `+${-ch}` : ch), 'Spielvorgabe')}
+          ${kpi(stb === null ? '–' : stb, 'Stableford netto')}
+          ${kpi(d ? formatDec(d.diff) : '–', 'Score-Differential')}
+        </div>
+        <p class="sc-hint">${d ? `Score-Differential = 113 / Slope × (angepasstes Brutto ${d.ags} − CR). ` : 'Das Score-Differential gibt es, sobald alle 18 Löcher eingetragen sind. '}${ch === null ? 'Trag beim Start deinen Handicap-Index ein, dann rechnet die App Spielvorgabe und Stableford. ' : ''}Schätzung nach WHS – offiziell zählt nur die Wertung über deinen Club.</p>`;
+    }
+
     function renderRoundDetailHtml(r) {
       const st = computeRoundStats(r);
       const credit = roundCreditHoles(r);
@@ -9483,6 +9674,7 @@
           st.threePutts ? `${st.threePutts}× 3-Putt` : '',
           st.scrambleTry ? `Up & Down: ${st.scrambleOk}/${st.scrambleTry}` : ''
         ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
+        ${roundHcpSummaryHtml(r)}
         ${credit ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
       </article>
       ${scorecardTableHtml(r, -1)}
