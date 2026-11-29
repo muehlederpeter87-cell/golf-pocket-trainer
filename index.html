@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.50.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.50.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.51.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.51.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2897,7 +2897,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.50.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.51.0</span>
           </button>
         </div>
       </div>
@@ -3778,7 +3778,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.50.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.51.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3924,7 +3924,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.50.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.51.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3939,20 +3939,31 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.50.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.51.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.50.0';
+    const APP_VERSION = 'v4.51.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.50.0',
+        version: 'v4.51.0',
         date: 'Aktuell',
-        title: 'Neue Startseite: Dein Spiel',
+        title: 'GC Donau hinterlegt: Championship & Lakeside Academy',
         latest: true,
+        notes: [
+          'Der Championship Course (Par 72) des GC Donau ist jetzt fest in der Scorekarte hinterlegt: Par, Hcp-Reihenfolge und Längen aller 18 Löcher für Weiß, Gelb, Blau und Rot, dazu Course Rating und Slope für Herren und Damen – direkt von der Club-Website.',
+          'Auch der 9-Loch Lakeside Academy Course (Par 30) ist hinterlegt. Mit „18 Loch“ spielst du ihn zweimal (Par 60) – dann rechnet die App mit dem 18-Loch-Rating Spielvorgabe, Stableford und Score-Differential.',
+          'Beim Anlegen einer Runde findest du beide Plätze als Schnellwahl oder einfach mit „Donau“ bzw. „Academy“ im Platzfeld.'
+        ]
+      },
+      {
+        version: 'v4.50.0',
+        date: 'Vorherige Version',
+        title: 'Neue Startseite: Dein Spiel',
+        latest: false,
         notes: [
           'Neu auf der Startseite: „Dein Spiel“ direkt unter der Golf-Form – letzte Runde, Verlauf der letzten Runden, Ø über Par, beste Runde des Jahres und dein Handicap-Index.',
           'Dein größtes Score-Leck steht jetzt auf der Startseite und führt direkt zu passenden Drills.',
@@ -3963,7 +3974,7 @@
       },
       {
         version: 'v4.49.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Runden importieren',
         latest: false,
         notes: [
@@ -9042,6 +9053,35 @@
           { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [332, 121, 286, 166, 465, 304, 334, 142, 262, 452, 276, 370, 138, 369, 426, 173, 335, 125], m: { cr: 66.8, slope: 123 }, w: { cr: 72.0, slope: 122 } },
           { key: 'rot', label: 'Rot', color: '#D23B3B', len: [310, 116, 254, 152, 458, 298, 324, 121, 262, 415, 276, 360, 130, 337, 391, 150, 288, 125], m: { cr: 65.3, slope: 118 }, w: { cr: 70.3, slope: 121 } }
         ]
+      },
+      {
+        id: 'donau-championship',
+        name: 'GC Donau (Championship)',
+        aliases: ['gc donau', 'golfclub donau', 'donau', 'donau championship', 'gc donau championship', 'golfclub donau championship', 'gc donau (championship)', 'golfclub donau (championship)', 'championship course'],
+        source: 'golfclub-donau.at/anlage/championship-course',
+        pars: [4, 3, 4, 4, 4, 4, 5, 5, 3, 4, 3, 5, 3, 4, 5, 4, 5, 3],
+        si: [11, 9, 1, 3, 15, 5, 7, 13, 17, 6, 12, 4, 14, 16, 10, 18, 2, 8],
+        tees: [
+          { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [300, 214, 325, 383, 341, 417, 520, 453, 150, 384, 180, 464, 130, 324, 440, 334, 556, 180], m: { cr: 72.7, slope: 129 }, w: null },
+          { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [300, 190, 325, 364, 341, 383, 482, 453, 131, 345, 172, 464, 124, 324, 428, 334, 541, 163], m: { cr: 71.4, slope: 128 }, w: { cr: 77.0, slope: 135 } },
+          { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [295, 190, 257, 364, 291, 365, 464, 424, 122, 345, 145, 420, 107, 265, 422, 289, 502, 133], m: { cr: 68.7, slope: 119 }, w: { cr: 74.3, slope: 131 } },
+          { key: 'rot', label: 'Rot', color: '#D23B3B', len: [275, 162, 257, 326, 287, 320, 452, 424, 92, 321, 145, 396, 107, 265, 373, 289, 476, 97], m: { cr: 66.5, slope: 119 }, w: { cr: 72.2, slope: 125 } }
+        ]
+      },
+      {
+        // 9-Loch-Platz: 18 Loch = zwei Runden (Par 60); Rating gilt für 18 Loch
+        id: 'donau-academy',
+        name: 'GC Donau (Academy)',
+        aliases: ['donau academy', 'gc donau academy', 'golfclub donau academy', 'gc donau (academy)', 'golfclub donau (academy)', 'lakeside academy', 'lakeside academy course', 'gc donau lakeside'],
+        source: 'golfclub-donau.at/anlage/lakeside-academy-course',
+        loop9: true,
+        pars: [3, 4, 4, 3, 3, 4, 3, 3, 3],
+        si: [2, 4, 9, 6, 8, 3, 5, 7, 1],
+        si18: [3, 7, 17, 11, 15, 5, 9, 13, 1, 4, 8, 18, 12, 16, 6, 10, 14, 2],
+        tees: [
+          { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [114, 261, 246, 154, 126, 247, 157, 146, 187], m: { cr: 56.6, slope: 91 }, w: { cr: 60.0, slope: 92 } },
+          { key: 'rot', label: 'Rot', color: '#D23B3B', len: [99, 254, 208, 141, 119, 239, 115, 118, 166], m: { cr: 54.9, slope: 85 }, w: { cr: 57.6, slope: 91 } }
+        ]
       }
     ];
 
@@ -9397,8 +9437,21 @@
       return n ? savedCourses.find(c => c.name.toLowerCase() === n && c.holes === holes) || null : null;
     }
 
+    // Pars, Hcp-Reihenfolge und Längen eines hinterlegten Platzes für 9 oder 18 Loch
+    function presetLayout(preset, holes, tee) {
+      if (preset.loop9) {
+        const two = holes === 18;
+        return {
+          pars: two ? [...preset.pars, ...preset.pars] : preset.pars.slice(),
+          si: two ? preset.si18.slice() : preset.si.slice(),
+          len: tee ? (two ? [...tee.len, ...tee.len] : tee.len.slice()) : null
+        };
+      }
+      return { pars: preset.pars.slice(0, holes), si: preset.si.slice(0, holes), len: tee ? tee.len.slice(0, holes) : null };
+    }
+
     function presetTeeOf(preset, f) {
-      const tee = preset.tees.find(t => t.key === f.tee) || preset.tees[1] || preset.tees[0];
+      const tee = preset.tees.find(t => t.key === f.tee) || preset.tees.find(t => t.key === 'gelb') || preset.tees[0];
       const rating = f.gender === 'w' && tee.w ? tee.w : tee.m;
       return { tee, rating, women: f.gender === 'w' && !!tee.w };
     }
@@ -9407,13 +9460,14 @@
       const f = roundsUi.form;
       const preset = presetFor(f.course);
       if (preset) {
-        const par = preset.pars.slice(0, f.holes).reduce((a, b) => a + b, 0);
-        if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: Loch 1–9, Par ${par}, mit Hcp und Längen je Loch. Course Handicap und Stableford gibt es bei 18 Loch.`;
         const { tee, rating } = presetTeeOf(preset, f);
+        const lay = presetLayout(preset, f.holes, tee);
+        const par = lay.pars.reduce((a, b) => a + b, 0);
+        if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: ${preset.loop9 ? '9 Loch' : 'Loch 1–9'}, Par ${par}, mit Hcp und Längen je Loch. ${preset.loop9 ? 'Für Spielvorgabe und Stableford wähle 18 Loch (2 Runden).' : 'Course Handicap und Stableford gibt es bei 18 Loch.'}`;
         const hi = parseHcpInput(f.hi);
-        const total = tee.len.reduce((a, b) => a + b, 0);
+        const total = lay.len.reduce((a, b) => a + b, 0);
         const ch = typeof hi === 'number' ? Math.round(hi * (rating.slope / 113) + (rating.cr - par)) : null;
-        return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
+        return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}${preset.loop9 ? ' · 2 Runden' : ''}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
           + (ch !== null ? ` <strong>Deine Spielvorgabe: ${ch < 0 ? `+${-ch}` : ch} Schläge</strong> – die App rechnet Stableford-Punkte mit.` : ' Mit deinem Handicap-Index rechnet die App Spielvorgabe und Stableford-Punkte aus.');
       }
       const c = courseFor(f.course, f.holes);
@@ -9431,14 +9485,16 @@
       const preset = presetFor(f.course);
       const course = preset ? preset.name : cleanCourseName(f.course);
       const c = courseFor(course, f.holes);
-      const pars = preset ? preset.pars.slice(0, f.holes) : c ? c.pars.slice() : DEFAULT_PARS_18.slice(0, f.holes);
+      const presetTee = preset ? presetTeeOf(preset, f) : null;
+      const lay = preset ? presetLayout(preset, f.holes, presetTee.tee) : null;
+      const pars = lay ? lay.pars : c ? c.pars.slice() : DEFAULT_PARS_18.slice(0, f.holes);
       let info = { tee: null, si: null, len: null, hi: null };
       if (preset) {
-        const { tee, rating, women } = presetTeeOf(preset, f);
+        const { tee, rating, women } = presetTee;
         info = {
           tee: f.holes === 18 ? { label: `${tee.label}${women ? ' (Damen)' : ''}`, cr: rating.cr, slope: rating.slope } : null,
-          si: preset.si.slice(0, f.holes),
-          len: tee.len.slice(0, f.holes),
+          si: lay.si,
+          len: lay.len,
           hi: parseHcpInput(f.hi)
         };
         if (f.holes !== 18) info.tee = null;
