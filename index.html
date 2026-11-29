@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.48.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.48.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.49.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.49.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2209,6 +2209,12 @@
     .bag-axis-track > b { position: absolute; transform: translateX(-50%); font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
     .bag-axis-track > b:first-child { transform: none; }
     .bag-axis-track > b:last-child { transform: translateX(-100%); }
+    .sc-year { border-radius: 1rem; background-color: var(--md-sys-color-surface-container-low); padding: 0.25rem 0.5rem 0.5rem; }
+    .sc-year > summary { list-style: none; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.35rem; cursor: pointer; font-weight: 800; font-size: 1rem; }
+    .sc-year > summary::-webkit-details-marker { display: none; }
+    .sc-year-meta { flex: 1; font-size: 0.78rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+    .sc-year > summary .material-symbols-rounded { transition: transform 0.2s ease; color: var(--md-sys-color-on-surface-variant); }
+    .sc-year[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
     .sc-tee-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid var(--md-sys-color-outline); flex-shrink: 0; }
     .sc-hint { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.45; }
 
@@ -2871,7 +2877,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.48.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.49.0</span>
           </button>
         </div>
       </div>
@@ -3600,6 +3606,7 @@
          ====================================================================== -->
     <section id="tabRounds" class="hidden" role="tabpanel" aria-label="Runden &amp; Scorekarte" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="roundsRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+      <input type="file" id="roundsImportInput" accept="application/json,.json" class="hidden" onchange="handleRoundsImportFile(event)" />
     </section>
 
     <!-- MEIN BAG (v4.46.0): Schläger & Weiten -->
@@ -3748,7 +3755,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.48.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.49.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3894,7 +3901,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.48.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.49.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3909,27 +3916,39 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.48.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.49.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.48.0';
+    const APP_VERSION = 'v4.49.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.48.0',
+        version: 'v4.49.0',
         date: 'Aktuell',
-        title: 'Runden direkt in der unteren Leiste',
+        title: 'Runden importieren',
         latest: true,
+        notes: [
+          'Neu im Bereich Runden: „Runden importieren“. Damit fügst du Runden aus einer Runden-Datei hinzu – zum Beispiel deine aus Hole19 übertragenen Scorekarten.',
+          'Vorhandene Runden bleiben erhalten. Runden, die schon da sind, werden erkannt und übersprungen.',
+          'Importierte Runden zählen für Statistik und Score-Leck. Als Training (Golf-Form, Serie, XP) zählen nur Runden aus dem laufenden Jahr – ältere Runden bleiben Historie. Fehlen Putts oder Fairways pro Loch, nutzt die App die Rundensummen.',
+          'Die Rundenliste ist jetzt nach Jahren gruppiert – das aktuelle Jahr ist offen, ältere Jahre klappst du bei Bedarf auf.'
+        ]
+      },
+      {
+        version: 'v4.48.0',
+        date: 'Vorherige Version',
+        title: 'Runden direkt in der unteren Leiste',
+        latest: false,
         notes: [
           'Die Scorekarte hat jetzt einen eigenen Punkt „Runden“ in der Navigationsleiste – mit einem Tipp zur laufenden Runde oder zu deiner Runden-Übersicht.'
         ]
       },
       {
         version: 'v4.47.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'GC Sterngartl hinterlegt – mit Spielvorgabe & Stableford',
         latest: false,
         notes: [
@@ -8900,7 +8919,7 @@
     let scoredRounds = [];   // { id, date, course, holes, status: 'active'|'done', cur, h: [{ par, s, p, fw, pen }] }
     let savedCourses = [];   // { name, holes, pars: [] } – Pars werden für die nächste Runde übernommen
     let roundsUi = { mode: 'auto', id: null, form: null };
-    const ROUNDS_MAX = 200;
+    const ROUNDS_MAX = 1000;
     const COURSES_MAX = 30;
     const DEFAULT_PARS_18 = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
 
@@ -9029,6 +9048,16 @@
       }
       const hi = typeof r.hi === 'number' ? sanitizeHcp(r.hi) : null;
       out.hi = typeof hi === 'number' ? hi : null;
+      // Importierte Runden (v4.49.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
+      out.src = r.src === 'hole19' ? 'hole19' : null;
+      if (isPlainObject(r.ext)) {
+        const ext = {
+          putts: sanitizeRoundInt(r.ext.putts, 0, 200),
+          fwPct: sanitizeRoundInt(r.ext.fwPct, 0, 100),
+          girPct: sanitizeRoundInt(r.ext.girPct, 0, 100)
+        };
+        if (ext.putts !== null || ext.fwPct !== null || ext.girPct !== null) out.ext = ext;
+      }
       return out;
     }
 
@@ -9118,6 +9147,15 @@
         }
       });
       st.toPar = st.strokes - st.par;
+      // Importierte Runden: Rundensummen verwenden, wenn Werte pro Loch fehlen
+      if (r.ext && st.played) {
+        if (!st.puttHoles && r.ext.putts !== null) { st.putts = r.ext.putts; st.puttHoles = st.played; }
+        if (!st.fwHoles && r.ext.fwPct !== null) {
+          st.fwHoles = r.h.filter(x => x.s !== null && x.par >= 4).length;
+          st.fwHit = Math.round((r.ext.fwPct / 100) * st.fwHoles);
+        }
+        if (!st.girHoles && r.ext.girPct !== null) { st.girHoles = st.played; st.gir = Math.round((r.ext.girPct / 100) * st.played); }
+      }
       return st;
     }
 
@@ -9690,7 +9728,8 @@
           st.scrambleTry ? `Up & Down: ${st.scrambleOk}/${st.scrambleTry}` : ''
         ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
         ${roundHcpSummaryHtml(r)}
-        ${credit ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
+        ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
+        ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
       </article>
       ${scorecardTableHtml(r, -1)}
       <div class="md-home-btns" style="flex-wrap: wrap;">
@@ -9721,6 +9760,33 @@
           ${xy.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--md-sys-color-primary)" />`).join('')}
         </svg>
       </div>`;
+    }
+
+    function roundListItemHtml(r) {
+      const st = computeRoundStats(r);
+      return `<button type="button" class="sc-round-item" onclick="setRoundsMode('detail', '${r.id}')">
+        <span class="sc-round-score">${st.strokes}<small>${formatToPar(st.toPar)}</small></span>
+        <span class="sc-round-main">
+          <strong>${escRound(r.course)}</strong>
+          <span>${formatRoundDate(r.date)} · ${st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
+        </span>
+        <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+      </button>`;
+    }
+
+    // Runden nach Jahr gruppiert: das neueste Jahr offen, ältere Jahre aufklappbar
+    function roundsByYearHtml(done) {
+      const years = [...new Set(done.map(r => r.date.slice(0, 4)))];
+      if (years.length < 2) return done.map(roundListItemHtml).join('');
+      return years.map((y, idx) => {
+        const rs = done.filter(r => r.date.startsWith(y));
+        const full = rs.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes);
+        const best = full.length ? Math.min(...full) : null;
+        return `<details class="sc-year" ${idx === 0 ? 'open' : ''}>
+          <summary><span>${y}</span><span class="sc-year-meta">${rs.length} ${rs.length === 1 ? 'Runde' : 'Runden'}${best !== null ? ` · beste 18 Loch: ${best}` : ''}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="md-home-stack" style="gap: 0.5rem;">${rs.map(roundListItemHtml).join('')}</div>
+        </details>`;
+      }).join('');
     }
 
     function renderRoundsListHtml(active) {
@@ -9780,21 +9846,66 @@
       const list = done.length ? `
         <div class="md-home-section">Gespielte Runden (${done.length})</div>
         <div class="md-home-stack">
-          ${done.map(r => {
-            const st = computeRoundStats(r);
-            return `<button type="button" class="sc-round-item" onclick="setRoundsMode('detail', '${r.id}')">
-              <span class="sc-round-score">${st.strokes}<small>${formatToPar(st.toPar)}</small></span>
-              <span class="sc-round-main">
-                <strong>${escRound(r.course)}</strong>
-                <span>${formatRoundDate(r.date)} · ${st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
-              </span>
-              <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
-            </button>`;
-          }).join('')}
+          ${roundsByYearHtml(done)}
         </div>` : '';
 
       return `${top}${stats}${list}
-        <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Sie sind in deinem Backup (Menü ⋮ → Daten sichern) enthalten.</p>`;
+        <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
+        <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Sie sind in deinem Backup (Menü ⋮ → Daten sichern) enthalten. Über „Runden importieren“ kannst du eine Runden-Datei (z. B. aus Hole19 übertragene Scorekarten) hinzufügen – vorhandene Runden bleiben erhalten.</p>`;
+    }
+
+    /* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */
+    function triggerRoundsImport() {
+      const input = document.getElementById('roundsImportInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function roundSignature(r) {
+      return `${r.date}|${cleanCourseName(r.course).toLowerCase()}|${r.h.map(x => x.s ?? '-').join(',')}`;
+    }
+
+    function importScoredRounds(payload) {
+      const raw = isPlainObject(payload) && Array.isArray(payload.rounds) ? payload.rounds
+        : isPlainObject(payload) && isPlainObject(payload.data) && Array.isArray(payload.data.rounds) ? payload.data.rounds : null;
+      if (!raw || !isPlainObject(payload) || !BACKUP_APP_IDS.includes(payload.app)) return { error: 'Das ist keine Runden-Datei des Golf Pocket Trainers.' };
+      const incoming = sanitizeScoredRounds(raw.map(r => (isPlainObject(r) ? { ...r, status: 'done' } : r)))
+        .filter(r => r.h.some(x => x.s !== null));
+      const ids = new Set(scoredRounds.map(r => r.id));
+      const sigs = new Set(scoredRounds.map(roundSignature));
+      const added = incoming.filter(r => !ids.has(r.id) && !sigs.has(roundSignature(r)));
+      if (!added.length) return { added: 0, skipped: incoming.length };
+      withXpFeedback(() => {
+        scoredRounds = [...scoredRounds, ...added].slice(0, ROUNDS_MAX);
+        // Als Training (Golf-Form, Serie, XP) zählen nur Runden aus dem laufenden Jahr – ältere Runden sind Historie
+        const yearStart = `${localDateKey().slice(0, 4)}-01-01`;
+        [...new Set(added.map(r => r.date))].filter(day => day >= yearStart).forEach(day => syncRoundCreditForDay(day, true));
+        // Verlauf nach Datum ordnen, damit alte Runden keine neueren Einträge verdrängen
+        activityLog.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+        savePersistedState();
+      }, () => `${added.length} ${added.length === 1 ? 'Runde' : 'Runden'} importiert ⛳`);
+      return { added: added.length, skipped: incoming.length - added.length };
+    }
+
+    function handleRoundsImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { showToast('Datei ist zu groß.'); return; }
+      const reader = new FileReader();
+      reader.onerror = () => showToast('Datei konnte nicht gelesen werden.');
+      reader.onload = () => {
+        let payload;
+        try { payload = JSON.parse(String(reader.result)); } catch (e) { showToast('Keine gültige Runden-Datei (JSON nicht lesbar).'); return; }
+        const res = importScoredRounds(payload);
+        if (res.error) { showToast(res.error, 5000); return; }
+        if (!res.added) showToast(res.skipped ? 'Alle Runden aus der Datei sind schon vorhanden.' : 'Keine Runden in der Datei gefunden.', 4000);
+        else if (res.skipped) setTimeout(() => showToast(`${res.skipped} Runden waren schon vorhanden und wurden übersprungen.`, 4000), 4300);
+        updateMenuBadges();
+        renderTodayShortcuts();
+        setRoundsMode('list');
+      };
+      reader.readAsText(file);
     }
 
     function openDrillsForLeak(key) {
