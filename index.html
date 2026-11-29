@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.55.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.55.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.56.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.56.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2231,6 +2231,16 @@
     .sc-leak .material-symbols-rounded { font-size: 22px; flex-shrink: 0; }
     .sc-chips-5 .sc-chip, .sc-chips-6 .sc-chip { padding: 0 0.15rem; font-size: 0.76rem; }
     .sc-chips-5 .sc-chip .material-symbols-rounded { font-size: 16px; }
+    .sc-club-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); gap: 0.3rem; }
+    .sc-club-chips .sc-chip { min-height: 40px; padding: 0 0.1rem; font-size: 0.78rem; }
+    .sc-club-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem 4.6rem; align-items: center; gap: 0.5rem; }
+    .sc-club-name { display: flex; flex-direction: column; min-width: 0; font-size: 0.85rem; }
+    .sc-club-name span { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
+    .sc-club-val { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+    .sc-club-val b { font-size: 0.95rem; }
+    .sc-club-val span { font-size: 0.66rem; color: var(--md-sys-color-on-surface-variant); }
+    .sc-club-bar { height: 0.3rem; border-radius: 0.2rem; background-color: var(--md-sys-color-surface-container-highest); overflow: hidden; margin-top: -0.2rem; }
+    .sc-club-bar i { display: block; height: 100%; background-color: #1E8E4E; }
     .sc-sg { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem 0.75rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); }
     .sc-sg-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.6rem; font-size: 0.86rem; }
     .sc-sg-head span { font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
@@ -2939,7 +2949,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.55.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.56.0</span>
           </button>
         </div>
       </div>
@@ -3824,7 +3834,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.55.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.56.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3970,7 +3980,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.55.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.56.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3985,20 +3995,31 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.55.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.56.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.55.0';
+    const APP_VERSION = 'v4.56.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.55.0',
+        version: 'v4.56.0',
         date: 'Aktuell',
-        title: 'Scorekarte: Sandschläge, Schlag ins Grün, Abstand zur Fahne',
+        title: 'Schläger-Analyse: Wie genau spielst du mit welchem Schläger zur Fahne?',
         latest: true,
+        notes: [
+          'Beim „Schlag ins Grün“ wählst du jetzt den Schläger – direkt aus deinem Bag (ohne Bag: Standard-Satz von Holz 3 bis Lob Wedge).',
+          'Neue Auswertung „Schläger ins Grün“ unter Runden und in „Mein Bag“: pro Schläger Anzahl Schläge, wie oft das Grün getroffen wurde, Ø Abstand zur Fahne (aus dem ersten Putt nach getroffenem Grün) und wohin du meist verfehlst.',
+          'Die Scorekarte zeigt in der Zeile „Grün mit“, welchen Schläger du an jedem Loch gespielt hast.'
+        ]
+      },
+      {
+        version: 'v4.55.0',
+        date: 'Vorherige Version',
+        title: 'Scorekarte: Sandschläge, Schlag ins Grün, Abstand zur Fahne',
+        latest: false,
         notes: [
           'Neu pro Loch: „Schlag ins Grün“ – getroffen oder kurz, lang, links, rechts daneben. Die Auswertung zeigt deine Trefferquote und wohin du am häufigsten verfehlst; das fließt auch in das größte Score-Leck ein.',
           'Neu pro Loch: Sandschläge. Ausgewertet als Sandschläge pro 18 Loch und Sand Save (nach einem Bunkerschlag trotzdem Par oder besser). In der Scorekarte erscheint eine Zeile „Sand“.',
@@ -4008,7 +4029,7 @@
       },
       {
         version: 'v4.54.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Plätze: die Course-Datenbank',
         latest: false,
         notes: [
@@ -9309,7 +9330,8 @@
             pen: sanitizeRoundInt(x.pen, 0, 10) || 0,
             sand: sanitizeRoundInt(x.sand, 0, 10),
             ap: APPROACH_KEYS.includes(x.ap) ? x.ap : null,
-            d1: sanitizeRoundInt(x.d1, 0, PUTT_DIST.length - 1)
+            d1: sanitizeRoundInt(x.d1, 0, PUTT_DIST.length - 1),
+            cl: typeof x.cl === 'string' ? (cleanCourseName(x.cl).slice(0, 30) || null) : null
           });
         }
         ids.add(r.id);
@@ -9505,6 +9527,75 @@
       };
     }
 
+    /* Schläger für den Schlag ins Grün (v4.56.0): aus „Mein Bag“ (ohne Putter), sonst Standard-Satz.
+       Gespeichert wird der Name, damit die Auswertung auch nach Änderungen am Bag stimmt. */
+    const APPROACH_DEFAULT_CLUBS = ['w3', 'w5', 'h4', 'i5', 'i6', 'i7', 'i8', 'i9', 'pw', 'gw', 'sw', 'lw'];
+    const CLUB_SHORT = { driver: 'Dr', w3: 'H3', w5: 'H5', w7: 'H7', h2: 'Hy2', h3: 'Hy3', h4: 'Hy4', h5: 'Hy5', i2: 'E2', i3: 'E3', i4: 'E4', i5: 'E5', i6: 'E6', i7: 'E7', i8: 'E8', i9: 'E9', pw: 'PW', gw: 'GW', sw: 'SW', lw: 'LW' };
+
+    function approachClubOptions(current) {
+      const names = myBag.length
+        ? sortedBag().filter(c => c.key !== 'putter').map(c => c.name)
+        : APPROACH_DEFAULT_CLUBS.map(k => bagCatalogOf(k).name);
+      if (current && !names.includes(current)) names.push(current);
+      return names;
+    }
+
+    function clubShort(name) {
+      const cat = BAG_CATALOG.find(c => c.name === name);
+      if (cat && CLUB_SHORT[cat.key]) return CLUB_SHORT[cat.key];
+      return name.length > 7 ? `${name.slice(0, 6)}…` : name;
+    }
+
+    function clubOrder(name) {
+      const i = BAG_CATALOG.findIndex(c => c.name === name);
+      if (i >= 0) return i;
+      const own = myBag.find(c => c.name === name);
+      const ref = own ? (own.max ?? own.min) : null;
+      if (ref === null || ref === undefined) return BAG_CATALOG.length;
+      const j = BAG_CATALOG.findIndex(x => x.max !== null && x.max < ref);
+      return (j < 0 ? BAG_CATALOG.length - 1 : j) - 0.5;
+    }
+
+    // Genauigkeit je Schläger: Grün getroffen, Abstand zur Fahne (erster Putt nach getroffenem Grün), Fehlschläge
+    function clubApproachStats(rounds) {
+      const map = new Map();
+      rounds.forEach(r => r.h.forEach(x => {
+        if (!x.cl || x.s === null) return;
+        const e = map.get(x.cl) || { name: x.cl, n: 0, withResult: 0, green: 0, prox: [], miss: { short: 0, long: 0, left: 0, right: 0 } };
+        e.n++;
+        const onGreen = x.ap ? x.ap === 'green' : (x.p !== null ? holeHitGir(x) : null);
+        if (onGreen !== null) { e.withResult++; if (onGreen) e.green++; }
+        if (x.ap && x.ap !== 'green') e.miss[x.ap]++;
+        if (onGreen && typeof x.d1 === 'number' && x.p !== null && x.p >= 1) e.prox.push(PUTT_DIST[x.d1].mid);
+        map.set(x.cl, e);
+      }));
+      return [...map.values()].sort((a, b) => clubOrder(a.name) - clubOrder(b.name));
+    }
+
+    function clubApproachHtml(rounds, scopeLabel) {
+      const list = clubApproachStats(rounds);
+      if (!list.length) return '';
+      const missLabel = { short: 'kurz', long: 'lang', left: 'links', right: 'rechts' };
+      const rows = list.map(e => {
+        const pct = e.withResult ? Math.round((e.green / e.withResult) * 100) : null;
+        const prox = e.prox.length ? e.prox.reduce((a, b) => a + b, 0) / e.prox.length : null;
+        const missTotal = Object.values(e.miss).reduce((a, b) => a + b, 0);
+        const maxMiss = Math.max(...Object.values(e.miss));
+        const topMisses = missTotal ? Object.keys(e.miss).filter(k => e.miss[k] === maxMiss) : [];
+        return `<div class="sc-club-row">
+          <span class="sc-club-name"><strong>${escRound(e.name)}</strong><span>${e.n} ${e.n === 1 ? 'Schlag' : 'Schläge'}${topMisses.length ? ` · meist ${topMisses.map(k => missLabel[k]).join('/')} (${maxMiss}×)` : ''}</span></span>
+          <span class="sc-club-val"><b>${pct === null ? '–' : `${pct} %`}</b><span>Grün</span></span>
+          <span class="sc-club-val"><b>${prox === null ? '–' : `${formatDec(prox)} m`}</b><span>Ø zur Fahne</span></span>
+        </div>
+        ${pct !== null ? `<div class="sc-club-bar" aria-hidden="true"><i style="width: ${pct}%;"></i></div>` : ''}`;
+      }).join('');
+      return `<div class="sc-sg">
+        <div class="sc-sg-head"><strong>Schläger ins Grün</strong><span>${scopeLabel}</span></div>
+        ${rows}
+        <span class="sc-hint">Ø zur Fahne = Abstand beim ersten Putt, wenn der Schlag das Grün getroffen hat (Mitte der gewählten Stufe). Aussagekräftig ab etwa 5 Schlägen pro Schläger.</span>
+      </div>`;
+    }
+
     // Häufigster Fehlschlag ins Grün (ab 4 verfehlten Grüns, mindestens 40 % der Fehlschläge)
     function approachMissPattern(agg) {
       const misses = APPROACH_KEYS.filter(k => k !== 'green');
@@ -9517,8 +9608,10 @@
     }
 
     // Auswertung Sand, Schlag ins Grün und erster Putt (Rundenliste)
-    function shortGameStatsHtml(agg) {
+    function shortGameStatsHtml(agg, allRounds) {
       const parts = [];
+      const clubs = allRounds ? clubApproachHtml(allRounds, `alle ${allRounds.length} Runden`) : '';
+      if (clubs) parts.push(clubs);
       if (agg.apHoles) {
         const total = agg.apHoles;
         const pct = k => Math.round((agg.ap[k] / total) * 100);
@@ -9740,7 +9833,7 @@
         holes: f.holes,
         status: 'active',
         cur: 0,
-        h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null }))
+        h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
       });
       scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
       savePersistedState();
@@ -9775,6 +9868,9 @@
         x.ap = x.ap === value ? null : value;
       } else if (field === 'd1') {
         x.d1 = x.d1 === value ? null : value;
+      } else if (field === 'clIdx') {
+        const name = approachClubOptions(x.cl)[value];
+        if (name) x.cl = x.cl === name ? null : name;
       }
       savePersistedState();
       renderRoundsView();
@@ -9894,6 +9990,8 @@
         const pars = idx.map(i => `<td>${r.h[i].par}</td>`).join('');
         const scores = idx.map(i => { const x = r.h[i]; return `<td>${x.s === null ? '·' : `<span class="sc-score ${scoreClass(x.s, x.par)}">${x.s}</span>`}</td>`; }).join('');
         const putts = idx.map(i => `<td>${r.h[i].p === null ? '·' : r.h[i].p}</td>`).join('');
+        const anyCl = r.h.some(x => x.cl);
+        const clRow = anyCl ? `<tr><td>Grün mit</td>${idx.map(i => `<td style="font-size: 0.68rem;">${r.h[i].cl ? escRound(clubShort(r.h[i].cl)) : '·'}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
         const anySand = r.h.some(x => typeof x.sand === 'number' && x.sand > 0);
         const sandRow = anySand ? `<tr><td>Sand</td>${idx.map(i => `<td>${typeof r.h[i].sand === 'number' ? r.h[i].sand : '·'}</td>`).join('')}<td class="sum">${sum(x => x.sand)}</td>${withTotal ? `<td class="sum">${r.h.reduce((a, x) => a + (x.sand || 0), 0)}</td>` : ''}</tr>` : '';
         const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
@@ -9905,6 +10003,7 @@
           <tr><td>Score</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
           <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
           ${sandRow}
+          ${clRow}
         </table></div>`;
       };
       if (r.holes === 9) return block(0, 9, 'Ges.', false);
@@ -10303,7 +10402,9 @@
         </div>
 
         <div class="sc-line">
-          <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span><span style="text-transform: none; letter-spacing: 0;">Eisen, Hybrid oder Wedge</span></div>
+          <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span><span style="text-transform: none; letter-spacing: 0;">${x.cl ? escRound(x.cl) : 'Schläger wählen'}</span></div>
+          <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+          ${myBag.length ? '' : '<p class="sc-hint" style="margin: 0;">Standard-Schläger – mit „Mein Bag“ (Menü ⋮) siehst du hier genau deine Schläger.</p>'}
           <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
         </div>
 
@@ -10517,7 +10618,7 @@
             ${kpi(best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
           </div>
           ${roundsTrendSvg(done)}
-          ${shortGameStatsHtml(agg)}
+          ${shortGameStatsHtml(agg, done)}
           ${leak ? `<div class="sc-leak">
             <span class="material-symbols-rounded filled" aria-hidden="true">${leak.icon}</span>
             <div style="display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;">
@@ -10829,6 +10930,8 @@
       <article class="md-home-card">
         <div id="bagChart"></div>
       </article>
+
+      ${(() => { const done = finishedRounds(); const html = clubApproachHtml(done, `aus ${done.length} ${done.length === 1 ? 'Runde' : 'Runden'}`); return html ? `<div class="md-home-section">Genauigkeit ins Grün</div><article class="md-home-card">${html}</article>` : ''; })()}
 
       <div class="md-home-section">Welcher Schläger?</div>
       <article class="md-home-card">
