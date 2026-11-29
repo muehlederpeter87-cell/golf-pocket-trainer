@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.49.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.49.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.50.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.50.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -903,6 +903,26 @@
     .md-home-card[role="button"] { cursor: pointer; }
     .md-home-card[role="button"]:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
     .md-home-row { display: flex; align-items: center; gap: 0.8rem; }
+    /* Dein Spiel (v4.50.0) */
+    .md-game-card { cursor: pointer; }
+    .md-game-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+    .md-game-last { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+    .md-game-score { font-size: 2.2rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .md-game-score small { font-size: 0.95rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); margin-left: 0.35rem; }
+    .md-game-course { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .md-game-spark { width: 7.5rem; height: 2.2rem; flex-shrink: 0; margin-bottom: 0.3rem; }
+    .md-game-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+    .md-game-kpis > div { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.55rem 0.3rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); text-align: center; min-width: 0; }
+    .md-game-kpis b { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .md-game-kpis span { font-size: 0.68rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+    .md-game-hint { display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; border-radius: 0.9rem; border: 0; background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }
+    .md-game-hint > span:nth-child(2) { flex: 1; min-width: 0; }
+    .md-game-hint .material-symbols-rounded { font-size: 20px; flex-shrink: 0; }
+    .md-game-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 0.1rem 0.25rem; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
+    .md-game-quick .md-text-btn { height: 2rem; padding: 0 0.55rem; font-size: 0.78rem; }
+    .md-game-quick .md-text-btn.on { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    /* Challenge-Vorschlag auf der Startseite kompakt */
+    .md-chal-promo.md-promo-compact .md-promo-goals { display: none; }
     .md-home-btns { display: flex; gap: 0.45rem; }
     .md-home-btns > button { flex: 1; min-width: 0; height: 2.6rem; padding: 0 0.4rem; justify-content: center; }
     .md-home-meta { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
@@ -2877,7 +2897,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.49.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.50.0</span>
           </button>
         </div>
       </div>
@@ -3573,6 +3593,10 @@
       <!-- Golf-Form (Kreis) + Level-Abzeichen + Kennzahlen -->
       <div id="todayFormHero" class="md-form-hero" role="button" tabindex="0" onclick="switchMainTab('progress')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('progress');}"></div>
 
+      <div class="md-home-section">Dein Spiel</div>
+      <!-- Runden-Bilanz: letzte Runde, Schnitt, Trend, HCP, Score-Leck (v4.50.0) -->
+      <article id="todayRoundCard" class="md-home-card md-game-card"></article>
+
       <div class="md-home-section">Heute trainieren</div>
       <div id="todayTrainStack" class="md-home-stack">
         <!-- Tagestraining: Check-in -> individueller Trainingsplan -->
@@ -3583,7 +3607,7 @@
         <article id="todayPromoCard" class="md-home-card md-chal-promo hidden" role="button" tabindex="0" onclick="openChallengeLibraryFromToday()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChallengeLibraryFromToday();}"></article>
       </div>
 
-      <div class="md-home-section">Rund um die Runde</div>
+      <div class="md-home-section">Vor der Runde</div>
       <article class="md-home-card">
         <div class="md-home-row">
           <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
@@ -3598,7 +3622,6 @@
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
         </div>
       </article>
-      <article id="todayRoundCard" class="md-home-card"></article>
     </section>
 
     <!-- ======================================================================
@@ -3755,7 +3778,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.49.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.50.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3901,7 +3924,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.49.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.50.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3916,20 +3939,33 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.49.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.50.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.49.0';
+    const APP_VERSION = 'v4.50.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.49.0',
+        version: 'v4.50.0',
         date: 'Aktuell',
-        title: 'Runden importieren',
+        title: 'Neue Startseite: Dein Spiel',
         latest: true,
+        notes: [
+          'Neu auf der Startseite: „Dein Spiel“ direkt unter der Golf-Form – letzte Runde, Verlauf der letzten Runden, Ø über Par, beste Runde des Jahres und dein Handicap-Index.',
+          'Dein größtes Score-Leck steht jetzt auf der Startseite und führt direkt zu passenden Drills.',
+          'Ist in deinen Runden ein Handicap gespeichert (z. B. aus Hole19), kannst du es mit einem Tipp als dein Handicap übernehmen.',
+          'Das Tagestraining steht wieder ganz oben in „Heute trainieren“, der Challenge-Vorschlag ist kompakter.',
+          'Runde scoren oder ohne Scorekarte eintragen geht jetzt in einer Karte. Nach einer Pause zeigt die Golf-Form „Pause“ statt „Bereit zum Start“ – im Winter mit Tipp für Drills zuhause.'
+        ]
+      },
+      {
+        version: 'v4.49.0',
+        date: 'Vorherige Version',
+        title: 'Runden importieren',
+        latest: false,
         notes: [
           'Neu im Bereich Runden: „Runden importieren“. Damit fügst du Runden aus einer Runden-Datei hinzu – zum Beispiel deine aus Hole19 übertragenen Scorekarten.',
           'Vorhandene Runden bleiben erhalten. Runden, die schon da sind, werden erkannt und übersprungen.',
@@ -3939,7 +3975,7 @@
       },
       {
         version: 'v4.48.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Runden direkt in der unteren Leiste',
         latest: false,
         notes: [
@@ -8335,12 +8371,12 @@
       return { value, lastDay, daysSince: lastDay ? daysBetweenKeys(lastDay, refDay) : null };
     }
 
-    function golfFormStatus(value) {
+    function golfFormStatus(value, hasHistory) {
       if (value >= 80) return 'Top in Form';
       if (value >= 55) return 'In Form';
       if (value >= 30) return 'Im Aufbau';
       if (value > 0) return 'Eingerostet';
-      return 'Bereit zum Start';
+      return hasHistory ? 'Pause' : 'Bereit zum Start';
     }
 
     /* --- Golfrunden eintragen (zählen als Training) --- */
@@ -8423,6 +8459,7 @@
       if (form.daysSince === null) msg = 'Starte dein erstes Training – jede Einheit und jede Runde hebt deine Form.';
       else if (form.daysSince === 0) msg = 'Heute schon trainiert – stark!';
       else if (form.daysSince <= 2) msg = `Zuletzt trainiert vor ${form.daysSince === 1 ? '1 Tag' : `${form.daysSince} Tagen`}.`;
+      else if ([11, 12, 1, 2].includes(new Date().getMonth() + 1)) msg = `${form.daysSince} Tage Pause – Winterzeit: Drills für zuhause halten dich in Schwung.`;
       else msg = `${form.daysSince} Tage ohne Training – eine kurze Einheit reicht, um die Form zu halten.`;
       const trendHtml = form.daysSince !== null && trend !== 0
         ? ` <span class="md-form-trend ${trend < 0 ? 'down' : ''}">${trend > 0 ? '▲ +' : '▼ '}${trend} zur Vorwoche</span>` : '';
@@ -8430,7 +8467,7 @@
       const recordHtml = rec.form || rec.week || rec.streak ? ' <span class="md-form-record">🏆 Neuer Rekord diese Woche</span>' : '';
 
       const r = 72, c = 2 * Math.PI * r;
-      el.setAttribute('aria-label', `Golf-Form ${form.value} von 100, ${golfFormStatus(form.value)}. Level ${currentLvl.level}: ${currentLvl.name}. Zum Fortschritt.`);
+      el.setAttribute('aria-label', `Golf-Form ${form.value} von 100, ${golfFormStatus(form.value, form.lastDay !== null)}. Level ${currentLvl.level}: ${currentLvl.name}. Zum Fortschritt.`);
       el.innerHTML = `
         <div class="md-form-ring">
           <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
@@ -8440,7 +8477,7 @@
           <div class="md-form-ring-center">
             <span class="md-form-ring-label">Golf-Form</span>
             <span class="md-form-ring-num">${form.value}</span>
-            <span class="md-form-ring-status">${golfFormStatus(form.value)}</span>
+            <span class="md-form-ring-status">${golfFormStatus(form.value, form.lastDay !== null)}</span>
           </div>
         </div>
         <div class="md-form-msg">${msg}${trendHtml}${recordHtml}</div>
@@ -8547,7 +8584,7 @@
       const [, m2, d2] = sunday.split('-');
       return {
         range: `${d1}.${m1}. – ${d2}.${m2}.`,
-        form, status: golfFormStatus(form),
+        form, status: golfFormStatus(form, allTrainingDays().size > 0),
         days: daysThisWeek, target: XP_RULES.weeklyGoalDays,
         rounds: r9 + r18, holes: r9 * 9 + r18 * 18,
         streak, level: currentLvl,
@@ -8764,7 +8801,7 @@
       const units = challengeScheduleDays(3, CHALLENGE_PROGRAM_DAYS).length;
       const focus = prog.focus.map(k => { const f = CHALLENGE_FOCUS.find(x => x.key === k); return `${f.icon} ${f.label}`; }).join(' · ');
       return `
-        ${challengeArtBox(prog.key, 'md-art-tall')}
+        ${challengeArtBox(prog.key)}
         <div class="md-promo-top">
           <span class="md-promo-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">auto_awesome</span>Neue ${CHALLENGE_PROGRAM_DAYS}-Tage-Challenge</span>
           <span class="md-assist-badge md-promo-badge">${isRec ? (typeof userHcp === 'number' ? `Passt zu HCP ${formatHcp(userHcp)}` : 'Passt zu dir') : 'Vorschlag der Woche'}</span>
@@ -8787,7 +8824,7 @@
             <span class="material-symbols-rounded" style="font-size: 18px;">autorenew</span><span>Anderer Vorschlag</span>
           </button>
         </div>
-        <div class="md-home-meta">${isChallengePaused() ? `Startest du sie, endet deine pausierte Challenge – absolvierte Einheiten bleiben als XP erhalten. ` : ''}${userHcp === null ? 'Tipp: Gib in der Auswahl dein Handicap an – dann schlagen wir dir den passenden Weg vor. ' : ''}Tippe auf die Karte für alle Challenges.</div>`;
+        <div class="md-home-meta">${isChallengePaused() ? `Startest du sie, endet deine pausierte Challenge – absolvierte Einheiten bleiben als XP erhalten. ` : ''}${userHcp === null && !latestRoundHcp() ? 'Tipp: Gib in der Auswahl dein Handicap an – dann schlagen wir dir den passenden Weg vor. ' : ''}Tippe auf die Karte für alle Challenges.</div>`;
     }
 
     // Vorschlag-Karte bei pausierter Challenge (bei keiner Challenge übernimmt die Challenge-Karte den Vorschlag)
@@ -8820,9 +8857,10 @@
       const card = document.getElementById('todayChallengeCard');
       if (!card) return false;
       card.classList.toggle('md-chal-promo', challengeStatus === 'none');
+      card.classList.toggle('md-promo-compact', challengeStatus === 'none');
       if (challengeStatus === 'none') {
         card.innerHTML = renderChallengePromo();
-        return true; // Werbung steht oben in „Heute trainieren“
+        return false; // Vorschlag steht unter dem Tagestraining
       }
       if (isChallengePaused()) {
         const doneP = completedChallengeDays.size;
@@ -8875,14 +8913,42 @@
       return due;
     }
 
+    // Neuester Handicap-Index aus den Runden (z. B. aus Hole19 übernommen)
+    function latestRoundHcp() {
+      const r = finishedRounds().find(x => typeof x.hi === 'number');
+      return r ? { hi: r.hi, date: r.date } : null;
+    }
+
+    function adoptRoundHcp(event) {
+      if (event) event.stopPropagation();
+      const h = latestRoundHcp();
+      if (!h) return;
+      userHcp = h.hi;
+      challengePromoOffset = 0;
+      savePersistedState();
+      showToast(`Handicap ${formatHcp(h.hi)} übernommen – Vorschläge und Spielvorgabe passen sich an.`, 3500);
+      renderTodayShortcuts();
+    }
+
+    function gameSparkline(rounds) {
+      const pts = rounds.slice(0, 10).reverse().map(r => { const st = computeRoundStats(r); return st.played >= 9 ? (st.toPar / st.played) * 18 : null; }).filter(v => v !== null);
+      if (pts.length < 3) return '';
+      const W = 120, H = 34, pad = 4;
+      const min = Math.min(...pts), max = Math.max(...pts), span = Math.max(1, max - min);
+      const xy = pts.map((v, i) => [pad + (i * (W - 2 * pad)) / (pts.length - 1), pad + ((v - min) / span) * (H - 2 * pad)]);
+      const d = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      const [lx, ly] = xy[xy.length - 1];
+      return `<svg class="md-game-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score-Verlauf der letzten ${pts.length} Runden, oben ist besser"><path d="${d}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3" fill="var(--md-sys-color-primary)"/></svg>`;
+    }
+
     function renderTodayRoundCard() {
       const card = document.getElementById('todayRoundCard');
       if (!card) return;
       const current = roundLoggedToday();
-      const warmed = warmupDoneToday();
       const active = activeScoredRound();
       if (active) {
         const st = computeRoundStats(active);
+        card.onclick = () => openRoundsPage('play');
         card.innerHTML = `
         <div class="md-home-row">
           <span class="md-today-icon"><span class="material-symbols-rounded filled">sports_golf</span></span>
@@ -8891,24 +8957,62 @@
             <span class="md-today-title">Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} Schläge (${formatToPar(st.toPar)})` : ''}</span>
           </span>
         </div>
-        <div class="md-home-btns"><button type="button" class="md-filled-btn" onclick="openRoundsPage('play')"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Weiter scoren</span></button></div>`;
+        <div class="md-home-btns"><button type="button" class="md-filled-btn" onclick="event.stopPropagation(); openRoundsPage('play')"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Weiter scoren</span></button></div>`;
         return;
       }
-      const lastScored = finishedRounds()[0];
-      const scoredToday = lastScored && lastScored.date === localDateKey() ? computeRoundStats(lastScored) : null;
-      card.innerHTML = `
+      const done = finishedRounds();
+      const quickLog = `<div class="md-game-quick"><span>Ohne Scorekarte eintragen:</span>${[9, 18].map(h => `<button type="button" class="md-text-btn ${current === h ? 'on' : ''}" onclick="event.stopPropagation(); logRound(${h})">${current === h ? '✓ ' : ''}${h} Loch</button>`).join('')}</div>`;
+      const scoreBtn = `<button type="button" class="md-filled-btn" onclick="event.stopPropagation(); openRoundsPage('auto'); openNewRoundForm();"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde scoren</span></button>`;
+      if (!done.length) {
+        card.onclick = null;
+        card.innerHTML = `
         <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
           <span class="md-today-text">
-            <span class="md-today-label">Runde gespielt? · zählt als Training</span>
-            <span class="md-today-title">${scoredToday ? `Heute gescort: ${scoredToday.strokes} Schläge (${formatToPar(scoredToday.toPar)}) ✓` : current ? `Heute ${current} Loch eingetragen ✓` : warmed ? 'Heute aufgewärmt – wie viele Löcher hast du gespielt?' : 'Trag deine Runde ein – sie hält deine Form oben.'}</span>
+            <span class="md-today-label">Runden & Scorekarte</span>
+            <span class="md-today-title">Score deine erste Runde – die App zeigt dir danach Schnitt, Trend und dein größtes Score-Leck.</span>
           </span>
         </div>
-        ${scoredToday ? '' : `<div class="md-home-btns">${roundButtonsHtml(current)}</div>`}
+        <div class="md-home-btns">${scoreBtn}</div>
+        ${quickLog}`;
+        return;
+      }
+      card.onclick = () => openRoundsPage('list');
+      const last = done[0];
+      const ls = computeRoundStats(last);
+      const recent = done.slice(0, 10);
+      const agg = computeRoundsAggregate(recent);
+      const year = localDateKey().slice(0, 4);
+      const full18 = (rs) => rs.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes);
+      const yearBest = full18(done.filter(r => r.date.startsWith(year)));
+      const best = yearBest.length ? { v: Math.min(...yearBest), l: `Beste ${year}` } : (full18(done).length ? { v: Math.min(...full18(done)), l: 'Beste Runde' } : null);
+      const hcpRound = latestRoundHcp();
+      const hcpVal = typeof userHcp === 'number' ? formatHcp(userHcp) : hcpRound ? formatHcp(hcpRound.hi) : '–';
+      const leak = findBiggestLeak(agg);
+      const leakName = leak ? leak.title.split(' · ')[0] : '';
+      const daysAgo = daysBetweenKeys(last.date, localDateKey());
+      const when = daysAgo === 0 ? 'heute' : daysAgo === 1 ? 'gestern' : daysAgo < 60 ? `vor ${daysAgo} Tagen` : formatRoundDate(last.date);
+      card.innerHTML = `
+        <div class="md-game-head">
+          <div class="md-game-last">
+            <span class="md-today-label">Letzte Runde · ${when}</span>
+            <span class="md-game-score">${ls.strokes}<small>${formatToPar(ls.toPar)}${ls.played < last.holes ? ` · ${ls.played} Loch` : ''}</small></span>
+            <span class="md-home-meta md-game-course">${escRound(last.course)}</span>
+          </div>
+          ${gameSparkline(done)}
+        </div>
+        <div class="md-game-kpis">
+          <div><b>${agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18))}</b><span>Ø letzte ${recent.length}</span></div>
+          <div><b>${best ? best.v : '–'}</b><span>${best ? best.l : 'Beste Runde'}</span></div>
+          <div><b>${hcpVal}</b><span>HCP-Index</span></div>
+        </div>
+        ${userHcp === null && hcpRound ? `<button type="button" class="md-game-hint" onclick="adoptRoundHcp(event)"><span class="material-symbols-rounded" aria-hidden="true">add_task</span><span>HCP ${formatHcp(hcpRound.hi)} aus deinen Runden als dein Handicap übernehmen</span></button>` : ''}
+        ${leak && leak.key ? `<button type="button" class="md-game-hint" onclick="event.stopPropagation(); openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" aria-hidden="true">${leak.icon}</span><span>Größtes Score-Leck: <strong>${escRound(leakName)}</strong> – passende Drills</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}
         <div class="md-home-btns">
-          <button type="button" class="md-outlined-btn" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">bar_chart</span><span>Meine Runden</span></button>
-          <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto'); openNewRoundForm();"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde scoren</span></button>
-        </div>`;
+          ${scoreBtn}
+          <button type="button" class="md-tonal-btn" onclick="event.stopPropagation(); openRoundsPage('list')"><span class="material-symbols-rounded" style="font-size: 18px;">bar_chart</span><span>Alle ${done.length} Runden</span></button>
+        </div>
+        ${quickLog}`;
     }
 
     /* ========================================================================
