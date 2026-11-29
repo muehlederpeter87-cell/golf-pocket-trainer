@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.56.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.56.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.57.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.57.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2253,6 +2253,10 @@
     .sc-d1-table td:not(:first-child), .sc-d1-table th:not(:first-child) { text-align: right; padding-right: 0.6rem; }
     .sc-trend { width: 100%; height: auto; max-height: 220px; display: block; overflow: visible; }
     /* Mein Bag (v4.46.0) */
+    .bag-default-note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.75rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font-size: 0.84rem; line-height: 1.45; }
+    .bag-default-note > .material-symbols-rounded { font-size: 22px; flex-shrink: 0; }
+    .bag-default-note > div { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+    .bag-default-note .md-tonal-btn { align-self: flex-start; height: 2.5rem; }
     .bag-club { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem; padding: 0.45rem 0.35rem 0.45rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-surface-container); }
     .bag-club-name { min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; line-height: 1.25; }
     .bag-club-putter { text-align: right; }
@@ -2949,7 +2953,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.56.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.57.0</span>
           </button>
         </div>
       </div>
@@ -3834,7 +3838,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.56.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.57.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3980,7 +3984,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.56.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.57.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3995,20 +3999,32 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.56.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.57.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.56.0';
+    const APP_VERSION = 'v4.57.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.56.0',
+        version: 'v4.57.0',
         date: 'Aktuell',
-        title: 'Schläger-Analyse: Wie genau spielst du mit welchem Schläger zur Fahne?',
+        title: 'Standard-Bag zum Anpassen',
         latest: true,
+        notes: [
+          '„Mein Bag“ startet jetzt mit einem Standard-Bag: 12 typische Schläger (Driver bis Sand Wedge, Putter) mit Richtwerten für Durchschnitts-Amateure – auch wenn du dein Bag noch nie geöffnet hast.',
+          'Anpassen wie gewohnt: Schläger entfernen oder hinzufügen, eigene Schläger anlegen und deine echten Weiten eintragen. Sobald du etwas änderst, ist es dein Bag. Mit „Passt so – übernehmen“ übernimmst du das Standard-Bag unverändert.',
+          '„Auf Standard-Bag zurücksetzen“ stellt den Ausgangszustand jederzeit wieder her.',
+          'Die Schlägerwahl beim Schlag ins Grün nutzt immer dein (Standard-)Bag.'
+        ]
+      },
+      {
+        version: 'v4.56.0',
+        date: 'Vorherige Version',
+        title: 'Schläger-Analyse: Wie genau spielst du mit welchem Schläger zur Fahne?',
+        latest: false,
         notes: [
           'Beim „Schlag ins Grün“ wählst du jetzt den Schläger – direkt aus deinem Bag (ohne Bag: Standard-Satz von Holz 3 bis Lob Wedge).',
           'Neue Auswertung „Schläger ins Grün“ unter Runden und in „Mein Bag“: pro Schläger Anzahl Schläge, wie oft das Grün getroffen wurde, Ø Abstand zur Fahne (aus dem ersten Putt nach getroffenem Grün) und wohin du meist verfehlst.',
@@ -4017,7 +4033,7 @@
       },
       {
         version: 'v4.55.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Scorekarte: Sandschläge, Schlag ins Grün, Abstand zur Fahne',
         latest: false,
         notes: [
@@ -7520,6 +7536,8 @@
       scoredRounds = sanitizeScoredRounds(data.rounds);
       savedCourses = sanitizeSavedCourses(data.courses);
       myBag = sanitizeBag(data.bag);
+      bagIsDefault = data.bagDefault === true || (data.bagDefault !== false && !myBag.length);
+      if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
 
       activityLog = Array.isArray(data.activityLog)
         ? data.activityLog
@@ -7624,6 +7642,7 @@
         rounds: scoredRounds,
         courses: savedCourses,
         bag: myBag,
+        bagDefault: bagIsDefault,
         activityLog: activityLog.slice(0, 300),
         dailyCheckins
       };
@@ -7657,6 +7676,7 @@
         rounds: readStoredJSON('gpg_rounds', [], Array.isArray),
         courses: readStoredJSON('gpg_courses', [], Array.isArray),
         bag: readStoredJSON('gpg_bag', [], Array.isArray),
+        bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
         activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
         dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
       });
@@ -7691,6 +7711,7 @@
         localStorage.setItem('gpg_rounds', JSON.stringify(snap.rounds));
         localStorage.setItem('gpg_courses', JSON.stringify(snap.courses));
         localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
+        localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
         localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
         localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
         // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
@@ -10404,7 +10425,7 @@
         <div class="sc-line">
           <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span><span style="text-transform: none; letter-spacing: 0;">${x.cl ? escRound(x.cl) : 'Schläger wählen'}</span></div>
           <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
-          ${myBag.length ? '' : '<p class="sc-hint" style="margin: 0;">Standard-Schläger – mit „Mein Bag“ (Menü ⋮) siehst du hier genau deine Schläger.</p>'}
+          ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
           <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
         </div>
 
@@ -10729,6 +10750,18 @@
     const BAG_STARTER = ['driver', 'w3', 'h4', 'i5', 'i6', 'i7', 'i8', 'i9', 'pw', 'gw', 'sw', 'putter'];
     const BAG_MAX_CLUBS = 14;   // Regel 4.1b
     let myBag = [];             // { id, key, name, min, max }
+    let bagIsDefault = true;    // v4.57.0: Standard-Bag, bis du etwas änderst
+
+    // Standard-Bag: 12 typische Schläger mit Richtwerten für Durchschnitts-Amateure
+    function defaultBagClubs() {
+      const stamp = Date.now().toString(36);
+      return BAG_STARTER.map(k => { const c = bagCatalogOf(k); return { id: `${k}-${stamp}`, key: k, name: c.name, min: c.min, max: c.max }; });
+    }
+
+    // Jede Änderung macht aus dem Standard-Bag dein eigenes
+    function markBagCustomized() {
+      bagIsDefault = false;
+    }
 
     function bagCatalogOf(key) {
       return BAG_CATALOG.find(c => c.key === key) || null;
@@ -10768,6 +10801,7 @@
       const cat = bagCatalogOf(key);
       if (!cat || myBag.some(c => c.key === key)) return;
       myBag.push({ id: `${key}-${Date.now().toString(36)}`, key, name: cat.name, min: cat.min, max: cat.max });
+      markBagCustomized();
       savePersistedState();
       if (myBag.length === BAG_MAX_CLUBS + 1) showToast('Achtung: Mehr als 14 Schläger sind im Turnier nicht erlaubt (Regel 4.1b).', 4500);
       renderBagView();
@@ -10779,6 +10813,7 @@
       const name = cleanCourseName(input ? input.value : '').slice(0, 30);
       if (!name) { showToast('Gib einen Namen für den Schläger ein, z. B. „Driving Iron“.'); return; }
       myBag.push({ id: `custom-${Date.now().toString(36)}`, key: 'custom', name, min: null, max: null });
+      markBagCustomized();
       savePersistedState();
       renderBagView();
       updateMenuBadges();
@@ -10789,6 +10824,7 @@
       const c = myBag.find(x => x.id === id);
       if (!c) return;
       myBag = myBag.filter(x => x !== c);
+      markBagCustomized();
       savePersistedState();
       renderBagView();
       updateMenuBadges();
@@ -10797,16 +10833,35 @@
 
     function fillStarterBag() {
       if (myBag.length) return;
-      myBag = BAG_STARTER.map(k => { const c = bagCatalogOf(k); return { id: `${k}-${Date.now().toString(36)}`, key: k, name: c.name, min: c.min, max: c.max }; });
+      myBag = defaultBagClubs();
+      bagIsDefault = true;
       savePersistedState();
       renderBagView();
       updateMenuBadges();
-      showToast('Standard-Set angelegt – passe Schläger und Weiten an dein Bag an.', 4000);
+      showToast('Standard-Bag angelegt – passe Schläger und Weiten an dein Bag an.', 4000);
+    }
+
+    function resetBagToDefault() {
+      if (!bagIsDefault && !window.confirm('Dein Bag auf das Standard-Bag (12 Schläger mit Richtwerten) zurücksetzen?\n\nDeine eingetragenen Schläger und Weiten gehen dabei verloren. Gespielte Runden bleiben unverändert.')) return;
+      myBag = defaultBagClubs();
+      bagIsDefault = true;
+      savePersistedState();
+      renderBagView();
+      updateMenuBadges();
+      showToast('Standard-Bag wiederhergestellt.', 2400);
+    }
+
+    function acceptDefaultBag() {
+      markBagCustomized();
+      savePersistedState();
+      renderBagView();
+      showToast('Bag übernommen – du kannst es jederzeit weiter anpassen.', 3000);
     }
 
     function clearBag() {
       if (!myBag.length || !window.confirm('Alle Schläger aus deinem Bag entfernen?')) return;
       myBag = [];
+      markBagCustomized();
       savePersistedState();
       renderBagView();
       updateMenuBadges();
@@ -10817,6 +10872,7 @@
       if (!c) return;
       const n = value === '' ? null : Math.round(Number(value));
       c[field] = Number.isFinite(n) && n >= 0 && n <= 400 ? n : null;
+      markBagCustomized();
       if (c.min !== null && c.max !== null && c.min > c.max) {
         if (field === 'min') c.max = c.min; else c.min = c.max;
         const other = document.getElementById(`bag-${field === 'min' ? 'max' : 'min'}-${id}`);
@@ -10900,14 +10956,22 @@
       root.innerHTML = `
       <article class="md-home-card">
         <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">backpack</span></span>
           <span class="md-today-text">
-            <span class="md-today-label">Mein Bag · ${count} von ${BAG_MAX_CLUBS} Schlägern</span>
+            <span class="md-today-label">${bagIsDefault ? 'Standard-Bag' : 'Mein Bag'} · ${count} von ${BAG_MAX_CLUBS} Schlägern</span>
             <span class="md-today-title">${count ? (over ? `${count - BAG_MAX_CLUBS} Schläger zu viel für ein Turnier` : 'Deine Schläger und wie weit du sie schlägst') : 'Stell dein Bag zusammen'}</span>
           </span>
         </div>
         <div class="md-mini-bar"><i style="width: ${Math.min(100, (count / BAG_MAX_CLUBS) * 100)}%;${over ? ' background-color: var(--md-sys-color-error);' : ''}"></i></div>
         ${over ? '<div class="md-chal-note" style="color: var(--md-sys-color-error);"><span class="material-symbols-rounded" style="color: inherit;">warning</span><span>Regel 4.1b: Höchstens 14 Schläger. Jeder weitere kostet 2 Strafschläge pro Loch (max. 4 pro Runde).</span></div>' : ''}
+        ${bagIsDefault && count ? `<div class="bag-default-note">
+          <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+          <div>
+            <strong>Das ist ein Standard-Bag</strong>
+            <span>12 typische Schläger mit Richtwerten für Durchschnitts-Amateure. Mach es zu deinem: unten Schläger entfernen oder hinzufügen und deine echten Weiten eintragen – jede Änderung wird sofort gespeichert.</span>
+            <button type="button" class="md-tonal-btn" onclick="acceptDefaultBag()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Passt so – übernehmen</span></button>
+          </div>
+        </div>` : ''}
         ${count ? '' : `<button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="fillStarterBag()"><span class="material-symbols-rounded" style="font-size: 18px;">auto_awesome</span><span>Standard-Set vorschlagen (12 Schläger)</span></button>
           <p class="sc-hint">Oder wähle unten einzeln die Schläger aus, die in deinem Bag sind.</p>`}
       </article>
@@ -10959,7 +11023,10 @@
       </article>
 
       <p class="sc-hint">Die vorgeschlagenen Weiten sind Richtwerte für Durchschnitts-Amateure (Carry, ohne Ausrollen). Am besten misst du deine echten Weiten auf der Range oder dem Platz und trägst sie hier ein.</p>
-      ${count ? '<div><button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="clearBag()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Bag leeren</span></button></div>' : ''}`;
+      <div class="md-home-btns" style="flex-wrap: wrap; justify-content: flex-start;">
+        ${bagIsDefault ? '' : '<button type="button" class="md-text-btn" style="flex: 0 0 auto;" onclick="resetBagToDefault()"><span class="material-symbols-rounded" style="font-size: 18px;">restart_alt</span><span>Auf Standard-Bag zurücksetzen</span></button>'}
+        ${count ? '<button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearBag()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Bag leeren</span></button>' : ''}
+      </div>`;
       renderBagChart();
     }
 
