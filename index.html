@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.45.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.45.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.46.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.46.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -2187,6 +2187,28 @@
     .sc-leak { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.75rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font-size: 0.85rem; line-height: 1.45; }
     .sc-leak .material-symbols-rounded { font-size: 22px; flex-shrink: 0; }
     .sc-trend { width: 100%; height: 72px; display: block; }
+    /* Mein Bag (v4.46.0) */
+    .bag-club { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem; padding: 0.45rem 0.35rem 0.45rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-surface-container); }
+    .bag-club-name { min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; line-height: 1.25; }
+    .bag-club-putter { text-align: right; }
+    .bag-range { display: grid; grid-template-columns: 4.6rem auto 4.6rem; gap: 0.3rem; align-items: center; }
+    .bag-range .sc-input { min-height: 40px; padding: 0 1.6rem 0 0.5rem; text-align: right; -moz-appearance: textfield; }
+    .bag-range .sc-input::-webkit-outer-spin-button, .bag-range .sc-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .bag-range .bag-input-wrap > span { right: 0.5rem; font-size: 0.78rem; }
+    .bag-range-dash { font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+    .bag-input-wrap { position: relative; display: block; }
+    .bag-input-wrap .sc-input { padding-right: 2rem; }
+    .bag-input-wrap > span { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); pointer-events: none; }
+    .bag-chart { display: flex; flex-direction: column; gap: 0.4rem; }
+    .bag-bar-row { display: grid; grid-template-columns: minmax(0, 6.5rem) 1fr 4.6rem; gap: 0.5rem; align-items: center; font-size: 0.76rem; }
+    .bag-bar-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bag-bar-track { position: relative; height: 0.7rem; border-radius: 99px; background-color: var(--md-sys-color-surface-container-highest); }
+    .bag-bar-track > i { position: absolute; top: 0; bottom: 0; border-radius: 99px; background-color: var(--md-sys-color-primary); }
+    .bag-bar-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+    .bag-axis-track { background: none; height: 1rem; }
+    .bag-axis-track > b { position: absolute; transform: translateX(-50%); font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+    .bag-axis-track > b:first-child { transform: none; }
+    .bag-axis-track > b:last-child { transform: translateX(-100%); }
     .sc-hint { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.45; }
 
     /* Daily 60-Second Golf Check-in Card */
@@ -2802,6 +2824,13 @@
 
           <div class="md-menu-divider"></div>
           <div class="md-menu-heading" role="presentation">Werkzeuge</div>
+          <button type="button" onclick="openMenuPage('bag')" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">golf_course</span>
+              <span>Mein Bag</span>
+            </span>
+            <span id="dropdownBagBadge" class="md-menu-badge font-mono">0/14</span>
+          </button>
           <button type="button" onclick="openChecklistDrawer()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">fact_check</span>
@@ -2841,7 +2870,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.45.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.46.0</span>
           </button>
         </div>
       </div>
@@ -3568,6 +3597,11 @@
       <div id="roundsRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
 
+    <!-- MEIN BAG (v4.46.0): Schläger & Weiten -->
+    <section id="tabBag" class="hidden" role="tabpanel" aria-label="Mein Bag" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="bagRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+    </section>
+
     <!-- ======================================================================
          FORTSCHRITT: LEVEL, ABZEICHEN & VERLAUF
          ====================================================================== -->
@@ -3709,7 +3743,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.45.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.46.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3855,7 +3889,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.45.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.46.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3870,20 +3904,33 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.45.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.46.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.45.0';
+    const APP_VERSION = 'v4.46.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.45.0',
+        version: 'v4.46.0',
         date: 'Aktuell',
-        title: 'Eigene Scorekarte: Runden Loch für Loch scoren',
+        title: 'Mein Bag: Schläger & Weiten',
         latest: true,
+        notes: [
+          'Neu im Menü ⋮ unter Werkzeuge: „Mein Bag“. Stell zusammen, welche Schläger in deinem Bag sind – vom Driver bis zum Putter, auch eigene Schläger wie ein Driving Iron.',
+          'Für jeden Schläger trägst du deinen Weiten-Bereich ein (von–bis in Metern, Carry). Ein Standard-Set mit Richtwerten hilft beim Start.',
+          'Die Distanz-Abstufung zeigt deine Schläger als Balken und weist auf Lücken und doppelte Weiten hin.',
+          '„Welcher Schläger?“: Entfernung eingeben, die App nennt den passenden Schläger aus deinem Bag.',
+          'Hinweis bei mehr als 14 Schlägern (Regel 4.1b). Dein Bag ist im Backup enthalten.'
+        ]
+      },
+      {
+        version: 'v4.45.0',
+        date: 'Vorherige Version',
+        title: 'Eigene Scorekarte: Runden Loch für Loch scoren',
+        latest: false,
         notes: [
           'Neu: „Runden & Scorekarte“ – score deine Runde direkt in der App, ganz ohne Drittanbieter-App oder Konto. Zu finden auf der Startseite („Runde scoren“) und im Menü ⋮.',
           'Pro Loch trägst du mit wenigen Tipps Par, Schläge, Putts, Fairway (links/getroffen/rechts) und Strafschläge ein. Schnellwahl für Birdie, Par, Bogey und Doppelbogey.',
@@ -3896,7 +3943,7 @@
       },
       {
         version: 'v4.44.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Kürzere Challenges: 14 und 30 Tage',
         latest: false,
         notes: [
@@ -7265,6 +7312,7 @@
       challengeArchivedSessions = Number.isFinite(Number(data.challengeArchived)) ? Math.max(0, Math.round(Number(data.challengeArchived))) : 0;
       scoredRounds = sanitizeScoredRounds(data.rounds);
       savedCourses = sanitizeSavedCourses(data.courses);
+      myBag = sanitizeBag(data.bag);
 
       activityLog = Array.isArray(data.activityLog)
         ? data.activityLog
@@ -7368,6 +7416,7 @@
         challengePlan: CHALLENGE_PLAN_VERSION,
         rounds: scoredRounds,
         courses: savedCourses,
+        bag: myBag,
         activityLog: activityLog.slice(0, 300),
         dailyCheckins
       };
@@ -7400,6 +7449,7 @@
         challengePlan: readStoredString('gpg_chal_plan'),
         rounds: readStoredJSON('gpg_rounds', [], Array.isArray),
         courses: readStoredJSON('gpg_courses', [], Array.isArray),
+        bag: readStoredJSON('gpg_bag', [], Array.isArray),
         activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
         dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
       });
@@ -7433,6 +7483,7 @@
         else localStorage.setItem('gpg_hcp', String(snap.hcp));
         localStorage.setItem('gpg_rounds', JSON.stringify(snap.rounds));
         localStorage.setItem('gpg_courses', JSON.stringify(snap.courses));
+        localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
         localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
         localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
         // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
@@ -8139,6 +8190,7 @@
     const MENU_PAGES = {
       progress: 'Level & Abzeichen',
       rounds: 'Runden & Scorekarte',
+      bag: 'Mein Bag',
       scratch: 'Weg zu Scratch · 8 Säulen'
     };
     // Letzter Bereich aus der Tab-Leiste, zu dem „Zurück“ führt
@@ -9543,6 +9595,268 @@
       if (DRILL_FILTERS.some(f => f.key === key)) setTrainingFilter(key);
     }
 
+    /* ========================================================================
+       MEIN BAG (v4.46.0): eigene Schläger mit Weiten-Bereich (von–bis in Metern)
+       ======================================================================== */
+    // Katalog in Bag-Reihenfolge. Weiten = Richtwerte (Carry) für Durchschnitts-Amateure, bitte anpassen.
+    const BAG_CATALOG = [
+      { key: 'driver', name: 'Driver', group: 'Hölzer', min: 190, max: 220 },
+      { key: 'w3', name: 'Holz 3', group: 'Hölzer', min: 170, max: 195 },
+      { key: 'w5', name: 'Holz 5', group: 'Hölzer', min: 160, max: 180 },
+      { key: 'w7', name: 'Holz 7', group: 'Hölzer', min: 150, max: 170 },
+      { key: 'h2', name: 'Hybrid 2', group: 'Hybrids', min: 165, max: 185 },
+      { key: 'h3', name: 'Hybrid 3', group: 'Hybrids', min: 155, max: 175 },
+      { key: 'h4', name: 'Hybrid 4', group: 'Hybrids', min: 145, max: 165 },
+      { key: 'h5', name: 'Hybrid 5', group: 'Hybrids', min: 135, max: 155 },
+      { key: 'i2', name: 'Eisen 2', group: 'Eisen', min: 160, max: 180 },
+      { key: 'i3', name: 'Eisen 3', group: 'Eisen', min: 150, max: 170 },
+      { key: 'i4', name: 'Eisen 4', group: 'Eisen', min: 140, max: 160 },
+      { key: 'i5', name: 'Eisen 5', group: 'Eisen', min: 130, max: 150 },
+      { key: 'i6', name: 'Eisen 6', group: 'Eisen', min: 120, max: 140 },
+      { key: 'i7', name: 'Eisen 7', group: 'Eisen', min: 110, max: 130 },
+      { key: 'i8', name: 'Eisen 8', group: 'Eisen', min: 100, max: 120 },
+      { key: 'i9', name: 'Eisen 9', group: 'Eisen', min: 90, max: 110 },
+      { key: 'pw', name: 'Pitching Wedge', group: 'Wedges', min: 80, max: 100 },
+      { key: 'gw', name: 'Gap Wedge (50–52°)', group: 'Wedges', min: 70, max: 90 },
+      { key: 'sw', name: 'Sand Wedge (54–56°)', group: 'Wedges', min: 55, max: 75 },
+      { key: 'lw', name: 'Lob Wedge (58–60°)', group: 'Wedges', min: 40, max: 60 },
+      { key: 'putter', name: 'Putter', group: 'Putter', min: null, max: null }
+    ];
+    const BAG_STARTER = ['driver', 'w3', 'h4', 'i5', 'i6', 'i7', 'i8', 'i9', 'pw', 'gw', 'sw', 'putter'];
+    const BAG_MAX_CLUBS = 14;   // Regel 4.1b
+    let myBag = [];             // { id, key, name, min, max }
+
+    function bagCatalogOf(key) {
+      return BAG_CATALOG.find(c => c.key === key) || null;
+    }
+
+    function sanitizeBag(raw) {
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      raw.forEach(c => {
+        if (!isPlainObject(c) || typeof c.id !== 'string' || !/^[a-z0-9-]{1,30}$/.test(c.id) || out.some(x => x.id === c.id)) return;
+        const cat = bagCatalogOf(c.key);
+        const name = cleanCourseName(c.name).slice(0, 30) || (cat ? cat.name : '');
+        if (!name) return;
+        let min = sanitizeRoundInt(c.min, 0, 400);
+        let max = sanitizeRoundInt(c.max, 0, 400);
+        if (min !== null && max !== null && min > max) [min, max] = [max, min];
+        out.push({ id: c.id, key: cat ? cat.key : 'custom', name, min, max });
+      });
+      return out.slice(0, 30);
+    }
+
+    // Sortierung: Katalog-Reihenfolge, eigene Schläger nach Weite einsortiert
+    function sortedBag() {
+      const order = (c) => {
+        const i = BAG_CATALOG.findIndex(x => x.key === c.key);
+        if (i >= 0) return i;
+        // eigener Schläger: vor dem ersten Katalog-Schläger mit kleinerer Weite
+        const ref = c.max ?? c.min;
+        if (ref === null) return BAG_CATALOG.length - 1.5;
+        const j = BAG_CATALOG.findIndex(x => x.max !== null && x.max < ref);
+        return (j < 0 ? BAG_CATALOG.length - 1 : j) - 0.5;
+      };
+      return [...myBag].sort((a, b) => order(a) - order(b));
+    }
+
+    function addBagClub(key) {
+      const cat = bagCatalogOf(key);
+      if (!cat || myBag.some(c => c.key === key)) return;
+      myBag.push({ id: `${key}-${Date.now().toString(36)}`, key, name: cat.name, min: cat.min, max: cat.max });
+      savePersistedState();
+      if (myBag.length === BAG_MAX_CLUBS + 1) showToast('Achtung: Mehr als 14 Schläger sind im Turnier nicht erlaubt (Regel 4.1b).', 4500);
+      renderBagView();
+      updateMenuBadges();
+    }
+
+    function addCustomBagClub() {
+      const input = document.getElementById('bagCustomName');
+      const name = cleanCourseName(input ? input.value : '').slice(0, 30);
+      if (!name) { showToast('Gib einen Namen für den Schläger ein, z. B. „Driving Iron“.'); return; }
+      myBag.push({ id: `custom-${Date.now().toString(36)}`, key: 'custom', name, min: null, max: null });
+      savePersistedState();
+      renderBagView();
+      updateMenuBadges();
+      showToast(`${name} hinzugefügt – trag jetzt die Weite ein.`);
+    }
+
+    function removeBagClub(id) {
+      const c = myBag.find(x => x.id === id);
+      if (!c) return;
+      myBag = myBag.filter(x => x !== c);
+      savePersistedState();
+      renderBagView();
+      updateMenuBadges();
+      showToast(`${c.name} aus dem Bag entfernt.`);
+    }
+
+    function fillStarterBag() {
+      if (myBag.length) return;
+      myBag = BAG_STARTER.map(k => { const c = bagCatalogOf(k); return { id: `${k}-${Date.now().toString(36)}`, key: k, name: c.name, min: c.min, max: c.max }; });
+      savePersistedState();
+      renderBagView();
+      updateMenuBadges();
+      showToast('Standard-Set angelegt – passe Schläger und Weiten an dein Bag an.', 4000);
+    }
+
+    function clearBag() {
+      if (!myBag.length || !window.confirm('Alle Schläger aus deinem Bag entfernen?')) return;
+      myBag = [];
+      savePersistedState();
+      renderBagView();
+      updateMenuBadges();
+    }
+
+    function updateBagDistance(id, field, value) {
+      const c = myBag.find(x => x.id === id);
+      if (!c) return;
+      const n = value === '' ? null : Math.round(Number(value));
+      c[field] = Number.isFinite(n) && n >= 0 && n <= 400 ? n : null;
+      if (c.min !== null && c.max !== null && c.min > c.max) {
+        if (field === 'min') c.max = c.min; else c.min = c.max;
+        const other = document.getElementById(`bag-${field === 'min' ? 'max' : 'min'}-${id}`);
+        if (other) other.value = field === 'min' ? c.max : c.min;
+      }
+      savePersistedState();
+      renderBagChart();
+      renderBagFinder();
+    }
+
+    function bagGapsAndOverlaps(list) {
+      const withDist = list.filter(c => c.min !== null && c.max !== null && c.max > 0).sort((a, b) => b.max - a.max);
+      const notes = [];
+      for (let i = 0; i < withDist.length - 1; i++) {
+        const a = withDist[i], b = withDist[i + 1];
+        const gap = a.min - b.max;
+        if (gap >= 15) notes.push({ type: 'gap', text: `Lücke von ${gap} m zwischen ${a.name} (ab ${a.min} m) und ${b.name} (bis ${b.max} m).` });
+      }
+      for (let i = 0; i < withDist.length - 1; i++) {
+        const a = withDist[i], b = withDist[i + 1];
+        if (a.max - b.max <= 3 && a.min - b.min <= 3) notes.push({ type: 'overlap', text: `${a.name} und ${b.name} gehen fast gleich weit – einer davon ist eventuell überflüssig.` });
+      }
+      return notes;
+    }
+
+    function renderBagChart() {
+      const el = document.getElementById('bagChart');
+      if (!el) return;
+      const list = sortedBag().filter(c => c.min !== null || c.max !== null);
+      if (!list.length) { el.innerHTML = '<p class="sc-hint">Trag bei deinen Schlägern die Weiten ein – dann siehst du hier deine Distanz-Abstufung.</p>'; return; }
+      const top = Math.max(50, ...list.map(c => c.max ?? c.min ?? 0));
+      const scale = Math.ceil(top / 50) * 50;
+      const notes = bagGapsAndOverlaps(list);
+      el.innerHTML = `
+        <div class="bag-chart" role="img" aria-label="Weiten deiner Schläger">
+          ${list.map(c => {
+            const lo = c.min ?? c.max, hi = c.max ?? c.min;
+            const left = (lo / scale) * 100, width = Math.max(1.5, ((hi - lo) / scale) * 100);
+            return `<div class="bag-bar-row">
+              <span class="bag-bar-name">${escRound(c.name)}</span>
+              <span class="bag-bar-track"><i style="left: ${left}%; width: ${width}%;"></i></span>
+              <span class="bag-bar-val">${lo === hi ? lo : `${lo}–${hi}`} m</span>
+            </div>`;
+          }).join('')}
+          <div class="bag-bar-row bag-axis"><span></span><span class="bag-bar-track bag-axis-track">${[0, 0.5, 1].map(f => `<b style="left: ${f * 100}%;">${Math.round(scale * f)} m</b>`).join('')}</span><span></span></div>
+        </div>
+        ${notes.map(n => `<div class="md-chal-note"><span class="material-symbols-rounded">${n.type === 'gap' ? 'straighten' : 'compare_arrows'}</span><span>${escRound(n.text)}</span></div>`).join('')}`;
+    }
+
+    function renderBagFinder() {
+      const out = document.getElementById('bagFinderResult');
+      const input = document.getElementById('bagFinderInput');
+      if (!out || !input) return;
+      const d = Math.round(Number(input.value));
+      if (!input.value || !Number.isFinite(d) || d <= 0) { out.innerHTML = ''; return; }
+      const list = sortedBag().filter(c => c.min !== null && c.max !== null && c.max > 0);
+      if (!list.length) { out.innerHTML = '<span class="sc-hint">Trag zuerst die Weiten deiner Schläger ein.</span>'; return; }
+      const fits = list.filter(c => d >= c.min && d <= c.max);
+      let text;
+      if (fits.length) {
+        text = fits.length === 1 ? `<strong>${escRound(fits[0].name)}</strong> passt für ${d} m.` : `Für ${d} m passen: <strong>${fits.map(c => escRound(c.name)).join(' oder ')}</strong> – bei Gegenwind oder bergauf den längeren nehmen.`;
+      } else {
+        const nearest = [...list].sort((a, b) => Math.min(Math.abs(d - a.min), Math.abs(d - a.max)) - Math.min(Math.abs(d - b.min), Math.abs(d - b.max)))[0];
+        const longest = list.reduce((a, b) => (b.max > a.max ? b : a));
+        text = d > longest.max
+          ? `${d} m ist weiter als dein längster Schläger (${escRound(longest.name)}, bis ${longest.max} m) – lieber vorlegen.`
+          : `Kein Schläger deckt genau ${d} m ab. Am nächsten liegt <strong>${escRound(nearest.name)}</strong> (${nearest.min}–${nearest.max} m) – mit kürzerem oder vollerem Schwung.`;
+      }
+      out.innerHTML = `<div class="md-chal-note"><span class="material-symbols-rounded">sports_golf</span><span>${text}</span></div>`;
+    }
+
+    function renderBagView() {
+      const root = document.getElementById('bagRoot');
+      if (!root) return;
+      const list = sortedBag();
+      const count = list.length;
+      const available = BAG_CATALOG.filter(c => !myBag.some(b => b.key === c.key));
+      const groups = [...new Set(available.map(c => c.group))];
+      const over = count > BAG_MAX_CLUBS;
+
+      root.innerHTML = `
+      <article class="md-home-card">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Mein Bag · ${count} von ${BAG_MAX_CLUBS} Schlägern</span>
+            <span class="md-today-title">${count ? (over ? `${count - BAG_MAX_CLUBS} Schläger zu viel für ein Turnier` : 'Deine Schläger und wie weit du sie schlägst') : 'Stell dein Bag zusammen'}</span>
+          </span>
+        </div>
+        <div class="md-mini-bar"><i style="width: ${Math.min(100, (count / BAG_MAX_CLUBS) * 100)}%;${over ? ' background-color: var(--md-sys-color-error);' : ''}"></i></div>
+        ${over ? '<div class="md-chal-note" style="color: var(--md-sys-color-error);"><span class="material-symbols-rounded" style="color: inherit;">warning</span><span>Regel 4.1b: Höchstens 14 Schläger. Jeder weitere kostet 2 Strafschläge pro Loch (max. 4 pro Runde).</span></div>' : ''}
+        ${count ? '' : `<button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="fillStarterBag()"><span class="material-symbols-rounded" style="font-size: 18px;">auto_awesome</span><span>Standard-Set vorschlagen (12 Schläger)</span></button>
+          <p class="sc-hint">Oder wähle unten einzeln die Schläger aus, die in deinem Bag sind.</p>`}
+      </article>
+
+      ${count ? `
+      <div class="md-home-section">Schläger &amp; Weiten (Carry in Metern, von – bis)</div>
+      <div class="md-home-stack" style="gap: 0.4rem;">
+        ${list.map(c => {
+          const isPutter = c.key === 'putter';
+          const input = (field) => `<span class="bag-input-wrap"><input id="bag-${field}-${c.id}" class="sc-input" type="number" inputmode="numeric" min="0" max="400" placeholder="–" aria-label="${escRound(c.name)}: Weite ${field === 'min' ? 'von' : 'bis'} in Metern" value="${c[field] ?? ''}" onchange="updateBagDistance('${c.id}', '${field}', this.value)" /><span>m</span></span>`;
+          return `<div class="bag-club">
+            <strong class="bag-club-name">${escRound(c.name)}</strong>
+            ${isPutter ? '<span class="sc-hint bag-club-putter">keine Weite nötig</span>' : `<span class="bag-range">${input('min')}<span class="bag-range-dash" aria-hidden="true">–</span>${input('max')}</span>`}
+            <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(c.name)} entfernen" onclick="removeBagClub('${c.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="md-home-section">Deine Distanz-Abstufung</div>
+      <article class="md-home-card">
+        <div id="bagChart"></div>
+      </article>
+
+      <div class="md-home-section">Welcher Schläger?</div>
+      <article class="md-home-card">
+        <label class="sc-field">Entfernung zum Ziel
+          <span class="bag-input-wrap"><input id="bagFinderInput" class="sc-input" type="number" inputmode="numeric" min="1" max="400" placeholder="z. B. 135" oninput="renderBagFinder()" /><span>m</span></span>
+        </label>
+        <div id="bagFinderResult"></div>
+      </article>` : ''}
+
+      <div class="md-home-section">Schläger hinzufügen</div>
+      <article class="md-home-card">
+        ${groups.map(g => `<div style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <span class="md-today-label">${g}</span>
+          <div class="sc-chips" style="justify-content: flex-start;">
+            ${available.filter(c => c.group === g).map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addBagClub('${c.key}')"><span class="material-symbols-rounded">add</span>${c.name}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <span class="md-today-label">Eigener Schläger</span>
+          <div style="display: flex; gap: 0.45rem;">
+            <input id="bagCustomName" class="sc-input" type="text" maxlength="30" placeholder="z. B. Driving Iron, 46° Wedge" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomBagClub();}" />
+            <button type="button" class="md-tonal-btn" style="height: 44px; flex-shrink: 0;" onclick="addCustomBagClub()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Hinzufügen</span></button>
+          </div>
+        </div>
+      </article>
+
+      <p class="sc-hint">Die vorgeschlagenen Weiten sind Richtwerte für Durchschnitts-Amateure (Carry, ohne Ausrollen). Am besten misst du deine echten Weiten auf der Range oder dem Platz und trägst sie hier ein.</p>
+      ${count ? '<div><button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="clearBag()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Bag leeren</span></button></div>' : ''}`;
+      renderBagChart();
+    }
+
     function renderTodayShortcuts() {
       renderTodayFormHero();
       const due = renderTodayChallengeCard();
@@ -9567,6 +9881,8 @@
       updateStatsMenuBadge();
       const rb = document.getElementById('dropdownRoundsBadge');
       if (rb) { const a = activeScoredRound(); rb.textContent = a ? `Loch ${a.cur + 1}` : String(finishedRounds().length); }
+      const bb = document.getElementById('dropdownBagBadge');
+      if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
       const sc = document.getElementById('dropdownScratchBadge');
       if (sc) sc.textContent = `${masteredScratchPillars.size}/${SCRATCH_PILLARS.length}`;
     }
@@ -9603,7 +9919,8 @@
         challenge: 'tabChallenge',
         stats: 'tabStats',
         progress: 'tabProgress',
-        rounds: 'tabRounds'
+        rounds: 'tabRounds',
+        bag: 'tabBag'
       };
 
       Object.entries(sections).forEach(([key, elId]) => {
@@ -9622,6 +9939,7 @@
       if (tabKey === 'stats' || tabKey === 'progress') renderStatsView();
       if (tabKey === 'stats') renderTodayShortcuts();
       if (tabKey === 'rounds') renderRoundsView();
+      if (tabKey === 'bag') renderBagView();
     }
 
     /* ========================================================================
