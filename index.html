@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.53.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.53.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.54.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.54.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -927,6 +927,17 @@
     .md-hcp-row > span:nth-child(2) { flex: 1; min-width: 0; }
     .md-hcp-row .material-symbols-rounded { font-size: 20px; color: var(--md-sys-color-primary); }
     .md-hcp-row-action { font-weight: 700; color: var(--md-sys-color-primary); }
+    .crs-head { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .crs-tees { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; margin-top: 0.2rem; font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
+    .crs-tee { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .crs-tee-dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; border: 1px solid var(--md-sys-color-outline); margin-right: 0.3rem; vertical-align: -1px; }
+    .crs-tee .crs-tee-dot { margin-right: 0; }
+    .sc-table.crs-rating { min-width: 0; }
+    .crs-rating th, .crs-rating td { white-space: nowrap; }
+    .crs-rating td:not(:first-child), .crs-rating th:not(:first-child) { text-align: right; padding-right: 0.5rem; }
+    .crs-par-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.35rem 0.8rem; }
+    .crs-par-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.84rem; font-weight: 600; }
+    .crs-par-row .sc-chips { flex: 0 0 auto; width: 10rem; }
     .md-hcp-edit-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
     .md-hcp-edit-btns > button { height: 2.6rem; flex: 0 0 auto; }
     .md-hcp-edit { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.75rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); cursor: default; }
@@ -2855,7 +2866,7 @@
           </button>
           <button type="button" onclick="openMenuPage('rounds')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">scoreboard</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">golf_course</span>
               <span>Runden &amp; Scorekarte</span>
             </span>
             <span id="dropdownRoundsBadge" class="md-menu-badge font-mono">0</span>
@@ -2865,10 +2876,17 @@
           <div class="md-menu-heading" role="presentation">Werkzeuge</div>
           <button type="button" onclick="openMenuPage('bag')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">golf_course</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">backpack</span>
               <span>Mein Bag</span>
             </span>
             <span id="dropdownBagBadge" class="md-menu-badge font-mono">0/14</span>
+          </button>
+          <button type="button" onclick="openMenuPage('courses')" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">map</span>
+              <span>Plätze (Course-Datenbank)</span>
+            </span>
+            <span id="dropdownCoursesBadge" class="md-menu-badge font-mono">0</span>
           </button>
           <button type="button" onclick="openChecklistDrawer()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
@@ -2909,7 +2927,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.53.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.54.0</span>
           </button>
         </div>
       </div>
@@ -2927,7 +2945,7 @@
           <span>Heute</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="rounds" role="tab" aria-selected="false" onclick="openNavGroup('rounds')">
-          <span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span>
+          <span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span>
           <span>Runden</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="training" role="tab" aria-selected="false" onclick="openNavGroup('training')">
@@ -3649,6 +3667,10 @@
       <div id="bagRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
 
+    <section id="tabCourses" class="hidden" role="tabpanel" aria-label="Plätze" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="coursesRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+    </section>
+
     <!-- ======================================================================
          FORTSCHRITT: LEVEL, ABZEICHEN & VERLAUF
          ====================================================================== -->
@@ -3790,7 +3812,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.53.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.54.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3936,7 +3958,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.53.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.54.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3951,20 +3973,32 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.53.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.54.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.53.0';
+    const APP_VERSION = 'v4.54.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.53.0',
+        version: 'v4.54.0',
         date: 'Aktuell',
-        title: 'Handicap direkt eintragen',
+        title: 'Plätze: die Course-Datenbank',
         latest: true,
+        notes: [
+          'Neu im Menü ⋮: „Plätze (Course-Datenbank)“. Alle hinterlegten Plätze mit Abschlägen, Länge, Course Rating und Slope für Herren und Damen – aufgeklappt mit Par, Hcp-Reihenfolge und Länge jedes Lochs.',
+          'Eigene Plätze anlegen, bearbeiten und löschen: Name, 9 oder 18 Loch und Par je Loch. Die Pars werden beim Start einer Runde automatisch übernommen. Plätze aus beendeten Runden erscheinen hier ebenfalls.',
+          'Zu jedem Platz siehst du, wie oft du dort gespielt hast, deine beste Runde und den Schnitt – und startest mit einem Tipp eine neue Runde auf diesem Platz.',
+          'Neues Symbol für „Runden“ in der Navigationsleiste: die Golffahne statt der Anzeigetafel. „Mein Bag“ hat im Menü jetzt ein Taschen-Symbol.'
+        ]
+      },
+      {
+        version: 'v4.53.0',
+        date: 'Vorherige Version',
+        title: 'Handicap direkt eintragen',
+        latest: false,
         notes: [
           'Dein Handicap-Index lässt sich jetzt direkt auf der Startseite eintragen: in „Dein Spiel“ auf die Kachel „HCP-Index“ tippen – oder, solange du noch keine Runde hast, auf „Handicap-Index: Eintragen“.',
           'Auch oben auf der Seite „Runden“ gibt es die Zeile „Handicap-Index“ zum Ändern. Plus-Handicaps gibst du mit „+“ ein (z. B. +1,2).',
@@ -3973,7 +4007,7 @@
       },
       {
         version: 'v4.52.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Statistiken geprüft: Verlaufskurven mit Skala',
         latest: false,
         notes: [
@@ -8319,6 +8353,7 @@
     const MENU_PAGES = {
       progress: 'Level & Abzeichen',
       bag: 'Mein Bag',
+      courses: 'Plätze',
       scratch: 'Weg zu Scratch · 8 Säulen'
     };
     // Letzter Bereich aus der Tab-Leiste, zu dem „Zurück“ führt
@@ -9746,6 +9781,247 @@
       return block(0, 9, 'Out', false) + block(9, 18, 'In', true);
     }
 
+    /* ========================================================================
+       PLÄTZE – COURSE-DATENBANK (v4.54.0)
+       Hinterlegte Plätze (Par, Hcp-Reihenfolge, Längen, CR/Slope) und eigene Plätze.
+       Eigene Plätze sind die gemerkten Pars (savedCourses) – anlegen, bearbeiten, löschen.
+       ======================================================================== */
+    let coursesUi = { open: null, query: '', edit: null };
+
+    function courseRoundsOf(match) {
+      return finishedRounds().filter(r => match(r));
+    }
+
+    function courseStatsHtml(rounds) {
+      if (!rounds.length) return '<span class="sc-hint">Noch keine Runde hier gespielt.</span>';
+      const full = rounds.filter(r => r.h.every(x => x.s !== null)).map(r => computeRoundStats(r));
+      const best = full.length ? full.reduce((a, b) => (b.strokes < a.strokes ? b : a)) : null;
+      const avg = full.length ? full.reduce((a, b) => a + b.strokes, 0) / full.length : null;
+      return `<span class="md-home-meta">${rounds.length} ${rounds.length === 1 ? 'Runde' : 'Runden'} gespielt${best ? ` · beste ${best.strokes} (${formatToPar(best.toPar)})` : ''}${avg !== null && full.length > 1 ? ` · Ø ${formatDec(avg)}` : ''} · zuletzt ${formatRoundDate(rounds[0].date)}</span>`;
+    }
+
+    function courseHoleTableHtml(pars, si, tees) {
+      const block = (from, to, label) => {
+        const idx = [];
+        for (let i = from; i < to; i++) idx.push(i);
+        const sum = arr => idx.reduce((a, i) => a + arr[i], 0);
+        return `<div class="sc-table-wrap"><table class="sc-table">
+          <tr><th>Loch</th>${idx.map(i => `<th>${i + 1}</th>`).join('')}<th class="sum">${label}</th></tr>
+          <tr><td>Par</td>${idx.map(i => `<td>${pars[i]}</td>`).join('')}<td class="sum">${sum(pars)}</td></tr>
+          ${si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${si[i]}</td>`).join('')}<td class="sum"></td></tr>` : ''}
+          ${(tees || []).map(t => `<tr><td><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</td>${idx.map(i => `<td>${t.len[i]}</td>`).join('')}<td class="sum">${sum(t.len)}</td></tr>`).join('')}
+        </table></div>`;
+      };
+      const n = pars.length;
+      return n === 9 ? block(0, 9, 'Ges.') : block(0, 9, 'Out') + block(9, 18, 'In');
+    }
+
+    function presetCardHtml(c) {
+      const isOpen = coursesUi.open === c.id;
+      const par = c.pars.reduce((a, b) => a + b, 0);
+      const rounds = courseRoundsOf(r => presetFor(r.course) === c);
+      const teeChips = c.tees.map(t => `<span class="crs-tee"><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</span>`).join('');
+      const ratingRows = c.tees.map(t => {
+        const len = t.len.reduce((a, b) => a + b, 0) * (c.loop9 ? 2 : 1);
+        return `<tr><td><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</td><td>${len}</td><td>${formatDec(t.m.cr)} / ${t.m.slope}</td><td>${t.w ? `${formatDec(t.w.cr)} / ${t.w.slope}` : '–'}</td></tr>`;
+      }).join('');
+      return `<article class="md-home-card">
+        <button type="button" class="crs-head" aria-expanded="${isOpen}" onclick="toggleCourseCard('${c.id}')">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">${c.loop9 ? '9 Loch · für 18 Loch zweimal gespielt' : '18 Loch'} · Par ${par}${c.loop9 ? ` (18 Loch: Par ${par * 2})` : ''}</span>
+            <span class="md-today-title">${escRound(c.name)}</span>
+            <span class="crs-tees">${teeChips}</span>
+          </span>
+          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span>
+        </button>
+        ${courseStatsHtml(rounds)}
+        ${isOpen ? `
+        <div class="md-today-label">Wertung${c.loop9 ? ' (für 18 Loch)' : ''} · Course Rating / Slope</div>
+        <div class="sc-table-wrap"><table class="sc-table crs-rating">
+          <tr><th>Abschlag</th><th>Länge (m)</th><th>Herren</th><th>Damen</th></tr>
+          ${ratingRows}
+        </table></div>
+        <div class="md-today-label">Löcher · Längen in Metern</div>
+        ${courseHoleTableHtml(c.pars, c.si, c.tees)}
+        ${c.source ? `<p class="sc-hint">Quelle: ${escRound(c.source)}</p>` : ''}` : ''}
+        <div class="md-home-btns">
+          <button type="button" class="md-filled-btn" onclick="startRoundOnCourse(${escRound(JSON.stringify(c.name))})"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde hier starten</span></button>
+        </div>
+      </article>`;
+    }
+
+    function customCourseCardHtml(c, i) {
+      const isOpen = coursesUi.open === `own-${i}`;
+      const par = c.pars.reduce((a, b) => a + b, 0);
+      const key = c.name.toLowerCase();
+      const rounds = courseRoundsOf(r => cleanCourseName(r.course).toLowerCase() === key && r.holes === c.holes);
+      return `<article class="md-home-card">
+        <button type="button" class="crs-head" aria-expanded="${isOpen}" onclick="toggleCourseCard('own-${i}')">
+          <span class="md-today-icon"><span class="material-symbols-rounded">flag</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">${c.holes} Loch · Par ${par} · eigener Platz</span>
+            <span class="md-today-title">${escRound(c.name)}</span>
+          </span>
+          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span>
+        </button>
+        ${courseStatsHtml(rounds)}
+        ${isOpen ? courseHoleTableHtml(c.pars, null, null) : ''}
+        <div class="md-home-btns" style="flex-wrap: wrap;">
+          <button type="button" class="md-filled-btn" onclick="startRoundOnCourse(${escRound(JSON.stringify(c.name))}, ${c.holes})"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
+          <button type="button" class="md-tonal-btn" onclick="openCourseEditor(${i})"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
+        </div>
+      </article>`;
+    }
+
+    function courseEditorHtml() {
+      const e = coursesUi.edit;
+      const parBtns = (i) => [3, 4, 5].map(p => `<button type="button" class="sc-chip ${e.pars[i] === p ? 'on' : ''}" aria-pressed="${e.pars[i] === p}" onclick="setCourseEditPar(${i}, ${p})">${p}</button>`).join('');
+      return `<article class="md-home-card">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">${e.index === null ? 'add_location_alt' : 'edit_location_alt'}</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">${e.index === null ? 'Neuer Platz' : 'Platz bearbeiten'}</span>
+            <span class="md-today-title">Name, Löcher und Par je Loch</span>
+          </span>
+        </div>
+        <label class="sc-field">Name des Platzes
+          <input id="crsNameInput" class="sc-input" type="text" maxlength="60" placeholder="z. B. GC Musterdorf" value="${escRound(e.name)}" oninput="coursesUi.edit.name = this.value" />
+        </label>
+        <div class="sc-field">Löcher
+          <div class="sc-chips" role="group" aria-label="Anzahl Löcher">
+            ${[9, 18].map(n => `<button type="button" class="sc-chip ${e.holes === n ? 'on' : ''}" aria-pressed="${e.holes === n}" onclick="setCourseEditHoles(${n})" style="min-height: 44px;">${n} Loch</button>`).join('')}
+          </div>
+        </div>
+        <div class="md-today-label">Par je Loch · gesamt Par ${e.pars.reduce((a, b) => a + b, 0)}</div>
+        <div class="crs-par-grid">
+          ${e.pars.map((_, i) => `<div class="crs-par-row"><span>Loch ${i + 1}</span><div class="sc-chips" role="group" aria-label="Par Loch ${i + 1}">${parBtns(i)}</div></div>`).join('')}
+        </div>
+        <div class="md-home-btns" style="flex-wrap: wrap;">
+          <button type="button" class="md-text-btn" onclick="closeCourseEditor()">Abbrechen</button>
+          ${e.index !== null ? `<button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteCustomCourse(${e.index})"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>` : ''}
+          <button type="button" class="md-filled-btn" onclick="saveCourseEditor()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Speichern</span></button>
+        </div>
+        <p class="sc-hint">Gespeicherte Pars werden beim Start einer Runde auf diesem Platz automatisch übernommen. Bereits gespielte Runden bleiben unverändert.</p>
+      </article>`;
+    }
+
+    function renderCoursesView() {
+      const root = document.getElementById('coursesRoot');
+      if (!root) return;
+      if (coursesUi.edit) { root.innerHTML = courseEditorHtml(); return; }
+      const q = coursesUi.query.trim().toLowerCase();
+      const hit = (name, extra = []) => !q || name.toLowerCase().includes(q) || extra.some(a => a.includes(q));
+      const presets = COURSE_PRESETS.filter(c => hit(c.name, c.aliases));
+      const own = savedCourses.map((c, i) => ({ c, i })).filter(({ c }) => !presetFor(c.name) && hit(c.name));
+      const ownTotal = savedCourses.filter(c => !presetFor(c.name)).length;
+      root.innerHTML = `
+        <article class="md-home-card">
+          <div class="md-home-row">
+            <span class="md-today-icon"><span class="material-symbols-rounded filled">map</span></span>
+            <span class="md-today-text">
+              <span class="md-today-label">Course-Datenbank · ${COURSE_PRESETS.length + ownTotal} Plätze</span>
+              <span class="md-today-title">Plätze mit Par, Hcp, Längen und Wertung</span>
+            </span>
+          </div>
+          <label class="sc-field">Platz suchen
+            <input id="crsSearchInput" class="sc-input" type="search" placeholder="z. B. Donau" value="${escRound(coursesUi.query)}" oninput="setCourseQuery(this.value)" />
+          </label>
+        </article>
+
+        <div class="md-home-section">Hinterlegte Plätze (${presets.length})</div>
+        <div class="md-home-stack">
+          ${presets.map(presetCardHtml).join('') || '<p class="sc-hint">Kein hinterlegter Platz passt zur Suche.</p>'}
+        </div>
+
+        <div class="md-home-section">Eigene Plätze (${own.length})</div>
+        <div class="md-home-stack">
+          ${own.map(({ c, i }) => customCourseCardHtml(c, i)).join('') || `<p class="sc-hint">${ownTotal ? 'Kein eigener Platz passt zur Suche.' : 'Noch keine eigenen Plätze. Sie entstehen automatisch, wenn du eine Runde beendest – oder du legst sie hier an.'}</p>`}
+          <button type="button" class="md-outlined-btn" onclick="openCourseEditor(null)"><span class="material-symbols-rounded" style="font-size: 18px;">add_location_alt</span><span>Eigenen Platz anlegen</span></button>
+        </div>
+        <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Eigene Plätze werden nur auf diesem Gerät gespeichert und sind im Backup enthalten. Hinterlegte Plätze stammen von den Club-Websites; Course Rating und Slope können sich ändern – maßgeblich ist die Scorekarte des Clubs.</p>`;
+    }
+
+    function setCourseQuery(v) {
+      coursesUi.query = v;
+      renderCoursesView();
+      const inp = document.getElementById('crsSearchInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+    }
+
+    function toggleCourseCard(id) {
+      coursesUi.open = coursesUi.open === id ? null : id;
+      renderCoursesView();
+    }
+
+    function startRoundOnCourse(name, holes) {
+      if (activeScoredRound()) { showToast('Es läuft schon eine Runde – beende sie zuerst.', 3000); openRoundsPage('play'); return; }
+      openRoundsPage('auto');
+      openNewRoundForm();
+      if (!roundsUi.form) return;
+      roundsUi.form.course = name;
+      if (holes === 9 || holes === 18) roundsUi.form.holes = holes;
+      else if (presetFor(name)?.loop9) roundsUi.form.holes = 9;
+      else roundsUi.form.holes = 18;
+      renderRoundsView();
+    }
+
+    function openCourseEditor(index) {
+      const c = index === null ? null : savedCourses[index];
+      coursesUi.edit = c
+        ? { index, name: c.name, holes: c.holes, pars: c.pars.slice() }
+        : { index: null, name: '', holes: 18, pars: DEFAULT_PARS_18.slice() };
+      renderCoursesView();
+      window.scrollTo(0, 0);
+    }
+
+    function closeCourseEditor() {
+      coursesUi.edit = null;
+      renderCoursesView();
+    }
+
+    function setCourseEditHoles(n) {
+      const e = coursesUi.edit;
+      if (!e || e.holes === n) return;
+      e.holes = n;
+      e.pars = n === 9 ? e.pars.slice(0, 9) : [...e.pars, ...DEFAULT_PARS_18.slice(e.pars.length, 18)];
+      renderCoursesView();
+    }
+
+    function setCourseEditPar(i, p) {
+      if (!coursesUi.edit) return;
+      coursesUi.edit.pars[i] = p;
+      renderCoursesView();
+    }
+
+    function saveCourseEditor() {
+      const e = coursesUi.edit;
+      if (!e) return;
+      const name = cleanCourseName(e.name);
+      if (!name) { showToast('Bitte einen Namen für den Platz eingeben.', 2600); return; }
+      if (presetFor(name)) { showToast(`„${name}“ ist bereits hinterlegt – bitte einen anderen Namen wählen.`, 3200); return; }
+      const clash = savedCourses.findIndex((c, i) => i !== e.index && c.name.toLowerCase() === name.toLowerCase() && c.holes === e.holes);
+      if (clash !== -1) { showToast(`„${name}“ mit ${e.holes} Loch gibt es schon.`, 3000); return; }
+      const entry = { name, holes: e.holes, pars: e.pars.slice(0, e.holes) };
+      if (e.index === null) savedCourses = [entry, ...savedCourses].slice(0, COURSES_MAX);
+      else savedCourses[e.index] = entry;
+      coursesUi.edit = null;
+      savePersistedState();
+      updateMenuBadges();
+      renderCoursesView();
+      showToast(`${name} gespeichert.`, 2200);
+    }
+
+    function deleteCustomCourse(index) {
+      const c = savedCourses[index];
+      if (!c || !window.confirm(`„${c.name}“ (${c.holes} Loch) aus deinen Plätzen löschen?\n\nGespielte Runden bleiben erhalten.`)) return;
+      savedCourses.splice(index, 1);
+      coursesUi = { ...coursesUi, edit: null, open: null };
+      savePersistedState();
+      updateMenuBadges();
+      renderCoursesView();
+    }
+
     function renderRoundsView() {
       const root = document.getElementById('roundsRoot');
       if (!root) return;
@@ -10453,6 +10729,8 @@
       updateStatsMenuBadge();
       const rb = document.getElementById('dropdownRoundsBadge');
       if (rb) { const a = activeScoredRound(); rb.textContent = a ? `Loch ${a.cur + 1}` : String(finishedRounds().length); }
+      const cb = document.getElementById('dropdownCoursesBadge');
+      if (cb) cb.textContent = String(COURSE_PRESETS.length + savedCourses.filter(c => !presetFor(c.name)).length);
       const bb = document.getElementById('dropdownBagBadge');
       if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
       const sc = document.getElementById('dropdownScratchBadge');
@@ -10492,7 +10770,8 @@
         stats: 'tabStats',
         progress: 'tabProgress',
         rounds: 'tabRounds',
-        bag: 'tabBag'
+        bag: 'tabBag',
+        courses: 'tabCourses'
       };
 
       Object.entries(sections).forEach(([key, elId]) => {
@@ -10511,6 +10790,7 @@
       if (tabKey === 'stats' || tabKey === 'progress') renderStatsView();
       if (tabKey === 'stats') renderTodayShortcuts();
       if (tabKey === 'rounds') renderRoundsView();
+      if (tabKey === 'courses') renderCoursesView();
       if (tabKey === 'bag') renderBagView();
     }
 
