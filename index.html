@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.47.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.47.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.48.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.48.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -557,7 +557,7 @@
 
     .md-nav-bar {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.45rem;
       background-color: var(--md-sys-color-surface-container);
       border-radius: 1.75rem;
@@ -566,13 +566,13 @@
 
     @media (min-width: 640px) {
       .md-nav-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 1024px) {
       .md-nav-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
@@ -624,7 +624,7 @@
       }
       .md-nav-section .md-container { padding: 0 0.25rem; }
       .md-nav-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 0.15rem;
         border-radius: 0;
         padding: 0.35rem 0;
@@ -2871,7 +2871,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.47.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.48.0</span>
           </button>
         </div>
       </div>
@@ -2879,7 +2879,7 @@
   </header>
 
   <!-- ========================================================================
-       MATERIAL 3 MAIN NAVIGATION BAR (6 PRIMARY TABS)
+       MATERIAL 3 MAIN NAVIGATION BAR (5 PRIMARY TABS)
        ======================================================================== -->
   <nav class="md-nav-section" aria-label="Hauptnavigation">
     <div class="md-container">
@@ -2887,6 +2887,10 @@
         <button type="button" class="md-nav-destination" data-group="today" role="tab" aria-selected="false" onclick="openNavGroup('today')">
           <span class="material-symbols-rounded" style="font-size: 18px;">home</span>
           <span>Heute</span>
+        </button>
+        <button type="button" class="md-nav-destination" data-group="rounds" role="tab" aria-selected="false" onclick="openNavGroup('rounds')">
+          <span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span>
+          <span>Runden</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="training" role="tab" aria-selected="false" onclick="openNavGroup('training')">
           <span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span>
@@ -3744,7 +3748,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.47.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.48.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3890,7 +3894,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.47.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.48.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3905,20 +3909,29 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.47.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.48.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.47.0';
+    const APP_VERSION = 'v4.48.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.47.0',
+        version: 'v4.48.0',
         date: 'Aktuell',
-        title: 'GC Sterngartl hinterlegt – mit Spielvorgabe & Stableford',
+        title: 'Runden direkt in der unteren Leiste',
         latest: true,
+        notes: [
+          'Die Scorekarte hat jetzt einen eigenen Punkt „Runden“ in der Navigationsleiste – mit einem Tipp zur laufenden Runde oder zu deiner Runden-Übersicht.'
+        ]
+      },
+      {
+        version: 'v4.47.0',
+        date: 'Vorherige Version',
+        title: 'GC Sterngartl hinterlegt – mit Spielvorgabe & Stableford',
+        latest: false,
         notes: [
           'Der GC Sterngartl ist jetzt fest in der Scorekarte hinterlegt: Par, Handicap-Reihenfolge (Hcp) und Längen aller 18 Löcher für die Abschläge Weiß, Gelb, Blau und Rot – direkt von der Club-Website.',
           'Beim Start wählst du Abschlag, Herren- oder Damenwertung und trägst deinen Handicap-Index ein. Die App rechnet deine Spielvorgabe aus Course Rating und Slope.',
@@ -3928,7 +3941,7 @@
       },
       {
         version: 'v4.46.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'Mein Bag: Schläger & Weiten',
         latest: false,
         notes: [
@@ -8195,6 +8208,7 @@
     // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
     const NAV_GROUPS = {
       today: [['stats', 'Heute']],
+      rounds: [['rounds', 'Runden']],
       training: [['drills', 'Drills'], ['warmup', 'Warm-up'], ['challenge', 'Challenge']],
       technique: [['technique', 'Schlagtechnik'], ['comparator', 'Vergleich'], ['video', 'Video']],
       rules: [['rules', 'Regeln']]
@@ -8202,7 +8216,6 @@
     // Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
     const MENU_PAGES = {
       progress: 'Level & Abzeichen',
-      rounds: 'Runden & Scorekarte',
       bag: 'Mein Bag',
       scratch: 'Weg zu Scratch · 8 Säulen'
     };
@@ -8216,6 +8229,8 @@
     function openNavGroup(group) {
       const items = NAV_GROUPS[group];
       if (!items) return;
+      // Runden: beim Wechsel in den Bereich laufende Runde bzw. Übersicht zeigen
+      if (group === 'rounds' && currentMainTab !== 'rounds') roundsUi = { mode: 'auto', id: null, form: null };
       switchMainTab(lastSectionInGroup[group] || items[0][0]);
     }
 
