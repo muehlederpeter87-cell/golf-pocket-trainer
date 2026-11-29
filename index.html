@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.52.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.52.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.53.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.53.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -914,12 +914,22 @@
     .md-game-spark { width: 8.4rem; height: 2.8rem; display: block; overflow: visible; }
     .md-game-spark-cap { font-size: 0.64rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
     .md-game-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
-    .md-game-kpis > div { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.55rem 0.3rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); text-align: center; min-width: 0; }
+    .md-game-kpis > div, .md-game-kpis > button { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.55rem 0.3rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); text-align: center; min-width: 0; }
     .md-game-kpis b { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .md-game-kpis span { font-size: 0.68rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
     .md-game-hint { display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; border-radius: 0.9rem; border: 0; background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }
     .md-game-hint > span:nth-child(2) { flex: 1; min-width: 0; }
     .md-game-hint .material-symbols-rounded { font-size: 20px; flex-shrink: 0; }
+    .md-game-kpis > .md-game-kpi-btn { border: 0; font: inherit; color: inherit; cursor: pointer; }
+    .md-game-kpi-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+    .md-game-kpi-btn span .material-symbols-rounded { font-size: 12px; vertical-align: -2px; color: var(--md-sys-color-primary); }
+    .md-hcp-row { display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 44px; padding: 0.4rem 0.7rem; border-radius: 0.9rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: transparent; color: inherit; font: inherit; font-size: 0.84rem; text-align: left; cursor: pointer; }
+    .md-hcp-row > span:nth-child(2) { flex: 1; min-width: 0; }
+    .md-hcp-row .material-symbols-rounded { font-size: 20px; color: var(--md-sys-color-primary); }
+    .md-hcp-row-action { font-weight: 700; color: var(--md-sys-color-primary); }
+    .md-hcp-edit-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .md-hcp-edit-btns > button { height: 2.6rem; flex: 0 0 auto; }
+    .md-hcp-edit { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.75rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); cursor: default; }
     .md-game-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 0.1rem 0.25rem; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
     .md-game-quick .md-text-btn { height: 2rem; padding: 0 0.55rem; font-size: 0.78rem; }
     .md-game-quick .md-text-btn.on { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
@@ -2899,7 +2909,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.52.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.53.0</span>
           </button>
         </div>
       </div>
@@ -3780,7 +3790,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.52.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.53.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -3926,7 +3936,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.52.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.53.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -3941,20 +3951,31 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.52.0)
+       COMPLETE SELF-CONTAINED JAVASCRIPT ENGINE (v4.53.0)
        ======================================================================== -->
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <script>
-    const APP_VERSION = 'v4.52.0';
+    const APP_VERSION = 'v4.53.0';
 
     const CHANGELOG_ENTRIES = [
       {
-        version: 'v4.52.0',
+        version: 'v4.53.0',
         date: 'Aktuell',
-        title: 'Statistiken geprüft: Verlaufskurven mit Skala',
+        title: 'Handicap direkt eintragen',
         latest: true,
+        notes: [
+          'Dein Handicap-Index lässt sich jetzt direkt auf der Startseite eintragen: in „Dein Spiel“ auf die Kachel „HCP-Index“ tippen – oder, solange du noch keine Runde hast, auf „Handicap-Index: Eintragen“.',
+          'Auch oben auf der Seite „Runden“ gibt es die Zeile „Handicap-Index“ zum Ändern. Plus-Handicaps gibst du mit „+“ ein (z. B. +1,2).',
+          'Das Handicap gilt überall gleich: für Challenge-Vorschläge und als Vorschlag beim Start einer neuen Runde (Spielvorgabe, Stableford, Score-Differential).'
+        ]
+      },
+      {
+        version: 'v4.52.0',
+        date: 'Vorherige Version',
+        title: 'Statistiken geprüft: Verlaufskurven mit Skala',
+        latest: false,
         notes: [
           'Score-Verlauf unter „Runden“ hat jetzt eine beschriftete Achse (Schläge über Par), Datum je Runde, eine Ø-Linie und den letzten Wert. 9-Loch-Runden sind als offene Punkte markiert, weil sie auf 18 Loch hochgerechnet werden.',
           'Auch die kleine Kurve auf der Startseite zeigt jetzt den besten und schlechtesten Wert als Skala. Beide Kurven nutzen dieselben Runden (ab 9 gespielten Löchern) – vorher konnten wenige gespielte Löcher die Kurve unter „Runden“ verzerren.',
@@ -3965,7 +3986,7 @@
       },
       {
         version: 'v4.51.0',
-        date: 'Vorherige Version',
+        date: 'Ältere Version',
         title: 'GC Donau hinterlegt: Championship & Lakeside Academy',
         latest: false,
         notes: [
@@ -9040,6 +9061,7 @@
           </span>
         </div>
         <div class="md-home-btns">${scoreBtn}</div>
+        ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
         ${quickLog}`;
         return;
       }
@@ -9070,8 +9092,9 @@
         <div class="md-game-kpis">
           <div><b>${agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18))}</b><span>Ø letzte ${recent.length}</span></div>
           <div><b>${best ? best.v : '–'}</b><span>${best ? best.l : 'Beste Runde'}</span></div>
-          <div><b>${hcpVal}</b><span>HCP-Index</span></div>
+          <button type="button" class="md-game-kpi-btn" onclick="openHcpEditor(event)" aria-label="Handicap-Index ${hcpVal === '–' ? 'eintragen' : `${hcpVal} ändern`}"><b>${hcpVal}</b><span>HCP-Index <span class="material-symbols-rounded" aria-hidden="true">edit</span></span></button>
         </div>
+        ${hcpEditorOpen ? hcpEditorHtml() : ''}
         ${userHcp === null && hcpRound ? `<button type="button" class="md-game-hint" onclick="adoptRoundHcp(event)"><span class="material-symbols-rounded" aria-hidden="true">add_task</span><span>HCP ${formatHcp(hcpRound.hi)} aus deinen Runden als dein Handicap übernehmen</span></button>` : ''}
         ${leak && leak.key ? `<button type="button" class="md-game-hint" onclick="event.stopPropagation(); openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" aria-hidden="true">${leak.icon}</span><span>Größtes Score-Leck: <strong>${escRound(leakName)}</strong> – passende Drills</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}
         <div class="md-home-btns">
@@ -10049,6 +10072,7 @@
               </span>
             </div>
             <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
+            ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
           </article>`;
 
       const stats = done.length ? `
@@ -13739,19 +13763,74 @@
         // „+2,3“ = Plus-Handicap
         const n = raw.startsWith('+') ? -Number(raw.slice(1)) : Number(raw);
         const h = sanitizeHcp(n);
-        if (h === null) { showToast('Bitte ein Handicap zwischen +10 und 54 eingeben.', 2800); renderChallenge40View(); return; }
+        if (h === null) { showToast('Bitte ein Handicap zwischen +10 und 54 eingeben.', 2800); renderChallenge40View(); return false; }
         userHcp = h;
       }
       challengePromoOffset = 0;
       savePersistedState();
-      renderChallenge40View();
+      refreshHcpViews();
+      return true;
     }
 
     function setUserHcpNone() {
       userHcp = userHcp === 'none' ? null : 'none';
       challengePromoOffset = 0;
       savePersistedState();
-      renderChallenge40View();
+      refreshHcpViews();
+    }
+
+    /* Handicap direkt bei „Dein Spiel“ und auf der Runden-Seite eintragen (v4.53.0) */
+    let hcpEditorOpen = false;
+
+    function refreshHcpViews() {
+      if (currentMainTab === 'challenge') renderChallenge40View();
+      renderTodayShortcuts();
+      if (currentMainTab === 'rounds') renderRoundsView();
+    }
+
+    function hcpRowHtml() {
+      const val = typeof userHcp === 'number' ? formatHcp(userHcp) : userHcp === 'none' ? 'noch keins' : null;
+      return `<button type="button" class="md-hcp-row" onclick="openHcpEditor(event)">
+        <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+        <span>Handicap-Index: <strong>${val ?? 'nicht angegeben'}</strong></span>
+        <span class="md-hcp-row-action">${val ? 'Ändern' : 'Eintragen'}</span>
+      </button>`;
+    }
+
+    function hcpEditorHtml() {
+      const val = typeof userHcp === 'number' ? formatHcp(userHcp) : '';
+      return `<div class="md-hcp-edit" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+        <label class="sc-field">Dein Handicap-Index
+          <input id="hcpQuickInput" class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 28,4 · Plus-HCP: +1,2" value="${val}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHcpEditor();} else if(event.key==='Escape'){closeHcpEditor();}" />
+        </label>
+        <div class="md-hcp-edit-btns">
+          <button type="button" class="md-filled-btn" onclick="saveHcpEditor()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Speichern</span></button>
+          <button type="button" class="md-filter-chip ${userHcp === 'none' ? 'selected' : ''}" onclick="hcpEditorOpen = false; setUserHcpNone()">Noch kein Handicap</button>
+          <button type="button" class="md-text-btn" onclick="closeHcpEditor()">Abbrechen</button>
+        </div>
+        <p class="sc-hint">Gilt für Challenge-Vorschläge und wird beim Start einer Runde für Spielvorgabe und Stableford vorgeschlagen. Leer lassen = nicht angeben.</p>
+      </div>`;
+    }
+
+    function openHcpEditor(ev) {
+      if (ev) ev.stopPropagation();
+      hcpEditorOpen = true;
+      refreshHcpViews();
+      const inputs = [...document.querySelectorAll('#hcpQuickInput')].filter(el => el.offsetParent !== null);
+      if (inputs[0]) { inputs[0].focus(); inputs[0].select(); }
+    }
+
+    function closeHcpEditor() {
+      hcpEditorOpen = false;
+      refreshHcpViews();
+    }
+
+    function saveHcpEditor() {
+      const inputs = [...document.querySelectorAll('#hcpQuickInput')].filter(el => el.offsetParent !== null);
+      const value = inputs[0] ? inputs[0].value : '';
+      hcpEditorOpen = false;
+      if (!setUserHcp(value)) { hcpEditorOpen = true; refreshHcpViews(); return; }
+      showToast(typeof userHcp === 'number' ? `Handicap ${formatHcp(userHcp)} gespeichert.` : 'Handicap entfernt.', 2400);
     }
 
     function startProgramFromScratchPage() {
