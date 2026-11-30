@@ -278,7 +278,7 @@ const ROUND_METRICS = {
   ud: { label: 'Up & Down', long: 'Grün verfehlt, danach mit höchstens 1 Putt eingelocht', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.udOk, st.scrambleTry, 100] },
   scr: { label: 'Scrambling', long: 'Grün verfehlt, trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.scrambleOk, st.scrambleTry, 100] },
   sand: { label: 'Sand Save', long: 'Nach einem Bunkerschlag trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.sandOk, st.sandTry, 100] },
-  ap: { label: 'Schlag ins Grün', long: 'Schläge ins Grün, die das Grün getroffen haben', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.ap.green, st.apHoles, 100] },
+  ap: { label: 'Schlag ins Grün', long: 'Erster voller Schlag aufs Grün (ab ca. 40 m, bei Par 3 der Abschlag): Grün getroffen', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.ap.green, st.apHoles, 100] },
   sgPutt: { label: 'SG Putten', long: 'Strokes Gained Putten pro 18 Loch – gegenüber einem Tour-Profi aus denselben Entfernungen (0 = Tour-Niveau)', unit: 'sg', better: 'high', minDen: 9, pick: st => [st.sgPutt, st.d1Holes, 18] },
   d1: { label: 'Abstand 1. Putt', long: 'Ø Abstand zur Fahne beim ersten Putt', unit: 'm', better: 'low', minDen: 1, pick: st => [st.d1Sum, st.d1Holes, 1] },
   diff: { label: 'Score-Differential', long: 'Score-Differential nach WHS (18-Loch-Runden mit Abschlag)', unit: 'dec', better: 'low', minDen: 1,

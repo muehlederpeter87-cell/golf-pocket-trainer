@@ -131,6 +131,16 @@ function formatRoundDate(day) {
   return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+/* Was „Schlag ins Grün“ bedeutet (v4.61.1): nur der erste volle Schlag aufs Grün.
+   Chips und Pitches rund ums Grün zählen hier nicht – die stecken in Up & Down und Scrambling. */
+const APPROACH_DEFINITION = 'Gezählt wird nur der erste volle Schlag aufs Grün (ab ca. 40 m, bei Par 3 der Abschlag). Chips und Pitches rund ums Grün zählen hier nicht – die stecken in Up & Down und Scrambling.';
+
+function approachEntryHint(par) {
+  return par === 3
+    ? 'Dein Abschlag: Grün getroffen oder wohin daneben.'
+    : 'Erster voller Schlag aufs Grün – Chips rund ums Grün nicht hier, die zählen bei Up & Down. Nach einem Notschlag schon nah am Grün? Feld leer lassen.';
+}
+
 /* Schläger für den Schlag ins Grün (v4.56.0): aus „Mein Bag“ (ohne Putter), sonst Standard-Satz.
    Gespeichert wird der Name, damit die Auswertung auch nach Änderungen am Bag stimmt. */
 const APPROACH_DEFAULT_CLUBS = ['w3', 'w5', 'h4', 'i5', 'i6', 'i7', 'i8', 'i9', 'pw', 'gw', 'sw', 'lw'];
@@ -196,7 +206,7 @@ function clubApproachHtml(rounds, scopeLabel) {
   return `<div class="sc-sg">
     <div class="sc-sg-head"><strong>Schläger ins Grün</strong><span>${scopeLabel}</span></div>
     ${rows}
-    <span class="sc-hint">Ø zur Fahne = Abstand beim ersten Putt, wenn der Schlag das Grün getroffen hat (Mitte der gewählten Stufe). Aussagekräftig ab etwa 5 Schlägen pro Schläger.</span>
+    <span class="sc-hint">Nur volle Schläge aufs Grün, keine Chips. Ø zur Fahne = Abstand beim ersten Putt, wenn der Schlag das Grün getroffen hat (Mitte der gewählten Stufe). Aussagekräftig ab etwa 5 Schlägen pro Schläger.</span>
   </div>`;
 }
 
@@ -216,6 +226,7 @@ function shortGameStatsHtml(agg, allRounds) {
       </div>
       <div class="sc-ap-legend">${APPROACH_OPTS.map(([k, l]) => `<span><i class="ap-${k}"></i>${l} ${agg.ap[k]}×</span>`).join('')}</div>
       ${miss ? `<span class="sc-hint">Meist verfehlt: <strong>${miss.label.toLowerCase()}</strong> (${miss.pct} % der Fehlschläge)</span>` : ''}
+      <span class="sc-hint">${APPROACH_DEFINITION}</span>
     </div>`);
   }
   if (agg.sandHoles) {
@@ -712,6 +723,7 @@ function renderRoundPlayHtml(r) {
       <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
       ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
       <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
+      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
     </div>
 
     <div class="sc-row2">
@@ -979,12 +991,12 @@ function renderRoundMetricHtml(key) {
       : `<strong>${formatMetricDelta(key, trend.delta)} ${trend.dir === 'better' ? 'besser' : 'schlechter'}</strong> als die ${trend.nPrev} Runden davor (${formatMetric(key, trend.prev)}).`}</span></div>`
     : (all.length ? '<p class="sc-hint" style="margin: 0;">Ab 8 Runden vergleicht die App hier deine letzten 5 Runden mit den 5 davor.</p>' : '');
   const per18 = m.minDen === 9;
-  const note = isSg
+  const note = (key === 'ap' ? `${APPROACH_DEFINITION} ` : '') + (isSg
     ? 'Zählt in Runden mit mindestens 9 Grüns, auf denen du den Abstand beim ersten Putt eingetragen hast – hochgerechnet auf 18 Loch. Weil der Abstand in Stufen erfasst wird, ist SG eine gute Schätzung pro Runde, aber nicht für einzelne Putts. Tour-Werte: PGA-Tour-Baseline nach Mark Broadie („Every Shot Counts“).'
     : key === 'diff'
     ? 'Nur vollständige 18-Loch-Runden mit Abschlag (Course Rating und Slope) haben ein Score-Differential.'
     : per18 ? 'Zählt ab 9 gespielten Löchern – 9-Loch-Runden werden auf 18 Loch hochgerechnet.'
-      : 'Nur Runden, in denen du diesen Wert eingetragen hast. Der Schnitt gewichtet nach Versuchen: eine Runde mit 14 Versuchen zählt mehr als eine mit 2.';
+      : 'Nur Runden, in denen du diesen Wert eingetragen hast. Der Schnitt gewichtet nach Versuchen: eine Runde mit 14 Versuchen zählt mehr als eine mit 2.');
   const list = pts.slice().reverse().map(p => `<button type="button" class="sc-round-item ${p.id === hl ? 'sc-hl' : ''}" onclick="setRoundsMode('detail', '${escRound(p.id)}')">
       <span class="sc-round-score">${formatMetric(key, p.v)}</span>
       <span class="sc-round-main">
