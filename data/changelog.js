@@ -3,10 +3,24 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.61.1',
+    version: 'v4.62.0',
     date: 'Aktuell',
-    title: '„Schlag ins Grün“ klar definiert',
+    title: 'Neues Aussehen: Clubhaus-Design',
     latest: true,
+    notes: [
+      'Neue Schrift: Barlow für Texte, Barlow Condensed für Überschriften und große Zahlen – wie auf den Anzeigetafeln am Platz. Scores, Putts und Prozentwerte sind damit auf einen Blick lesbar.',
+      'Einheitliche Karten auf allen Seiten: weiße Karten mit feiner Linie, darin ruhige graue Kacheln. Keine doppelten Schatten mehr.',
+      'Kopfbereiche (Golf-Form, Warm-up-Timer, Level) in dunklem Clubhaus-Grün mit Mähstreifen, Akzentfarbe ist das Gelb der Fahne. Hinweise wie das Score-Leck stehen auf sandfarbenem Grund.',
+      'Unter-Navigation (Drills, Warm-up, Challenge bzw. Schlagtechnik, Vergleich, Video) jetzt als Reiter mit Unterstrich – klar als Ebene unter der Hauptleiste erkennbar.',
+      'Grafiken ohne leere Flächen: Draufsicht, Vergleich, Streuungskegel und Warm-up-Verlauf füllen ihre Karte. Der Warm-up-Verlauf zeigt die Intensität in Grüntönen.',
+      'Großer Bildschirm: Auf „Heute“ steht die Golf-Form links, alles andere rechts. Runden, Bag und Plätze in angenehmer Lesebreite, Titelbilder nicht mehr riesig.'
+    ]
+  },
+  {
+    version: 'v4.61.1',
+    date: 'Vorherige Version',
+    title: '„Schlag ins Grün“ klar definiert',
+    latest: false,
     notes: [
       '„Schlag ins Grün“ meint nur den ersten vollen Schlag aufs Grün (ab ca. 40 m, bei Par 3 den Abschlag). Chips und Pitches rund ums Grün gehören nicht hierher – die wertet die App über Up & Down und Scrambling aus.',
       'Liegst du nach einem Notschlag schon nah am Grün, lässt du das Feld einfach leer.',
@@ -15,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.61.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Strokes Gained Putten',
     latest: false,
     notes: [

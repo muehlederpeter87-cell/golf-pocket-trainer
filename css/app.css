@@ -2861,3 +2861,261 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .md-form-hero .md-form-share { background-color: var(--gpt-accent); color: var(--gpt-on-accent); }
 .md-gamification-hero .md-level-emblem { background-color: rgba(255, 255, 255, 0.14); color: var(--gpt-accent); }
 .md-gamification-hero .md-assist-badge { background-color: var(--gpt-accent) !important; color: var(--gpt-on-accent) !important; }
+
+/* ==========================================================================
+   13. CLUBHAUS-DESIGN (v4.62.0)
+   Idee: Scorekarte & Leaderboard. Eine Schriftfamilie in zwei Breiten:
+   Barlow für Text, Barlow Condensed für Überschriften und große Zahlen
+   (wie die Anzeigetafeln am 18. Grün). Kopfbereiche sind dunkelgrün wie das
+   Clubhaus, mit hellen Mähstreifen; Akzent ist das Gelb der Fahne.
+   Karten-Hierarchie: Seite (Nebel) → Karte (weiß, Haarlinie, kein Schatten)
+   → Kachel in der Karte (tonal, ohne Rand).
+   ========================================================================== */
+:root, [data-theme="light"] {
+  --md-sys-color-background: #EEF1EC;
+  --md-sys-color-surface: #EEF1EC;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F7F8F5;
+  --md-sys-color-surface-container: #F0F3EE;
+  --md-sys-color-surface-container-high: #E6EBE4;
+  --md-sys-color-surface-container-highest: #DCE2DA;
+  --md-sys-color-primary: #0A6B3B;
+  --md-sys-color-primary-container: #D8EEDB;
+  --md-sys-color-on-primary-container: #08311B;
+  --md-sys-color-secondary-container: #E3E9E2;
+  --md-sys-color-outline-variant: #DCE2DA;
+  --md-sys-color-on-surface: #142019;
+  --md-sys-color-on-surface-variant: #515C55;
+  --md-state-primary-hover: rgba(10, 107, 59, 0.08);
+  /* Hinweis-Kästen: Bunkersand statt Blau */
+  --md-sys-color-tertiary-container: #F7EFD6;
+  --md-sys-color-on-tertiary-container: #3F3206;
+
+  --gpt-font-text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gpt-font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --gpt-hero-from: #0E4029;
+  --gpt-hero-to: #0E4029;
+  --gpt-hero: #0E4029;
+  --gpt-accent: #F3C843;
+  --gpt-on-accent: #2B2100;
+  --gpt-card-bg: #FFFFFF;
+  --gpt-card-border: #DDE3DB;
+  --gpt-card-shadow: none;
+  --gpt-tile: #F1F4EF;
+  --gpt-radius-card: 1.25rem;
+  --gpt-radius-tile: 0.9rem;
+  --gpt-page-max: 1120px;
+}
+[data-theme="dark"] {
+  --md-sys-color-background: #0B100D;
+  --md-sys-color-surface: #0B100D;
+  --md-sys-color-surface-container-lowest: #101612;
+  --md-sys-color-surface-container-low: #131A15;
+  --md-sys-color-surface-container: #18201A;
+  --md-sys-color-surface-container-high: #202A23;
+  --md-sys-color-surface-container-highest: #2A352D;
+  --md-sys-color-primary: #74D7A0;
+  --md-sys-color-on-primary: #003920;
+  --md-sys-color-primary-container: #173D29;
+  --md-sys-color-on-primary-container: #CDEFD8;
+  --md-sys-color-secondary-container: #26302A;
+  --md-sys-color-outline-variant: #2A342D;
+  --md-sys-color-on-surface: #E7ECE7;
+  --md-sys-color-on-surface-variant: #AEB9B1;
+  --md-state-primary-hover: rgba(116, 215, 160, 0.10);
+  --md-sys-color-tertiary-container: #2E2814;
+  --md-sys-color-on-tertiary-container: #F1E4BC;
+
+  --gpt-hero-from: #0D3021;
+  --gpt-hero-to: #0D3021;
+  --gpt-hero: #0D3021;
+  --gpt-card-bg: #131A15;
+  --gpt-card-border: #232D26;
+  --gpt-card-shadow: none;
+  --gpt-tile: #1B241E;
+}
+
+/* Schrift */
+html, body { font-family: var(--gpt-font-text); }
+h1, h2, h3, h4 { line-height: 1.15; }
+body { font-size: 1rem; font-feature-settings: 'tnum' 0; }
+h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .md-promo-title {
+  font-family: var(--gpt-font-display);
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
+/* Große Zahlen im Anzeigetafel-Stil */
+.md-form-ring-num, .md-game-score, .md-best strong, .md-form-kpi strong, .md-game-kpis b,
+.sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
+.md-timer-display, #timerDisplay {
+  font-family: var(--gpt-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.md-form-ring-num { font-size: 3.6rem; font-weight: 700; }
+.md-game-score { font-size: 2.6rem; font-weight: 700; }
+.sc-kpi b, .md-game-kpis b { font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+.md-form-kpi strong { font-size: 1.35rem; font-weight: 700; }
+.md-best strong { font-size: 1.7rem; font-weight: 700; }
+.sc-round-score { font-size: 1.55rem; font-weight: 700; }
+.md-kpi-value { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+/* Kleinste Beschriftungen etwas größer: Barlow läuft schmaler als Roboto */
+.sc-kpi span, .md-game-kpis span, .md-form-kpi span, .md-best-when, .md-level-pill-sub,
+.md-form-help, .pv-phase-name, .md-game-spark-cap, .sc-kpi .sc-kpi-ref, .md-brand-sub { font-size: 0.74rem; }
+.sc-line-label { text-transform: none; letter-spacing: 0; font-size: 0.84rem; }
+
+/* Kopfleiste */
+.md-top-app-bar { background-color: color-mix(in srgb, var(--md-sys-color-background) 92%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); }
+.md-brand-title { font-size: 1.35rem; line-height: 1.05; }
+.md-brand-avatar { background-color: var(--gpt-hero); color: var(--gpt-accent); border-radius: 0.8rem; }
+
+/* Breite: eine Seitenbreite für alles */
+.md-container { max-width: var(--gpt-page-max); }
+
+/* Hauptnavigation */
+.md-nav-destination { font-size: 0.86rem; }
+.md-nav-destination.active {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.md-nav-destination.active .material-symbols-rounded { color: var(--md-sys-color-primary); }
+@media (min-width: 640px) {
+  .md-nav-section { position: sticky; top: 4rem; z-index: 30; background-color: color-mix(in srgb, var(--md-sys-color-background) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .md-nav-bar { background-color: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border); }
+}
+@media (max-width: 639px) {
+  .md-nav-section { background-color: var(--gpt-card-bg); border-top-color: var(--gpt-card-border); }
+  .md-nav-destination { font-size: 0.7rem; font-weight: 600; }
+  .md-nav-destination.active { background-color: transparent; color: var(--md-sys-color-primary); }
+  .md-nav-destination .material-symbols-rounded { width: 3.4rem; height: 1.85rem; border-radius: 999px; transition: background-color 0.2s ease; }
+  .md-nav-destination.active .material-symbols-rounded { background-color: var(--md-sys-color-primary-container); }
+}
+
+/* Unter-Navigation: Reiter mit Unterstrich – klar eine Ebene unter der Hauptnavigation */
+.md-subnav:not(.md-subnav-back) {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  border-bottom: 1px solid var(--gpt-card-border);
+  margin-bottom: 0.25rem;
+}
+.md-subnav-btn {
+  position: relative;
+  flex: 1 0 auto;
+  border-radius: 0.6rem 0.6rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0 1rem;
+}
+@media (min-width: 640px) { .md-subnav-btn { flex: 0 0 auto; padding: 0 1.25rem; } }
+.md-subnav-btn.selected { background: transparent; color: var(--md-sys-color-primary); font-weight: 700; }
+.md-subnav-btn.selected::after {
+  content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: -1px;
+  height: 3px; border-radius: 3px 3px 0 0; background-color: var(--md-sys-color-primary);
+}
+@media (hover: hover) { .md-subnav-btn:not(.selected):hover { color: var(--md-sys-color-on-surface); background-color: var(--md-state-hover); } }
+.md-subnav-backbtn { background-color: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border); }
+.md-subnav-title { font-family: var(--gpt-font-display); font-size: 1.15rem; color: var(--md-sys-color-on-surface); }
+
+/* Karten: eine Ebene – weiß mit Haarlinie, ohne Schatten */
+.md-home-card, .md-checkin-card, .md-bests-card, .md-card-elevated, .md-card-filled, .md-card-outlined,
+.md-drill-card, .md-rule-card, .md-scratch-card {
+  background-color: var(--gpt-card-bg);
+  border: 1px solid var(--gpt-card-border);
+  box-shadow: none;
+  border-radius: var(--gpt-radius-card);
+}
+/* Kacheln in Karten: tonal, ohne Rand und Schatten */
+:is(.md-home-card, .md-checkin-card, .md-bests-card, .md-card-elevated, .md-card-filled, .md-card-outlined, .md-drill-card, .md-rule-card, .md-scratch-card)
+  :is(.md-kpi-card, .md-card-outlined, .md-card-elevated, .md-drill-card) {
+  background-color: var(--gpt-tile);
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: var(--gpt-radius-tile);
+}
+.md-kpi-card { border-radius: var(--gpt-radius-tile); }
+/* Einzeln stehende Kennzahl-Kacheln (z. B. Level-Seite) wirken wie Karten */
+.md-kpi-grid > .md-kpi-card { background-color: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border); box-shadow: none; }
+:is(.md-card-elevated, .md-card-outlined, .md-card-filled) .md-kpi-grid > .md-kpi-card { background-color: var(--gpt-tile); border-color: transparent; }
+.md-kpi-icon-circle, .md-today-icon { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); }
+[data-theme="dark"] .md-today-icon, [data-theme="dark"] .md-kpi-icon-circle { color: var(--md-sys-color-primary); }
+
+/* Abschnittsüberschriften auf der Startseite & in Listen */
+.md-home-section {
+  font-family: var(--gpt-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--md-sys-color-on-surface);
+  margin: 0.85rem 0.15rem -0.3rem;
+}
+.md-card-title { font-size: 1.2rem; }
+.md-card-header { padding: 1rem 1.25rem 0.85rem; }
+
+/* Kennzeichnungen (Pillen) ruhiger */
+.md-assist-badge { font-size: 0.76rem; font-weight: 600; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+/* Knöpfe: klare Rangfolge */
+.md-filled-btn { font-weight: 700; font-size: 0.92rem; }
+.md-tonal-btn { font-weight: 600; }
+.md-outlined-btn { font-weight: 600; border-color: var(--md-sys-color-outline-variant); border-width: 1.5px; }
+.md-filter-chip { border-radius: 999px; border-color: var(--md-sys-color-outline-variant); font-weight: 600; }
+.md-filter-chip.selected { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.md-segmented-group { border-color: var(--md-sys-color-outline-variant); }
+.md-segmented-btn { border-right-color: var(--md-sys-color-outline-variant); font-weight: 600; }
+.md-segmented-btn.selected { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+
+/* Kopfbereiche: Clubhaus-Grün mit Mähstreifen, Fahnen-Gelb als Akzent */
+.md-form-hero, .md-timer-surface, .md-gamification-hero {
+  --md-sys-color-primary-container: rgba(243, 200, 67, 0.18);
+  background-color: var(--gpt-hero);
+  background-image: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.035) 0 46px, transparent 46px 92px);
+  border: none;
+  box-shadow: none;
+  border-radius: var(--gpt-radius-card);
+}
+[data-theme="dark"] .md-form-hero, [data-theme="dark"] .md-timer-surface, [data-theme="dark"] .md-gamification-hero {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.md-form-ring .value { stroke: var(--gpt-accent); }
+.md-form-hero .md-form-share { background-color: var(--gpt-accent); color: var(--gpt-on-accent); }
+
+/* Challenge-Werbung: ruhige Karte statt Verlauf */
+.md-home-card.md-chal-promo { background: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border); box-shadow: inset 4px 0 0 var(--gpt-accent); }
+.md-promo-kicker, [data-theme="dark"] .md-promo-kicker { color: var(--md-sys-color-primary); }
+.md-promo-icon { background-color: var(--gpt-tile); box-shadow: none; }
+/* Titelbilder nicht riesig auf breiten Bildschirmen */
+.md-chal-art-box, .md-chal-art-box.md-art-tall { max-height: 168px; }
+
+/* Grafiken: Seitenverhältnis der Zeichnung statt fester Mindesthöhe (kein Leerraum mehr) */
+.md-svg-editorial svg, .md-svg-grid svg, .md-comp-svg svg { min-height: 0; max-height: 420px; }
+.md-svg-grid { border-radius: var(--gpt-radius-tile); background-color: var(--gpt-tile); }
+@media (min-width: 1024px) { .md-stage-grid { align-items: start; } }
+
+/* Fußzeile */
+.md-footer { background-color: transparent; border-top-color: var(--gpt-card-border); }
+
+/* ---- Startseite auf großen Bildschirmen: Golf-Form links, Inhalte rechts ---- */
+@media (min-width: 1024px) {
+  #tabStats:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+  }
+  #tabStats > * { grid-column: 2; }
+  #tabStats > #todayFormHero { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: 8.5rem; padding: 1.75rem 1.5rem 1.5rem; }
+  #tabStats > #todayFormHero + .md-home-section { margin-top: 0; }
+  /* Listen-Seiten in angenehmer Lesebreite */
+  #roundsRoot, #bagRoot, #coursesRoot { width: 100%; max-width: 860px; margin: 0 auto; }
+}
+/* Schläger-Zeilen liegen direkt auf der Seite: als weiße Zeilen absetzen */
+.bag-club { background-color: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border); border-radius: var(--gpt-radius-tile); }
+.sc-round-item { background-color: var(--gpt-card-bg); border-color: var(--gpt-card-border); }
+/* Vergleich: Messwerte wie die Kennzahl-Kacheln darüber */
+.md-comp-telemetry-strip { margin-top: 0; }
+.md-comp-tele-pill { background-color: var(--gpt-tile); border: 0; border-radius: var(--gpt-radius-tile); text-align: left; padding: 0.7rem 0.85rem; }
+.md-comp-tele-val { font-family: var(--gpt-font-display); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
