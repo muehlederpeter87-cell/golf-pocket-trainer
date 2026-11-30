@@ -1,0 +1,638 @@
+/* Golf Pocket Trainer – Inhaltsdaten: changelog.
+   Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar. */
+
+const CHANGELOG_ENTRIES = [
+  {
+    version: 'v4.58.1',
+    date: 'Aktuell',
+    title: 'Technischer Umbau: App in mehrere Dateien aufgeteilt',
+    latest: true,
+    notes: [
+      'Unter der Haube: Design, Programmcode und Inhalte (Drills, Regeln, Challenge, Plätze …) liegen jetzt in eigenen Dateien. Für dich ändert sich nichts – die App sieht gleich aus und funktioniert weiterhin offline.',
+      'Updates kommen zuverlässiger an: Programmcode und Inhalte werden immer gemeinsam in derselben Version geladen.'
+    ]
+  },
+  {
+    version: 'v4.58.0',
+    date: 'Vorherige Version',
+    title: 'Up & Down, Scrambling und Puttabstand bei den Putts',
+    latest: false,
+    notes: [
+      'Die Statistik zeigt jetzt Up & Down (Grün verfehlt, danach mit höchstens 1 Putt eingelocht), Scrambling (Grün verfehlt, trotzdem Par oder besser) und Sand Save auf einen Blick – auch in jeder Runde.',
+      'Der Abstand zur Fahne beim ersten Putt sitzt jetzt direkt bei der Putt-Eingabe. Strafschläge und Sandschläge stehen dafür nebeneinander.'
+    ]
+  },
+  {
+    version: 'v4.57.0',
+    date: 'Ältere Version',
+    title: 'Standard-Bag zum Anpassen',
+    latest: false,
+    notes: [
+      '„Mein Bag“ startet jetzt mit einem Standard-Bag: 12 typische Schläger (Driver bis Sand Wedge, Putter) mit Richtwerten für Durchschnitts-Amateure – auch wenn du dein Bag noch nie geöffnet hast.',
+      'Anpassen wie gewohnt: Schläger entfernen oder hinzufügen, eigene Schläger anlegen und deine echten Weiten eintragen. Sobald du etwas änderst, ist es dein Bag. Mit „Passt so – übernehmen“ übernimmst du das Standard-Bag unverändert.',
+      '„Auf Standard-Bag zurücksetzen“ stellt den Ausgangszustand jederzeit wieder her.',
+      'Die Schlägerwahl beim Schlag ins Grün nutzt immer dein (Standard-)Bag.'
+    ]
+  },
+  {
+    version: 'v4.56.0',
+    date: 'Ältere Version',
+    title: 'Schläger-Analyse: Wie genau spielst du mit welchem Schläger zur Fahne?',
+    latest: false,
+    notes: [
+      'Beim „Schlag ins Grün“ wählst du jetzt den Schläger – direkt aus deinem Bag (ohne Bag: Standard-Satz von Holz 3 bis Lob Wedge).',
+      'Neue Auswertung „Schläger ins Grün“ unter Runden und in „Mein Bag“: pro Schläger Anzahl Schläge, wie oft das Grün getroffen wurde, Ø Abstand zur Fahne (aus dem ersten Putt nach getroffenem Grün) und wohin du meist verfehlst.',
+      'Die Scorekarte zeigt in der Zeile „Grün mit“, welchen Schläger du an jedem Loch gespielt hast.'
+    ]
+  },
+  {
+    version: 'v4.55.0',
+    date: 'Ältere Version',
+    title: 'Scorekarte: Sandschläge, Schlag ins Grün, Abstand zur Fahne',
+    latest: false,
+    notes: [
+      'Neu pro Loch: „Schlag ins Grün“ – getroffen oder kurz, lang, links, rechts daneben. Die Auswertung zeigt deine Trefferquote und wohin du am häufigsten verfehlst; das fließt auch in das größte Score-Leck ein.',
+      'Neu pro Loch: Sandschläge. Ausgewertet als Sandschläge pro 18 Loch und Sand Save (nach einem Bunkerschlag trotzdem Par oder besser). In der Scorekarte erscheint eine Zeile „Sand“.',
+      'Neu pro Loch: Abstand zur Fahne beim ersten Putt (unter 1 m bis über 12 m). Die Statistik zeigt den Ø Abstand und deine 1-Putt- und 3-Putt-Quote je Entfernung.',
+      'Alle drei Angaben sind freiwillig – ältere Runden ohne diese Werte zählen dort einfach nicht mit.'
+    ]
+  },
+  {
+    version: 'v4.54.0',
+    date: 'Ältere Version',
+    title: 'Plätze: die Course-Datenbank',
+    latest: false,
+    notes: [
+      'Neu im Menü ⋮: „Plätze (Course-Datenbank)“. Alle hinterlegten Plätze mit Abschlägen, Länge, Course Rating und Slope für Herren und Damen – aufgeklappt mit Par, Hcp-Reihenfolge und Länge jedes Lochs.',
+      'Eigene Plätze anlegen, bearbeiten und löschen: Name, 9 oder 18 Loch und Par je Loch. Die Pars werden beim Start einer Runde automatisch übernommen. Plätze aus beendeten Runden erscheinen hier ebenfalls.',
+      'Zu jedem Platz siehst du, wie oft du dort gespielt hast, deine beste Runde und den Schnitt – und startest mit einem Tipp eine neue Runde auf diesem Platz.',
+      'Neues Symbol für „Runden“ in der Navigationsleiste: die Golffahne statt der Anzeigetafel. „Mein Bag“ hat im Menü jetzt ein Taschen-Symbol.'
+    ]
+  },
+  {
+    version: 'v4.53.0',
+    date: 'Ältere Version',
+    title: 'Handicap direkt eintragen',
+    latest: false,
+    notes: [
+      'Dein Handicap-Index lässt sich jetzt direkt auf der Startseite eintragen: in „Dein Spiel“ auf die Kachel „HCP-Index“ tippen – oder, solange du noch keine Runde hast, auf „Handicap-Index: Eintragen“.',
+      'Auch oben auf der Seite „Runden“ gibt es die Zeile „Handicap-Index“ zum Ändern. Plus-Handicaps gibst du mit „+“ ein (z. B. +1,2).',
+      'Das Handicap gilt überall gleich: für Challenge-Vorschläge und als Vorschlag beim Start einer neuen Runde (Spielvorgabe, Stableford, Score-Differential).'
+    ]
+  },
+  {
+    version: 'v4.52.0',
+    date: 'Ältere Version',
+    title: 'Statistiken geprüft: Verlaufskurven mit Skala',
+    latest: false,
+    notes: [
+      'Score-Verlauf unter „Runden“ hat jetzt eine beschriftete Achse (Schläge über Par), Datum je Runde, eine Ø-Linie und den letzten Wert. 9-Loch-Runden sind als offene Punkte markiert, weil sie auf 18 Loch hochgerechnet werden.',
+      'Auch die kleine Kurve auf der Startseite zeigt jetzt den besten und schlechtesten Wert als Skala. Beide Kurven nutzen dieselben Runden (ab 9 gespielten Löchern) – vorher konnten wenige gespielte Löcher die Kurve unter „Runden“ verzerren.',
+      'Gesamt-Fortschritt korrigiert: Challenge-Einheiten und Warm-up-Phasen waren fest mit 14 bzw. 10 eingerechnet statt mit der tatsächlichen Anzahl (z. B. 15 Warm-up-Phasen).',
+      '14-Tage-Aktivität: Balkenhöhen sind jetzt proportional – kleine Werte wurden vorher künstlich groß dargestellt.',
+      'Serie und aktive Tage zählen jetzt dieselben Trainingstage wie Bestwerte und Wochenziel.'
+    ]
+  },
+  {
+    version: 'v4.51.0',
+    date: 'Ältere Version',
+    title: 'GC Donau hinterlegt: Championship & Lakeside Academy',
+    latest: false,
+    notes: [
+      'Der Championship Course (Par 72) des GC Donau ist jetzt fest in der Scorekarte hinterlegt: Par, Hcp-Reihenfolge und Längen aller 18 Löcher für Weiß, Gelb, Blau und Rot, dazu Course Rating und Slope für Herren und Damen – direkt von der Club-Website.',
+      'Auch der 9-Loch Lakeside Academy Course (Par 30) ist hinterlegt. Mit „18 Loch“ spielst du ihn zweimal (Par 60) – dann rechnet die App mit dem 18-Loch-Rating Spielvorgabe, Stableford und Score-Differential.',
+      'Beim Anlegen einer Runde findest du beide Plätze als Schnellwahl oder einfach mit „Donau“ bzw. „Academy“ im Platzfeld.'
+    ]
+  },
+  {
+    version: 'v4.50.0',
+    date: 'Ältere Version',
+    title: 'Neue Startseite: Dein Spiel',
+    latest: false,
+    notes: [
+      'Neu auf der Startseite: „Dein Spiel“ direkt unter der Golf-Form – letzte Runde, Verlauf der letzten Runden, Ø über Par, beste Runde des Jahres und dein Handicap-Index.',
+      'Dein größtes Score-Leck steht jetzt auf der Startseite und führt direkt zu passenden Drills.',
+      'Ist in deinen Runden ein Handicap gespeichert (z. B. aus Hole19), kannst du es mit einem Tipp als dein Handicap übernehmen.',
+      'Das Tagestraining steht wieder ganz oben in „Heute trainieren“, der Challenge-Vorschlag ist kompakter.',
+      'Runde scoren oder ohne Scorekarte eintragen geht jetzt in einer Karte. Nach einer Pause zeigt die Golf-Form „Pause“ statt „Bereit zum Start“ – im Winter mit Tipp für Drills zuhause.'
+    ]
+  },
+  {
+    version: 'v4.49.0',
+    date: 'Ältere Version',
+    title: 'Runden importieren',
+    latest: false,
+    notes: [
+      'Neu im Bereich Runden: „Runden importieren“. Damit fügst du Runden aus einer Runden-Datei hinzu – zum Beispiel deine aus Hole19 übertragenen Scorekarten.',
+      'Vorhandene Runden bleiben erhalten. Runden, die schon da sind, werden erkannt und übersprungen.',
+      'Importierte Runden zählen für Statistik und Score-Leck. Als Training (Golf-Form, Serie, XP) zählen nur Runden aus dem laufenden Jahr – ältere Runden bleiben Historie. Fehlen Putts oder Fairways pro Loch, nutzt die App die Rundensummen.',
+      'Die Rundenliste ist jetzt nach Jahren gruppiert – das aktuelle Jahr ist offen, ältere Jahre klappst du bei Bedarf auf.'
+    ]
+  },
+  {
+    version: 'v4.48.0',
+    date: 'Ältere Version',
+    title: 'Runden direkt in der unteren Leiste',
+    latest: false,
+    notes: [
+      'Die Scorekarte hat jetzt einen eigenen Punkt „Runden“ in der Navigationsleiste – mit einem Tipp zur laufenden Runde oder zu deiner Runden-Übersicht.'
+    ]
+  },
+  {
+    version: 'v4.47.0',
+    date: 'Ältere Version',
+    title: 'GC Sterngartl hinterlegt – mit Spielvorgabe & Stableford',
+    latest: false,
+    notes: [
+      'Der GC Sterngartl ist jetzt fest in der Scorekarte hinterlegt: Par, Handicap-Reihenfolge (Hcp) und Längen aller 18 Löcher für die Abschläge Weiß, Gelb, Blau und Rot – direkt von der Club-Website.',
+      'Beim Start wählst du Abschlag, Herren- oder Damenwertung und trägst deinen Handicap-Index ein. Die App rechnet deine Spielvorgabe aus Course Rating und Slope.',
+      'Während der Runde siehst du pro Loch Hcp, Länge, deine Vorgabeschläge und die Netto-Stableford-Punkte.',
+      'Nach 18 Loch zeigt die App das geschätzte Score-Differential nach WHS (mit Netto-Doppelbogey-Kappung).'
+    ]
+  },
+  {
+    version: 'v4.46.0',
+    date: 'Ältere Version',
+    title: 'Mein Bag: Schläger & Weiten',
+    latest: false,
+    notes: [
+      'Neu im Menü ⋮ unter Werkzeuge: „Mein Bag“. Stell zusammen, welche Schläger in deinem Bag sind – vom Driver bis zum Putter, auch eigene Schläger wie ein Driving Iron.',
+      'Für jeden Schläger trägst du deinen Weiten-Bereich ein (von–bis in Metern, Carry). Ein Standard-Set mit Richtwerten hilft beim Start.',
+      'Die Distanz-Abstufung zeigt deine Schläger als Balken und weist auf Lücken und doppelte Weiten hin.',
+      '„Welcher Schläger?“: Entfernung eingeben, die App nennt den passenden Schläger aus deinem Bag.',
+      'Hinweis bei mehr als 14 Schlägern (Regel 4.1b). Dein Bag ist im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.45.0',
+    date: 'Ältere Version',
+    title: 'Eigene Scorekarte: Runden Loch für Loch scoren',
+    latest: false,
+    notes: [
+      'Neu: „Runden & Scorekarte“ – score deine Runde direkt in der App, ganz ohne Drittanbieter-App oder Konto. Zu finden auf der Startseite („Runde scoren“) und im Menü ⋮.',
+      'Pro Loch trägst du mit wenigen Tipps Par, Schläge, Putts, Fairway (links/getroffen/rechts) und Strafschläge ein. Schnellwahl für Birdie, Par, Bogey und Doppelbogey.',
+      'Die App rechnet Score über Par, Grüns in Regulation, Up & Downs und 3-Putts selbst aus und zeigt eine klassische Scorekarte mit Out/In.',
+      'Statistik über deine letzten 10 Runden: Ø Score, Putts, Fairways, Grüns in Regulation, Strafschläge und ein Verlaufs-Diagramm.',
+      'Größtes Score-Leck: Die App schätzt, wo du die meisten Schläge verlierst, und führt dich direkt zu den passenden Drills.',
+      'Plätze werden mit ihren Pars gemerkt. Eine laufende Runde wird automatisch gespeichert. Eine beendete Runde zählt wie gewohnt als Training für Golf-Form, Serie und XP.',
+      'Alle Runden bleiben auf deinem Gerät und sind im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.44.0',
+    date: 'Ältere Version',
+    title: 'Kürzere Challenges: 14 und 30 Tage',
+    latest: false,
+    notes: [
+      'Alle vordefinierten Challenges dauern jetzt 14 Tage mit 3 Einheiten pro Woche (6 Einheiten) – Handicap-Wege, Themen-Challenges und die klassische Challenge.',
+      'Die eigene Challenge dauert 30 Tage. Häufigkeit (2–4× pro Woche), Orte und Dauer stellst du weiterhin selbst ein.',
+      'Die klassische Challenge bündelt ihre 6 Kernthemen: Fundament, Putten, Eisen, Kurzspiel, Driver und Abschluss-Challenge.',
+      '„Weg zu Scratch“ trainiert in 6 Einheiten alle 8 Säulen – an zwei Tagen sind es je zwei Säulen.',
+      'Laufende Challenges werden automatisch umgestellt: Erledigte Einheiten, die es im neuen Plan gibt, bleiben abgehakt. Alle anderen bleiben als XP und im Verlauf erhalten.'
+    ]
+  },
+  {
+    version: 'v4.43.0',
+    date: 'Ältere Version',
+    title: 'Titelbilder für alle Challenges',
+    latest: false,
+    notes: [
+      'Jede Challenge hat jetzt ein eigenes Titelbild: vom Keimling für die Platzreife über den Pokal für Scratch bis zum Schneehaus für die Winter-Challenge.',
+      'Die Bilder erscheinen in der Challenge-Bibliothek, im Vorschlag auf der Startseite, bei der Einrichtung und oben bei deiner aktiven Challenge.',
+      'Alle Bilder sind in der App gezeichnet – sie laden sofort und funktionieren auch offline.'
+    ]
+  },
+  {
+    version: 'v4.42.1',
+    date: 'Ältere Version',
+    title: 'Challenge-Vorschlag auch bei Pause',
+    latest: false,
+    notes: [
+      'Ist deine Challenge pausiert, schlägt die Startseite jetzt zusätzlich eine neue Challenge vor. Startest du sie, endet die pausierte – absolvierte Einheiten bleiben als XP erhalten.',
+      'Die pausierte Challenge selbst wird nicht vorgeschlagen.',
+      'Nach der Handicap-Angabe zeigt der Vorschlag sofort den passenden Weg.'
+    ]
+  },
+  {
+    version: 'v4.42.0',
+    date: 'Ältere Version',
+    title: 'Challenge-Vorschlag auf der Startseite',
+    latest: false,
+    notes: [
+      'Läuft gerade keine Challenge, zeigt die Startseite oben unter „Heute trainieren“ eine Challenge zum Starten – mit Inhalt, Zielen und Umfang.',
+      'Mit Handicap-Angabe wird der passende Handicap-Weg empfohlen, sonst wechselt jede Woche eine Themen-Challenge. Die zuletzt beendete Challenge wird übersprungen.',
+      '„Jetzt starten“ öffnet direkt die Einrichtung, „Anderer Vorschlag“ zeigt die nächste Challenge.'
+    ]
+  },
+  {
+    version: 'v4.41.0',
+    date: 'Ältere Version',
+    title: 'Challenge pausieren & beenden',
+    latest: false,
+    notes: [
+      'Neu: Challenge pausieren. Beim Fortsetzen verschieben sich die offenen Einheiten um die Pausentage – nichts wird als verpasst angezeigt.',
+      'Neu: Challenge beenden. Danach läuft keine Challenge mehr und du kannst in Ruhe eine neue wählen. Absolvierte Einheiten bleiben als XP und im Verlauf erhalten.',
+      'Ohne aktive Challenge zeigt die Startseite statt einer Einheit den Weg zur Challenge-Auswahl.',
+      '„Zurücksetzen“ heißt jetzt „Fortschritt zurücksetzen“: Es startet dieselbe Challenge neu, beendet sie aber nicht.'
+    ]
+  },
+  {
+    version: 'v4.40.1',
+    date: 'Ältere Version',
+    title: 'Challenge sauber beenden & zurücksetzen',
+    latest: false,
+    notes: [
+      'Zurücksetzen startet den Kalender heute neu und leert Testergebnisse und Packliste. Die mit den Einheiten eingetragenen Drill-Wiederholungen werden wieder herausgenommen – wie beim Abwählen einer einzelnen Einheit.',
+      'Beim Wechsel zur klassischen Challenge beginnt der Kalender heute statt am alten Starttag.',
+      'Abgehakte Packlisten einer beendeten Challenge tauchen nicht mehr in einer späteren Runde auf.',
+      'Verlaufseinträge beendeter Challenges bleiben erhalten und werden von einer neuen Runde nicht mehr überschrieben.',
+      'Die Abzeichen „Challenge-Halbzeit“ und „40-Tage Finisher“ bleiben nach einem Wechsel erhalten. Die Bibliothek zeigt deine früheren Challenges.'
+    ]
+  },
+  {
+    version: 'v4.40.0',
+    date: 'Ältere Version',
+    title: 'Challenge-Bibliothek: Handicap-Wege & Themen-Challenges',
+    latest: false,
+    notes: [
+      'Neu unter Training → Challenge: eine Bibliothek mit fertigen 40-Tage-Challenges. Deine eigene, frei zusammengestellte Challenge bleibt als Option erhalten. Es läuft immer nur eine Challenge, absolvierte Einheiten bleiben beim Wechsel als XP erhalten.',
+      'Fünf Handicap-Wege: Platzreife, HCP 36, HCP 18, Single-Handicap und Scratch. Jeder Weg hat passende Schwerpunkte und ein festes Niveau. Ort, Häufigkeit und Dauer stellst du selbst ein.',
+      'Der Scratch-Plan ist nicht mehr im Menü versteckt: „Weg zu Scratch“ ist die oberste Stufe. Jede Einheit trainiert eine der 8 Scratch-Säulen.',
+      'Neue Themen-Challenge „Short Game Master“: Chippen, Pitchen, Bunker und Putten mit Up-&-Down-Test am ersten und letzten Tag.',
+      'Neue Themen-Challenge „Putt-König“: kurze Putts sicher lochen, lange nah ans Loch – mit Putt-Punkte-Test.',
+      'Neue Themen-Challenge „Winter-Indoor-Challenge“: alle Einheiten zuhause – Treffmoment, Putten, Chippen und Beweglichkeit.',
+      'Neue Themen-Challenge „Mental & Routine“ mit 2 neuen Drills: Denk-Box & Spiel-Box sowie Fehlschlag-Reset in 3 Schritten.',
+      'Neue Themen-Challenge „Bunker-Challenge“ mit 4 neuen Bunker-Drills (Setup, Längenkontrolle, Spiegelei & Hanglage, Bunker-Setup zuhause) und Bunker-Test.',
+      'Neue Themen-Challenge „40 Tage zum Longhitter“ mit Speed-Training, Abschlagwinkel und Treffpunkt. Am ersten und letzten Tag misst du deinen längsten Drive im Korridor.',
+      '4 neue Drills mit Video: Speed-Sätze, Aufwärts treffen, Release-Schwünge und Mobilität für Brustwirbelsäule & Hüfte.',
+      'Dein Handicap kannst du freiwillig angeben – dann schlägt die App den passenden Weg vor.',
+      'Der Schläger-Vergleich liegt jetzt unter Technik → Vergleich statt im Menü.'
+    ]
+  },
+  {
+    version: 'v4.39.0',
+    date: 'Ältere Version',
+    title: 'Neue Farben: Fairway Fresh',
+    latest: false,
+    notes: [
+      'Modernere Farben: neutrale, helle Flächen statt grünem Grundton und weiße Karten mit weichem Schatten statt Rahmenlinien.',
+      'Sattes Smaragdgrün als Hauptfarbe, dazu ein leuchtendes Limettengrün als Akzent.',
+      'Golf-Form, Warm-up-Timer und Level-Übersicht sind jetzt dunkle Smaragd-Blöcke mit Limetten-Akzent – die wichtigsten Zahlen stechen sofort heraus.',
+      'Dark Mode mit neutralem Anthrazit statt Grünschwarz.',
+      'Farben für Kategorien, Warm-up-Phasen und Fortschrittsbalken passen jetzt zur Palette. Auch die Wochenkarte zum Teilen trägt die neuen Farben.'
+    ]
+  },
+  {
+    version: 'v4.38.0',
+    date: 'Ältere Version',
+    title: 'Woche teilen & persönliche Bestwerte',
+    latest: false,
+    notes: [
+      'Neu: „Woche teilen“ auf der Startseite und im Fortschritt. Die App erstellt ein Bild mit Golf-Form, Trainingstagen, Runden, Serie und Level – direkt teilbar, z. B. in deiner WhatsApp-Gruppe. Alternativ Bild speichern oder Text kopieren.',
+      'Kein Konto, kein Server: Es wird nur geteilt, was du selbst verschickst.',
+      'Deine Bestwerte im Fortschritt: höchste Golf-Form, längste Serie und die meisten Trainingstage in einer Woche.',
+      'Stellst du einen neuen Rekord auf, zeigt die Startseite „🏆 Neuer Rekord diese Woche“ – und die Wochenkarte nennt ihn.'
+    ]
+  },
+  {
+    version: 'v4.37.0',
+    date: 'Meilenstein 62',
+    title: 'Einheitliches Design in der ganzen App',
+    latest: false,
+    notes: [
+      'Alle Bereiche sehen jetzt aus wie die neue Startseite: ruhige, flache Karten statt Schatten und eine Schrift für Text und Zahlen – die Schreibmaschinen-Schrift ist überall verschwunden.',
+      'Erfolgs-Ziele, Praxis-Tipps, Sofort-Korrekturen und Scratch-Benchmarks stehen in dezentem Salbeigrün statt in grellem Mint. Kräftiges Grün bleibt für Fortschritt und Erledigtes reserviert.',
+      'Warm-up-Timer und Level-Übersicht haben denselben Kopfbereich wie die Golf-Form auf der Startseite.',
+      'Überschriften und Beschriftungen in normaler Schreibweise statt in GROSSBUCHSTABEN – leichter lesbar.',
+      'Abzeichen auf dem Handy: Schloss-Symbol über dem Text, damit Namen nicht mehr mitten im Wort umbrechen.',
+      'Kopfzeile auf dem Handy kompakter (Versionsnummer steht im Menü), „Zurücksetzen“ ist nicht mehr rot hervorgehoben und Fokus-Rahmen für die Tastatur sind überall sichtbar.'
+    ]
+  },
+  {
+    version: 'v4.36.0',
+    date: 'Meilenstein 61',
+    title: 'Neue Startseite mit Golf-Form & Runden',
+    latest: false,
+    notes: [
+      'Ganz oben steht jetzt deine Golf-Form (0–100) groß im Kreis – berechnet aus deinen Trainings und Runden der letzten 14 Tage. Ohne Training sinkt sie langsam, mit dem nächsten Training steigt sie sofort wieder.',
+      'Dein Level bleibt darunter als Abzeichen mit Fortschrittsbalken – es kann nur steigen. Dazu Serie, Wochenziel und Challenge-Stand auf einen Blick.',
+      'Neu: „Runde gespielt?“ – trag 9 oder 18 Loch ein. Eine Runde zählt als Training für Form, Serie und Wochenziel (+25 bzw. +40 XP). Nach einem Warm-up fragt die App auch direkt danach.',
+      'Das Tagestraining ist jetzt eine kompakte Karte mit deiner letzten Auswahl und „Training starten“; das Formular öffnet sich über „Ändern“.',
+      'Die 40-Tage-Challenge zeigt die nächste Einheit samt Fortschritt und Material – ist sie heute fällig, steht sie ganz oben.',
+      'Warm-up direkt von der Startseite: 5, 15 oder 45 Minuten antippen, der Timer startet sofort. Der Motivationsspruch ist in den Fortschritt umgezogen.'
+    ]
+  },
+  {
+    version: 'v4.35.0',
+    date: 'Meilenstein 61',
+    title: 'Challenge mit echten Golfübungen & Packliste',
+    latest: false,
+    notes: [
+      'Jede Challenge-Einheit zeigt oben „Das brauchst du heute“: Ort, Schläger, Bälle und Hilfsmittel auf einen Blick – zum Abhaken beim Packen.',
+      'Aufwärmen ist jetzt Golf statt Gymnastik: zuhause Griff, Setup und Schwünge mit dem Wedge, auf der Range vom Wedge zum Eisen 7, am Grün Chips und Putts – Schritt für Schritt und mit Video.',
+      '4 neue Übungen für zuhause mit Schläger und Ball: Griff Schritt für Schritt, Halbschwung 9–3 Uhr von der Matte, Handtuch-Drill für den Tiefpunkt und Ausrichtung & Ballposition mit 2 Sticks.',
+      'Die eigene Challenge setzt zuerst auf diese Kernübungen. Der Eingangstest fürs lange Spiel zuhause misst jetzt den Treffmoment statt „Finish halten“.',
+      'Einheiten füllen die gewählte Zeit: Bleibt Zeit übrig, folgt ein 2. Durchgang mit dem Ziel, dein Ergebnis zu verbessern.',
+      'Klassische Challenge: Jede Übung, zu der es einen passenden Drill gibt, lässt sich aufklappen – mit Material, Schritt-für-Schritt-Anleitung und Video.'
+    ]
+  },
+  {
+    version: 'v4.34.0',
+    date: 'Meilenstein 60',
+    title: 'Eigene 40-Tage-Challenge & 11 neue Übungen für zuhause',
+    latest: false,
+    notes: [
+      'Die 40-Tage-Challenge lässt sich jetzt selbst zusammenstellen: bis zu 3 Fokus-Bereiche (z. B. Langes Spiel & Putten), 2–4 Einheiten pro Woche, 15–60 Minuten und dein Niveau.',
+      'Für jede Einheit der Woche wählst du den Ort – z. B. zweimal Zuhause und einmal Range & Kurzspiel. Die App stellt passende Drills zusammen.',
+      'Aufbau in drei Phasen: Fundament (wenige Drills, oft wiederholt), Variation und Druck & Test. Am ersten und letzten Tag misst ein kurzer Test deinen Fortschritt.',
+      'Jeder Drill einer abgeschlossenen Einheit zählt als Wiederholung für Bronze, Silber und Gold.',
+      '11 neue Übungen für zuhause: Buch-Tor, Teppich-Tempo-Leiter, Putt-Rhythmus im Takt, Einhändig putten, Pump-Drill, Schwungrhythmus mit Metronom, Speed-Schwünge, Treffmoment am Kissen, Chippen in den Wäschekorb, Landezonen aus Handtüchern und Platz im Kopf.',
+      'Die klassische Challenge bleibt als Vorlage erhalten. Beim Wechsel bleiben bereits absolvierte Einheiten als XP erhalten.'
+    ]
+  },
+  {
+    version: 'v4.33.0',
+    date: 'Meilenstein 59',
+    title: 'Gamification neu: Wiederholung zählt',
+    latest: false,
+    notes: [
+      'Drills sind nicht mehr nach einmal Abhaken „fertig“: Jeder neue Trainingstag zählt als Wiederholung und bringt +20 XP. Wiederholst du denselben Drill innerhalb von 7 Tagen, gibt es +10 XP Konstanz-Bonus.',
+      'Neue Stufen je Drill: 🥉 Bronze (3 Trainingstage), 🥈 Silber (8) und 🥇 Gold (15) mit Bonus-XP. Jede Drill-Karte zeigt Stufe, Anzahl, letztes Training und „Wieder fällig“ nach einer Woche Pause.',
+      'Neues Wochenziel: an 3 Tagen pro Woche trainieren für +50 XP.',
+      'Warm-up-Phasen und die Range-Checkliste gelten jetzt pro Tag und bringen bei jedem Training neu XP (Checkliste komplett: +25 XP).',
+      'Neu verteilte Level-Schwellen (bis 7.000 XP) und neue Abzeichen für Wiederholung. Unter „Golf-Abzeichen“ siehst du, woher deine XP stammen.',
+      'Bisherige Häkchen werden als je ein Trainingstag übernommen. Durch die neuen Schwellen kann dein Level einmalig sinken – ab jetzt zählt jede Wiederholung.'
+    ]
+  },
+  {
+    version: 'v4.32.1',
+    date: 'Meilenstein 58',
+    title: 'Trainingsinhalte fachlich geprüft & korrigiert',
+    latest: false,
+    notes: [
+      'Drills korrigiert: Abstände in der Carry-Leiter (20–25 m zwischen Eisen 9, 7 und 5), Roll-Verhältnis beim Chippen (Eisen 8 etwa 1:4), Lage der Alignment-Sticks und der Schlägerhaube, eindeutige Angaben „zielseitig der Linie“ bei Rasen- und Bunkerlinie.',
+      'Zielzahlen an die Ballanzahl angepasst (Rasenlinie 12 von 15, Bunkerlinie 10 von 15).',
+      'Scratch-Säulen und Challenge: unrealistische Statistiken korrigiert. Auch Tour-Profis lochen aus 1,5 m rund drei Viertel der Putts und kommen mit dem Wedge im Schnitt 5–6 m ans Loch.',
+      'Drei passendere Videos: Pitchen auf 30–70 m (Landehandtuch & Challenge Tag 16), Carry-Längen kennen (Carry-Leiter) und Annäherung unter 100 m (Challenge Tag 25).'
+    ]
+  },
+  {
+    version: 'v4.32.0',
+    date: 'Meilenstein 57',
+    title: 'Warm-up überarbeitet: Rückwärts-Aufbau, Notfall-Variante & smarter Timer',
+    latest: false,
+    notes: [
+      'Das 45-Min.-Turnier-Warm-up folgt jetzt wirklich dem Rückwärts-Aufbau: Mobilisation → Putten → Chip/Pitch/Bunker → Wedges → Eisen → Abschläge mit Simulation von Loch 1–3 → Übergang zu Tee 1.',
+      'Das 15-Min.-Warm-up plant eine Minute für den Weg zum Grün ein. Der Abschlag-Test erfolgt mit dem Schläger, den du an Tee 1 wirklich spielst.',
+      'Neu: „5 Min. Notfall“ für den Fall, dass du knapp am Platz ankommst.',
+      'Der Timer bleibt bei gesperrtem Handy korrekt und hält den Bildschirm während des Warm-ups an.',
+      'Ton und Vibration beim Phasenwechsel und 30 Sekunden vorher (oben im Timer abschaltbar).',
+      'Unter dem Timer stehen jetzt Schläger, Bälle und Aufgabe der aktuellen Phase sowie die nächste Phase. Abgelaufene Phasen werden automatisch abgehakt.',
+      'Hinweis: Wegen der neuen Abläufe wurden die bisherigen Warm-up-Häkchen einmalig zurückgesetzt. Dein Verlauf bleibt erhalten.'
+    ]
+  },
+  {
+    version: 'v4.31.0',
+    date: 'Meilenstein 56',
+    title: 'Schlagtechnik-Videos passend zu jeder Variante',
+    latest: false,
+    notes: [
+      'Grünbunker zeigt jetzt Rory McIlroy im Bunker in Super-Zeitlupe (vorher: Chip-Video), mit eigenen Phasen und Tipps.',
+      'Draw & Fade zeigt einen Zeitlupen-Vergleich von Draw- und Fade-Schwung (vorher: allgemeines Schwung-Video).',
+      'Setup & Griff: Lehrvideos zum neutralen Griff und zur Ausrichtung statt eines kompletten Eisenschwungs.',
+      'Korrigierte Video-Angaben bei den Wedges.'
+    ]
+  },
+  {
+    version: 'v4.30.0',
+    date: 'Meilenstein 55',
+    title: 'Passende Trainings-Videos für alle Drills',
+    latest: false,
+    notes: [
+      'Jeder der 38 Drills hat jetzt ein eigenes, passendes YouTube-Video (vorher teilten sich alle Drills 5 Videos zum Training zu Hause).',
+      'Fast alle Videos sind auf Deutsch, u. a. von GOLFSTUN.DE, Golf.de, Golfen mit Freude, Vaughan spielt den Platz und Einstellig Golf. Das Uhr-System für Wedges ist auf Englisch.',
+      'Auch die 14 Einheiten der 40-Tage-Challenge zeigen jetzt thematisch passende Videos.',
+      'Im Player stehen der echte Videotitel und der Kanal.'
+    ]
+  },
+  {
+    version: 'v4.29.0',
+    date: 'Meilenstein 54',
+    title: 'Schlankere Tab-Leiste & geordnetes Menü',
+    latest: false,
+    notes: [
+      'Die Tab-Leiste hat nur noch 4 Bereiche für das tägliche Training: Heute, Training, Technik und Regeln.',
+      'Training zeigt Drills, Warm-up und Challenge. Technik zeigt Schlagtechnik und Video.',
+      'Fortschritt (Level & Abzeichen), Scratch-Plan und Schläger-Vergleich findest du jetzt im Menü ⋮. Das Menü ist in „Mein Fortschritt“, „Werkzeuge“ und „Einstellungen“ gegliedert.',
+      'Seiten aus dem Menü haben oben einen Zurück-Knopf zum zuletzt offenen Bereich.',
+      'Die Level-Kachel auf „Heute“ führt weiterhin direkt zu deinem Fortschritt.'
+    ]
+  },
+  {
+    version: 'v4.28.0',
+    date: 'Meilenstein 53',
+    title: 'Neue Navigation mit 5 Bereichen',
+    latest: false,
+    notes: [
+      'Die Tab-Leiste hat jetzt 5 Bereiche: Heute, Training, Technik, Regeln und Fortschritt.',
+      'Training bündelt Drills, Warm-up, 40-Tage-Challenge und Scratch. Technik bündelt Schlagtechnik, Schläger-Vergleich und Video-Analyse. Oben im Bereich wechselst du zwischen den Teilen.',
+      'Challenge und Video-Analyse sind nicht mehr im Menü versteckt. Das Menü ⋮ enthält nur noch Checkliste, Dark Mode, Datensicherung und Versionsverlauf.',
+      '„Heute“ zeigt den Check-in, die nächste Challenge-Einheit, den Weg zum Warm-up und dein Level auf einen Blick.',
+      'Neuer Bereich „Fortschritt“ mit Level, Abzeichen und Verlauf.',
+      'Beim Wechsel des Bereichs startet die Seite oben.'
+    ]
+  },
+  {
+    version: 'v4.27.0',
+    date: 'Meilenstein 52',
+    title: 'Neuer Tab „Heute“ & aufgeräumte Bedienung',
+    latest: false,
+    notes: [
+      'Neuer erster Tab „Heute“ in der Tab-Leiste: Die Startseite mit Check-in und Fortschritt ist jetzt immer mit einem Tipp erreichbar.',
+      'Auf „Heute“ steht der Trainings-Check-in ganz oben. Die Level-Karte ist kompakter, Level-Übersicht und Abzeichen lassen sich aufklappen.',
+      'Der Motivationsspruch erscheint nur noch auf „Heute“, kompakt unter dem Check-in. Er wechselt nicht mehr automatisch – ein Tipp zeigt den nächsten.',
+      '„Was ist neu?“ erscheint nur noch bei größeren Updates und nicht beim allerersten Start.',
+      'Die Drill-Anleitung ist nur beim ersten Besuch aufgeklappt.',
+      'Größere Tippflächen auf dem Handy (mind. 44 px) und eine Tab-Leiste, die Screenreader verstehen.'
+    ]
+  },
+  {
+    version: 'v4.26.1',
+    date: 'Meilenstein 51',
+    title: 'Golfregeln überarbeitet & neue Motivationssprüche',
+    latest: false,
+    notes: [
+      'Rules: Alle 12 Regeln haben jetzt eine eigene Skizze. Die Erleichterungsbereiche sind korrekt gezeichnet – nicht näher zur Fahne, nicht in der Penalty Area, nicht auf dem Weg.',
+      'Korrigiert: Ball vom Wind bewegt (auf dem Grün nach dem Zurücklegen wird zurückgelegt), Ursache nur bei mind. 95 % Sicherheit, Platzregel E-5 mit provisorischem Ball, Ball zum Identifizieren reinigen, selbststehender Putter seit 2025.',
+      '24 neue Motivationssprüche im Mental-Tee-Box-Bereich.',
+      'Die Drop-Grafik oben in den Rules ist jetzt eine kompakte Anleitung „So droppst du richtig“ statt eines leeren Rasters.'
+    ]
+  },
+  {
+    version: 'v4.25.0',
+    date: 'Meilenstein 50',
+    title: 'Trainings-Check-in mit persönlichem Trainingsplan',
+    latest: false,
+    notes: [
+      'Der tägliche Check-in fragt jetzt deinen Fokus (bis zu 2 Bereiche), den Trainingsort und die Trainingsdauer (15–90 Min.) ab.',
+      'Daraus wird automatisch ein Trainingsplan mit Zeitblöcken erstellt: Aufwärmen, passende Drills und ab 45 Min. ein Abschluss-Test unter Druck.',
+      'Jede Übung lässt sich aufklappen (Ablauf, Material, Ziel, Video) und abhaken. „Neu mischen“ stellt einen anderen Plan zusammen.',
+      '20 neue Drills, z. B. Uhr-System für Wedges, Up-and-Down-Challenge, Lag-Zone, Tempo-Leiter, Carry-Leiter und Random-Training.'
+    ]
+  },
+  {
+    version: 'v4.24.0',
+    date: 'Meilenstein 49',
+    title: 'Pro-Schwung in Zeitlupe',
+    latest: false,
+    notes: [
+      'Schlagtechnik: Statt gezeichneter Figuren zeigt jetzt ein echtes Zeitlupen-Video eines Tour-Pros den Schwung – passend zum gewählten Schläger (Driver, Eisen, Wedges, Putter).',
+      'Abspielen in 1×, ½× oder ¼× und Bild für Bild vor- und zurückspulen.',
+      'Phasen-Marker: Pausiere an einer Schlüsselposition und markiere sie (z. B. Top oder Treffmoment). Danach springst du per Tipp direkt hin – mit passendem Technik-Tipp.',
+      'Die Videos werden von YouTube eingebettet und brauchen eine Internetverbindung.'
+    ]
+  },
+  {
+    version: 'v4.23.0',
+    date: 'Meilenstein 48',
+    title: 'Schwung-Bildfolge nach Foto-Vorlage',
+    latest: false,
+    notes: [
+      'Die 8 Schwungbilder sind neu gezeichnet: Posen nach einer echten Foto-Schwungsequenz – mit Hüftneigung, gebeugten Knien und natürlicher Körperdrehung.',
+      'Stil wie ein Foto-Lehrbuch: Graustufen, dunkles Polo, helle Hose, Sattelschuhe und weiche Schatten.',
+      'Neue Phase „Übergang“ zeigt den Start des Abschwungs aus dem Unterkörper.'
+    ]
+  },
+  {
+    version: 'v4.22.0',
+    date: 'Meilenstein 47',
+    title: 'Der Schwung in Bildern',
+    latest: false,
+    notes: [
+      'Schlagtechnik: Statt der animierten Figur zeigt eine illustrierte Bildfolge die 8 Phasen des Schwungs – von Ansprechen über Top und Treffmoment bis zum Finish.',
+      'Jede Phase antippen: großes Bild mit Technik-Tipp, mit Pfeilen blätterst du durch den Schwung.',
+      'Eigene Bildfolgen für Chip und Putt (je 4 Phasen); Driver mit Tee, Ballposition und Standbreite passend zum Schläger.',
+      'Schwungbahn-Grafik: Beschriftungen überlappen nicht mehr, Tippfehler korrigiert, Schlägerkopf läuft animiert über den Bogen.'
+    ]
+  },
+  {
+    version: 'v4.20.0',
+    date: 'Meilenstein 46',
+    title: 'Feste Navigation, bessere Video-Analyse & Fixes',
+    latest: false,
+    notes: [
+      'Die Tab-Leiste sitzt am Handy jetzt fest unten, die Kopfzeile mit dem Menü bleibt beim Scrollen oben.',
+      'Video-Analyse: Hochformat-Clips füllen das Bild, Aufnahmen lassen sich per „Clip speichern“ sichern, die Anzeige „Aufnahme läuft“ verschwindet korrekt.',
+      'Check-in, Streak und Verlauf rechnen jetzt mit deiner Ortszeit statt UTC (vorher konnte der Tag am späten Abend/frühen Morgen falsch zählen).',
+      'Vor dem Zurücksetzen von Fortschritt, Checkliste und Verlauf erscheint eine Sicherheitsabfrage.',
+      'Der „Neu im Golf Pocket Trainer“-Dialog erscheint nur einmal pro Version und enthält korrekte Angaben.',
+      'Kleine Korrekturen: Stufenauswahl der Challenge in einer Zeile, Key-Frame-Zeiten ohne Umbruch, Fälligkeits-Hinweise ohne doppelte Klammern.'
+    ]
+  },
+  {
+    version: 'v4.19.0',
+    date: 'Meilenstein 45',
+    title: 'Installierbare App & Offline-Modus (PWA)',
+    notes: [
+      'Der Golf Pocket Trainer lässt sich jetzt auf dem Startbildschirm installieren und funktioniert danach auch ohne Netz, etwa auf dem Platz.',
+      'Schriften, Icons und Vorschaubilder werden beim ersten Online-Besuch zwischengespeichert. YouTube-Videos benötigen weiterhin Internet.',
+      'Neue App-Icons sowie Hinweise bei Offline-/Online-Wechsel und geladenen Updates.'
+    ]
+  },
+  {
+    version: 'v4.18.0',
+    date: 'Meilenstein 44',
+    title: 'Datensicherung (Export/Import) & robustere Speicherung',
+    latest: false,
+    notes: [
+      'Neu im Menü: „Daten sichern (Export)" und „Daten wiederherstellen (Import)". Dein Fortschritt (XP, Challenge, Drills, Check-ins) lässt sich als JSON-Datei sichern und auf jedem Gerät zurückspielen.',
+      'Behebt einen Fehler, durch den der tägliche Check-in (inkl. Tages-Serie) nach dem Neuladen nicht gespeichert wurde.',
+      'Robusteres Laden: ein beschädigter Speichereintrag blockiert die übrigen Daten nicht mehr. Dazu kommt eine Schema-Version für künftige Updates und ein Hinweis, wenn das Speichern nicht möglich ist.'
+    ]
+  },
+  {
+    version: 'v4.17.0',
+    date: 'Meilenstein 43',
+    title: 'Persönliche Statistik & Tages-Check-in als direkte Startseite',
+    latest: false,
+    notes: [
+      'Setzt die Persönliche Statistik inklusive Level-Fortschritt und täglichem 60-Sekunden Golf-Check-in als direkte Startseite beim Öffnen der App.',
+      'Die Schlagtechnik bleibt jederzeit über die Navigationsleiste sowie als Direktlink im Menü erreichbar.'
+    ]
+  },
+  {
+    version: 'v4.16.0',
+    date: 'Meilenstein 42',
+    title: 'Täglicher 60-Sekunden Golf-Check-in & Fokus-Ziel (+25 XP)',
+    latest: false,
+    notes: [
+      'Fügt in der Persönlichen Statistik den täglichen 60-Sekunden Golf-Check-in hinzu: Wähle dein Tagesgefühl und dein heutiges Fokus-Ziel für +25 XP.',
+      'Erhöht automatisch deine aktive Tages-Serie (Streak), dokumentiert jeden Check-in im Zeitverlauf und schaltet das neue Abzeichen „Tages-Routine (5 Check-ins)“ frei.'
+    ]
+  },
+  {
+    version: 'v4.15.0',
+    date: 'Meilenstein 41',
+    title: 'Gamification-System in der Statistik: Golfer-Levels, XP & Abzeichen',
+    latest: false,
+    notes: [
+      'Erweitert die Persönliche Statistik um ein XP-Punktesystem und 6 aufsteigende Golfer-Levels (1. Range-Rookie, 2. Platzreife-Anwärter, 3. Club-Golfer, 4. Single-Handicaper, 5. Tour-Aspirant, 6. Scratch-Legende).',
+      'Fügt 9 freischaltbare Golf-Abzeichen (Achievements) hinzu, die sich automatisch beim Abschließen von Drills, Challenge-Einheiten, Scratch-Säulen und Warm-ups freischalten.'
+    ]
+  },
+  {
+    version: 'v4.14.0',
+    date: 'Meilenstein 40',
+    title: 'Neues Tool unter „F“: Persönliche Statistik & Zeitverlauf',
+    latest: false,
+    notes: [
+      'Fügt das persönliche Trainings-Cockpit unter „F → Persönliche Statistik“ hinzu: Zeigt alle abgeschlossenen Challenge-Einheiten, Drills, Scratch-Säulen, Warm-up-Phasen und Range-Checklisten-Punkte.',
+      'Enthält ein interaktives 14-Tage-Aktivitäts-Diagramm, Serien-Zähler (Streak), Bereichs- und Disziplin-Auswertung sowie einen chronologischen Zeitverlauf mit Zeitstempeln und Export-Funktion.'
+    ]
+  },
+  {
+    version: 'v4.13.0',
+    date: 'Meilenstein 39',
+    title: 'Stabiler Stand wiederhergestellt (Basis v3.13.0)',
+    latest: false,
+    notes: [
+      'Stellt den voll funktionsfähigen Stand der App inklusive 40-Tage Golf-Challenge, Start-Pop-up, Video-Schwunganalyse, Scratch-Blueprint, Rules, Komparator und Warm-up-Timer wieder her.'
+    ]
+  },
+  {
+    version: 'v3.13.0',
+    date: 'Meilenstein 38',
+    title: 'Start-Hinweis (Pop-up) für die 40-Tage Golf-Challenge',
+    latest: false,
+    notes: [
+      'Zeigt beim Öffnen der App einen Material-3-Willkommensdialog mit direktem Einstieg in die 40-Tage Golf-Challenge (inklusive „Zur Challenge“, „Später“ und „Nicht mehr anzeigen“).'
+    ]
+  },
+  {
+    version: 'v3.12.0',
+    date: 'Meilenstein 37',
+    title: 'Neues Tool unter „F“: 40-Tage Golf-Challenge (alle 3 Tage Training + Kalender)',
+    latest: false,
+    notes: [
+      'Fügt die 40-Tage Golf-Challenge mit 14 strukturierten Trainingstagen im 3-Tages-Rhythmus (Tag 1, 4, 7, 10 … bis Tag 40) inklusive Level-Auswahl (Einsteiger, Fortgeschritten, Ambitioniert), interaktivem 40-Tage-Kalender mit Startdatum & nächstem Termin sowie konkreten Golfübungen und Video-Links hinzu.'
+    ]
+  },
+  {
+    version: 'v3.11.0',
+    date: 'Meilenstein 36',
+    title: 'Navigation gestrafft & Menü auf „F“ umbenannt',
+    latest: false,
+    notes: [
+      'Entfernt die Video-Schwunganalyse aus der Hauptnavigationsleiste, belässt sie im Dropdown-Menü und benennt das Menü auf „F“ um.'
+    ]
+  },
+  {
+    version: 'v3.10.0',
+    date: 'Meilenstein 35',
+    title: 'Neues Tool: Video-Schwunganalyse (Upload, Kamera, Zeitlupe & Linien)',
+    latest: false,
+    notes: [
+      'Fügt die Video-Schwunganalyse mit Clip-Upload, Live-Kamera-Aufnahme, Zeitlupe (0.1x–1x), ±0,05s Frame-Schritten und Referenzlinien hinzu.'
+    ]
+  }
+];

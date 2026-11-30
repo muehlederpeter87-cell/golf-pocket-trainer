@@ -1,12 +1,13 @@
 /* Golf Pocket Trainer – Service Worker
    Strategie:
-   - App-Shell (index.html, Manifest, Icons): beim Installieren zwischengespeichert.
-     Seitenaufrufe sind "network-first" (Updates kommen sofort an), offline greift der Cache.
+   - App-Shell (index.html, CSS, JS, Inhaltsdaten, Manifest, Icons): beim Installieren zwischengespeichert.
+     Seitenaufrufe, CSS und JS sind "network-first" (Updates kommen sofort und passend zueinander an),
+     offline greift der Cache. Icons und Manifest: cache-first.
    - Google Fonts (CSS + Schriftdateien) und YouTube-Vorschaubilder:
      "stale-while-revalidate" in einem Laufzeit-Cache. Nach dem ersten Online-Besuch sind sie offline da.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.58.0';
+const VERSION = 'v4.58.1';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -15,6 +16,17 @@ const NAVIGATION_TIMEOUT_MS = 4000;
 const SHELL_FILES = [
   './',
   './index.html',
+  './css/app.css',
+  './data/changelog.js',
+  './data/mental.js',
+  './data/technique.js',
+  './data/warmups.js',
+  './data/drills.js',
+  './data/rules.js',
+  './data/scratch.js',
+  './data/challenge.js',
+  './data/courses.js',
+  './js/app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -74,6 +86,19 @@ async function handleNavigation(request) {
   }
 }
 
+// CSS/JS: network-first, damit HTML, Code und Daten nie aus verschiedenen Versionen stammen
+async function networkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const fresh = await fetchWithTimeout(request, NAVIGATION_TIMEOUT_MS);
+    if (fresh && fresh.ok) cache.put(request, fresh.clone());
+    return fresh;
+  } catch (e) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    return cached || Response.error();
+  }
+}
+
 async function trimCache(cache, maxEntries) {
   const keys = await cache.keys();
   for (let i = 0; i < keys.length - maxEntries; i++) {
@@ -115,6 +140,11 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith(handleNavigation(request));
+    return;
+  }
+
+  if (url.origin === self.location.origin && /\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(request));
     return;
   }
 
