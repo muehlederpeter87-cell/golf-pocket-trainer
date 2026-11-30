@@ -23,6 +23,7 @@ js/rounds.js          Scorekarte, Loch-Eingabe, Rundenliste, Statistik-Ansicht, 
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/hcp.js             Handicap-Index (Eingabe, Anzeige, aus Runden übernehmen)
+js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder, Ausrüstung)
 js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
