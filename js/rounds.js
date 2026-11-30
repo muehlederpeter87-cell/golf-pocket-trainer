@@ -232,9 +232,13 @@ function shortGameStatsHtml(agg, allRounds) {
     const rows = PUTT_DIST.map((b, i) => ({ b, x: agg.d1[i] })).filter(({ x }) => x.n);
     parts.push(`<div class="sc-sg">
       <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span>${metricLink('d1')}</div>
+      <div class="sc-sg-row">
+        ${metricKpi('sgPutt', agg.sgPutt18 === null ? '–' : formatSigned(agg.sgPutt18), agg.sgPutt18 === null ? 'SG Putten / 18 (ab 9 Grüns)' : 'SG Putten / 18 Loch')}
+        <span class="sc-hint" style="margin: 0;"><strong>Strokes Gained Putten:</strong> Putts, die ein Tour-Profi aus deinen Entfernungen bräuchte, minus deine Putts. 0 = Tour-Niveau, −2 = du brauchst 2 Putts mehr pro Runde.</span>
+      </div>
       <div class="sc-table-wrap"><table class="sc-table sc-d1-table">
-        <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th></tr>
-        ${rows.map(({ b, x }) => `<tr><td>${b.long}</td><td>${x.n}</td><td>${Math.round((x.one / x.n) * 100)} %</td><td>${Math.round((x.three / x.n) * 100)} %</td></tr>`).join('')}
+        <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th><th title="Strokes Gained je Grün gegenüber Tour-Profi">SG/Grün</th></tr>
+        ${rows.map(({ b, x }) => `<tr><td>${b.long}</td><td>${x.n}</td><td>${Math.round((x.one / x.n) * 100)} %</td><td>${Math.round((x.three / x.n) * 100)} %</td><td>${formatSigned(PUTT_DIST_EXPECTED[PUTT_DIST.indexOf(b)] - x.putts / x.n, 2)}</td></tr>`).join('')}
       </table></div>
     </div>`);
   }
@@ -763,10 +767,11 @@ function roundKpisHtml(st, r) {
     ${plain(st.pars, 'Pars')}
     ${kpi('pen', st.pen, 'Strafschläge')}
   </div>
-  ${st.apHoles || st.sandHoles || st.d1Holes ? `<div class="sc-kpis">
+  ${st.apHoles || st.sandHoles || st.d1Holes ? `<div class="sc-kpis ${st.d1Holes ? 'sc-kpis-2' : ''}">
     ${kpi('ap', st.apHoles ? `${st.ap.green}/${st.apHoles}` : '–', 'Schläge ins Grün')}
     ${kpi('sand', st.sandHoles ? st.sand : '–', st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge')}
     ${kpi('d1', st.d1Holes ? `${formatDec(st.d1Sum / st.d1Holes)} m` : '–', 'Ø Abstand 1. Putt')}
+    ${st.d1Holes ? kpi('sgPutt', formatSigned(st.sgPutt), `SG Putten (${st.d1Holes} ${st.d1Holes === 1 ? 'Grün' : 'Grüns'})`) : ''}
   </div>` : ''}`;
 }
 
@@ -869,14 +874,15 @@ function metricTickLabel(key, t) {
   const unit = ROUND_METRICS[key].unit;
   if (unit === 'toPar') return formatToPar(t);
   if (unit === 'pct') return `${t} %`;
+  if (unit === 'sg') return formatSigned(t, Number.isInteger(t) ? 0 : 1);
   return formatDec(t, Number.isInteger(t) ? 0 : 1);
 }
 
-function metricTrendSvg(pts, key, hl, ref, cls) {
+function metricTrendSvg(pts, key, hl, ref, refShort, refLong) {
   const m = ROUND_METRICS[key];
   const vals = pts.map(p => p.v).concat(pts.map(p => p.avg), ref !== null && ref !== undefined ? [ref] : []);
-  let { lo, hi, ticks } = scoreTrendScale(vals, 4, m.unit === 'pct' ? 20 : m.unit === 'm' ? 2 : 4);
-  if (m.unit !== 'toPar' && key !== 'diff') lo = Math.max(0, lo);
+  let { lo, hi, ticks } = scoreTrendScale(vals, 4, m.unit === 'pct' ? 20 : m.unit === 'm' || m.unit === 'sg' ? 2 : 4);
+  if (m.unit === 'pct' || m.unit === 'm' || ['putts', 'pen', 'birdies'].includes(key)) lo = Math.max(0, lo);
   if (m.unit === 'pct') hi = Math.min(100, hi);
   ticks = ticks.filter(t => t >= lo - 1e-9 && t <= hi + 1e-9);
   const W = 320, H = 176, padL = 38, padR = 12, padT = 14, padB = 26;
@@ -892,12 +898,14 @@ function metricTrendSvg(pts, key, hl, ref, cls) {
   const r = n > 30 ? 2.2 : 3.2;
   const hlIdx = pts.findIndex(p => p.id === hl);
   const last = pts[n - 1];
+  // Beschriftung der Referenzlinie nach links, wenn sie rechts mit dem Wert der letzten Runde kollidieren würde
+  const refLabelLeft = ref !== null && ref !== undefined && Math.abs((y(ref) + 12) - (y(last.v) - 9)) < 14;
   return `<svg class="sc-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escRound(`Verlauf ${m.label}: ${pts.map(p => `${trendDayLabel(p.date)} ${formatMetric(key, p.v)}`).join(', ')}. Durchschnitt ${formatMetric(key, avg)}.`)}">
     ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
     <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${metricTickLabel(key, t)}</text>`).join('')}
     <line x1="${padL}" y1="${y(avg).toFixed(1)}" x2="${W - padR}" y2="${y(avg).toFixed(1)}" stroke="var(--md-sys-color-tertiary)" stroke-width="1.2" stroke-dasharray="4 3" />
     ${ref !== null && ref !== undefined ? `<line x1="${padL}" y1="${y(ref).toFixed(1)}" x2="${W - padR}" y2="${y(ref).toFixed(1)}" stroke="var(--md-sys-color-secondary)" stroke-width="1.8" stroke-dasharray="1.5 3" stroke-linecap="round" />
-    <text x="${W - padR - 2}" y="${(y(ref) + 12).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="var(--md-sys-color-secondary)" stroke="var(--md-sys-color-surface-container)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Kl. ${cls.n}</text>` : ''}
+    <text x="${refLabelLeft ? padL + 4 : W - padR - 2}" y="${(y(ref) + 12).toFixed(1)}" text-anchor="${refLabelLeft ? 'start' : 'end'}" font-size="9.5" font-weight="800" fill="var(--md-sys-color-secondary)" stroke="var(--md-sys-color-surface-container)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${refShort}</text>` : ''}
     <path d="${line('v')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round" />
     ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${r}" fill="var(--md-sys-color-primary)" fill-opacity="0.55" />`).join('')}
     ${n > 2 ? `<path d="${line('avg')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />` : ''}
@@ -909,7 +917,7 @@ function metricTrendSvg(pts, key, hl, ref, cls) {
     <span><i class="dot"></i>einzelne Runde</span>
     ${n > 2 ? '<span><i class="bar"></i>Ø der letzten 5 Runden</span>' : ''}
     <span><i class="dash"></i>Ø ${formatMetric(key, avg)}</span>
-    ${ref !== null && ref !== undefined ? `<span><i class="ref"></i>Referenz Klasse ${cls.n}</span>` : ''}
+    ${ref !== null && ref !== undefined ? `<span><i class="ref"></i>${refLong}</span>` : ''}
     ${hlIdx >= 0 ? '<span><i class="ring"></i>diese Runde</span>' : ''}
     <span>· oben = besser</span>
   </div>`;
@@ -919,7 +927,7 @@ function metricTrendSvg(pts, key, hl, ref, cls) {
 function metricPointDetail(key, p) {
   const m = ROUND_METRICS[key];
   if (m.unit === 'pct') return `${p.num} von ${p.den}`;
-  if (key === 'd1') return `${p.den} ${p.den === 1 ? 'Grün' : 'Grüns'}`;
+  if (key === 'd1' || key === 'sgPutt') return `${p.den} ${p.den === 1 ? 'Grün' : 'Grüns'}`;
   if (m.unit === 'toPar' || key === 'putts' || key === 'pen' || key === 'birdies') {
     const raw = key === 'toPar' ? formatToPar(p.num) : p.num;
     return p.den === 18 ? `${raw} auf 18 Loch` : `${raw} auf ${p.den} Loch, hochgerechnet`;
@@ -940,8 +948,17 @@ function renderRoundMetricHtml(key) {
   const ref = ctx ? hcpClassReference(ctx.cls, key) : null;
   const next = ctx && ctx.cls.n > 1 ? HCP_CLASSES[ctx.cls.n - 2] : null;
   const nextRef = next ? hcpClassReference(next, key) : null;
+  const isSg = m.unit === 'sg';
   let refHtml = '';
-  if (!ctx) refHtml = '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann vergleicht die App diesen Wert mit deiner Handicap-Klasse.</p>';
+  if (isSg) {
+    if (sum) {
+      const cmp = compareToReference(key, sum.avg, 0);
+      refHtml = `<div class="sc-ref-box ${cmp}"><span class="material-symbols-rounded" aria-hidden="true">sports_golf</span><span>
+        Referenz <strong>Tour-Profi = 0</strong>: so viele Putts, wie ein Tour-Profi aus denselben Entfernungen bräuchte.
+        ${cmp === 'same' ? 'Dein Schnitt liegt etwa auf Tour-Niveau.' : `Dein Schnitt (${formatMetric(key, sum.avg)}): du brauchst pro 18 Loch <strong>ca. ${formatMetricDelta(key, sum.avg)} ${cmp === 'better' ? 'weniger' : 'mehr'}</strong> als ein Tour-Profi.`}
+      </span></div>`;
+    }
+  } else if (!ctx) refHtml = '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann vergleicht die App diesen Wert mit deiner Handicap-Klasse.</p>';
   else if (ref === null) refHtml = '<p class="sc-hint" style="margin: 0;">Für diesen Wert gibt es keinen verlässlichen Referenzwert nach Handicap-Klasse.</p>';
   else if (sum) {
     const cmp = compareToReference(key, sum.avg, ref);
@@ -962,7 +979,9 @@ function renderRoundMetricHtml(key) {
       : `<strong>${formatMetricDelta(key, trend.delta)} ${trend.dir === 'better' ? 'besser' : 'schlechter'}</strong> als die ${trend.nPrev} Runden davor (${formatMetric(key, trend.prev)}).`}</span></div>`
     : (all.length ? '<p class="sc-hint" style="margin: 0;">Ab 8 Runden vergleicht die App hier deine letzten 5 Runden mit den 5 davor.</p>' : '');
   const per18 = m.minDen === 9;
-  const note = key === 'diff'
+  const note = isSg
+    ? 'Zählt in Runden mit mindestens 9 Grüns, auf denen du den Abstand beim ersten Putt eingetragen hast – hochgerechnet auf 18 Loch. Weil der Abstand in Stufen erfasst wird, ist SG eine gute Schätzung pro Runde, aber nicht für einzelne Putts. Tour-Werte: PGA-Tour-Baseline nach Mark Broadie („Every Shot Counts“).'
+    : key === 'diff'
     ? 'Nur vollständige 18-Loch-Runden mit Abschlag (Course Rating und Slope) haben ein Score-Differential.'
     : per18 ? 'Zählt ab 9 gespielten Löchern – 9-Loch-Runden werden auf 18 Loch hochgerechnet.'
       : 'Nur Runden, in denen du diesen Wert eingetragen hast. Der Schnitt gewichtet nach Versuchen: eine Runde mit 14 Versuchen zählt mehr als eine mit 2.';
@@ -990,7 +1009,7 @@ function renderRoundMetricHtml(key) {
     </div>
     ${trendHtml}
     ${refHtml}
-    ${pts.length >= 2 ? metricTrendSvg(pts, key, hl, ref, ctx && ctx.cls) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
+    ${pts.length >= 2 ? (isSg ? metricTrendSvg(pts, key, hl, 0, 'Tour', 'Tour-Profi (0)') : metricTrendSvg(pts, key, hl, ref, ctx && `Kl. ${ctx.cls.n}`, ctx && `Referenz Klasse ${ctx.cls.n}`)) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
     : '<p class="sc-hint" style="margin: 0;">Noch keine Runde mit diesem Wert. Trag ihn bei der nächsten Runde pro Loch ein – dann wächst hier dein Verlauf.</p>'}
     <p class="sc-hint" style="margin: 0;">${note}${ref !== null ? ' Referenzwerte sind gerundete Richtwerte für Amateure, abgeleitet aus veröffentlichten Shot-Scope- und Arccos-Auswertungen.' : ''}</p>
   </article>
