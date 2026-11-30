@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.1',
+    version: 'v4.58.2',
     date: 'Aktuell',
-    title: 'Technischer Umbau: App in mehrere Dateien aufgeteilt',
+    title: 'Statistik-Berechnungen automatisch geprüft',
     latest: true,
+    notes: [
+      'Die Rechenlogik der Runden (Score, Grüns in Regulation, Up & Down, Scrambling, Sand Save, Spielvorgabe, Stableford, Score-Differential, Score-Leck) ist jetzt ein eigener Baustein mit automatischen Tests.',
+      'Korrigiert: Bei Plus-Handicaps konnte intern „−0“ als Vorgabeschlag entstehen – ohne sichtbare Auswirkung, jetzt sauber 0.'
+    ]
+  },
+  {
+    version: 'v4.58.1',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: App in mehrere Dateien aufgeteilt',
+    latest: false,
     notes: [
       'Unter der Haube: Design, Programmcode und Inhalte (Drills, Regeln, Challenge, Plätze …) liegen jetzt in eigenen Dateien. Für dich ändert sich nichts – die App sieht gleich aus und funktioniert weiterhin offline.',
       'Updates kommen zuverlässiger an: Programmcode und Inhalte werden immer gemeinsam in derselben Version geladen.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.58.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Up & Down, Scrambling und Puttabstand bei den Putts',
     latest: false,
     notes: [
