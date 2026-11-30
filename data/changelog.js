@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.59.0',
+    version: 'v4.60.0',
     date: 'Aktuell',
-    title: 'Statistik: Verlauf für jede Kennzahl',
+    title: 'Statistik: Referenzwerte für deine Handicap-Klasse',
     latest: true,
+    notes: [
+      'Unter jeder Kennzahl der Statistik steht jetzt klein der Referenzwert deiner Handicap-Klasse (Klasse 1: bis 4,4 · 2: 4,5–11,4 · 3: 11,5–18,4 · 4: 18,5–26,4 · 5: 26,5–36 · 6: 37–54) – grün, wenn du besser bist, rot, wenn schlechter.',
+      'Im Verlauf einer Kennzahl zeigt eine gepunktete Linie die Referenz deiner Klasse. Dazu siehst du, wie weit dein Schnitt davon entfernt ist – und als Ziel den Wert der nächstbesseren Klasse.',
+      'Die Klasse ergibt sich aus deinem Handicap-Index; hast du keinen eingetragen, nimmt die App den neuesten aus deinen Runden.',
+      'Die Richtwerte sind gerundet und beruhen auf veröffentlichten Auswertungen von Amateurrunden (Shot Scope, Arccos). Das „Größte Score-Leck“ rechnet jetzt mit denselben Werten – bisher waren die erwarteten Grüns in Regulation dort zu hoch angesetzt.'
+    ]
+  },
+  {
+    version: 'v4.59.0',
+    date: 'Vorherige Version',
+    title: 'Statistik: Verlauf für jede Kennzahl',
+    latest: false,
     notes: [
       'Tipp in der Statistik auf eine Kennzahl – z. B. Putts, Fairways, Grüns in Regulation, Up & Down, Scrambling oder Sand Save – und du siehst, wie sie sich über deine Runden entwickelt hat.',
       'Die Kurve zeigt jede Runde einzeln und dazu den gleitenden Schnitt der letzten 5 Runden, damit Ausreißer nicht täuschen. Oben ist immer besser.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.58.12',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: Startseite „Heute“ als eigener Baustein',
     latest: false,
     notes: [

@@ -193,26 +193,27 @@ function approachMissPattern(agg) {
    gegenüber typischen Werten deines Score-Niveaus kostet. */
 function findBiggestLeak(agg) {
   if (agg.holes < 9 || agg.toPar18 === null) return null;
-  const X = Math.max(0, agg.toPar18);
+  // Vergleichswerte aus der Referenztabelle (v4.60.0) – für den Index, der zu diesem Score-Niveau passt
+  const ref = hcpReferenceAt((Math.max(2.5, agg.toPar18) - 2.5) / 1.13);
   const leaks = [];
   if (agg.putts18 !== null) {
-    const exp = 29.5 + 0.18 * X;
+    const exp = ref.putts;
     leaks.push({ key: 'putting', cost: agg.putts18 - exp, icon: 'flag',
       text: `Ø ${formatDec(agg.putts18)} Putts pro 18 Loch – auf deinem Niveau sind etwa ${formatDec(exp)} typisch. Tempo-Kontrolle aus 6–10 m und kurze Putts bis 1,5 m sparen hier am meisten.` });
   }
   if (agg.girPct !== null) {
-    const exp = Math.max(5, 67 - 1.5 * X);
+    const exp = ref.gir;
     const miss = approachMissPattern(agg);
     leaks.push({ key: 'irons', cost: ((exp - agg.girPct) / 100) * 18 * 0.3, icon: 'golf_course',
       text: `Grüns in Regulation: ${Math.round(agg.girPct)} % (typisch ≈ ${Math.round(exp)} %). ${miss ? `Deine Schläge ins Grün gehen meist ${miss.label.toLowerCase()} daneben (${miss.pct} % der Fehlschläge)${miss.key === 'short' ? ' – im Zweifel einen Schläger mehr nehmen' : ''}. ` : ''}Saubere Eisen-Kontakte und die richtige Schlägerwahl bringen dich öfter aufs Grün.` });
   }
   if (agg.fwPct !== null) {
-    const exp = Math.max(30, 62 - 0.6 * X);
+    const exp = ref.fw;
     leaks.push({ key: 'driver', cost: ((exp - agg.fwPct) / 100) * 14 * 0.25, icon: 'sports_golf',
       text: `Fairways getroffen: ${Math.round(agg.fwPct)} % (typisch ≈ ${Math.round(exp)} %). Ein verlässlicher Abschlag – notfalls mit Holz 3 oder Hybrid – hält dich im Spiel.` });
   }
   if (agg.pen18 !== null) {
-    const exp = 0.3 + 0.07 * X;
+    const exp = ref.pen;
     leaks.push({ key: 'warmup', cost: agg.pen18 - exp, icon: 'warning',
       text: `Ø ${formatDec(agg.pen18)} Strafschläge pro 18 Loch (typisch ≈ ${formatDec(exp)}). Kluges Platzmanagement – sichere Ziele, Wasser und Aus meiden – spart sofort Schläge.` });
   }
@@ -313,6 +314,65 @@ function formatMetricDelta(key, delta) {
   return formatDec(abs);
 }
 
+/* Referenzwerte nach Handicap (v4.60.0). Gerundete Richtwerte für Amateurrunden, abgeleitet aus
+   veröffentlichten Shot-Scope- und Arccos-Auswertungen (z. B. GIR: Scratch ≈ 52–55 %, HCP 10 ≈ 32–35 %,
+   HCP 20 ≈ 19 %; Birdies Scratch ≈ 2,2 pro Runde). Zwischen den Stützstellen wird linear interpoliert.
+   Werte pro 18 Loch bzw. in Prozent, so wie ROUND_METRICS sie rechnet. */
+const HCP_REF_ANCHORS = [
+  { hi: 0, putts: 30.5, fw: 56, gir: 55, ud: 52, scr: 50, sand: 38, pen: 0.5, birdies: 2.2 },
+  { hi: 5, putts: 31.5, fw: 52, gir: 43, ud: 44, scr: 40, sand: 28, pen: 0.8, birdies: 1.4 },
+  { hi: 10, putts: 32.5, fw: 49, gir: 33, ud: 37, scr: 30, sand: 20, pen: 1.1, birdies: 0.9 },
+  { hi: 15, putts: 33.3, fw: 46, gir: 25, ud: 31, scr: 22, sand: 14, pen: 1.5, birdies: 0.55 },
+  { hi: 20, putts: 34.0, fw: 43, gir: 19, ud: 27, scr: 16, sand: 10, pen: 1.9, birdies: 0.35 },
+  { hi: 25, putts: 34.8, fw: 41, gir: 14, ud: 24, scr: 12, sand: 7, pen: 2.3, birdies: 0.22 },
+  { hi: 30, putts: 35.5, fw: 38, gir: 10, ud: 21, scr: 9, sand: 5, pen: 2.7, birdies: 0.14 },
+  { hi: 36, putts: 36.5, fw: 35, gir: 7, ud: 19, scr: 6, sand: 4, pen: 3.2, birdies: 0.08 },
+  { hi: 54, putts: 39, fw: 28, gir: 3, ud: 15, scr: 3, sand: 2, pen: 4.5, birdies: 0.02 }
+];
+const HCP_REF_KEYS = ['toPar', 'putts', 'pen', 'birdies', 'fw', 'gir', 'ud', 'scr', 'sand'];
+
+// Erwartete Werte für einen Handicap-Index. Über Par: der Index beruht auf den besten 8 von 20 Runden,
+// der Schnitt aller Runden liegt rund 2,5 Schläge darüber (Slope ≈ 128 → Faktor 1,13).
+function hcpReferenceAt(hi) {
+  const h = Math.min(54, Math.max(0, hi));
+  const i = Math.max(0, HCP_REF_ANCHORS.findIndex(a => a.hi >= h) - 1);
+  const a = HCP_REF_ANCHORS[i], b = HCP_REF_ANCHORS[Math.min(i + 1, HCP_REF_ANCHORS.length - 1)];
+  const t = b.hi === a.hi ? 0 : (h - a.hi) / (b.hi - a.hi);
+  const ref = { toPar: Math.round((1.13 * hi + 2.5) * 10) / 10 };
+  HCP_REF_KEYS.slice(1).forEach(k => { ref[k] = a[k] + (b[k] - a[k]) * t; });
+  return ref;
+}
+
+// Handicap-Klassen wie die früheren EGA-Vorgabenklassen; rep = typischer Index der Klasse (Mitte)
+const HCP_CLASSES = [
+  { n: 1, range: 'bis 4,4', max: 4.4, rep: 2.2 },
+  { n: 2, range: '4,5–11,4', max: 11.4, rep: 8 },
+  { n: 3, range: '11,5–18,4', max: 18.4, rep: 15 },
+  { n: 4, range: '18,5–26,4', max: 26.4, rep: 22.5 },
+  { n: 5, range: '26,5–36', max: 36, rep: 31 },
+  { n: 6, range: '37–54', max: 54, rep: 45.5 }
+];
+
+function hcpClassOf(hi) {
+  if (typeof hi !== 'number' || !Number.isFinite(hi)) return null;
+  return HCP_CLASSES.find(c => hi <= c.max) || HCP_CLASSES[HCP_CLASSES.length - 1];
+}
+
+// Referenzwert einer Kennzahl für eine Klasse (null, wenn es dafür keinen verlässlichen Wert gibt)
+function hcpClassReference(cls, key) {
+  if (!cls || !HCP_REF_KEYS.includes(key)) return null;
+  const v = hcpReferenceAt(cls.rep)[key];
+  return key === 'toPar' ? Math.round(v) : ROUND_METRICS[key].unit === 'pct' ? Math.round(v) : Math.round(v * 10) / 10;
+}
+
+// Eigener Wert im Vergleich zur Referenz: 'better' | 'worse' | 'same'
+function compareToReference(key, value, ref) {
+  if (value === null || value === undefined || ref === null || ref === undefined) return null;
+  const tol = ROUND_METRICS[key].unit === 'pct' ? 2 : key === 'toPar' ? 0.5 : 0.15;
+  if (Math.abs(value - ref) < tol) return 'same';
+  return isBetterMetric(key, value, ref) ? 'better' : 'worse';
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     APPROACH_OPTS,
@@ -337,6 +397,12 @@ if (typeof module !== 'undefined' && module.exports) {
     metricWeightedAvg,
     roundMetricSummary,
     formatMetric,
-    formatMetricDelta
+    formatMetricDelta,
+    HCP_REF_ANCHORS,
+    HCP_CLASSES,
+    hcpReferenceAt,
+    hcpClassOf,
+    hcpClassReference,
+    compareToReference
   };
 }

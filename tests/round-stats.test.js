@@ -198,10 +198,11 @@ test('Größtes Score-Leck', () => {
   assert.equal(S.findBiggestLeak({ ...base, holes: 8 }), null);
   assert.equal(S.findBiggestLeak({ ...base, toPar18: null }), null);
   assert.equal(S.findBiggestLeak(base).key, 'wedges'); // nichts erfasst → ausgeglichen
-  // Bei +18 sind 32,7 Putts typisch → 38 Putts kosten ~5,3 Schläge
+  // Bei +18 (passt zu HCP ≈ 13,7) sind laut Referenztabelle 33,1 Putts typisch → 38 Putts kosten ~4,9 Schläge
   const putting = S.findBiggestLeak({ ...base, putts18: 38, pen18: 1.5 });
   assert.equal(putting.key, 'putting');
-  assert.match(putting.title, /^Putten · geschätzt ca\. 5,3 Schläge/);
+  assert.match(putting.text, /etwa 33,1 typisch/);
+  assert.match(putting.title, /^Putten · geschätzt ca\. 4,9 Schläge/);
   assert.equal(S.findBiggestLeak({ ...base, putts18: 32, pen18: 6 }).key, 'warmup');
 });
 
@@ -291,4 +292,43 @@ test('Verlauf: Formatierung', () => {
   assert.equal(S.formatMetricDelta('putts', 1.04), '1,0 Schlag');
   assert.equal(S.formatMetricDelta('gir', 7.6), '8 Prozentpunkte');
   assert.equal(S.formatMetricDelta('d1', -0.5), '0,5 m');
+});
+
+test('Referenzwerte: Handicap-Klassen', () => {
+  const n = hi => S.hcpClassOf(hi).n;
+  assert.equal(S.hcpClassOf(null), null);
+  assert.equal(S.hcpClassOf('none'), null);
+  assert.deepEqual([-3, 0, 4.4, 4.5, 11.4, 11.5, 18.4, 18.5, 26.4, 26.5, 36, 36.1, 54].map(n), [1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
+});
+
+test('Referenzwerte: Stützstellen, Interpolation und Richtung', () => {
+  assert.equal(S.hcpReferenceAt(10).gir, 33);
+  assert.equal(S.hcpReferenceAt(12.5).gir, 29);          // Mitte zwischen 33 (HCP 10) und 25 (HCP 15)
+  assert.equal(S.hcpReferenceAt(-3).putts, 30.5);        // Plus-Handicap: wie Scratch
+  assert.equal(S.hcpReferenceAt(60).putts, 39);          // über 54 begrenzt
+  assert.equal(S.hcpReferenceAt(10).toPar, 13.8);        // 1,13 × 10 + 2,5
+  // je höher das Handicap, desto schlechter jeder Richtwert
+  for (const key of ['toPar', 'putts', 'pen', 'birdies', 'fw', 'gir', 'ud', 'scr', 'sand']) {
+    for (let hi = 0; hi < 54; hi += 1) {
+      const a = S.hcpReferenceAt(hi)[key], b = S.hcpReferenceAt(hi + 1)[key];
+      assert.ok(S.ROUND_METRICS[key].better === 'low' ? b >= a : b <= a, `${key} bei HCP ${hi}`);
+    }
+  }
+  // Prozentwerte im gültigen Bereich
+  S.HCP_REF_ANCHORS.forEach(a => ['fw', 'gir', 'ud', 'scr', 'sand'].forEach(k => assert.ok(a[k] > 0 && a[k] <= 100)));
+});
+
+test('Referenzwerte: Klasse und Vergleich', () => {
+  const k3 = S.HCP_CLASSES[2];
+  assert.equal(S.hcpClassReference(k3, 'gir'), 25);
+  assert.equal(S.hcpClassReference(k3, 'putts'), 33.3);
+  assert.equal(S.hcpClassReference(k3, 'toPar'), 20);
+  assert.equal(S.hcpClassReference(k3, 'd1'), null);    // kein verlässlicher Richtwert
+  assert.equal(S.hcpClassReference(null, 'gir'), null);
+  assert.equal(S.compareToReference('gir', 30, 25), 'better');
+  assert.equal(S.compareToReference('gir', 24, 25), 'same');
+  assert.equal(S.compareToReference('putts', 34, 33.3), 'worse');
+  assert.equal(S.compareToReference('putts', 33.2, 33.3), 'same');
+  assert.equal(S.compareToReference('toPar', 15, 20), 'better');
+  assert.equal(S.compareToReference('gir', null, 25), null);
 });
