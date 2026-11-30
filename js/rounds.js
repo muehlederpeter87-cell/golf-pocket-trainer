@@ -670,17 +670,17 @@ function renderNewRoundHtml() {
   <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway, Strafschläge und den Schlag ins Grün ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
 }
 
-// Kompakte Leiste in der Loch-Eingabe: laufende Quoten der Runde (Zeile 1 langes Spiel, Zeile 2 Kurzspiel),
-// Ergebnis des aktuellen Lochs farbig
+// Kompakte Quoten-Leiste (Zeile 1 langes Spiel, Zeile 2 Kurzspiel). In der Loch-Eingabe mit dem aktuellen
+// Loch (x) farbig markiert, in der Rundenübersicht ohne Loch (x = null)
 function roundShortGameStripHtml(st, x) {
   if (!st.played) return '';
-  const cur = holeShortGame(x);
-  cur.fw = x.s !== null && x.par >= 4 && x.fw ? x.fw === 'hit' : null;
-  cur.gir = x.s !== null && x.p !== null ? holeHitGir(x) : null;
+  const cur = x ? holeShortGame(x) : { ud: null, scr: null, sand: null };
+  cur.fw = x && x.s !== null && x.par >= 4 && x.fw ? x.fw === 'hit' : null;
+  cur.gir = x && x.s !== null && x.p !== null ? holeHitGir(x) : null;
   const pill = ([k, label, ok, n]) => {
     const c = cur[k];
     const state = c === null ? '' : c ? 'ok' : 'miss';
-    const title = `${label}: ${n ? `${ok} von ${n}` : 'noch kein Versuch'}${c === null ? '' : ` – dieses Loch ${c ? 'geschafft' : 'nicht geschafft'}`}`;
+    const title = `${label}: ${n ? `${ok} von ${n}` : x ? 'noch kein Versuch' : 'kein Versuch'}${c === null ? '' : ` – dieses Loch ${c ? 'geschafft' : 'nicht geschafft'}`}`;
     return `<span class="sc-sg-pill ${state}" title="${title}" aria-label="${title}">${c === null ? '' : `<span class="material-symbols-rounded" aria-hidden="true">${c ? 'check' : 'close'}</span>`}${label} <b>${n ? `${ok}/${n}` : '–'}</b></span>`;
   };
   const long = [['fw', 'Fairway', st.fwHit, st.fwHoles], ['gir', 'GIR', st.gir, st.girHoles]];
@@ -858,13 +858,12 @@ function renderRoundDetailHtml(r) {
       </div>
       <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}</div>
     </div>
+    ${st.fwHoles || st.girHoles ? roundShortGameStripHtml(st, null) : ''}
     ${roundKpisHtml(st, r)}
     <div class="md-home-meta">${[
       st.bogeys ? `${st.bogeys}× Bogey` : '',
       st.doubles ? `${st.doubles}× Doppelbogey oder schlechter` : '',
-      st.threePutts ? `${st.threePutts}× 3-Putt` : '',
-      st.scrambleTry ? `Up & Down: ${st.udOk}/${st.scrambleTry}` : '',
-      st.scrambleTry ? `Scrambling: ${st.scrambleOk}/${st.scrambleTry}` : ''
+      st.threePutts ? `${st.threePutts}× 3-Putt` : ''
     ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
     ${roundHcpSummaryHtml(r)}
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
