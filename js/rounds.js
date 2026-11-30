@@ -407,11 +407,17 @@ function startScoredRound() {
   renderTodayRoundCard();
 }
 
+// Hinterlegte Plätze (COURSE_PRESETS) haben feste Pars – die lassen sich beim Scoren nicht ändern.
+function roundParsLocked(r) {
+  return Array.isArray(r.si) || !!presetFor(r.course);
+}
+
 function editHole(field, value) {
   const r = activeScoredRound();
   if (!r) return;
   const x = r.h[r.cur];
   if (field === 'par') {
+    if (roundParsLocked(r)) return;
     x.par = value;
   } else if (field === 's') {
     x.s = Math.max(1, Math.min(20, value));
@@ -559,6 +565,12 @@ function scorecardTableHtml(r, highlight) {
     const clRow = anyCl ? `<tr><td>Grün mit</td>${idx.map(i => `<td style="font-size: 0.68rem;">${r.h[i].cl ? escRound(clubShort(r.h[i].cl)) : '·'}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
     const anySand = r.h.some(x => typeof x.sand === 'number' && x.sand > 0);
     const sandRow = anySand ? `<tr><td>Sand</td>${idx.map(i => `<td>${typeof r.h[i].sand === 'number' ? r.h[i].sand : '·'}</td>`).join('')}<td class="sum">${sum(x => x.sand)}</td>${withTotal ? `<td class="sum">${r.h.reduce((a, x) => a + (x.sand || 0), 0)}</td>` : ''}</tr>` : '';
+    const anyFw = r.h.some(x => x.fw);
+    const fwSym = { hit: '✓', left: '←', right: '→' };
+    const fwHitCount = (list) => list.filter(x => x.fw === 'hit').length;
+    const fwRow = anyFw ? `<tr><td>Fairway</td>${idx.map(i => { const x = r.h[i]; return `<td${x.fw === 'hit' ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${x.fw === 'hit' ? 'Fairway getroffen' : x.fw === 'left' ? 'links verfehlt' : x.fw === 'right' ? 'rechts verfehlt' : 'kein Eintrag'}">${x.par === 3 ? '' : x.fw ? fwSym[x.fw] : '·'}</td>`; }).join('')}<td class="sum">${fwHitCount(idx.map(i => r.h[i]))}</td>${withTotal ? `<td class="sum">${fwHitCount(r.h)}</td>` : ''}</tr>` : '';
+    const girCount = (list) => list.filter(holeHitGir).length;
+    const girRow = anyP ? `<tr><td>GIR</td>${idx.map(i => { const x = r.h[i]; const known = x.s !== null && x.p !== null; return `<td${known && holeHitGir(x) ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${!known ? 'kein Eintrag' : holeHitGir(x) ? 'Grün in Regulation' : 'Grün nicht in Regulation'}">${!known ? '·' : holeHitGir(x) ? '✓' : '–'}</td>`; }).join('')}<td class="sum">${girCount(idx.map(i => r.h[i]))}</td>${withTotal ? `<td class="sum">${girCount(r.h)}</td>` : ''}</tr>` : '';
     const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
     const total = withTotal ? computeRoundStats(r) : null;
     return `<div class="sc-table-wrap"><table class="sc-table">
@@ -567,6 +579,8 @@ function scorecardTableHtml(r, highlight) {
       <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>
       <tr><td>Score</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
       <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
+      ${fwRow}
+      ${girRow}
       ${sandRow}
       ${clRow}
     </table></div>`;
@@ -653,7 +667,7 @@ function renderNewRoundHtml() {
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
     </div>
   </article>
-  <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway und Strafschläge ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
+  <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway, Strafschläge und den Schlag ins Grün ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
 }
 
 function renderRoundPlayHtml(r) {
@@ -663,6 +677,7 @@ function renderRoundPlayHtml(r) {
   const quick = [[-1, 'Birdie'], [0, 'Par'], [1, 'Bogey'], [2, 'Doppel']];
   const fwOpts = [['left', 'arrow_back', 'Links'], ['hit', 'check', 'Fairway'], ['right', 'arrow_forward', 'Rechts']];
   const gir = holeHitGir(x);
+  const parsLocked = roundParsLocked(r);
   const ch = roundCourseHcp(r);
   const rec = r.si ? strokesReceived(ch, r.si[r.cur]) : 0;
   const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
@@ -683,10 +698,12 @@ function renderRoundPlayHtml(r) {
     </div>
 
     <div class="sc-line">
-      <div class="sc-line-label"><span>Par</span></div>
-      <div class="sc-chips" role="group" aria-label="Par dieses Lochs">
+      <div class="sc-line-label"><span>Par</span>${parsLocked ? '<span style="text-transform: none; letter-spacing: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">lock</span> vom Platz vorgegeben</span>' : ''}</div>
+      ${parsLocked
+        ? `<div class="sc-chips" aria-label="Par dieses Lochs"><span class="sc-chip on" style="pointer-events: none;">Par ${x.par}</span></div>`
+        : `<div class="sc-chips" role="group" aria-label="Par dieses Lochs">
         ${[3, 4, 5, 6].map(p => `<button type="button" class="sc-chip ${x.par === p ? 'on' : ''}" aria-pressed="${x.par === p}" onclick="editHole('par', ${p})">Par ${p}</button>`).join('')}
-      </div>
+      </div>`}
     </div>
 
     <div class="sc-line">
@@ -712,18 +729,10 @@ function renderRoundPlayHtml(r) {
     </div>
 
     <div class="sc-line">
-      <div class="sc-line-label"><span>Abschlag</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="sc-line-label"><span>Abschlag</span></div>
       ${x.par >= 4
         ? `<div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>`
-        : '<p class="sc-hint">Par 3 – hier zählt kein Fairway. Grün in Regulation rechnet die App aus Schlägen und Putts.</p>'}
-    </div>
-
-    <div class="sc-line">
-      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span><span style="text-transform: none; letter-spacing: 0;">${x.cl ? escRound(x.cl) : 'Schläger wählen'}</span></div>
-      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
-      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
-      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
-      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
+        : '<p class="sc-hint">Par 3 – hier zählt kein Fairway. Den Abschlag aufs Grün trägst du unten bei „Abschlag ins Grün“ ein.</p>'}
     </div>
 
     <div class="sc-row2">
@@ -743,6 +752,15 @@ function renderRoundPlayHtml(r) {
           <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Sandschlag mehr" onclick="editHole('sand', 1)"><span class="material-symbols-rounded">add</span></button>
         </div>
       </div>
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
+      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
+      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
+      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
     </div>
 
     <div class="sc-nav">
