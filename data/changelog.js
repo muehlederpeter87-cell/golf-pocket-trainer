@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.64.0',
+    version: 'v4.65.0',
     date: 'Aktuell',
-    title: 'Quoten direkt bei der Loch-Eingabe',
+    title: 'Quoten auch in der Rundenübersicht',
     latest: true,
+    notes: [
+      'Nach dem Beenden und beim Öffnen einer gespeicherten Runde stehen dieselben zwei Zeilen wie bei der Loch-Eingabe: Fairway und GIR, darunter Up & Down, Scrambling und Sand Save.',
+      'Up & Down und Scrambling stehen dadurch nicht mehr zusätzlich in der Textzeile darunter.'
+    ]
+  },
+  {
+    version: 'v4.64.0',
+    date: 'Vorherige Version',
+    title: 'Quoten direkt bei der Loch-Eingabe',
+    latest: false,
     notes: [
       'Unter der Lochnummer stehen jetzt zwei schmale Zeilen mit den Quoten der laufenden Runde (z. B. 2/4): Fairway und GIR, darunter Up & Down, Scrambling und Sand Save.',
       'Das aktuelle Loch ist farbig markiert: grün mit Häkchen, wenn es geklappt hat, rot, wenn nicht.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.63.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Loch-Eingabe aufgeräumt, Scorekarte mit Fairway und GIR',
     latest: false,
     notes: [
