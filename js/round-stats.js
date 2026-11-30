@@ -233,6 +233,86 @@ function roundCreditHoles(r) {
   return null;
 }
 
+/* Verlauf je Kennzahl (v4.59.0). Jede Kennzahl liefert pro Runde Zähler, Nenner und Faktor –
+   so werden Durchschnitte über mehrere Runden richtig gewichtet
+   (3/4 und 1/10 Fairways ergeben 4/14 = 29 %, nicht den Mittelwert von 75 % und 10 %).
+   better: 'low' = weniger ist besser. minDen: so viele Löcher/Versuche braucht eine Runde mindestens. */
+const ROUND_METRICS = {
+  toPar: { label: 'Über Par', long: 'Schläge über Par, auf 18 Loch gerechnet', unit: 'toPar', better: 'low', minDen: 9, pick: st => [st.toPar, st.played, 18] },
+  putts: { label: 'Putts', long: 'Putts pro 18 Loch', unit: 'dec', better: 'low', minDen: 9, pick: st => [st.putts, st.puttHoles, 18] },
+  pen: { label: 'Strafschläge', long: 'Strafschläge pro 18 Loch', unit: 'dec', better: 'low', minDen: 9, pick: st => [st.pen, st.played, 18] },
+  birdies: { label: 'Birdies oder besser', long: 'Birdies oder besser pro 18 Loch', unit: 'dec', better: 'high', minDen: 9, pick: st => [st.eagles + st.birdies, st.played, 18] },
+  fw: { label: 'Fairways', long: 'Fairways getroffen (Par 4 und 5)', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.fwHit, st.fwHoles, 100] },
+  gir: { label: 'Grüns in Regulation', long: 'Grün in Regulation erreicht', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.gir, st.girHoles, 100] },
+  ud: { label: 'Up & Down', long: 'Grün verfehlt, danach mit höchstens 1 Putt eingelocht', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.udOk, st.scrambleTry, 100] },
+  scr: { label: 'Scrambling', long: 'Grün verfehlt, trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.scrambleOk, st.scrambleTry, 100] },
+  sand: { label: 'Sand Save', long: 'Nach einem Bunkerschlag trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.sandOk, st.sandTry, 100] },
+  ap: { label: 'Schlag ins Grün', long: 'Schläge ins Grün, die das Grün getroffen haben', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.ap.green, st.apHoles, 100] },
+  d1: { label: 'Abstand 1. Putt', long: 'Ø Abstand zur Fahne beim ersten Putt', unit: 'm', better: 'low', minDen: 1, pick: st => [st.d1Sum, st.d1Holes, 1] },
+  diff: { label: 'Score-Differential', long: 'Score-Differential nach WHS (18-Loch-Runden mit Abschlag)', unit: 'dec', better: 'low', minDen: 1,
+    pick: (st, r) => { const d = roundDifferential(r); return d ? [d.diff, 1, 1] : [0, 0, 1]; } }
+};
+
+// Werte je Runde, älteste zuerst; avg = gleitender, gewichteter Schnitt der letzten `window` Runden
+function roundMetricSeries(rounds, key, window = 5) {
+  const m = ROUND_METRICS[key];
+  if (!m) return [];
+  const sorted = rounds.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date === b.r.date ? b.i - a.i : a.r.date < b.r.date ? -1 : 1));
+  const pts = [];
+  sorted.forEach(({ r }) => {
+    const [num, den, scale] = m.pick(computeRoundStats(r), r);
+    if (!den || den < m.minDen) return;
+    pts.push({ id: r.id, date: r.date, course: r.course, num, den, scale, v: (num / den) * scale });
+  });
+  pts.forEach((p, i) => { p.avg = metricWeightedAvg(pts.slice(Math.max(0, i - window + 1), i + 1)); });
+  return pts;
+}
+
+function metricWeightedAvg(pts) {
+  const den = pts.reduce((a, p) => a + p.den, 0);
+  return den ? (pts.reduce((a, p) => a + p.num, 0) / den) * pts[0].scale : null;
+}
+
+function isBetterMetric(key, a, b) {
+  return ROUND_METRICS[key].better === 'low' ? a < b : a > b;
+}
+
+// Kennzahlen für die Detailseite: Schnitt, letzte, beste Runde und Trend (letzte 5 gegen die 5 davor)
+function roundMetricSummary(series, key) {
+  if (!series.length) return null;
+  const best = series.reduce((a, p) => (isBetterMetric(key, p.v, a.v) ? p : a));
+  const recent = series.slice(-5);
+  const before = series.slice(-10, -5);
+  let trend = null;
+  if (before.length >= 3) {
+    const now = metricWeightedAvg(recent), prev = metricWeightedAvg(before);
+    const delta = now - prev;
+    const tol = ROUND_METRICS[key].unit === 'pct' ? 2 : 0.2;
+    trend = { now, prev, delta, n: recent.length, nPrev: before.length,
+      dir: Math.abs(delta) < tol ? 'same' : isBetterMetric(key, now, prev) ? 'better' : 'worse' };
+  }
+  return { avg: metricWeightedAvg(series), last: series[series.length - 1], best, trend };
+}
+
+function formatMetric(key, v) {
+  if (v === null || v === undefined) return '–';
+  const unit = ROUND_METRICS[key].unit;
+  if (unit === 'toPar') return formatToPar(Math.round(v * 10) / 10 === Math.round(v) ? Math.round(v) : Math.round(v * 10) / 10).replace('.', ',');
+  if (unit === 'pct') return `${Math.round(v)} %`;
+  if (unit === 'm') return `${formatDec(v)} m`;
+  // ganze Werte ohne „,0“ (z. B. 31 Putts in einer 18-Loch-Runde)
+  return Number.isInteger(Math.round(v * 10) / 10) ? String(Math.round(v)) : formatDec(v);
+}
+
+// Veränderung als Betrag mit Einheit, ohne Vorzeichen (die Richtung steht im Text)
+function formatMetricDelta(key, delta) {
+  const unit = ROUND_METRICS[key].unit, abs = Math.abs(delta);
+  if (unit === 'pct') return `${Math.round(abs)} Prozentpunkte`;
+  if (unit === 'm') return `${formatDec(abs)} m`;
+  if (unit === 'toPar' || key === 'putts' || key === 'pen') return `${formatDec(abs)} ${Math.round(abs * 10) === 10 ? 'Schlag' : 'Schläge'}`;
+  return formatDec(abs);
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     APPROACH_OPTS,
@@ -251,6 +331,12 @@ if (typeof module !== 'undefined' && module.exports) {
     computeRoundsAggregate,
     approachMissPattern,
     findBiggestLeak,
-    roundCreditHoles
+    roundCreditHoles,
+    ROUND_METRICS,
+    roundMetricSeries,
+    metricWeightedAvg,
+    roundMetricSummary,
+    formatMetric,
+    formatMetricDelta
   };
 }

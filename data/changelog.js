@@ -3,17 +3,30 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.12',
+    version: 'v4.59.0',
     date: 'Aktuell',
-    title: 'Technischer Umbau: Startseite „Heute“ als eigener Baustein',
+    title: 'Statistik: Verlauf für jede Kennzahl',
     latest: true,
+    notes: [
+      'Tipp in der Statistik auf eine Kennzahl – z. B. Putts, Fairways, Grüns in Regulation, Up & Down, Scrambling oder Sand Save – und du siehst, wie sie sich über deine Runden entwickelt hat.',
+      'Die Kurve zeigt jede Runde einzeln und dazu den gleitenden Schnitt der letzten 5 Runden, damit Ausreißer nicht täuschen. Oben ist immer besser.',
+      'Auf einen Blick: Schnitt, letzte und beste Runde – und ob deine letzten 5 Runden besser oder schlechter waren als die 5 davor. Zeitraum wählbar: letzte 10, 20 oder alle Runden.',
+      'Auch in einer einzelnen Runde lassen sich die Kacheln antippen – die Runde ist dann im Verlauf markiert. Neu im Verlauf: Birdies pro 18 Loch und dein Score-Differential.',
+      'Prozentwerte sind fair gewichtet: 3 von 4 und 1 von 10 Fairways ergeben zusammen 4 von 14 (29 %), nicht den Mittelwert von 75 % und 10 %.'
+    ]
+  },
+  {
+    version: 'v4.58.12',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: Startseite „Heute“ als eigener Baustein',
+    latest: false,
     notes: [
       'Unter der Haube: Die Startseite „Heute“ liegt jetzt in einer eigenen Datei. Damit ist der Umbau abgeschlossen – jeder Bereich der App hat seine eigene Datei. Für dich ändert sich nichts.'
     ]
   },
   {
     version: 'v4.58.11',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: Trainings-Check-in als eigener Baustein',
     latest: false,
     notes: [

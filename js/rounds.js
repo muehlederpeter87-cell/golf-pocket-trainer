@@ -5,7 +5,7 @@
    ======================================================================== */
 let scoredRounds = [];   // { id, date, course, holes, status: 'active'|'done', cur, h: [{ par, s, p, fw, pen }] }
 let savedCourses = [];   // { name, holes, pars: [] } – Pars werden für die nächste Runde übernommen
-let roundsUi = { mode: 'auto', id: null, form: null };
+let roundsUi = { mode: 'auto', id: null, form: null, metricRange: 20, metricHl: null };
 const ROUNDS_MAX = 1000;
 const COURSES_MAX = 30;
 const DEFAULT_PARS_18 = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
@@ -210,7 +210,7 @@ function shortGameStatsHtml(agg, allRounds) {
     const pct = k => Math.round((agg.ap[k] / total) * 100);
     const miss = approachMissPattern(agg);
     parts.push(`<div class="sc-sg">
-      <div class="sc-sg-head"><strong>Schlag ins Grün</strong><span>${agg.ap.green} von ${total} getroffen · ${pct('green')} %</span></div>
+      <div class="sc-sg-head"><strong>Schlag ins Grün</strong><span>${agg.ap.green} von ${total} getroffen · ${pct('green')} %</span>${metricLink('ap')}</div>
       <div class="sc-ap-bar" role="img" aria-label="${APPROACH_OPTS.map(([k, l]) => `${l} ${pct(k)} %`).join(', ')}">
         ${APPROACH_OPTS.filter(([k]) => agg.ap[k]).map(([k]) => `<i class="ap-${k}" style="width: ${(agg.ap[k] / total) * 100}%;"></i>`).join('')}
       </div>
@@ -220,7 +220,7 @@ function shortGameStatsHtml(agg, allRounds) {
   }
   if (agg.sandHoles) {
     parts.push(`<div class="sc-sg">
-      <div class="sc-sg-head"><strong>Bunker</strong><span>${agg.sandHoles} Loch erfasst</span></div>
+      <div class="sc-sg-head"><strong>Bunker</strong><span>${agg.sandHoles} Loch erfasst</span>${metricLink('sand')}</div>
       <div class="sc-kpis">
         <div class="sc-kpi"><b>${formatDec(agg.sand18)}</b><span>Sandschläge / 18 Loch</span></div>
         <div class="sc-kpi"><b>${agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–'}</b><span>Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}</span></div>
@@ -231,7 +231,7 @@ function shortGameStatsHtml(agg, allRounds) {
   if (agg.d1Holes) {
     const rows = PUTT_DIST.map((b, i) => ({ b, x: agg.d1[i] })).filter(({ x }) => x.n);
     parts.push(`<div class="sc-sg">
-      <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span></div>
+      <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span>${metricLink('d1')}</div>
       <div class="sc-table-wrap"><table class="sc-table sc-d1-table">
         <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th></tr>
         ${rows.map(({ b, x }) => `<tr><td>${b.long}</td><td>${x.n}</td><td>${Math.round((x.one / x.n) * 100)} %</td><td>${Math.round((x.three / x.n) * 100)} %</td></tr>`).join('')}
@@ -570,10 +570,12 @@ function renderRoundsView() {
   if (mode === 'new' && (active || !roundsUi.form)) mode = active ? 'play' : 'list';
   const detail = mode === 'detail' ? scoredRounds.find(r => r.id === roundsUi.id && r.status === 'done') : null;
   if (mode === 'detail' && !detail) mode = 'list';
+  if (mode === 'metric' && !ROUND_METRICS[roundsUi.id]) mode = 'list';
   roundsUi.mode = mode;
   if (mode === 'play') root.innerHTML = renderRoundPlayHtml(active);
   else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
+  else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
   else root.innerHTML = renderRoundsListHtml(active);
 }
 
@@ -750,20 +752,21 @@ function renderRoundPlayHtml(r) {
   <p class="sc-hint">Wird automatisch gespeichert – du kannst die App jederzeit schließen und später weiter scoren.</p>`;
 }
 
-function roundKpisHtml(st) {
-  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+function roundKpisHtml(st, r) {
+  const plain = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+  const kpi = (key, value, label) => (r ? metricKpi(key, value, label, r.id) : plain(value, label));
   return `<div class="sc-kpis">
-    ${kpi(st.puttHoles ? st.putts : '–', st.puttHoles && st.puttHoles < st.played ? `Putts (${st.puttHoles} Loch)` : 'Putts')}
-    ${kpi(st.fwHoles ? `${st.fwHit}/${st.fwHoles}` : '–', 'Fairways')}
-    ${kpi(st.girHoles ? `${st.gir}/${st.girHoles}` : '–', 'Grüns in Reg.')}
-    ${kpi(st.eagles + st.birdies, 'Birdies+')}
-    ${kpi(st.pars, 'Pars')}
-    ${kpi(st.pen, 'Strafschläge')}
+    ${kpi('putts', st.puttHoles ? st.putts : '–', st.puttHoles && st.puttHoles < st.played ? `Putts (${st.puttHoles} Loch)` : 'Putts')}
+    ${kpi('fw', st.fwHoles ? `${st.fwHit}/${st.fwHoles}` : '–', 'Fairways')}
+    ${kpi('gir', st.girHoles ? `${st.gir}/${st.girHoles}` : '–', 'Grüns in Reg.')}
+    ${kpi('birdies', st.eagles + st.birdies, 'Birdies+')}
+    ${plain(st.pars, 'Pars')}
+    ${kpi('pen', st.pen, 'Strafschläge')}
   </div>
   ${st.apHoles || st.sandHoles || st.d1Holes ? `<div class="sc-kpis">
-    ${kpi(st.apHoles ? `${st.ap.green}/${st.apHoles}` : '–', 'Schläge ins Grün')}
-    ${kpi(st.sandHoles ? st.sand : '–', st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge')}
-    ${kpi(st.d1Holes ? `${formatDec(st.d1Sum / st.d1Holes)} m` : '–', 'Ø Abstand 1. Putt')}
+    ${kpi('ap', st.apHoles ? `${st.ap.green}/${st.apHoles}` : '–', 'Schläge ins Grün')}
+    ${kpi('sand', st.sandHoles ? st.sand : '–', st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge')}
+    ${kpi('d1', st.d1Holes ? `${formatDec(st.d1Sum / st.d1Holes)} m` : '–', 'Ø Abstand 1. Putt')}
   </div>` : ''}`;
 }
 
@@ -777,7 +780,7 @@ function roundHcpSummaryHtml(r) {
     <div class="sc-kpis">
       ${kpi(ch === null ? '–' : (ch < 0 ? `+${-ch}` : ch), 'Spielvorgabe')}
       ${kpi(stb === null ? '–' : stb, 'Stableford netto')}
-      ${kpi(d ? formatDec(d.diff) : '–', 'Score-Differential')}
+      ${d ? metricKpi('diff', formatDec(d.diff), 'Score-Differential', r.id) : kpi('–', 'Score-Differential')}
     </div>
     <p class="sc-hint">${d ? `Score-Differential = 113 / Slope × (angepasstes Brutto ${d.ags} − CR). ` : 'Das Score-Differential gibt es, sobald alle 18 Löcher eingetragen sind. '}${ch === null ? 'Trag beim Start deinen Handicap-Index ein, dann rechnet die App Spielvorgabe und Stableford. ' : ''}Schätzung nach WHS – offiziell zählt nur die Wertung über deinen Club.</p>`;
 }
@@ -794,7 +797,7 @@ function renderRoundDetailHtml(r) {
       </div>
       <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}</div>
     </div>
-    ${roundKpisHtml(st)}
+    ${roundKpisHtml(st, r)}
     <div class="md-home-meta">${[
       st.bogeys ? `${st.bogeys}× Bogey` : '',
       st.doubles ? `${st.doubles}× Doppelbogey oder schlechter` : '',
@@ -815,6 +818,144 @@ function renderRoundDetailHtml(r) {
     <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>
   </div>`;
+}
+
+/* ========================================================================
+   VERLAUF JE KENNZAHL (v4.59.0): Tipp auf eine Kachel → Kurve über alle Runden
+   ======================================================================== */
+function openRoundMetric(key, hl) {
+  if (!ROUND_METRICS[key]) return;
+  roundsUi.metricHl = hl || null;
+  setRoundsMode('metric', key);
+}
+
+function setRoundMetricRange(n) {
+  roundsUi.metricRange = n;
+  renderRoundsView();
+}
+
+// Kennzahl-Kachel als Knopf: öffnet den Verlauf (hl = Runde, die hervorgehoben wird)
+function metricKpi(key, value, label, hl) {
+  return `<button type="button" class="sc-kpi sc-kpi-btn" onclick="openRoundMetric('${key}'${hl ? `, '${escRound(hl)}'` : ''})" aria-label="${escRound(`${label}: ${value}`)} – Verlauf anzeigen">
+    <b>${value}</b><span>${label}</span><span class="material-symbols-rounded sc-kpi-icon" aria-hidden="true">show_chart</span>
+  </button>`;
+}
+
+function metricLink(key) {
+  return `<button type="button" class="sc-trend-link" onclick="openRoundMetric('${key}')"><span class="material-symbols-rounded" aria-hidden="true">show_chart</span>Verlauf</button>`;
+}
+
+function metricTickLabel(key, t) {
+  const unit = ROUND_METRICS[key].unit;
+  if (unit === 'toPar') return formatToPar(t);
+  if (unit === 'pct') return `${t} %`;
+  return formatDec(t, Number.isInteger(t) ? 0 : 1);
+}
+
+function metricTrendSvg(pts, key, hl) {
+  const m = ROUND_METRICS[key];
+  const vals = pts.map(p => p.v).concat(pts.map(p => p.avg));
+  let { lo, hi, ticks } = scoreTrendScale(vals, 4, m.unit === 'pct' ? 20 : m.unit === 'm' ? 2 : 4);
+  if (m.unit !== 'toPar' && key !== 'diff') lo = Math.max(0, lo);
+  if (m.unit === 'pct') hi = Math.min(100, hi);
+  ticks = ticks.filter(t => t >= lo - 1e-9 && t <= hi + 1e-9);
+  const W = 320, H = 176, padL = 38, padR = 12, padT = 14, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  // Besser = oben
+  const y = v => padT + (m.better === 'low' ? (v - lo) / (hi - lo) : (hi - v) / (hi - lo)) * plotH;
+  const n = pts.length;
+  const x = i => padL + (n === 1 ? plotW / 2 : (i * plotW) / (n - 1));
+  const line = key2 => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key2]).toFixed(1)}`).join(' ');
+  const avg = metricWeightedAvg(pts);
+  const step = Math.max(1, Math.ceil(n / 5));
+  const showX = i => i === n - 1 || (i % step === 0 && n - 1 - i >= step * 0.6);
+  const r = n > 30 ? 2.2 : 3.2;
+  const hlIdx = pts.findIndex(p => p.id === hl);
+  const last = pts[n - 1];
+  return `<svg class="sc-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escRound(`Verlauf ${m.label}: ${pts.map(p => `${trendDayLabel(p.date)} ${formatMetric(key, p.v)}`).join(', ')}. Durchschnitt ${formatMetric(key, avg)}.`)}">
+    ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
+    <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${metricTickLabel(key, t)}</text>`).join('')}
+    <line x1="${padL}" y1="${y(avg).toFixed(1)}" x2="${W - padR}" y2="${y(avg).toFixed(1)}" stroke="var(--md-sys-color-tertiary)" stroke-width="1.2" stroke-dasharray="4 3" />
+    <path d="${line('v')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round" />
+    ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${r}" fill="var(--md-sys-color-primary)" fill-opacity="0.55" />`).join('')}
+    ${n > 2 ? `<path d="${line('avg')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+    ${hlIdx >= 0 ? `<circle cx="${x(hlIdx).toFixed(1)}" cy="${y(pts[hlIdx].v).toFixed(1)}" r="6.5" fill="none" stroke="var(--md-sys-color-secondary)" stroke-width="2.5" />` : ''}
+    <text x="${x(n - 1).toFixed(1)}" y="${(y(last.v) - 9).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--md-sys-color-primary)">${formatMetric(key, last.v)}</text>
+    ${pts.map((p, i) => showX(i) ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--md-sys-color-on-surface-variant)">${trendDayLabel(p.date)}</text>` : '').join('')}
+  </svg>
+  <div class="sc-metric-legend">
+    <span><i class="dot"></i>einzelne Runde</span>
+    ${n > 2 ? '<span><i class="bar"></i>Ø der letzten 5 Runden</span>' : ''}
+    <span><i class="dash"></i>Ø ${formatMetric(key, avg)}</span>
+    ${hlIdx >= 0 ? '<span><i class="ring"></i>diese Runde</span>' : ''}
+    <span>· oben = besser</span>
+  </div>`;
+}
+
+// Was eine Runde zu dieser Kennzahl beiträgt (z. B. „7 von 14“)
+function metricPointDetail(key, p) {
+  const m = ROUND_METRICS[key];
+  if (m.unit === 'pct') return `${p.num} von ${p.den}`;
+  if (key === 'd1') return `${p.den} ${p.den === 1 ? 'Grün' : 'Grüns'}`;
+  if (m.unit === 'toPar' || key === 'putts' || key === 'pen' || key === 'birdies') {
+    const raw = key === 'toPar' ? formatToPar(p.num) : p.num;
+    return p.den === 18 ? `${raw} auf 18 Loch` : `${raw} auf ${p.den} Loch, hochgerechnet`;
+  }
+  return '';
+}
+
+function renderRoundMetricHtml(key) {
+  const m = ROUND_METRICS[key];
+  const all = roundMetricSeries(finishedRounds(), key);
+  const range = all.length > 10 && roundsUi.metricRange < all.length ? roundsUi.metricRange : 0;
+  const pts = range ? all.slice(-range) : all;
+  const sum = roundMetricSummary(pts, key);
+  const trend = all.length ? roundMetricSummary(all, key).trend : null;
+  const hl = roundsUi.metricHl;
+  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+  const chips = all.length > 10 ? `<div class="md-chip-row" role="group" aria-label="Zeitraum">
+      ${[[10, 'Letzte 10'], [20, 'Letzte 20'], [0, `Alle ${all.length}`]].filter(([n]) => !n || n < all.length).map(([n, l]) => `<button type="button" class="md-filter-chip ${range === n ? 'selected' : ''}" aria-pressed="${range === n}" onclick="setRoundMetricRange(${n})">${l}</button>`).join('')}
+    </div>` : '';
+  const trendIcon = t => (t.dir === 'same' ? 'trending_flat' : t.delta < 0 ? 'trending_down' : 'trending_up');
+  const trendHtml = trend
+    ? `<div class="sc-metric-trend ${trend.dir}"><span class="material-symbols-rounded" aria-hidden="true">${trendIcon(trend)}</span><span>Letzte ${trend.n} Runden: Ø <strong>${formatMetric(key, trend.now)}</strong> – ${trend.dir === 'same'
+      ? `etwa gleich wie die ${trend.nPrev} Runden davor (${formatMetric(key, trend.prev)}).`
+      : `<strong>${formatMetricDelta(key, trend.delta)} ${trend.dir === 'better' ? 'besser' : 'schlechter'}</strong> als die ${trend.nPrev} Runden davor (${formatMetric(key, trend.prev)}).`}</span></div>`
+    : (all.length ? '<p class="sc-hint" style="margin: 0;">Ab 8 Runden vergleicht die App hier deine letzten 5 Runden mit den 5 davor.</p>' : '');
+  const per18 = m.minDen === 9;
+  const note = key === 'diff'
+    ? 'Nur vollständige 18-Loch-Runden mit Abschlag (Course Rating und Slope) haben ein Score-Differential.'
+    : per18 ? 'Zählt ab 9 gespielten Löchern – 9-Loch-Runden werden auf 18 Loch hochgerechnet.'
+      : 'Nur Runden, in denen du diesen Wert eingetragen hast. Der Schnitt gewichtet nach Versuchen: eine Runde mit 14 Versuchen zählt mehr als eine mit 2.';
+  const list = pts.slice().reverse().map(p => `<button type="button" class="sc-round-item ${p.id === hl ? 'sc-hl' : ''}" onclick="setRoundsMode('detail', '${escRound(p.id)}')">
+      <span class="sc-round-score">${formatMetric(key, p.v)}</span>
+      <span class="sc-round-main">
+        <strong>${escRound(p.course)}</strong>
+        <span>${formatRoundDate(p.date)}${metricPointDetail(key, p) ? ` · ${metricPointDetail(key, p)}` : ''}</span>
+      </span>
+      <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+    </button>`).join('');
+  return `
+  <div><button type="button" class="md-text-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>Statistik</span></button></div>
+  <article class="md-home-card">
+    <div>
+      <div class="md-today-label">Verlauf</div>
+      <div class="font-display" style="font-size: 1.3rem; font-weight: 800;">${m.label}</div>
+      <div class="md-home-meta">${m.long}</div>
+    </div>
+    ${chips}
+    ${sum ? `<div class="sc-kpis">
+      ${kpi(formatMetric(key, sum.avg), pts.length === all.length ? `Ø ${pts.length === 1 ? '1 Runde' : `alle ${pts.length} Runden`}` : `Ø letzte ${pts.length} Runden`)}
+      ${kpi(formatMetric(key, sum.last.v), `Letzte Runde · ${trendDayLabel(sum.last.date)}`)}
+      ${kpi(formatMetric(key, sum.best.v), `Beste · ${trendDayLabel(sum.best.date)}`)}
+    </div>
+    ${trendHtml}
+    ${pts.length >= 2 ? metricTrendSvg(pts, key, hl) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
+    : '<p class="sc-hint" style="margin: 0;">Noch keine Runde mit diesem Wert. Trag ihn bei der nächsten Runde pro Loch ein – dann wächst hier dein Verlauf.</p>'}
+    <p class="sc-hint" style="margin: 0;">${note}</p>
+  </article>
+  ${pts.length ? `<div class="md-home-section">Runden (${pts.length})</div>
+  <div class="md-home-stack">${list}</div>` : ''}`;
 }
 
 function roundsTrendSvg(rounds) {
@@ -916,18 +1057,19 @@ function renderRoundsListHtml(active) {
     <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
     <article class="md-home-card">
       <div class="sc-kpis">
-        ${kpi(agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch')}
-        ${kpi(agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch')}
-        ${kpi(agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18')}
-        ${kpi(agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways')}
-        ${kpi(agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.')}
-        ${kpi(best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
+        ${metricKpi('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch')}
+        ${metricKpi('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch')}
+        ${metricKpi('pen', agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18')}
+        ${metricKpi('fw', agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways')}
+        ${metricKpi('gir', agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.')}
+        ${metricKpi('toPar', best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
       </div>
       <div class="sc-kpis">
-        ${kpi(agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`)}
-        ${kpi(agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`)}
-        ${kpi(agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`)}
+        ${metricKpi('ud', agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`)}
+        ${metricKpi('scr', agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`)}
+        ${metricKpi('sand', agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`)}
       </div>
+      <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">show_chart</span> Tipp auf eine Kennzahl zeigt ihren Verlauf.</p>
       ${agg.scrambleTry ? '<p class="sc-hint">Bei verfehltem Grün in Regulation: Up & Down = danach mit höchstens 1 Putt eingelocht, Scrambling = trotzdem Par oder besser.</p>' : ''}
       ${roundsTrendSvg(done)}
       ${shortGameStatsHtml(agg, done)}

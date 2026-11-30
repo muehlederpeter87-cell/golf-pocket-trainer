@@ -212,3 +212,83 @@ test('Runde als Training gutschreiben', () => {
   assert.equal(S.roundCreditHoles(r(17)), 9);
   assert.equal(S.roundCreditHoles(r(18)), 18);
 });
+
+// Runde mit Datum und Id für die Verlaufs-Tests
+const dated = (id, date, h, extra = {}) => ({ id, date, course: 'Test', ...round(h, extra) });
+const NINE = [4, 4, 3, 5, 4, 4, 3, 4, 5];
+
+test('Verlauf: Reihenfolge, Mindestumfang und Werte je Runde', () => {
+  const rounds = [
+    dated('b', '2026-05-02', NINE.map(par => hole(par, par + 1, 2))),           // +9 auf 9 Loch → +18 / 18
+    dated('a', '2026-05-01', PARS_18.map(par => hole(par, par, 2))),            // ±0
+    dated('c', '2026-05-03', NINE.slice(0, 8).map(par => hole(par, par, 2)))    // nur 8 Loch → zählt nicht
+  ];
+  const s = S.roundMetricSeries(rounds, 'toPar');
+  assert.deepEqual(s.map(p => p.id), ['a', 'b']); // älteste zuerst, 8-Loch-Runde fehlt
+  assert.deepEqual(s.map(p => p.v), [0, 18]);
+  assert.equal(S.roundMetricSeries(rounds, 'gibtsnicht').length, 0);
+  // Prozentwerte schon ab einem Versuch
+  assert.equal(S.roundMetricSeries(rounds, 'gir').length, 3);
+});
+
+test('Verlauf: Prozentwerte werden nach Versuchen gewichtet', () => {
+  const fw = (id, date, hits, of) => dated(id, date, Array.from({ length: of }, (_, i) => hole(4, 4, 2, { fw: i < hits ? 'hit' : 'left' })));
+  const s = S.roundMetricSeries([fw('a', '2026-01-01', 3, 4), fw('b', '2026-01-02', 1, 10)], 'fw');
+  assert.deepEqual(s.map(p => p.v), [75, 10]);
+  assert.equal(Math.round(s[1].avg * 10) / 10, 28.6); // 4 von 14, nicht (75 + 10) / 2
+});
+
+test('Verlauf: gleitender Schnitt über die letzten 5 Runden', () => {
+  const rounds = [0, 1, 2, 3, 4, 5, 6].map(i => dated(`r${i}`, `2026-03-0${i + 1}`, PARS_18.map(par => hole(par, par, i % 2 ? 2 : 1))));
+  const s = S.roundMetricSeries(rounds, 'putts');
+  // Putts/18 abwechselnd 18 und 36
+  assert.deepEqual(s.map(p => p.v), [18, 36, 18, 36, 18, 36, 18]);
+  assert.equal(s[0].avg, 18);
+  assert.equal(s[1].avg, 27);
+  assert.equal(s[6].avg, (18 + 36 + 18 + 36 + 18) / 5); // Runden 2–6
+});
+
+test('Verlauf: Zusammenfassung mit Bestwert und Trend', () => {
+  const r = (i, over) => dated(`r${i}`, `2026-04-${String(i + 10)}`, PARS_18.map((par, h) => hole(par, par + (h < over ? 1 : 0), 2)));
+  const overs = [18, 17, 18, 16, 16, 12, 11, 13, 10, 12]; // ältere 5: Ø 17, neuere 5: Ø 11,6 (max. +18 je Runde)
+  const s = S.roundMetricSeries(overs.map((o, i) => r(i, o)), 'toPar');
+  const sum = S.roundMetricSummary(s, 'toPar');
+  assert.equal(sum.best.v, 10);
+  assert.equal(sum.last.v, 12);
+  assert.equal(Math.round(sum.avg * 10) / 10, 14.3);
+  assert.equal(sum.trend.dir, 'better');
+  assert.equal(Math.round(sum.trend.delta * 10) / 10, -5.4);
+  // Prozent: höher ist besser; kleine Änderungen gelten als gleich
+  const pct = (id, i, hits) => dated(id, `2026-02-${10 + i}`, Array.from({ length: 10 }, (_, k) => hole(4, 4, 2, { fw: k < hits ? 'hit' : 'left' })));
+  const fw = S.roundMetricSeries([5, 5, 5, 5, 5, 5, 5, 5].map((h, i) => pct(`f${i}`, i, h)), 'fw');
+  assert.equal(S.roundMetricSummary(fw, 'fw').trend.dir, 'same');
+  // zu wenige Runden für einen Trend
+  assert.equal(S.roundMetricSummary(s.slice(0, 7), 'toPar').trend, null);
+  assert.equal(S.roundMetricSummary([], 'toPar'), null);
+});
+
+test('Verlauf: Score-Differential nur für passende Runden', () => {
+  const tee = { cr: 72, slope: 113 };
+  const s = S.roundMetricSeries([
+    dated('a', '2026-06-01', PARS_18.map(par => hole(par, par + 1, 2)), { tee }),
+    dated('b', '2026-06-02', PARS_18.map(par => hole(par, par + 1, 2))),          // ohne Abschlag
+    dated('c', '2026-06-03', NINE.map(par => hole(par, par, 2)), { tee })         // 9 Loch
+  ], 'diff');
+  assert.deepEqual(s.map(p => [p.id, p.v]), [['a', 18]]);
+});
+
+test('Verlauf: Formatierung', () => {
+  assert.equal(S.formatMetric('toPar', 12), '+12');
+  assert.equal(S.formatMetric('toPar', 11.64), '+11,6');
+  assert.equal(S.formatMetric('toPar', -1), '−1');
+  assert.equal(S.formatMetric('putts', 31.25), '31,3');
+  assert.equal(S.formatMetric('putts', 31), '31');
+  assert.equal(S.formatMetric('pen', 0.02), '0');
+  assert.equal(S.formatMetric('gir', 33.4), '33 %');
+  assert.equal(S.formatMetric('d1', 4.25), '4,3 m');
+  assert.equal(S.formatMetric('gir', null), '–');
+  assert.equal(S.formatMetricDelta('toPar', -6.4), '6,4 Schläge');
+  assert.equal(S.formatMetricDelta('putts', 1.04), '1,0 Schlag');
+  assert.equal(S.formatMetricDelta('gir', 7.6), '8 Prozentpunkte');
+  assert.equal(S.formatMetricDelta('d1', -0.5), '0,5 m');
+});

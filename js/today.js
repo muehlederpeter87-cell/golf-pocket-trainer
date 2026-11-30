@@ -264,10 +264,10 @@ function scoreTrendSeries(rounds, limit = 10) {
   }).filter(Boolean).slice(0, limit).reverse();
 }
 
-// Saubere Achsenteilung (1/2/5er-Schritte), mindestens 2 Schläge Spannweite
-function scoreTrendScale(vals, maxTicks = 4) {
+// Saubere Achsenteilung (1/2/5er-Schritte), mindestens minSpan Spannweite (Standard: 2 Schläge)
+function scoreTrendScale(vals, maxTicks = 4, minSpan = 2) {
   let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (hi - lo < 2) { const m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
+  if (hi - lo < minSpan) { const m = (hi + lo) / 2; lo = m - minSpan / 2; hi = m + minSpan / 2; }
   const raw = (hi - lo) / (maxTicks - 1);
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 5, 10].map(f => f * mag).find(x => x >= raw - 1e-9);
