@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0B7A43" />
+  <meta name="theme-color" content="#0E4029" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.61.1 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.61.1)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.62.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.62.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-  <!-- Google Fonts: Plus Jakarta Sans (Google Sans Alternative), Roboto, Roboto Mono & Material Symbols Rounded -->
+  <!-- Google Fonts: Barlow (Text), Barlow Condensed (Überschriften & Zahlen) & Material Symbols Rounded -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@500;600;700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/app.css" />
@@ -121,7 +121,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.61.1</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.62.0</span>
           </button>
         </div>
       </div>
@@ -482,15 +482,15 @@
 
         <div class="md-comp-telemetry-strip">
           <div class="md-comp-tele-pill">
-            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 700;">LAUNCH ANGLE</div>
-            <div id="compLaunchAngle" class="font-mono" style="font-weight: 800; font-size: 0.9rem;">16,3°</div>
+            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 600;">Launch Angle</div>
+            <div id="compLaunchAngle" class="md-comp-tele-val">16,3°</div>
           </div>
           <div class="md-comp-tele-pill">
-            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 700;">BACKSPIN</div>
-            <div id="compSpinRate" class="font-mono" style="font-weight: 800; font-size: 0.9rem;">7.000 rpm</div>
+            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 600;">Backspin</div>
+            <div id="compSpinRate" class="md-comp-tele-val">7.000 rpm</div>
           </div>
           <div class="md-comp-tele-pill">
-            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 700;">PRINZIP</div>
+            <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); font-weight: 600;">Prinzip</div>
             <div style="font-weight: 800; font-size: 0.85rem; color: var(--md-sys-color-primary);">Ball vor Boden</div>
           </div>
         </div>
@@ -1006,7 +1006,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.61.1</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.62.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1057,22 +1057,22 @@
           <div style="display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.83rem;">
             <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">palette</span>
             <div>
-              <strong>Neue Farben „Fairway Fresh“:</strong>
-              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Helle, ruhige Flächen, weiße Karten und ein dunkler Smaragd-Block mit Limetten-Akzent für deine Golf-Form.</div>
+              <strong>Neues Clubhaus-Design:</strong>
+              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Dunkles Clubhaus-Grün mit Mähstreifen und dem Gelb der Fahne als Akzent. Alle Seiten nutzen jetzt dieselben ruhigen Karten.</div>
             </div>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.83rem;">
-            <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">ios_share</span>
+            <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">scoreboard</span>
             <div>
-              <strong>Woche teilen:</strong>
-              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Ein Bild mit Golf-Form, Trainingstagen, Runden und Level – direkt in deine WhatsApp-Gruppe. Ohne Konto, ohne Server.</div>
+              <strong>Zahlen wie auf der Anzeigetafel:</strong>
+              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Scores, Putts und Prozentwerte in einer schmalen, kräftigen Schrift – auf einen Blick lesbar, auch auf dem Platz.</div>
             </div>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.83rem;">
-            <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">trophy</span>
+            <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">tab</span>
             <div>
-              <strong>Deine Bestwerte:</strong>
-              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Höchste Golf-Form, längste Serie und die meisten Trainingstage einer Woche – im Fortschritt. Neue Rekorde siehst du auch auf der Startseite.</div>
+              <strong>Klarere Navigation:</strong>
+              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Drills, Warm-up und Challenge sowie Schlagtechnik, Vergleich und Video sind jetzt Reiter mit Unterstrich. Auf dem großen Bildschirm steht die Golf-Form links neben deinen Karten.</div>
             </div>
           </div>
                   </div>
@@ -1152,7 +1152,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.61.1)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.62.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

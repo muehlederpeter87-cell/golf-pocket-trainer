@@ -370,7 +370,7 @@ function renderWarmupView() {
       return `
         <g style="cursor: pointer;" onclick="jumpToWarmupPhase(${p.startMin})">
           <title>${p.title} (${p.startMin}–${p.endMin} Min.)</title>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${p.color}" opacity="0.88" />
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill: color-mix(in srgb, var(--md-sys-color-primary) ${Math.round(25 + p.intensity * 0.75)}%, var(--md-sys-color-surface-container-highest));" />
           <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" fill="var(--svg-text-main)" font-size="${narrow ? 8.5 : 10}" font-weight="700">${p.intensity}%</text>
           <text x="${x + w / 2}" y="146" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-weight="600">${timeLabel}</text>
         </g>

@@ -491,12 +491,13 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const F = 'Roboto, "Helvetica Neue", Arial, sans-serif';
-  try { await Promise.all(['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Roboto`))); } catch (e) { /* Systemschrift */ }
+  const F = 'Barlow, "Helvetica Neue", Arial, sans-serif';
+  const FD = '"Barlow Condensed", Barlow, "Helvetica Neue", Arial, sans-serif';
+  try { await Promise.all([...['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Barlow`)), document.fonts.load('700 40px "Barlow Condensed"')]); } catch (e) { /* Systemschrift */ }
 
   const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
-  bg.addColorStop(0, '#0E8A4C');
-  bg.addColorStop(1, '#065A31');
+  bg.addColorStop(0, '#12502F');
+  bg.addColorStop(1, '#0E4029');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(255,255,255,0.05)';
@@ -516,12 +517,12 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   ctx.strokeStyle = 'rgba(255,255,255,0.16)';
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
   if (w.form > 0) {
-    ctx.strokeStyle = '#B8F27C';
+    ctx.strokeStyle = '#F3C843';
     ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (w.form / 100)); ctx.stroke();
   }
   ctx.fillStyle = '#CDEBD5'; ctx.font = `700 32px ${F}`;
   ctx.fillText('GOLF-FORM', cx, cy - 90);
-  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 170px ${F}`;
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `700 190px ${FD}`;
   ctx.fillText(String(w.form), cx, cy + 58);
   ctx.font = `700 38px ${F}`;
   ctx.fillText(w.status, cx, cy + 118);
@@ -537,7 +538,7 @@ async function renderWeekShareImage(w = weekShareSummary()) {
     const x = tx0 + i * (tw + gap);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     roundRectPath(ctx, x, ty, tw, th, 36); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = `800 80px ${F}`;
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `700 88px ${FD}`;
     ctx.fillText(val, x + tw / 2, ty + 105);
     ctx.fillStyle = '#CDEBD5'; ctx.font = `400 30px ${F}`;
     ctx.fillText(lab, x + tw / 2, ty + 155);

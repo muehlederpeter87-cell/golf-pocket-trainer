@@ -427,8 +427,8 @@ function renderTopViewSVG(cfg) {
 
   el.innerHTML = `
     <svg viewBox="0 0 480 280" role="img" aria-label="Draufsicht Stand und Ausrichtung">
-      <text x="16" y="24" fill="var(--svg-text-main)" font-size="12" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">DRAUFSICHT (Stand &amp; Ziel-Linie)</text>
-      <text x="16" y="40" fill="var(--svg-text-sub)" font-size="10.5" font-family="Roboto, sans-serif">Zielrichtung: Links ← | Eisenbahnschienen-Ausrichtung</text>
+      <text x="16" y="24" fill="var(--svg-text-main)" font-size="12" font-weight="800" font-family="Barlow Condensed, sans-serif">DRAUFSICHT (Stand &amp; Ziel-Linie)</text>
+      <text x="16" y="40" fill="var(--svg-text-sub)" font-size="10.5" font-family="Barlow, sans-serif">Zielrichtung: Links ← | Eisenbahnschienen-Ausrichtung</text>
 
       <line x1="28" y1="86" x2="452" y2="${86 + alignOff * 0.35}" stroke="var(--svg-turf-stroke)" stroke-width="2.2" stroke-dasharray="7 5" class="animate-swing" />
       <polygon points="28,86 38,81 38,91" fill="var(--svg-turf-stroke)" />
@@ -472,8 +472,8 @@ function renderSideViewSVG(cfg) {
 
   el.innerHTML = `
     <svg viewBox="0 0 480 280" role="img" aria-label="Seitenansicht Schwungbahn und Tiefpunkt">
-      <text x="16" y="24" fill="var(--svg-text-main)" font-size="12" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">SCHWUNGBAHN &amp; TIEFPUNKT (Low Point)</text>
-      <text x="16" y="40" fill="var(--svg-text-sub)" font-size="10.5" font-family="Roboto, sans-serif">Zielrichtung: Links ← | Eintreffwinkel: ${cfg.attackAngle > 0 ? '+' : ''}${cfg.attackAngle}°</text>
+      <text x="16" y="24" fill="var(--svg-text-main)" font-size="12" font-weight="800" font-family="Barlow Condensed, sans-serif">SCHWUNGBAHN &amp; TIEFPUNKT (Low Point)</text>
+      <text x="16" y="40" fill="var(--svg-text-sub)" font-size="10.5" font-family="Barlow, sans-serif">Zielrichtung: Links ← | Eintreffwinkel: ${cfg.attackAngle > 0 ? '+' : ''}${cfg.attackAngle}°</text>
 
       <rect x="24" y="${groundY}" width="432" height="36" rx="10" fill="var(--svg-turf-fill)" />
       <line x1="24" y1="${groundY}" x2="456" y2="${groundY}" stroke="var(--svg-turf-stroke)" stroke-width="2.5" />
@@ -554,7 +554,7 @@ function setComparator(idx, playAnimation = false) {
 
   svgEl.innerHTML = `
     <svg viewBox="0 0 500 250" role="img" aria-label="Ballpositions- und Eintreffwinkel-Vergleich">
-      <text x="16" y="22" fill="var(--svg-text-main)" font-size="11.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">VERGLEICH: ${c.name.toUpperCase()} ${ghost ? `vs. ${ghost.shortName.toUpperCase()}` : ''}</text>
+      <text x="16" y="22" fill="var(--svg-text-main)" font-size="11.5" font-weight="800" font-family="Barlow Condensed, sans-serif">VERGLEICH: ${c.name.toUpperCase()} ${ghost ? `vs. ${ghost.shortName.toUpperCase()}` : ''}</text>
       <text x="16" y="37" fill="var(--svg-text-sub)" font-size="10">Zielrichtung: Links ← | Standbreite, Ballposition &amp; Tiefpunkt im Direktvergleich</text>
 
       <rect x="20" y="${groundY}" width="460" height="32" rx="10" fill="var(--svg-turf-fill)" />
