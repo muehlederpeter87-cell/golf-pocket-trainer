@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.8',
+    version: 'v4.58.9',
     date: 'Aktuell',
-    title: 'Technischer Umbau: Warm-up und Drills als eigener Baustein',
+    title: 'Technischer Umbau: Regeln und Scratch als eigener Baustein',
     latest: true,
+    notes: [
+      'Unter der Haube: Golfregeln und der Weg zu Scratch liegen jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
+    ]
+  },
+  {
+    version: 'v4.58.8',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: Warm-up und Drills als eigener Baustein',
+    latest: false,
     notes: [
       'Unter der Haube: Warm-up und Drills liegen jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
     ]
   },
   {
     version: 'v4.58.7',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: Technik und Video als eigener Baustein',
     latest: false,
     notes: [
