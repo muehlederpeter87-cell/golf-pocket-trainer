@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.65.0',
+    version: 'v4.66.0',
     date: 'Aktuell',
-    title: 'Quoten auch in der Rundenübersicht',
+    title: 'Golf-Form mit deinen Rundenergebnissen',
     latest: true,
+    notes: [
+      'Die Golf-Form zählt jetzt nicht nur, wie viel du trainierst und spielst, sondern auch, wie gut deine Runden waren – gemessen an deinem Handicap.',
+      'Verglichen wird mit dem Score, der für dein Handicap typisch ist (mit Abschlag über das Score-Differential). Bei HCP 30 sind ein paar Schläge Unterschied normal, bei HCP 4 eine starke oder schwache Runde.',
+      'Es zählen die Runden der letzten 6 Wochen, neuere mehr als ältere; 9-Loch-Runden halb. Ab etwa zwei frischen Runden machen die Ergebnisse bis zu 40 % der Golf-Form aus.',
+      'Grundlage ist der HCP-Index, der bei der Runde eingetragen ist, sonst dein eigener. Auf „Heute“ steht unter der Form, wie deine letzten Runden im Vergleich zu deinem Handicap waren.'
+    ]
+  },
+  {
+    version: 'v4.65.0',
+    date: 'Vorherige Version',
+    title: 'Quoten auch in der Rundenübersicht',
+    latest: false,
     notes: [
       'Nach dem Beenden und beim Öffnen einer gespeicherten Runde stehen dieselben zwei Zeilen wie bei der Loch-Eingabe: Fairway und GIR, darunter Up & Down, Scrambling und Sand Save.',
       'Up & Down und Scrambling stehen dadurch nicht mehr zusätzlich in der Textzeile darunter.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.64.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Quoten direkt bei der Loch-Eingabe',
     latest: false,
     notes: [

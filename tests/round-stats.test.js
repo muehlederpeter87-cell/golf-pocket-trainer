@@ -384,3 +384,57 @@ test('Kurzspiel pro Loch für die Loch-Eingabe', () => {
   assert.deepEqual(S.holeShortGame(hole(4, 4, 1, { sand: 1 })), { ud: true, scr: true, sand: true });
   assert.deepEqual(S.holeShortGame(hole(3, 3, 2, { sand: 0 })), { ud: null, scr: null, sand: null });
 });
+
+// v4.66.0: Runden-Form – Ergebnisse im Verhältnis zum Handicap
+test('Runden-Form: Leistung gegenüber dem Handicap', () => {
+  // 18 Loch, je ein Schlag über Par = +18; erwartet bei HCP 18: 1,13 × 18 + 2,5 = 22,8 → 4,8 Schläge besser
+  const r18 = (hi, over = 1, extra = {}) => round(PARS_18.map(par => hole(par, par + over, 2)), { date: '2026-11-20', hi, ...extra });
+  const p = S.roundFormPerformance(r18(18));
+  assert.equal(p.perf, 4.8);
+  assert.ok(p.score > 50 && p.score < 100);
+  assert.equal(p.w, 1);
+  // Gleiche Runde, aber HCP 4: deutlich schlechter als erwartet
+  assert.ok(S.roundFormPerformance(r18(4)).score < 50);
+  // Genau auf HCP-Niveau → 50
+  assert.equal(S.roundFormPerformance(round(PARS_18.map(par => hole(par, par, 2)), { date: '2026-11-20', hi: -2.5 / 1.13 })).score, 50);
+  // Ohne HCP an der Runde: eigener HCP als Ersatz; ganz ohne HCP keine Wertung
+  assert.equal(S.roundFormPerformance(r18(undefined), 18).perf, 4.8);
+  assert.equal(S.roundFormPerformance(r18(undefined)), null);
+  // Weniger als 9 Loch: keine Wertung
+  assert.equal(S.roundFormPerformance(round(PARS_18.map((par, i) => hole(par, i < 6 ? par : null, null)), { date: '2026-11-20', hi: 18 })), null);
+  // Mit Abschlag (CR/Slope): über das Score-Differential
+  const withTee = r18(18, 1, { tee: { cr: 72, slope: 113 } });
+  assert.equal(S.roundFormPerformance(withTee).perf, Math.round((18 + 2.2 - 18) * 10) / 10);
+});
+
+test('Runden-Form: gleich viele Schläge wiegen bei hohem HCP weniger', () => {
+  const mk = (hi, toPar) => {
+    const h = PARS_18.map(par => hole(par, par, 2));
+    for (let i = 0; i < toPar; i++) h[i % 18].s++;
+    return round(h, { date: '2026-11-20', hi });
+  };
+  // jeweils 4 Schläge besser als erwartet
+  const low = S.roundFormPerformance(mk(2, Math.round(1.13 * 2 + 2.5 - 4)));
+  const high = S.roundFormPerformance(mk(30, Math.round(1.13 * 30 + 2.5 - 4)));
+  assert.ok(low.score > high.score);
+});
+
+test('Runden-Form: Zeitfenster, Gewichtung und Kombination mit dem Training', () => {
+  const pts = [
+    { date: '2026-11-28', score: 80, perf: 3, w: 1 },
+    { date: '2026-11-01', score: 30, perf: -3, w: 1 },
+    { date: '2026-09-01', score: 0, perf: -10, w: 1 } // älter als 6 Wochen
+  ];
+  const f = S.roundFormAt(pts, '2026-11-30');
+  assert.equal(f.n, 2);
+  assert.ok(f.value > 55 && f.value < 80); // neuere Runde zählt mehr
+  assert.equal(S.roundFormAt(pts, '2026-08-01'), null);
+  // Runden nach dem Stichtag zählen nicht
+  assert.equal(S.roundFormAt(pts, '2026-11-27').n, 1);
+  // Ohne Runden: reine Trainingsform
+  assert.deepEqual(S.combineGolfForm(70, null), { value: 70, roundShare: 0 });
+  // Volle Runden-Evidenz: 40 % Rundenanteil
+  assert.equal(S.combineGolfForm(50, { value: 100, weight: 2 }).value, 70);
+  // Wenig Evidenz: kleinerer Anteil
+  assert.equal(S.combineGolfForm(50, { value: 100, weight: 1 }).value, 60);
+});

@@ -68,8 +68,9 @@ function renderTodayFormHero() {
   if (!el) return;
   const load = dailyTrainingLoad();
   const today = localDateKey();
-  const form = computeGolfForm(today, load);
-  const before = computeGolfForm(shiftDayKey(today, -7), load).value;
+  const roundPoints = golfFormRoundPoints();
+  const form = computeGolfForm(today, load, roundPoints);
+  const before = computeGolfForm(shiftDayKey(today, -7), load, roundPoints).value;
   const trend = form.value - before;
   const { currentLvl, nextLvl, xpRemaining, progressPct, totalXp, breakdown } = computeGamificationState();
   const { streak } = computeActivityStreakAndDays();
@@ -85,6 +86,16 @@ function renderTodayFormHero() {
   else msg = `${form.daysSince} Tage ohne Training – eine kurze Einheit reicht, um die Form zu halten.`;
   const trendHtml = form.daysSince !== null && trend !== 0
     ? ` <span class="md-form-trend ${trend < 0 ? 'down' : ''}">${trend > 0 ? '▲ +' : '▼ '}${trend} zur Vorwoche</span>` : '';
+  // Runden-Ergebnisse im Verhältnis zum Handicap (v4.66.0)
+  let roundsHtml = '';
+  if (form.rounds) {
+    const p = form.rounds.perf;
+    const rel = Math.abs(p) < 0.5 ? 'genau auf dem Niveau deines Handicaps'
+      : `Ø ${formatDec(Math.abs(p))} ${Math.round(Math.abs(p) * 10) === 10 ? 'Schlag' : 'Schläge'} ${p > 0 ? 'besser' : 'schlechter'} als für dein Handicap zu erwarten`;
+    roundsHtml = `<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span>${form.rounds.n === 1 ? 'Letzte Runde' : `Letzte ${form.rounds.n} Runden`}: ${rel}</span></div>`;
+  } else if (typeof userHcp !== 'number' && finishedRounds().some(r => typeof r.hi !== 'number')) {
+    roundsHtml = '<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">tune</span><span>Trag dein Handicap ein, dann fließen deine Rundenergebnisse in die Form ein.</span></div>';
+  }
   const rec = personalBestsWithRecords().isNew;
   const recordHtml = rec.form || rec.week || rec.streak ? ' <span class="md-form-record">🏆 Neuer Rekord diese Woche</span>' : '';
 
@@ -102,7 +113,7 @@ function renderTodayFormHero() {
         <span class="md-form-ring-status">${golfFormStatus(form.value, form.lastDay !== null)}</span>
       </div>
     </div>
-    <div class="md-form-msg">${msg}${trendHtml}${recordHtml}</div>
+    <div class="md-form-msg">${msg}${trendHtml}${recordHtml}</div>${roundsHtml}
     <div class="md-level-pill">
       <span class="material-symbols-rounded filled" aria-hidden="true">${currentLvl.icon || 'military_tech'}</span>
       <span class="md-level-pill-text">
@@ -120,7 +131,7 @@ function renderTodayFormHero() {
     <button type="button" class="md-tonal-btn md-form-share" onclick="shareWeek(event)" onkeydown="event.stopPropagation()">
       <span class="material-symbols-rounded" style="font-size: 18px;">ios_share</span><span>Woche teilen</span>
     </button>
-    <div class="md-form-help">Golf-Form = deine Trainings & Runden der letzten 14 Tage. Ohne Training sinkt sie – dein Level bleibt.</div>`;
+    <div class="md-form-help">Golf-Form = deine Trainings & Runden der letzten 14 Tage plus deine Ergebnisse der letzten 6 Wochen im Vergleich zu deinem Handicap. Ohne Training sinkt sie – dein Level bleibt.</div>`;
 }
 
 /* Werbung für eine neue Challenge, wenn keine aktiv ist (v4.42.0) */
