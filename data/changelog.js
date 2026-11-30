@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.62.0',
+    version: 'v4.63.0',
     date: 'Aktuell',
-    title: 'Neues Aussehen: Clubhaus-Design',
+    title: 'Loch-Eingabe aufgeräumt, Scorekarte mit Fairway und GIR',
     latest: true,
+    notes: [
+      'Hinterlegte Plätze: Das Par jedes Lochs ist vom Platz vorgegeben und lässt sich beim Scoren nicht mehr versehentlich umstellen. Bei eigenen Plätzen kannst du es weiter ändern.',
+      'Neue Reihenfolge bei der Eingabe: Par, Schläge, Putts, Abschlag, Strafschläge und Sandschläge – der Schlag ins Grün kommt jetzt als letzter Schritt.',
+      '„Grün in Regulation“ steht jetzt beim Schlag ins Grün statt beim Abschlag.',
+      'Die Scorekarte zeigt zwei neue Zeilen: Fairway (✓ getroffen, ← links, → rechts verfehlt) und GIR (✓ Grün in Regulation).'
+    ]
+  },
+  {
+    version: 'v4.62.0',
+    date: 'Vorherige Version',
+    title: 'Neues Aussehen: Clubhaus-Design',
+    latest: false,
     notes: [
       'Neue Schrift: Barlow für Texte, Barlow Condensed für Überschriften und große Zahlen – wie auf den Anzeigetafeln am Platz. Scores, Putts und Prozentwerte sind damit auf einen Blick lesbar.',
       'Einheitliche Karten auf allen Seiten: weiße Karten mit feiner Linie, darin ruhige graue Kacheln. Keine doppelten Schatten mehr.',
@@ -18,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.61.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '„Schlag ins Grün“ klar definiert',
     latest: false,
     notes: [
