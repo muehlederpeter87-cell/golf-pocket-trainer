@@ -26,6 +26,7 @@ js/hcp.js             Handicap-Index (Eingabe, Anzeige, aus Runden übernehmen)
 js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder, Ausrüstung)
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse
 js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
+js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
