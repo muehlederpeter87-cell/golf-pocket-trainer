@@ -6,14 +6,40 @@
 // v4.55.0: Schlag ins Grün (Ergebnis) und Abstand zur Fahne beim ersten Putt (Stufen, Mitte in m)
 const APPROACH_OPTS = [['green', 'Grün'], ['short', 'Kurz'], ['long', 'Lang'], ['left', 'Links'], ['right', 'Rechts']];
 const APPROACH_KEYS = APPROACH_OPTS.map(o => o[0]);
+// lo/hi: Bereich der Stufe in m (für Strokes Gained; „über 12 m“ bis 20 m angenommen)
 const PUTT_DIST = [
-  { label: '< 1', long: 'unter 1 m', mid: 0.7 },
-  { label: '1–2', long: '1–2 m', mid: 1.5 },
-  { label: '2–4', long: '2–4 m', mid: 3 },
-  { label: '4–7', long: '4–7 m', mid: 5.5 },
-  { label: '7–12', long: '7–12 m', mid: 9.5 },
-  { label: '12+', long: 'über 12 m', mid: 15 }
+  { label: '< 1', long: 'unter 1 m', mid: 0.7, lo: 0.3, hi: 1 },
+  { label: '1–2', long: '1–2 m', mid: 1.5, lo: 1, hi: 2 },
+  { label: '2–4', long: '2–4 m', mid: 3, lo: 2, hi: 4 },
+  { label: '4–7', long: '4–7 m', mid: 5.5, lo: 4, hi: 7 },
+  { label: '7–12', long: '7–12 m', mid: 9.5, lo: 7, hi: 12 },
+  { label: '12+', long: 'über 12 m', mid: 15, lo: 12, hi: 20 }
 ];
+
+/* Strokes Gained Putten (v4.61.0). Basis: erwartete Putts eines Tour-Profis je Entfernung
+   (PGA-Tour-Baseline nach Mark Broadie, „Every Shot Counts“; Fuß in Meter umgerechnet):
+   2 ft 1,01 · 3 ft 1,04 · 4 ft 1,13 · 5 ft 1,23 · 6 ft 1,34 · 7 ft 1,42 · 8 ft 1,50 · 10 ft 1,61 ·
+   15 ft 1,78 · 20 ft 1,87 · 30 ft 1,98 · 40 ft 2,06 · 50 ft 2,14 · 60 ft 2,21 · 90 ft 2,40. */
+const TOUR_PUTT_BASELINE = [[2, 1.01], [3, 1.04], [4, 1.13], [5, 1.23], [6, 1.34], [7, 1.42], [8, 1.5], [10, 1.61],
+  [15, 1.78], [20, 1.87], [30, 1.98], [40, 2.06], [50, 2.14], [60, 2.21], [90, 2.4]].map(([ft, v]) => [ft * 0.3048, v]);
+
+// Erwartete Putts eines Tour-Profis aus m Metern (linear zwischen den Stützstellen, außerhalb begrenzt)
+function tourExpectedPutts(m) {
+  const t = TOUR_PUTT_BASELINE;
+  if (m <= t[0][0]) return t[0][1];
+  if (m >= t[t.length - 1][0]) return t[t.length - 1][1];
+  const i = t.findIndex(([d]) => d >= m);
+  const [d0, v0] = t[i - 1], [d1, v1] = t[i];
+  return v0 + ((v1 - v0) * (m - d0)) / (d1 - d0);
+}
+
+// Erwartete Putts für eine Abstandsstufe: Schnitt über die ganze Stufe (gleich verteilt)
+const PUTT_DIST_EXPECTED = PUTT_DIST.map(b => {
+  const steps = 40;
+  let sum = 0;
+  for (let k = 0; k < steps; k++) sum += tourExpectedPutts(b.lo + ((k + 0.5) * (b.hi - b.lo)) / steps);
+  return Math.round((sum / steps) * 1000) / 1000;
+});
 
 // Course Handicap nach WHS: HCP-Index × Slope/113 + (Course Rating − Par). Nur für 18-Loch-Runden mit Wertung.
 function roundCourseHcp(r) {
@@ -83,7 +109,7 @@ function holeHitGir(x) {
 
 function computeRoundStats(r) {
   const st = { played: 0, strokes: 0, par: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, fwLeft: 0, fwRight: 0, girHoles: 0, gir: 0, pen: 0, eagles: 0, birdies: 0, pars: 0, bogeys: 0, doubles: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, threePutts: 0,
-    sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, ap: { green: 0, short: 0, long: 0, left: 0, right: 0 }, d1Holes: 0, d1Sum: 0, d1: PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0 })) };
+    sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, ap: { green: 0, short: 0, long: 0, left: 0, right: 0 }, d1Holes: 0, d1Sum: 0, sgPutt: 0, d1: PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 })) };
   r.h.forEach(x => {
     if (x.s === null) return;
     st.played++;
@@ -120,8 +146,10 @@ function computeRoundStats(r) {
     if (typeof x.d1 === 'number' && x.p !== null && x.p >= 1) {
       st.d1Holes++;
       st.d1Sum += PUTT_DIST[x.d1].mid;
+      st.sgPutt += PUTT_DIST_EXPECTED[x.d1] - x.p;
       const b = st.d1[x.d1];
       b.n++;
+      b.putts += x.p;
       if (x.p === 1) b.one++;
       if (x.p >= 3) b.three++;
     }
@@ -141,14 +169,14 @@ function computeRoundStats(r) {
 
 // Kennzahlen über die letzten Runden, hochgerechnet auf 18 Loch
 function computeRoundsAggregate(rounds) {
-  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0 };
+  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0, sgPutt: 0 };
   const ap = { green: 0, short: 0, long: 0, left: 0, right: 0 };
-  const d1 = PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0 }));
+  const d1 = PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 }));
   rounds.forEach(r => {
     const st = computeRoundStats(r);
     Object.keys(sum).forEach(k => { if (k !== 'rounds') sum[k] += st[k]; });
     APPROACH_KEYS.forEach(k => { ap[k] += st.ap[k]; });
-    st.d1.forEach((b, i) => { d1[i].n += b.n; d1[i].one += b.one; d1[i].three += b.three; });
+    st.d1.forEach((b, i) => { d1[i].n += b.n; d1[i].one += b.one; d1[i].three += b.three; d1[i].putts += b.putts; });
   });
   const per18 = (v, n) => (n ? (v / n) * 18 : null);
   return {
@@ -174,6 +202,8 @@ function computeRoundsAggregate(rounds) {
     ap,
     d1Holes: sum.d1Holes,
     d1Avg: sum.d1Holes ? sum.d1Sum / sum.d1Holes : null,
+    // SG Putten pro 18 Loch erst ab 9 erfassten Grüns (sonst zu zufällig)
+    sgPutt18: sum.d1Holes >= 9 ? (sum.sgPutt / sum.d1Holes) * 18 : null,
     d1
   };
 }
@@ -249,6 +279,7 @@ const ROUND_METRICS = {
   scr: { label: 'Scrambling', long: 'Grün verfehlt, trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.scrambleOk, st.scrambleTry, 100] },
   sand: { label: 'Sand Save', long: 'Nach einem Bunkerschlag trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.sandOk, st.sandTry, 100] },
   ap: { label: 'Schlag ins Grün', long: 'Schläge ins Grün, die das Grün getroffen haben', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.ap.green, st.apHoles, 100] },
+  sgPutt: { label: 'SG Putten', long: 'Strokes Gained Putten pro 18 Loch – gegenüber einem Tour-Profi aus denselben Entfernungen (0 = Tour-Niveau)', unit: 'sg', better: 'high', minDen: 9, pick: st => [st.sgPutt, st.d1Holes, 18] },
   d1: { label: 'Abstand 1. Putt', long: 'Ø Abstand zur Fahne beim ersten Putt', unit: 'm', better: 'low', minDen: 1, pick: st => [st.d1Sum, st.d1Holes, 1] },
   diff: { label: 'Score-Differential', long: 'Score-Differential nach WHS (18-Loch-Runden mit Abschlag)', unit: 'dec', better: 'low', minDen: 1,
     pick: (st, r) => { const d = roundDifferential(r); return d ? [d.diff, 1, 1] : [0, 0, 1]; } }
@@ -295,12 +326,21 @@ function roundMetricSummary(series, key) {
   return { avg: metricWeightedAvg(series), last: series[series.length - 1], best, trend };
 }
 
+// Mit Vorzeichen und einer Nachkommastelle: +0,4 · −2,1 · ±0,0
+function formatSigned(v, digits = 1) {
+  // Betrag runden, damit −1,25 und +1,25 gleich behandelt werden (Math.round rundet −x,5 zur Null hin)
+  const r = Math.sign(v) * Math.round(Math.abs(v) * 10 ** digits) / 10 ** digits;
+  if (r === 0) return `±${formatDec(0, digits)}`;
+  return `${r > 0 ? '+' : '−'}${formatDec(Math.abs(r), digits)}`;
+}
+
 function formatMetric(key, v) {
   if (v === null || v === undefined) return '–';
   const unit = ROUND_METRICS[key].unit;
   if (unit === 'toPar') return formatToPar(Math.round(v * 10) / 10 === Math.round(v) ? Math.round(v) : Math.round(v * 10) / 10).replace('.', ',');
   if (unit === 'pct') return `${Math.round(v)} %`;
   if (unit === 'm') return `${formatDec(v)} m`;
+  if (unit === 'sg') return formatSigned(v);
   // ganze Werte ohne „,0“ (z. B. 31 Putts in einer 18-Loch-Runde)
   return Number.isInteger(Math.round(v * 10) / 10) ? String(Math.round(v)) : formatDec(v);
 }
@@ -310,6 +350,7 @@ function formatMetricDelta(key, delta) {
   const unit = ROUND_METRICS[key].unit, abs = Math.abs(delta);
   if (unit === 'pct') return `${Math.round(abs)} Prozentpunkte`;
   if (unit === 'm') return `${formatDec(abs)} m`;
+  if (unit === 'sg') return `${formatDec(abs)} ${Math.round(abs * 10) === 10 ? 'Schlag' : 'Schläge'}`;
   if (unit === 'toPar' || key === 'putts' || key === 'pen') return `${formatDec(abs)} ${Math.round(abs * 10) === 10 ? 'Schlag' : 'Schläge'}`;
   return formatDec(abs);
 }
@@ -398,6 +439,10 @@ if (typeof module !== 'undefined' && module.exports) {
     roundMetricSummary,
     formatMetric,
     formatMetricDelta,
+    formatSigned,
+    TOUR_PUTT_BASELINE,
+    tourExpectedPutts,
+    PUTT_DIST_EXPECTED,
     HCP_REF_ANCHORS,
     HCP_CLASSES,
     hcpReferenceAt,

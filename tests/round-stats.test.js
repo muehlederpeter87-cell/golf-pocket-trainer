@@ -103,8 +103,8 @@ test('Schlag ins Grün und Abstand erster Putt', () => {
   assert.deepEqual(st.ap, { green: 2, short: 1, long: 0, left: 1, right: 0 });
   assert.equal(st.d1Holes, 3);
   assert.equal(st.d1Sum, S.PUTT_DIST[3].mid * 2 + S.PUTT_DIST[0].mid);
-  assert.deepEqual(st.d1[3], { n: 2, one: 0, three: 1 });
-  assert.deepEqual(st.d1[0], { n: 1, one: 1, three: 0 });
+  assert.deepEqual(st.d1[3], { n: 2, one: 0, three: 1, putts: 5 });
+  assert.deepEqual(st.d1[0], { n: 1, one: 1, three: 0, putts: 1 });
   assert.equal(st.d1[2].n, 0);
 });
 
@@ -331,4 +331,46 @@ test('Referenzwerte: Klasse und Vergleich', () => {
   assert.equal(S.compareToReference('putts', 33.2, 33.3), 'same');
   assert.equal(S.compareToReference('toPar', 15, 20), 'better');
   assert.equal(S.compareToReference('gir', null, 25), null);
+});
+
+test('Strokes Gained Putten: Tour-Baseline', () => {
+  assert.equal(S.tourExpectedPutts(3 * 0.3048), 1.04);       // 3 ft
+  assert.equal(S.tourExpectedPutts(10 * 0.3048), 1.61);      // 10 ft
+  assert.equal(S.tourExpectedPutts(0.1), 1.01);              // unter 2 ft begrenzt
+  assert.equal(S.tourExpectedPutts(40), 2.4);                // über 90 ft begrenzt
+  // je weiter, desto mehr erwartete Putts – auch je Abstandsstufe
+  for (let m = 0.5; m < 30; m += 0.25) assert.ok(S.tourExpectedPutts(m + 0.25) >= S.tourExpectedPutts(m));
+  S.PUTT_DIST_EXPECTED.forEach((v, i, a) => { if (i) assert.ok(v > a[i - 1]); });
+  assert.ok(S.PUTT_DIST_EXPECTED[0] > 1 && S.PUTT_DIST_EXPECTED[0] < 1.05);  // unter 1 m: fast immer 1 Putt
+  assert.ok(S.PUTT_DIST_EXPECTED[3] > 1.75 && S.PUTT_DIST_EXPECTED[3] < 1.9); // 4–7 m
+});
+
+test('Strokes Gained Putten: je Runde und hochgerechnet', () => {
+  const E = S.PUTT_DIST_EXPECTED;
+  const st = S.computeRoundStats(round([
+    hole(4, 4, 2, { d1: 3 }),   // 4–7 m, 2 Putts
+    hole(4, 4, 1, { d1: 4 }),   // 7–12 m gelocht
+    hole(4, 5, 3, { d1: 2 }),   // 2–4 m, 3 Putts
+    hole(4, 4, 2),              // ohne Abstand → zählt nicht
+    hole(4, 3, 0, { d1: 1 })    // Chip-in → zählt nicht
+  ]));
+  assert.equal(st.d1Holes, 3);
+  assert.equal(Math.round(st.sgPutt * 1000), Math.round((E[3] - 2 + E[4] - 1 + E[2] - 3) * 1000));
+  // pro 18 Loch erst ab 9 Grüns
+  assert.equal(S.computeRoundsAggregate([round([hole(4, 4, 2, { d1: 3 })])]).sgPutt18, null);
+  const nine = round(Array.from({ length: 9 }, () => hole(4, 4, 2, { d1: 3 })));
+  assert.equal(Math.round(S.computeRoundsAggregate([nine]).sgPutt18 * 100) / 100, Math.round((E[3] - 2) * 18 * 100) / 100);
+  // Kennzahl im Verlauf: höher ist besser, ab 9 Grüns
+  const series = S.roundMetricSeries([{ id: 'a', date: '2026-07-01', course: 'X', ...nine }], 'sgPutt');
+  assert.equal(series.length, 1);
+  assert.equal(S.ROUND_METRICS.sgPutt.better, 'high');
+});
+
+test('Strokes Gained Putten: Formatierung', () => {
+  assert.equal(S.formatSigned(0.44), '+0,4');
+  assert.equal(S.formatSigned(-2.06), '−2,1');
+  assert.equal(S.formatSigned(0.04), '±0,0');
+  assert.equal(S.formatMetric('sgPutt', -1.25), '−1,3');
+  assert.equal(S.formatMetricDelta('sgPutt', -0.96), '1,0 Schlag');
+  assert.equal(S.hcpClassReference(S.HCP_CLASSES[2], 'sgPutt'), null); // kein Klassenwert, Referenz ist die Tour
 });

@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.60.0',
+    version: 'v4.61.0',
     date: 'Aktuell',
-    title: 'Statistik: Referenzwerte für deine Handicap-Klasse',
+    title: 'Strokes Gained Putten',
     latest: true,
+    notes: [
+      'Neu: Strokes Gained Putten – die Kennzahl, mit der auch die PGA Tour das Putten bewertet. Sie vergleicht deine Putts mit dem, was ein Tour-Profi aus denselben Entfernungen bräuchte. 0 = Tour-Niveau, −2 = du brauchst 2 Putts mehr pro Runde.',
+      'Anders als die reine Putt-Anzahl berücksichtigt SG, von wo du puttest: Wer oft nah an die Fahne chippt, hat wenige Putts, puttet aber nicht unbedingt gut.',
+      'Du findest SG Putten in der Statistik unter „Abstand zur Fahne · erster Putt“ (mit SG je Abstandsstufe), in jeder Runde und mit eigenem Verlauf. Grundlage ist der Abstand beim ersten Putt, den du pro Loch einträgst.',
+      'Die Tour-Werte stammen aus der PGA-Tour-Baseline von Mark Broadie („Every Shot Counts“).'
+    ]
+  },
+  {
+    version: 'v4.60.0',
+    date: 'Vorherige Version',
+    title: 'Statistik: Referenzwerte für deine Handicap-Klasse',
+    latest: false,
     notes: [
       'Unter jeder Kennzahl der Statistik steht jetzt klein der Referenzwert deiner Handicap-Klasse (Klasse 1: bis 4,4 · 2: 4,5–11,4 · 3: 11,5–18,4 · 4: 18,5–26,4 · 5: 26,5–36 · 6: 37–54) – grün, wenn du besser bist, rot, wenn schlechter.',
       'Im Verlauf einer Kennzahl zeigt eine gepunktete Linie die Referenz deiner Klasse. Dazu siehst du, wie weit dein Schnitt davon entfernt ist – und als Ziel den Wert der nächstbesseren Klasse.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.59.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Statistik: Verlauf für jede Kennzahl',
     latest: false,
     notes: [
