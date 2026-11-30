@@ -1,0 +1,598 @@
+/* Golf Pocket Trainer – Warm-up mit Timer, Drills (Range, Platz, Indoor).
+   Klassisches Skript (global), geladen vor js/app.js. */
+
+/* ========================================================================
+   TAB 2: WARM-UP ROUTINES & LIVE COUNTDOWN TIMER
+   ======================================================================== */
+function formatSecondsMMSS(sec) {
+  const m = Math.floor(Math.max(0, sec) / 60);
+  const s = Math.max(0, sec) % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// Timer rechnet seit v4.32.0 mit der echten Uhrzeit (Endzeitpunkt), damit er auch bei
+// gesperrtem Bildschirm bzw. gedrosseltem Hintergrund-Tab korrekt bleibt.
+let warmupEndAt = 0;
+let warmupPhaseIdx = -1;
+let warmupWarnedIdx = -1;
+let warmupWakeLock = null;
+let warmupAudioCtx = null;
+let warmupSignalOn = true;
+try { warmupSignalOn = localStorage.getItem('gpt-warmup-signal') !== 'off'; } catch (e) { /* ohne Storage: Standard an */ }
+
+function getActiveWarmupRoutine() {
+  return WARMUP_ROUTINES[activeWarmupKey] || WARMUP_ROUTINES.round15;
+}
+
+function warmupPhaseIndexAt(routine, elapsedSec) {
+  const idx = routine.phases.findIndex(p => elapsedSec >= p.startMin * 60 && elapsedSec < p.endMin * 60);
+  return idx >= 0 ? idx : routine.phases.length - 1;
+}
+
+function syncWarmupRemaining() {
+  if (isTimerRunning && warmupEndAt) {
+    remainingSeconds = Math.max(0, Math.ceil((warmupEndAt - Date.now()) / 1000));
+  }
+}
+
+function setWarmupStatus(text) {
+  const statusBadge = document.getElementById('timerStatusBadge');
+  if (statusBadge) statusBadge.textContent = text;
+}
+
+function updateWarmupSignalBtn() {
+  const btn = document.getElementById('warmupSignalBtn');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', warmupSignalOn ? 'true' : 'false');
+  btn.title = warmupSignalOn ? 'Ton & Vibration beim Phasenwechsel: an' : 'Ton & Vibration beim Phasenwechsel: aus';
+  const icon = btn.querySelector('.material-symbols-rounded');
+  if (icon) icon.textContent = warmupSignalOn ? 'notifications_active' : 'notifications_off';
+}
+
+function toggleWarmupSignal() {
+  warmupSignalOn = !warmupSignalOn;
+  try { localStorage.setItem('gpt-warmup-signal', warmupSignalOn ? 'on' : 'off'); } catch (e) { /* ignorieren */ }
+  updateWarmupSignalBtn();
+  if (warmupSignalOn) { unlockWarmupAudio(); playWarmupSignal('soon'); }
+}
+
+function unlockWarmupAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!warmupAudioCtx) warmupAudioCtx = new Ctx();
+    if (warmupAudioCtx.state === 'suspended') warmupAudioCtx.resume();
+  } catch (e) { warmupAudioCtx = null; }
+}
+
+// type: 'soon' (30 s vor Phasenende), 'phase' (neue Phase), 'done' (Warm-up fertig)
+function playWarmupSignal(type) {
+  if (!warmupSignalOn) return;
+  const pattern = type === 'done' ? [300, 120, 300, 120, 500] : type === 'phase' ? [220, 100, 220] : [120];
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* ignorieren */ }
+  if (!warmupAudioCtx) return;
+  try {
+    const tones = type === 'done' ? [660, 880, 1046] : type === 'phase' ? [660, 880] : [880];
+    const t0 = warmupAudioCtx.currentTime;
+    tones.forEach((freq, i) => {
+      const osc = warmupAudioCtx.createOscillator();
+      const gain = warmupAudioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = t0 + i * 0.22;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      osc.connect(gain).connect(warmupAudioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.2);
+    });
+  } catch (e) { /* ignorieren */ }
+}
+
+async function requestWarmupWakeLock() {
+  try {
+    if (!('wakeLock' in navigator) || warmupWakeLock || document.visibilityState !== 'visible') return;
+    warmupWakeLock = await navigator.wakeLock.request('screen');
+    warmupWakeLock.addEventListener('release', () => { warmupWakeLock = null; });
+  } catch (e) { warmupWakeLock = null; }
+}
+
+function releaseWarmupWakeLock() {
+  try { if (warmupWakeLock) warmupWakeLock.release(); } catch (e) { /* ignorieren */ }
+  warmupWakeLock = null;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isTimerRunning) {
+    requestWarmupWakeLock();
+    warmupTick();
+  }
+});
+
+function selectWarmupRoutine(key) {
+  pauseWarmupTimer();
+  activeWarmupKey = WARMUP_ROUTINES[key] ? key : 'round15';
+  const routine = getActiveWarmupRoutine();
+  totalSeconds = routine.totalMinutes * 60;
+  remainingSeconds = totalSeconds;
+  warmupPhaseIdx = -1;
+  warmupWarnedIdx = -1;
+  document.querySelectorAll('[data-warmup-key]').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.warmupKey === activeWarmupKey);
+  });
+  document.getElementById('tee1ReadyBanner')?.classList.add('hidden');
+  setWarmupStatus('Bereit');
+  renderWarmupView();
+}
+
+function renderWarmupCurrentPhase(routine, idx, flash) {
+  const card = document.getElementById('warmupCurrentPhaseCard');
+  const p = routine.phases[idx];
+  if (!card || !p) return;
+  card.innerHTML = `
+    <span class="md-assist-badge font-mono" style="align-self: flex-start;">${p.startMin}–${p.endMin} Min. &bull; ${p.club}</span>
+    <div class="md-warmup-current-title">${p.title}</div>
+    <div class="md-warmup-current-details">${p.details}</div>
+  `;
+  if (flash) {
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  }
+}
+
+function updateWarmupTimerUI() {
+  const routine = getActiveWarmupRoutine();
+  const readout = document.getElementById('timerReadout');
+  if (readout) readout.textContent = formatSecondsMMSS(remainingSeconds);
+
+  const circle = document.getElementById('timerProgressCircle');
+  if (circle && totalSeconds > 0) {
+    const circumference = 402.1;
+    const progress = remainingSeconds / totalSeconds;
+    circle.style.strokeDashoffset = String(circumference * (1 - progress));
+  }
+
+  const elapsedSec = totalSeconds - remainingSeconds;
+  const idx = warmupPhaseIndexAt(routine, elapsedSec);
+  const phaseChanged = idx !== warmupPhaseIdx;
+  if (phaseChanged) {
+    renderWarmupCurrentPhase(routine, idx, isTimerRunning && warmupPhaseIdx >= 0);
+    document.querySelectorAll('#warmupPhasesGrid .md-phase-card').forEach((el, i) => {
+      el.classList.toggle('active-phase', i === idx);
+    });
+  }
+
+  const nextEl = document.getElementById('warmupNextPhaseText');
+  if (nextEl) {
+    const next = routine.phases[idx + 1];
+    if (remainingSeconds <= 0) {
+      nextEl.textContent = '';
+      nextEl.classList.remove('soon');
+    } else if (next) {
+      const untilNext = Math.max(0, next.startMin * 60 - elapsedSec);
+      nextEl.textContent = `Als Nächstes in ${formatSecondsMMSS(untilNext)}: ${next.title}`;
+      nextEl.classList.toggle('soon', isTimerRunning && untilNext <= 30);
+    } else {
+      nextEl.textContent = `Danach: ab zu Tee 1 (noch ${formatSecondsMMSS(remainingSeconds)})`;
+      nextEl.classList.toggle('soon', isTimerRunning && remainingSeconds <= 30);
+    }
+  }
+  return { idx, phaseChanged };
+}
+
+function warmupTick() {
+  if (!isTimerRunning) return;
+  syncWarmupRemaining();
+  const routine = getActiveWarmupRoutine();
+  const prevIdx = warmupPhaseIdx;
+  const { idx, phaseChanged } = updateWarmupTimerUI();
+
+  if (remainingSeconds <= 0) {
+    // Alle bis zum Ende durchlaufenen Phasen abhaken
+    for (let i = Math.max(0, prevIdx); i < routine.phases.length; i++) markWarmupPhaseDone(activeWarmupKey, routine.phases[i]);
+    warmupPhaseIdx = idx;
+    pauseWarmupTimer();
+    setWarmupStatus('Fertig');
+    document.getElementById('tee1ReadyBanner')?.classList.remove('hidden');
+    playWarmupSignal('done');
+    renderWarmupView();
+    return;
+  }
+
+  if (phaseChanged) {
+    if (prevIdx >= 0 && idx > prevIdx) {
+      for (let i = prevIdx; i < idx; i++) markWarmupPhaseDone(activeWarmupKey, routine.phases[i]);
+      playWarmupSignal('phase');
+      renderWarmupPhasesGrid(routine, idx);
+    }
+    warmupPhaseIdx = idx;
+  }
+
+  const phase = routine.phases[idx];
+  const untilEnd = phase ? phase.endMin * 60 - (totalSeconds - remainingSeconds) : 0;
+  if (phase && untilEnd <= 30 && untilEnd > 0 && warmupWarnedIdx !== idx && (phase.endMin - phase.startMin) >= 2) {
+    warmupWarnedIdx = idx;
+    playWarmupSignal('soon');
+  }
+}
+
+function startWarmupTimer() {
+  if (isTimerRunning) return;
+  if (remainingSeconds <= 0) {
+    remainingSeconds = totalSeconds;
+    warmupPhaseIdx = -1;
+  }
+  unlockWarmupAudio();
+  isTimerRunning = true;
+  warmupEndAt = Date.now() + remainingSeconds * 1000;
+  if (warmupPhaseIdx < 0) {
+    warmupPhaseIdx = warmupPhaseIndexAt(getActiveWarmupRoutine(), totalSeconds - remainingSeconds);
+  }
+  document.getElementById('tee1ReadyBanner')?.classList.add('hidden');
+  setWarmupStatus('Läuft');
+  requestWarmupWakeLock();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(warmupTick, 250);
+  updateWarmupTimerUI();
+}
+
+function pauseWarmupTimer() {
+  syncWarmupRemaining();
+  isTimerRunning = false;
+  warmupEndAt = 0;
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  releaseWarmupWakeLock();
+  if (remainingSeconds > 0 && remainingSeconds < totalSeconds) {
+    setWarmupStatus('Pausiert');
+  }
+  updateWarmupTimerUI();
+}
+
+function resetWarmupTimer() {
+  pauseWarmupTimer();
+  remainingSeconds = totalSeconds;
+  warmupPhaseIdx = -1;
+  warmupWarnedIdx = -1;
+  document.getElementById('tee1ReadyBanner')?.classList.add('hidden');
+  setWarmupStatus('Bereit');
+  updateWarmupTimerUI();
+}
+
+function jumpToWarmupPhase(startMin) {
+  const routine = getActiveWarmupRoutine();
+  remainingSeconds = Math.max(0, (routine.totalMinutes - startMin) * 60);
+  if (isTimerRunning) warmupEndAt = Date.now() + remainingSeconds * 1000;
+  // Sprung zählt nicht als absolvierte Phase und löst kein Signal aus
+  warmupPhaseIdx = isTimerRunning ? warmupPhaseIndexAt(routine, totalSeconds - remainingSeconds) : -1;
+  warmupWarnedIdx = -1;
+  document.getElementById('tee1ReadyBanner')?.classList.add('hidden');
+  if (!isTimerRunning) setWarmupStatus(remainingSeconds < totalSeconds ? 'Pausiert' : 'Bereit');
+  renderWarmupCurrentPhase(routine, warmupPhaseIndexAt(routine, totalSeconds - remainingSeconds), false);
+  updateWarmupTimerUI();
+  renderWarmupPhasesGrid(routine, warmupPhaseIndexAt(routine, totalSeconds - remainingSeconds));
+}
+
+function recordWarmupPhaseEvent(phaseKey, routine, phase) {
+  recordActivityEvent(
+    `warmup-${phaseKey}@${localDateKey()}`,
+    'warmup',
+    phase.title,
+    routine.activityLabel,
+    Math.max(1, phase.endMin - phase.startMin)
+  );
+}
+
+// Vom Timer: Phase abhaken, falls noch offen (nie wieder aufheben).
+function markWarmupPhaseDone(routineKey, phase) {
+  if (!phase) return;
+  const phaseKey = `${routineKey}-${phase.id}`;
+  if (hasRepOn('warmup', phaseKey)) return;
+  addRep('warmup', phaseKey);
+  recordWarmupPhaseEvent(phaseKey, WARMUP_ROUTINES[routineKey], phase);
+  savePersistedState();
+}
+
+// Häkchen gelten für heute – jedes Warm-up vor einer Runde zählt neu.
+function toggleWarmupPhaseDone(phaseKey) {
+  const parsed = parseWarmupPhaseKey(phaseKey);
+  if (!parsed) return;
+  const today = localDateKey();
+  if (hasRepOn('warmup', phaseKey, today)) {
+    removeRep('warmup', phaseKey, today);
+    removeActivityEvent(`warmup-${phaseKey}@${today}`);
+  } else {
+    withXpFeedback(() => {
+      addRep('warmup', phaseKey, today);
+      recordWarmupPhaseEvent(phaseKey, parsed.routine, parsed.phase);
+    });
+  }
+  savePersistedState();
+  renderWarmupView();
+}
+
+function jumpToDrillsFromWarmup() {
+  currentTrainingFilter = 'warmup';
+  switchMainTab('drills');
+  renderDrillsView();
+}
+
+function renderWarmupPhasesGrid(routine, activeIdx) {
+  const grid = document.getElementById('warmupPhasesGrid');
+  if (!grid) return;
+  grid.innerHTML = routine.phases.map((p, idx) => {
+    const phaseKey = `${activeWarmupKey}-${p.id}`;
+    const done = hasRepOn('warmup', phaseKey);
+    return `
+      <div class="md-phase-card ${done ? 'done-phase' : ''} ${idx === activeIdx ? 'active-phase' : ''}" role="button" tabindex="0" aria-pressed="${done}" onclick="toggleWarmupPhaseDone('${phaseKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWarmupPhaseDone('${phaseKey}');}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <span class="md-assist-badge font-mono">${p.startMin}–${p.endMin} Min. &bull; ${p.club}</span>
+          <span class="material-symbols-rounded ${done ? 'filled' : ''}" style="color: var(--md-sys-color-primary);">
+            ${done ? 'check_circle' : 'radio_button_unchecked'}
+          </span>
+        </div>
+        <h3 class="font-display" style="font-size: 0.98rem; font-weight: 700;">${p.title}</h3>
+        <p style="font-size: 0.83rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.3rem; line-height: 1.48;">${p.details}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWarmupView() {
+  const routine = getActiveWarmupRoutine();
+  document.getElementById('warmupBallsBadge').textContent = routine.totalBallsLabel;
+  document.getElementById('warmupHeading').textContent = routine.heading;
+  document.getElementById('warmupMottoText').textContent = routine.mentalMotto;
+  document.querySelectorAll('[data-warmup-key]').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.warmupKey === activeWarmupKey);
+  });
+  updateWarmupSignalBtn();
+  syncWarmupRemaining();
+  const activeIdx = warmupPhaseIndexAt(routine, totalSeconds - remainingSeconds);
+  renderWarmupCurrentPhase(routine, activeIdx, false);
+  updateWarmupTimerUI();
+  renderWarmupRoundPrompt();
+
+  const timelineEl = document.getElementById('warmupTimelineSvg');
+  if (timelineEl) {
+    const totalM = routine.totalMinutes;
+    const bars = routine.phases.map(p => {
+      const x = 16 + (p.startMin / totalM) * 448;
+      const w = Math.max(18, ((p.endMin - p.startMin) / totalM) * 448 - 4);
+      const h = Math.round((p.intensity / 100) * 95);
+      const y = 128 - h;
+      const narrow = w < 44;
+      const timeLabel = narrow ? `${p.startMin}` : `${p.startMin}–${p.endMin}m`;
+      return `
+        <g style="cursor: pointer;" onclick="jumpToWarmupPhase(${p.startMin})">
+          <title>${p.title} (${p.startMin}–${p.endMin} Min.)</title>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${p.color}" opacity="0.88" />
+          <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" fill="var(--svg-text-main)" font-size="${narrow ? 8.5 : 10}" font-weight="700">${p.intensity}%</text>
+          <text x="${x + w / 2}" y="146" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-weight="600">${timeLabel}</text>
+        </g>
+      `;
+    }).join('');
+
+    timelineEl.innerHTML = `
+      <svg viewBox="0 0 480 162" role="img" aria-label="Warm-up Zeitstrahl: Intensität je Phase">
+        <line x1="16" y1="128" x2="464" y2="128" stroke="var(--svg-line-muted)" stroke-width="1.5" />
+        ${bars}
+      </svg>
+    `;
+  }
+
+  renderWarmupPhasesGrid(routine, activeIdx);
+}
+
+/* ========================================================================
+   TAB 3: TRAINING & DRILLS (RANGE + WARM-UP + WINTER INDOOR)
+   ======================================================================== */
+const DRILL_FILTERS = [
+  { key: 'driver', label: 'Driver', badge: 'Range-Training · Driver', heading: 'Driver: Range-Drills' },
+  { key: 'irons', label: 'Eisenschläge', badge: 'Range-Training · Eisen', heading: 'Eisenschläge: Range-Drills' },
+  { key: 'wedges', label: 'Wedges', badge: 'Range-Training · Kurzspiel', heading: 'Wedges: Distanz- & Bounce-Drills' },
+  { key: 'putting', label: 'Putten', badge: 'Übungsgrün · Putting', heading: 'Putten: Startlinie & Tempo-Drills' },
+  { key: 'basics', label: 'Setup & Griff', badge: 'Fundament · Setup & Griff', heading: 'Setup & Griff: Basis-Drills' },
+  { key: 'shaping', label: 'Draw & Fade', badge: 'Shot-Shaping · Flugkurven', heading: 'Draw & Fade: Flugkurven-Drills' },
+  { key: 'warmup', label: 'Warm-up & Platz', badge: 'Platz-Simulation · Drucktraining', heading: 'Warm-up & Platz-Simulation' },
+  { key: 'indoor', label: 'Winter & Indoor', badge: 'Winter- & Wohnzimmer-Training', heading: 'Winter & Indoor: Wohnzimmer-Drills' },
+  { key: 'all', label: `Alle Drills (${TRAINING_DRILLS.length})`, badge: `Gesamtübersicht · ${TRAINING_DRILLS.length} Übungen`, heading: 'Alle Trainings- & Indoor-Drills' }
+];
+
+function setTrainingFilter(filterKey) {
+  currentTrainingFilter = filterKey;
+  renderDrillsView();
+}
+
+// Die Anleitung klappt nur beim allerersten Besuch des Drills-Tabs automatisch auf
+function showDrillsGuideOnFirstVisit() {
+  try {
+    if (localStorage.getItem('gpg_drills_guide_seen') === '1') return;
+    localStorage.setItem('gpg_drills_guide_seen', '1');
+  } catch (e) { return; }
+  const box = document.getElementById('drillsHowToGuideBox');
+  const lbl = document.getElementById('btnDrillsGuideLabel');
+  if (box) box.classList.remove('hidden');
+  if (lbl) lbl.textContent = 'Anleitung ausblenden';
+}
+
+function toggleDrillsGuideBox() {
+  const box = document.getElementById('drillsHowToGuideBox');
+  const lbl = document.getElementById('btnDrillsGuideLabel');
+  if (!box) return;
+  const hidden = box.classList.toggle('hidden');
+  if (lbl) lbl.textContent = hidden ? 'So trainierst du effektiv' : 'Anleitung ausblenden';
+}
+
+function openDrillVideo(drillId) {
+  const d = TRAINING_DRILLS.find(x => x.id === drillId);
+  if (d && d.videoId) openVideoModal(d.videoId, d.videoTitle, d.disciplineLabel, d.videoChannel);
+}
+
+function openChallengeVideo(sessionNum) {
+  const sess = getChallengeSessions().find(x => x.sessionNum === sessionNum);
+  if (!sess) return;
+  const meta = TRAINING_DRILLS.find(d => d.videoId === sess.videoId);
+  openVideoModal(sess.videoId, meta ? meta.videoTitle : sess.focus, `${challengeDisplayName()} · Tag ${sess.day}`, meta ? meta.videoChannel : 'YouTube');
+}
+
+// Trägt das heutige Training eines Drills ein (eine Wiederholung pro Tag zählt).
+function logDrillRepToday(drillId) {
+  const today = localDateKey();
+  if (hasRepOn('drill', drillId, today)) return 0;
+  const d = TRAINING_DRILLS.find(x => x.id === drillId);
+  return withXpFeedback(() => {
+    addRep('drill', drillId, today);
+    const reps = repDates('drill', drillId).length;
+    recordActivityEvent(
+      `drill-${drillId}@${today}`,
+      'drill',
+      d ? d.title : 'Trainings-Drill',
+      d ? `${d.disciplineLabel} · ${reps}. Trainingstag` : `${reps}. Trainingstag`,
+      12
+    );
+  }, () => {
+    const m = drillMastery(drillId);
+    const tierNow = DRILL_MASTERY_TIERS.find(t => t.days === m.reps);
+    if (tierNow) return `${tierNow.icon} ${tierNow.label} erreicht!`;
+    return m.next ? `${m.reps}. Trainingstag · noch ${m.toNext} bis ${m.next.icon} ${m.next.label}` : `${m.reps}. Trainingstag`;
+  });
+}
+
+function toggleDrillCompleted(drillId) {
+  const today = localDateKey();
+  if (hasRepOn('drill', drillId, today)) {
+    removeRep('drill', drillId, today);
+    removeActivityEvent(`drill-${drillId}@${today}`);
+    showToast('Heutiges Training zurückgenommen.', 2500);
+  } else {
+    logDrillRepToday(drillId);
+  }
+  savePersistedState();
+  renderDrillsView();
+}
+
+// Bestätigung vor dem Löschen von Fortschritt
+function confirmReset(what) {
+  return window.confirm(`${what} wirklich zurücksetzen?\n\nDas kann nicht rückgängig gemacht werden. Tipp: Sichere vorher deine Daten im Menü ⋮ unter „Daten sichern“.`);
+}
+
+function resetCompletedDrills() {
+  if (!confirmReset('Die Trainingshistorie der angezeigten Drills (inkl. Stufen und XP)')) return;
+  const visible = currentTrainingFilter === 'all'
+    ? TRAINING_DRILLS
+    : TRAINING_DRILLS.filter(d => d.discipline === currentTrainingFilter);
+  visible.forEach(d => {
+    clearReps('drill', d.id);
+    removeActivityEventsFor(`drill-${d.id}`);
+  });
+  savePersistedState();
+  renderDrillsView();
+}
+
+function renderDrillsView() {
+  const meta = DRILL_FILTERS.find(f => f.key === currentTrainingFilter) || DRILL_FILTERS[0];
+  const badgeEl = document.getElementById('drillsHeaderBadge');
+  const titleEl = document.getElementById('drillsHeaderTitle');
+  if (badgeEl) badgeEl.textContent = meta.badge;
+  if (titleEl) titleEl.textContent = meta.heading;
+
+  const pillsEl = document.getElementById('trainingFilterPills');
+  if (pillsEl) {
+    pillsEl.innerHTML = DRILL_FILTERS.map(f => {
+      const active = f.key === currentTrainingFilter;
+      return `
+        <button type="button" class="md-filter-chip ${active ? 'selected' : ''}" onclick="setTrainingFilter('${f.key}')">
+          ${active ? '<span class="material-symbols-rounded" style="font-size: 16px;">check</span>' : ''}
+          <span>${f.label}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  const filtered = currentTrainingFilter === 'all'
+    ? TRAINING_DRILLS
+    : TRAINING_DRILLS.filter(d => d.discipline === currentTrainingFilter);
+
+  const todayCount = filtered.filter(d => hasRepOn('drill', d.id)).length;
+  const progEl = document.getElementById('trainingSessionProgress');
+  if (progEl) progEl.textContent = `Heute ${todayCount} / ${filtered.length} Drills trainiert`;
+
+  const grid = document.getElementById('drillsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = filtered.map(d => {
+    const isDone = hasRepOn('drill', d.id);
+    const m = drillMastery(d.id);
+    const gain = isDone ? 0 : drillGainIfLoggedToday(d.id);
+    const due = !isDone && m.last && daysBetweenKeys(m.last, localDateKey()) >= XP_RULES.consistencyWindowDays;
+    const tierPill = m.tier
+      ? `<span class="md-rep-tier tier-${m.tier.key}">${m.tier.icon} ${m.tier.label}</span>`
+      : `<span class="md-rep-tier">${m.reps ? 'Im Aufbau' : 'Neu'}</span>`;
+    const lastLabel = m.last ? `zuletzt ${relativeDayLabel(m.last)}` : 'noch nicht trainiert';
+    const nextLabel = m.next
+      ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
+      : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
+    return `
+      <article class="md-drill-card ${isDone ? 'completed' : ''}">
+        <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                <span class="md-assist-badge">${d.disciplineLabel}</span>
+                <span class="font-mono" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">${d.durationBalls}</span>
+              </div>
+              <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800; margin-top: 0.35rem;">${d.title}</h2>
+            </div>
+
+            <div class="md-drill-thumb" onclick="openDrillVideo('${d.id}')" title="Video-Tutorial abspielen">
+              <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="${d.videoTitle}" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
+              <div class="md-drill-play-overlay">
+                <span class="material-symbols-rounded filled" style="color: #FFFFFF; font-size: 28px;">play_circle</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">
+            <strong>Aufbau:</strong> ${d.setupMaterial}
+          </div>
+
+          <ol style="padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.83rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.45;">
+            ${d.steps.map(st => `<li>${st}</li>`).join('')}
+          </ol>
+
+          <div class="md-pro-fix-box">
+            <span class="material-symbols-rounded filled" style="font-size: 18px; flex-shrink: 0;">flag</span>
+            <span><strong>Erfolgs-Ziel:</strong> ${d.successGoal}</span>
+          </div>
+
+          <div class="md-rep-box">
+            <div class="md-rep-head">
+              ${tierPill}
+              <span class="font-mono">${m.reps}× trainiert · ${lastLabel}</span>
+              ${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}
+            </div>
+            <div class="md-rep-track"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
+            <div class="md-rep-next">${nextLabel}</div>
+          </div>
+        </div>
+
+        <div style="padding: 0.85rem 1.25rem; border-top: 1px solid var(--md-sys-color-outline-variant); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; background-color: var(--md-sys-color-surface-container-low);">
+          <button type="button" onclick="openDrillVideo('${d.id}')" class="md-text-btn" title="${d.videoTitle.replace(/"/g, '&quot;')}">
+            <span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span>
+            <span>Video · ${d.videoChannel}</span>
+          </button>
+
+          <button type="button" onclick="toggleDrillCompleted('${d.id}')" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.15rem;" title="${isDone ? 'Tippen, um das heutige Training zurückzunehmen' : 'Jeder neue Trainingstag zählt als Wiederholung'}">
+            <span class="material-symbols-rounded" style="font-size: 17px;">${isDone ? 'check_circle' : 'add_circle'}</span>
+            <span>${isDone ? 'Heute trainiert' : `Training eintragen · +${gain} XP`}</span>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
