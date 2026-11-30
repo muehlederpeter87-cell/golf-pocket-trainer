@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.6',
+    version: 'v4.58.7',
     date: 'Aktuell',
-    title: 'Technischer Umbau: Challenge als eigener Baustein',
+    title: 'Technischer Umbau: Technik und Video als eigener Baustein',
     latest: true,
+    notes: [
+      'Unter der Haube: Schlagtechnik, Vergleich und Video-Analyse liegen jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
+    ]
+  },
+  {
+    version: 'v4.58.6',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: Challenge als eigener Baustein',
+    latest: false,
     notes: [
       'Unter der Haube: Alle Challenges liegen jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
     ]
   },
   {
     version: 'v4.58.5',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: Handicap als eigener Baustein',
     latest: false,
     notes: [
