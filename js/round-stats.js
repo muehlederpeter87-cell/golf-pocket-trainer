@@ -107,6 +107,16 @@ function holeHitGir(x) {
   return x.s !== null && x.p !== null && x.s - x.p <= x.par - 2;
 }
 
+// Kurzspiel-Ergebnis eines Lochs: true/false, null = kein Versuch bzw. noch nicht auswertbar
+function holeShortGame(x) {
+  const out = { ud: null, scr: null, sand: null };
+  if (x.s === null) return out;
+  const d = x.s - x.par;
+  if (x.p !== null && !holeHitGir(x)) { out.ud = x.p <= 1; out.scr = d <= 0; }
+  if (typeof x.sand === 'number' && x.sand > 0) out.sand = d <= 0;
+  return out;
+}
+
 function computeRoundStats(r) {
   const st = { played: 0, strokes: 0, par: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, fwLeft: 0, fwRight: 0, girHoles: 0, gir: 0, pen: 0, eagles: 0, birdies: 0, pars: 0, bogeys: 0, doubles: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, threePutts: 0,
     sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, ap: { green: 0, short: 0, long: 0, left: 0, right: 0 }, d1Holes: 0, d1Sum: 0, sgPutt: 0, d1: PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 })) };
@@ -428,6 +438,7 @@ if (typeof module !== 'undefined' && module.exports) {
     scoreClass,
     scoreName,
     holeHitGir,
+    holeShortGame,
     computeRoundStats,
     computeRoundsAggregate,
     approachMissPattern,

@@ -2162,6 +2162,12 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-hole-num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
 .sc-total { text-align: right; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-total strong { display: block; font-size: 1.35rem; color: var(--md-sys-color-on-surface); }
+.sc-sg-strip { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: -0.2rem; }
+.sc-sg-pill { display: inline-flex; align-items: center; gap: 0.1rem; padding: 0.1rem 0.3rem; border-radius: 999px; font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); background-color: var(--md-sys-color-surface); border: 1px solid transparent; white-space: nowrap; }
+.sc-sg-pill b { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
+.sc-sg-pill .material-symbols-rounded { font-size: 12px; }
+.sc-sg-pill.ok { border-color: var(--sc-good); color: var(--sc-good); }
+.sc-sg-pill.miss { border-color: var(--sc-bad); color: var(--sc-bad); }
 .sc-line { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.7rem 0.75rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); }
 .sc-line-label { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); text-transform: uppercase; letter-spacing: 0.04em; }
 .sc-stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }

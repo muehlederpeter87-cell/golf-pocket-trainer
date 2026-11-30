@@ -374,3 +374,13 @@ test('Strokes Gained Putten: Formatierung', () => {
   assert.equal(S.formatMetricDelta('sgPutt', -0.96), '1,0 Schlag');
   assert.equal(S.hcpClassReference(S.HCP_CLASSES[2], 'sgPutt'), null); // kein Klassenwert, Referenz ist die Tour
 });
+
+test('Kurzspiel pro Loch für die Loch-Eingabe', () => {
+  assert.deepEqual(S.holeShortGame(hole(4, null, null)), { ud: null, scr: null, sand: null });
+  assert.deepEqual(S.holeShortGame(hole(4, 4, 2)), { ud: null, scr: null, sand: null }); // GIR
+  assert.deepEqual(S.holeShortGame(hole(4, 4, 1)), { ud: true, scr: true, sand: null });
+  assert.deepEqual(S.holeShortGame(hole(4, 5, 1)), { ud: true, scr: false, sand: null });
+  assert.deepEqual(S.holeShortGame(hole(4, 6, 2, { sand: 2 })), { ud: false, scr: false, sand: false });
+  assert.deepEqual(S.holeShortGame(hole(4, 4, 1, { sand: 1 })), { ud: true, scr: true, sand: true });
+  assert.deepEqual(S.holeShortGame(hole(3, 3, 2, { sand: 0 })), { ud: null, scr: null, sand: null });
+});

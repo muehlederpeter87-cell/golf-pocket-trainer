@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.63.0',
+    version: 'v4.64.0',
     date: 'Aktuell',
-    title: 'Loch-Eingabe aufgeräumt, Scorekarte mit Fairway und GIR',
+    title: 'Kurzspiel direkt bei der Loch-Eingabe',
     latest: true,
+    notes: [
+      'Unter der Lochnummer steht jetzt eine schmale Leiste mit Up & Down, Scrambling und Sand Save der laufenden Runde (z. B. 2/4).',
+      'Das aktuelle Loch ist farbig markiert: grün mit Häkchen, wenn Up & Down, Scrambling oder Sand Save geklappt hat, rot, wenn nicht.',
+      'Sand Save erscheint, sobald du in der Runde einen Sandschlag eingetragen hast.'
+    ]
+  },
+  {
+    version: 'v4.63.0',
+    date: 'Vorherige Version',
+    title: 'Loch-Eingabe aufgeräumt, Scorekarte mit Fairway und GIR',
+    latest: false,
     notes: [
       'Hinterlegte Plätze: Das Par jedes Lochs ist vom Platz vorgegeben und lässt sich beim Scoren nicht mehr versehentlich umstellen. Bei eigenen Plätzen kannst du es weiter ändern.',
       'Neue Reihenfolge bei der Eingabe: Par, Schläge, Putts, Abschlag, Strafschläge und Sandschläge – der Schlag ins Grün kommt jetzt als letzter Schritt.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.62.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neues Aussehen: Clubhaus-Design',
     latest: false,
     notes: [
