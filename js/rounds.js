@@ -834,11 +834,31 @@ function setRoundMetricRange(n) {
   renderRoundsView();
 }
 
-// Kennzahl-Kachel als Knopf: öffnet den Verlauf (hl = Runde, die hervorgehoben wird)
-function metricKpi(key, value, label, hl) {
-  return `<button type="button" class="sc-kpi sc-kpi-btn" onclick="openRoundMetric('${key}'${hl ? `, '${escRound(hl)}'` : ''})" aria-label="${escRound(`${label}: ${value}`)} – Verlauf anzeigen">
-    <b>${value}</b><span>${label}</span><span class="material-symbols-rounded sc-kpi-icon" aria-hidden="true">show_chart</span>
+// Handicap-Klasse für die Referenzwerte (v4.60.0): eigener HCP-Index, sonst der neueste aus den Runden
+function refContext() {
+  const round = latestRoundHcp();
+  const hi = typeof userHcp === 'number' ? userHcp : round ? round.hi : null;
+  const cls = hcpClassOf(hi);
+  return cls ? { hi, cls, fromRounds: typeof userHcp !== 'number' } : null;
+}
+
+// Kennzahl-Kachel als Knopf: öffnet den Verlauf (hl = Runde, die hervorgehoben wird).
+// own = eigener Wert als Zahl → darunter der Referenzwert der Handicap-Klasse.
+function metricKpi(key, value, label, hl, own) {
+  const ctx = own === undefined ? null : refContext();
+  const ref = ctx ? hcpClassReference(ctx.cls, key) : null;
+  const cmp = ref !== null ? compareToReference(key, own, ref) : null;
+  const refText = ref !== null ? `Kl. ${ctx.cls.n}: ${formatMetric(key, ref)}` : '';
+  const cmpWord = { better: 'besser als', worse: 'schlechter als', same: 'etwa wie' }[cmp];
+  return `<button type="button" class="sc-kpi sc-kpi-btn" onclick="openRoundMetric('${key}'${hl ? `, '${escRound(hl)}'` : ''})" aria-label="${escRound(`${label}: ${value}${ref !== null ? ` – ${cmpWord || 'Referenz'} Handicap-Klasse ${ctx.cls.n} (${formatMetric(key, ref)})` : ''}`)} – Verlauf anzeigen">
+    <b>${value}</b><span>${label}</span>${refText ? `<em class="sc-kpi-ref ${cmp || ''}" aria-hidden="true">${refText}</em>` : ''}<span class="material-symbols-rounded sc-kpi-icon" aria-hidden="true">show_chart</span>
   </button>`;
+}
+
+function refLegendHtml(ctx) {
+  return ctx
+    ? `<div class="sc-ref-line"><span class="material-symbols-rounded" aria-hidden="true">groups</span><span>„Kl. ${ctx.cls.n}“ = Referenzwert deiner <strong>Handicap-Klasse ${ctx.cls.n}</strong> (HCP ${ctx.cls.range}${ctx.fromRounds ? ', Index aus deinen Runden' : ''}): <b class="better">grün</b> = besser, <b class="worse">rot</b> = schlechter.</span></div>`
+    : '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann siehst du bei jedem Wert den Referenzwert deiner Handicap-Klasse.</p>';
 }
 
 function metricLink(key) {
@@ -852,9 +872,9 @@ function metricTickLabel(key, t) {
   return formatDec(t, Number.isInteger(t) ? 0 : 1);
 }
 
-function metricTrendSvg(pts, key, hl) {
+function metricTrendSvg(pts, key, hl, ref, cls) {
   const m = ROUND_METRICS[key];
-  const vals = pts.map(p => p.v).concat(pts.map(p => p.avg));
+  const vals = pts.map(p => p.v).concat(pts.map(p => p.avg), ref !== null && ref !== undefined ? [ref] : []);
   let { lo, hi, ticks } = scoreTrendScale(vals, 4, m.unit === 'pct' ? 20 : m.unit === 'm' ? 2 : 4);
   if (m.unit !== 'toPar' && key !== 'diff') lo = Math.max(0, lo);
   if (m.unit === 'pct') hi = Math.min(100, hi);
@@ -876,6 +896,8 @@ function metricTrendSvg(pts, key, hl) {
     ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
     <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${metricTickLabel(key, t)}</text>`).join('')}
     <line x1="${padL}" y1="${y(avg).toFixed(1)}" x2="${W - padR}" y2="${y(avg).toFixed(1)}" stroke="var(--md-sys-color-tertiary)" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${ref !== null && ref !== undefined ? `<line x1="${padL}" y1="${y(ref).toFixed(1)}" x2="${W - padR}" y2="${y(ref).toFixed(1)}" stroke="var(--md-sys-color-secondary)" stroke-width="1.8" stroke-dasharray="1.5 3" stroke-linecap="round" />
+    <text x="${W - padR - 2}" y="${(y(ref) + 12).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="var(--md-sys-color-secondary)" stroke="var(--md-sys-color-surface-container)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Kl. ${cls.n}</text>` : ''}
     <path d="${line('v')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round" />
     ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${r}" fill="var(--md-sys-color-primary)" fill-opacity="0.55" />`).join('')}
     ${n > 2 ? `<path d="${line('avg')}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />` : ''}
@@ -887,6 +909,7 @@ function metricTrendSvg(pts, key, hl) {
     <span><i class="dot"></i>einzelne Runde</span>
     ${n > 2 ? '<span><i class="bar"></i>Ø der letzten 5 Runden</span>' : ''}
     <span><i class="dash"></i>Ø ${formatMetric(key, avg)}</span>
+    ${ref !== null && ref !== undefined ? `<span><i class="ref"></i>Referenz Klasse ${cls.n}</span>` : ''}
     ${hlIdx >= 0 ? '<span><i class="ring"></i>diese Runde</span>' : ''}
     <span>· oben = besser</span>
   </div>`;
@@ -913,6 +936,22 @@ function renderRoundMetricHtml(key) {
   const trend = all.length ? roundMetricSummary(all, key).trend : null;
   const hl = roundsUi.metricHl;
   const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+  const ctx = refContext();
+  const ref = ctx ? hcpClassReference(ctx.cls, key) : null;
+  const next = ctx && ctx.cls.n > 1 ? HCP_CLASSES[ctx.cls.n - 2] : null;
+  const nextRef = next ? hcpClassReference(next, key) : null;
+  let refHtml = '';
+  if (!ctx) refHtml = '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann vergleicht die App diesen Wert mit deiner Handicap-Klasse.</p>';
+  else if (ref === null) refHtml = '<p class="sc-hint" style="margin: 0;">Für diesen Wert gibt es keinen verlässlichen Referenzwert nach Handicap-Klasse.</p>';
+  else if (sum) {
+    const cmp = compareToReference(key, sum.avg, ref);
+    const verdict = cmp === 'same' ? 'liegt etwa auf diesem Niveau'
+      : `ist <strong>${formatMetricDelta(key, sum.avg - ref)} ${cmp === 'better' ? 'besser' : 'schlechter'}</strong>`;
+    refHtml = `<div class="sc-ref-box ${cmp}"><span class="material-symbols-rounded" aria-hidden="true">groups</span><span>
+      Referenz <strong>Handicap-Klasse ${ctx.cls.n}</strong> (HCP ${ctx.cls.range}): ≈ <strong>${formatMetric(key, ref)}</strong>.
+      Dein Schnitt (${formatMetric(key, sum.avg)}) ${verdict}.${nextRef !== null ? ` Ziel Klasse ${next.n} (HCP ${next.range}): ≈ ${formatMetric(key, nextRef)}.` : ''}
+    </span></div>`;
+  }
   const chips = all.length > 10 ? `<div class="md-chip-row" role="group" aria-label="Zeitraum">
       ${[[10, 'Letzte 10'], [20, 'Letzte 20'], [0, `Alle ${all.length}`]].filter(([n]) => !n || n < all.length).map(([n, l]) => `<button type="button" class="md-filter-chip ${range === n ? 'selected' : ''}" aria-pressed="${range === n}" onclick="setRoundMetricRange(${n})">${l}</button>`).join('')}
     </div>` : '';
@@ -950,9 +989,10 @@ function renderRoundMetricHtml(key) {
       ${kpi(formatMetric(key, sum.best.v), `Beste · ${trendDayLabel(sum.best.date)}`)}
     </div>
     ${trendHtml}
-    ${pts.length >= 2 ? metricTrendSvg(pts, key, hl) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
+    ${refHtml}
+    ${pts.length >= 2 ? metricTrendSvg(pts, key, hl, ref, ctx && ctx.cls) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
     : '<p class="sc-hint" style="margin: 0;">Noch keine Runde mit diesem Wert. Trag ihn bei der nächsten Runde pro Loch ein – dann wächst hier dein Verlauf.</p>'}
-    <p class="sc-hint" style="margin: 0;">${note}</p>
+    <p class="sc-hint" style="margin: 0;">${note}${ref !== null ? ' Referenzwerte sind gerundete Richtwerte für Amateure, abgeleitet aus veröffentlichten Shot-Scope- und Arccos-Auswertungen.' : ''}</p>
   </article>
   ${pts.length ? `<div class="md-home-section">Runden (${pts.length})</div>
   <div class="md-home-stack">${list}</div>` : ''}`;
@@ -1057,18 +1097,19 @@ function renderRoundsListHtml(active) {
     <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
     <article class="md-home-card">
       <div class="sc-kpis">
-        ${metricKpi('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch')}
-        ${metricKpi('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch')}
-        ${metricKpi('pen', agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18')}
-        ${metricKpi('fw', agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways')}
-        ${metricKpi('gir', agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.')}
+        ${metricKpi('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch', null, agg.toPar18)}
+        ${metricKpi('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch', null, agg.putts18)}
+        ${metricKpi('pen', agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18', null, agg.pen18)}
+        ${metricKpi('fw', agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways', null, agg.fwPct)}
+        ${metricKpi('gir', agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.', null, agg.girPct)}
         ${metricKpi('toPar', best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
       </div>
       <div class="sc-kpis">
-        ${metricKpi('ud', agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`)}
-        ${metricKpi('scr', agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`)}
-        ${metricKpi('sand', agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`)}
+        ${metricKpi('ud', agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`, null, agg.udPct)}
+        ${metricKpi('scr', agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`, null, agg.scramblePct)}
+        ${metricKpi('sand', agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`, null, agg.sandTry ? (agg.sandOk / agg.sandTry) * 100 : null)}
       </div>
+      ${refLegendHtml(refContext())}
       <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">show_chart</span> Tipp auf eine Kennzahl zeigt ihren Verlauf.</p>
       ${agg.scrambleTry ? '<p class="sc-hint">Bei verfehltem Grün in Regulation: Up & Down = danach mit höchstens 1 Putt eingelocht, Scrambling = trotzdem Par oder besser.</p>' : ''}
       ${roundsTrendSvg(done)}
