@@ -1,0 +1,1012 @@
+/* ========================================================================
+   RUNDEN & SCORE-KARTE (v4.45.0)
+   Eigenes Scoring direkt in der App – unabhängig von Drittanbietern (z. B. Hole19).
+   Alle Daten bleiben lokal auf dem Gerät und sind im Backup enthalten.
+   ======================================================================== */
+let scoredRounds = [];   // { id, date, course, holes, status: 'active'|'done', cur, h: [{ par, s, p, fw, pen }] }
+let savedCourses = [];   // { name, holes, pars: [] } – Pars werden für die nächste Runde übernommen
+let roundsUi = { mode: 'auto', id: null, form: null };
+const ROUNDS_MAX = 1000;
+const COURSES_MAX = 30;
+const DEFAULT_PARS_18 = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
+
+function presetFor(name) {
+  const n = cleanCourseName(name).toLowerCase().replace(/[.\-_]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return null;
+  return COURSE_PRESETS.find(c => c.name.toLowerCase() === n || c.aliases.includes(n)) || null;
+}
+
+function parseHcpInput(v) {
+  const raw = String(v ?? '').trim().replace(',', '.');
+  if (!raw) return null;
+  const n = raw.startsWith('+') ? -Number(raw.slice(1)) : Number(raw);
+  return sanitizeHcp(n) === 'none' ? null : sanitizeHcp(n);
+}
+
+function escRound(v) {
+  return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cleanCourseName(v) {
+  return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+}
+
+function sanitizeRoundInt(v, min, max) {
+  const n = Number(v);
+  return v !== null && v !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
+function sanitizeScoredRounds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const ids = new Set();
+  raw.forEach(r => {
+    if (!isPlainObject(r) || typeof r.id !== 'string' || !/^r[a-z0-9]{1,24}$/.test(r.id) || ids.has(r.id)) return;
+    if (!isValidIsoDate(r.date) || (r.holes !== 9 && r.holes !== 18) || !Array.isArray(r.h)) return;
+    const h = [];
+    for (let i = 0; i < r.holes; i++) {
+      const x = isPlainObject(r.h[i]) ? r.h[i] : {};
+      const s = sanitizeRoundInt(x.s, 1, 20);
+      const p = sanitizeRoundInt(x.p, 0, 10);
+      h.push({
+        par: sanitizeRoundInt(x.par, 3, 6) || DEFAULT_PARS_18[i],
+        s,
+        p: p !== null && s !== null && p > s ? s : p,
+        fw: ['hit', 'left', 'right'].includes(x.fw) ? x.fw : null,
+        pen: sanitizeRoundInt(x.pen, 0, 10) || 0,
+        sand: sanitizeRoundInt(x.sand, 0, 10),
+        ap: APPROACH_KEYS.includes(x.ap) ? x.ap : null,
+        d1: sanitizeRoundInt(x.d1, 0, PUTT_DIST.length - 1),
+        cl: typeof x.cl === 'string' ? (cleanCourseName(x.cl).slice(0, 30) || null) : null
+      });
+    }
+    ids.add(r.id);
+    out.push({
+      id: r.id,
+      date: r.date,
+      course: cleanCourseName(r.course),
+      holes: r.holes,
+      status: r.status === 'active' ? 'active' : 'done',
+      cur: sanitizeRoundInt(r.cur, 0, r.holes - 1) || 0,
+      h,
+      ...sanitizeRoundCourseInfo(r)
+    });
+  });
+  // Höchstens eine laufende Runde (die zuletzt angelegte bleibt offen)
+  let activeSeen = false;
+  out.forEach(r => { if (r.status === 'active') { if (activeSeen) r.status = 'done'; activeSeen = true; } });
+  return out.slice(0, ROUNDS_MAX);
+}
+
+function sanitizeRoundCourseInfo(r) {
+  const out = { tee: null, si: null, len: null, hi: null };
+  const arr = (a, min, max) => Array.isArray(a) && a.length === r.holes && a.every(v => sanitizeRoundInt(v, min, max) !== null) ? a.map(Number) : null;
+  out.si = arr(r.si, 1, 18);
+  out.len = arr(r.len, 30, 800);
+  if (isPlainObject(r.tee)) {
+    const cr = Number(r.tee.cr), slope = Number(r.tee.slope);
+    if (Number.isFinite(cr) && cr >= 50 && cr <= 85 && Number.isInteger(slope) && slope >= 55 && slope <= 155) {
+      out.tee = { label: cleanCourseName(r.tee.label).slice(0, 24), cr: Math.round(cr * 10) / 10, slope };
+    }
+  }
+  const hi = typeof r.hi === 'number' ? sanitizeHcp(r.hi) : null;
+  out.hi = typeof hi === 'number' ? hi : null;
+  // Importierte Runden (v4.49.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
+  out.src = r.src === 'hole19' ? 'hole19' : null;
+  if (isPlainObject(r.ext)) {
+    const ext = {
+      putts: sanitizeRoundInt(r.ext.putts, 0, 200),
+      fwPct: sanitizeRoundInt(r.ext.fwPct, 0, 100),
+      girPct: sanitizeRoundInt(r.ext.girPct, 0, 100)
+    };
+    if (ext.putts !== null || ext.fwPct !== null || ext.girPct !== null) out.ext = ext;
+  }
+  return out;
+}
+
+function sanitizeSavedCourses(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach(c => {
+    if (!isPlainObject(c)) return;
+    const name = cleanCourseName(c.name);
+    if (!name || (c.holes !== 9 && c.holes !== 18) || !Array.isArray(c.pars) || c.pars.length !== c.holes) return;
+    if (out.some(x => x.name.toLowerCase() === name.toLowerCase() && x.holes === c.holes)) return;
+    out.push({ name, holes: c.holes, pars: c.pars.map((p, i) => sanitizeRoundInt(p, 3, 6) || DEFAULT_PARS_18[i]) });
+  });
+  return out.slice(0, COURSES_MAX);
+}
+
+function activeScoredRound() {
+  return scoredRounds.find(r => r.status === 'active') || null;
+}
+
+function finishedRounds() {
+  return scoredRounds.filter(r => r.status === 'done' && r.h.some(x => x.s !== null))
+    .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1));
+}
+
+function formatRoundDate(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+/* Schläger für den Schlag ins Grün (v4.56.0): aus „Mein Bag“ (ohne Putter), sonst Standard-Satz.
+   Gespeichert wird der Name, damit die Auswertung auch nach Änderungen am Bag stimmt. */
+const APPROACH_DEFAULT_CLUBS = ['w3', 'w5', 'h4', 'i5', 'i6', 'i7', 'i8', 'i9', 'pw', 'gw', 'sw', 'lw'];
+const CLUB_SHORT = { driver: 'Dr', w3: 'H3', w5: 'H5', w7: 'H7', h2: 'Hy2', h3: 'Hy3', h4: 'Hy4', h5: 'Hy5', i2: 'E2', i3: 'E3', i4: 'E4', i5: 'E5', i6: 'E6', i7: 'E7', i8: 'E8', i9: 'E9', pw: 'PW', gw: 'GW', sw: 'SW', lw: 'LW' };
+
+function approachClubOptions(current) {
+  const names = myBag.length
+    ? sortedBag().filter(c => c.key !== 'putter').map(c => c.name)
+    : APPROACH_DEFAULT_CLUBS.map(k => bagCatalogOf(k).name);
+  if (current && !names.includes(current)) names.push(current);
+  return names;
+}
+
+function clubShort(name) {
+  const cat = BAG_CATALOG.find(c => c.name === name);
+  if (cat && CLUB_SHORT[cat.key]) return CLUB_SHORT[cat.key];
+  return name.length > 7 ? `${name.slice(0, 6)}…` : name;
+}
+
+function clubOrder(name) {
+  const i = BAG_CATALOG.findIndex(c => c.name === name);
+  if (i >= 0) return i;
+  const own = myBag.find(c => c.name === name);
+  const ref = own ? (own.max ?? own.min) : null;
+  if (ref === null || ref === undefined) return BAG_CATALOG.length;
+  const j = BAG_CATALOG.findIndex(x => x.max !== null && x.max < ref);
+  return (j < 0 ? BAG_CATALOG.length - 1 : j) - 0.5;
+}
+
+// Genauigkeit je Schläger: Grün getroffen, Abstand zur Fahne (erster Putt nach getroffenem Grün), Fehlschläge
+function clubApproachStats(rounds) {
+  const map = new Map();
+  rounds.forEach(r => r.h.forEach(x => {
+    if (!x.cl || x.s === null) return;
+    const e = map.get(x.cl) || { name: x.cl, n: 0, withResult: 0, green: 0, prox: [], miss: { short: 0, long: 0, left: 0, right: 0 } };
+    e.n++;
+    const onGreen = x.ap ? x.ap === 'green' : (x.p !== null ? holeHitGir(x) : null);
+    if (onGreen !== null) { e.withResult++; if (onGreen) e.green++; }
+    if (x.ap && x.ap !== 'green') e.miss[x.ap]++;
+    if (onGreen && typeof x.d1 === 'number' && x.p !== null && x.p >= 1) e.prox.push(PUTT_DIST[x.d1].mid);
+    map.set(x.cl, e);
+  }));
+  return [...map.values()].sort((a, b) => clubOrder(a.name) - clubOrder(b.name));
+}
+
+function clubApproachHtml(rounds, scopeLabel) {
+  const list = clubApproachStats(rounds);
+  if (!list.length) return '';
+  const missLabel = { short: 'kurz', long: 'lang', left: 'links', right: 'rechts' };
+  const rows = list.map(e => {
+    const pct = e.withResult ? Math.round((e.green / e.withResult) * 100) : null;
+    const prox = e.prox.length ? e.prox.reduce((a, b) => a + b, 0) / e.prox.length : null;
+    const missTotal = Object.values(e.miss).reduce((a, b) => a + b, 0);
+    const maxMiss = Math.max(...Object.values(e.miss));
+    const topMisses = missTotal ? Object.keys(e.miss).filter(k => e.miss[k] === maxMiss) : [];
+    return `<div class="sc-club-row">
+      <span class="sc-club-name"><strong>${escRound(e.name)}</strong><span>${e.n} ${e.n === 1 ? 'Schlag' : 'Schläge'}${topMisses.length ? ` · meist ${topMisses.map(k => missLabel[k]).join('/')} (${maxMiss}×)` : ''}</span></span>
+      <span class="sc-club-val"><b>${pct === null ? '–' : `${pct} %`}</b><span>Grün</span></span>
+      <span class="sc-club-val"><b>${prox === null ? '–' : `${formatDec(prox)} m`}</b><span>Ø zur Fahne</span></span>
+    </div>
+    ${pct !== null ? `<div class="sc-club-bar" aria-hidden="true"><i style="width: ${pct}%;"></i></div>` : ''}`;
+  }).join('');
+  return `<div class="sc-sg">
+    <div class="sc-sg-head"><strong>Schläger ins Grün</strong><span>${scopeLabel}</span></div>
+    ${rows}
+    <span class="sc-hint">Ø zur Fahne = Abstand beim ersten Putt, wenn der Schlag das Grün getroffen hat (Mitte der gewählten Stufe). Aussagekräftig ab etwa 5 Schlägen pro Schläger.</span>
+  </div>`;
+}
+
+// Auswertung Sand, Schlag ins Grün und erster Putt (Rundenliste)
+function shortGameStatsHtml(agg, allRounds) {
+  const parts = [];
+  const clubs = allRounds ? clubApproachHtml(allRounds, `alle ${allRounds.length} Runden`) : '';
+  if (clubs) parts.push(clubs);
+  if (agg.apHoles) {
+    const total = agg.apHoles;
+    const pct = k => Math.round((agg.ap[k] / total) * 100);
+    const miss = approachMissPattern(agg);
+    parts.push(`<div class="sc-sg">
+      <div class="sc-sg-head"><strong>Schlag ins Grün</strong><span>${agg.ap.green} von ${total} getroffen · ${pct('green')} %</span></div>
+      <div class="sc-ap-bar" role="img" aria-label="${APPROACH_OPTS.map(([k, l]) => `${l} ${pct(k)} %`).join(', ')}">
+        ${APPROACH_OPTS.filter(([k]) => agg.ap[k]).map(([k]) => `<i class="ap-${k}" style="width: ${(agg.ap[k] / total) * 100}%;"></i>`).join('')}
+      </div>
+      <div class="sc-ap-legend">${APPROACH_OPTS.map(([k, l]) => `<span><i class="ap-${k}"></i>${l} ${agg.ap[k]}×</span>`).join('')}</div>
+      ${miss ? `<span class="sc-hint">Meist verfehlt: <strong>${miss.label.toLowerCase()}</strong> (${miss.pct} % der Fehlschläge)</span>` : ''}
+    </div>`);
+  }
+  if (agg.sandHoles) {
+    parts.push(`<div class="sc-sg">
+      <div class="sc-sg-head"><strong>Bunker</strong><span>${agg.sandHoles} Loch erfasst</span></div>
+      <div class="sc-kpis">
+        <div class="sc-kpi"><b>${formatDec(agg.sand18)}</b><span>Sandschläge / 18 Loch</span></div>
+        <div class="sc-kpi"><b>${agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–'}</b><span>Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}</span></div>
+      </div>
+      <span class="sc-hint">Sand Save = nach einem Bunkerschlag trotzdem Par oder besser.</span>
+    </div>`);
+  }
+  if (agg.d1Holes) {
+    const rows = PUTT_DIST.map((b, i) => ({ b, x: agg.d1[i] })).filter(({ x }) => x.n);
+    parts.push(`<div class="sc-sg">
+      <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span></div>
+      <div class="sc-table-wrap"><table class="sc-table sc-d1-table">
+        <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th></tr>
+        ${rows.map(({ b, x }) => `<tr><td>${b.long}</td><td>${x.n}</td><td>${Math.round((x.one / x.n) * 100)} %</td><td>${Math.round((x.three / x.n) * 100)} %</td></tr>`).join('')}
+      </table></div>
+    </div>`);
+  }
+  if (!parts.length) return '';
+  return `<div class="md-today-label" style="margin-top: 0.2rem;">Annäherung, Bunker & Putten</div>${parts.join('')}`;
+}
+
+function syncRoundCreditForDay(day, keepManual) {
+  const fromScores = scoredRounds
+    .filter(r => r.status === 'done' && r.date === day)
+    .reduce((best, r) => Math.max(best, roundCreditHoles(r) || 0), 0);
+  const manual = hasRepOn('round', '18', day) ? 18 : hasRepOn('round', '9', day) ? 9 : 0;
+  const credit = keepManual ? Math.max(fromScores, manual) : fromScores;
+  if (credit === manual) return;
+  [9, 18].forEach(h => { removeRep('round', String(h), day); removeActivityEvent(`round-${h}@${day}`); });
+  if (!credit) return;
+  addRep('round', String(credit), day);
+  recordActivityEvent(`round-${credit}@${day}`, 'round', `Golfrunde gespielt: ${credit} Loch`, 'Mit Scorekarte erfasst', credit === 18 ? 240 : 120);
+  if (day !== localDateKey()) {
+    const [y, m, d] = day.split('-').map(Number);
+    const entry = activityLog.find(a => a.refId === `round-${credit}@${day}`);
+    if (entry) entry.timestamp = new Date(y, m - 1, d, 12, 0, 0).toISOString();
+  }
+}
+
+/* --- Aktionen --- */
+function openRoundsPage(mode) {
+  roundsUi = { mode: mode || 'auto', id: null, form: null };
+  switchMainTab('rounds');
+}
+
+function setRoundsMode(mode, id) {
+  roundsUi.mode = mode;
+  roundsUi.id = id || null;
+  renderRoundsView();
+  window.scrollTo(0, 0);
+}
+
+function openNewRoundForm() {
+  if (activeScoredRound()) { setRoundsMode('play'); return; }
+  const last = finishedRounds()[0];
+  roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18, tee: 'gelb', gender: 'm', hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '' };
+  setRoundsMode('new');
+}
+
+function updateNewRoundForm(field, value) {
+  if (!roundsUi.form) return;
+  if (field === 'holes') { roundsUi.form.holes = value === 9 ? 9 : 18; renderRoundsView(); return; }
+  const hadPreset = !!presetFor(roundsUi.form.course);
+  roundsUi.form[field] = value;
+  if (field === 'tee' || field === 'gender' || field === 'pickPreset') {
+    if (field === 'pickPreset') roundsUi.form.course = value;
+    renderRoundsView();
+    return;
+  }
+  if (field === 'course') {
+    if (hadPreset !== !!presetFor(value)) {
+      // Abschlag-Auswahl ein-/ausblenden, Fokus im Feld behalten
+      renderRoundsView();
+      const inp = document.getElementById('scCourseInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      return;
+    }
+    const hint = document.getElementById('scCourseHint');
+    if (hint) hint.innerHTML = newRoundCourseHint();
+  }
+  if (field === 'hi') {
+    const hint = document.getElementById('scCourseHint');
+    if (hint) hint.innerHTML = newRoundCourseHint();
+  }
+}
+
+function courseFor(name, holes) {
+  const n = cleanCourseName(name).toLowerCase();
+  return n ? savedCourses.find(c => c.name.toLowerCase() === n && c.holes === holes) || null : null;
+}
+
+// Pars, Hcp-Reihenfolge und Längen eines hinterlegten Platzes für 9 oder 18 Loch
+function presetLayout(preset, holes, tee) {
+  if (preset.loop9) {
+    const two = holes === 18;
+    return {
+      pars: two ? [...preset.pars, ...preset.pars] : preset.pars.slice(),
+      si: two ? preset.si18.slice() : preset.si.slice(),
+      len: tee ? (two ? [...tee.len, ...tee.len] : tee.len.slice()) : null
+    };
+  }
+  return { pars: preset.pars.slice(0, holes), si: preset.si.slice(0, holes), len: tee ? tee.len.slice(0, holes) : null };
+}
+
+function presetTeeOf(preset, f) {
+  const tee = preset.tees.find(t => t.key === f.tee) || preset.tees.find(t => t.key === 'gelb') || preset.tees[0];
+  const rating = f.gender === 'w' && tee.w ? tee.w : tee.m;
+  return { tee, rating, women: f.gender === 'w' && !!tee.w };
+}
+
+function newRoundCourseHint() {
+  const f = roundsUi.form;
+  const preset = presetFor(f.course);
+  if (preset) {
+    const { tee, rating } = presetTeeOf(preset, f);
+    const lay = presetLayout(preset, f.holes, tee);
+    const par = lay.pars.reduce((a, b) => a + b, 0);
+    if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: ${preset.loop9 ? '9 Loch' : 'Loch 1–9'}, Par ${par}, mit Hcp und Längen je Loch. ${preset.loop9 ? 'Für Spielvorgabe und Stableford wähle 18 Loch (2 Runden).' : 'Course Handicap und Stableford gibt es bei 18 Loch.'}`;
+    const hi = parseHcpInput(f.hi);
+    const total = lay.len.reduce((a, b) => a + b, 0);
+    const ch = typeof hi === 'number' ? Math.round(hi * (rating.slope / 113) + (rating.cr - par)) : null;
+    return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}${preset.loop9 ? ' · 2 Runden' : ''}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
+      + (ch !== null ? ` <strong>Deine Spielvorgabe: ${ch < 0 ? `+${-ch}` : ch} Schläge</strong> – die App rechnet Stableford-Punkte mit.` : ' Mit deinem Handicap-Index rechnet die App Spielvorgabe und Stableford-Punkte aus.');
+  }
+  const c = courseFor(f.course, f.holes);
+  const pars = c ? c.pars : DEFAULT_PARS_18.slice(0, f.holes);
+  const total = pars.reduce((a, b) => a + b, 0);
+  return c
+    ? `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">check_circle</span> Bekannter Platz – Pars vom letzten Mal (Par ${total}).`
+    : `Standard-Pars (Par ${total}). Du kannst das Par an jedem Loch mit einem Tipp ändern – beim nächsten Mal merkt sich die App den Platz.`;
+}
+
+function startScoredRound() {
+  const f = roundsUi.form;
+  if (!f) return;
+  const date = isValidIsoDate(f.date) && f.date <= localDateKey() ? f.date : localDateKey();
+  const preset = presetFor(f.course);
+  const course = preset ? preset.name : cleanCourseName(f.course);
+  const c = courseFor(course, f.holes);
+  const presetTee = preset ? presetTeeOf(preset, f) : null;
+  const lay = preset ? presetLayout(preset, f.holes, presetTee.tee) : null;
+  const pars = lay ? lay.pars : c ? c.pars.slice() : DEFAULT_PARS_18.slice(0, f.holes);
+  let info = { tee: null, si: null, len: null, hi: null };
+  if (preset) {
+    const { tee, rating, women } = presetTee;
+    info = {
+      tee: f.holes === 18 ? { label: `${tee.label}${women ? ' (Damen)' : ''}`, cr: rating.cr, slope: rating.slope } : null,
+      si: lay.si,
+      len: lay.len,
+      hi: parseHcpInput(f.hi)
+    };
+    if (f.holes !== 18) info.tee = null;
+  }
+  scoredRounds.unshift({
+    ...info,
+    id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+    date,
+    course: course || 'Golfrunde',
+    holes: f.holes,
+    status: 'active',
+    cur: 0,
+    h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
+  });
+  scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
+  savePersistedState();
+  roundsUi.form = null;
+  setRoundsMode('play');
+  updateMenuBadges();
+  renderTodayRoundCard();
+}
+
+function editHole(field, value) {
+  const r = activeScoredRound();
+  if (!r) return;
+  const x = r.h[r.cur];
+  if (field === 'par') {
+    x.par = value;
+  } else if (field === 's') {
+    x.s = Math.max(1, Math.min(20, value));
+    if (x.p !== null && x.p > x.s) x.p = x.s;
+  } else if (field === 'sStep') {
+    x.s = x.s === null ? (value > 0 ? x.par : x.par - 1) : Math.max(1, Math.min(20, x.s + value));
+    if (x.p !== null && x.p > x.s) x.p = x.s;
+  } else if (field === 'pStep') {
+    x.p = x.p === null ? (value > 0 ? 2 : 1) : Math.max(0, Math.min(10, x.p + value));
+    if (x.s !== null && x.p > x.s) x.p = x.s;
+  } else if (field === 'fw') {
+    x.fw = x.fw === value ? null : value;
+  } else if (field === 'pen') {
+    x.pen = Math.max(0, Math.min(10, x.pen + value));
+  } else if (field === 'sand') {
+    x.sand = x.sand === null || x.sand === undefined ? (value > 0 ? 1 : 0) : Math.max(0, Math.min(10, x.sand + value));
+  } else if (field === 'ap') {
+    x.ap = x.ap === value ? null : value;
+  } else if (field === 'd1') {
+    x.d1 = x.d1 === value ? null : value;
+  } else if (field === 'clIdx') {
+    const name = approachClubOptions(x.cl)[value];
+    if (name) x.cl = x.cl === name ? null : name;
+  }
+  savePersistedState();
+  renderRoundsView();
+}
+
+function goToHole(i) {
+  const r = activeScoredRound();
+  if (!r) return;
+  r.cur = Math.max(0, Math.min(r.holes - 1, i));
+  savePersistedState();
+  renderRoundsView();
+}
+
+function finishScoredRound() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const played = r.h.filter(x => x.s !== null).length;
+  if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
+  if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
+  withXpFeedback(() => {
+    r.status = 'done';
+    // Platz mit seinen Pars merken
+    const name = cleanCourseName(r.course);
+    if (name && name !== 'Golfrunde') {
+      savedCourses = [{ name, holes: r.holes, pars: r.h.map(x => x.par) }, ...savedCourses.filter(c => !(c.name.toLowerCase() === name.toLowerCase() && c.holes === r.holes))].slice(0, COURSES_MAX);
+    }
+    syncRoundCreditForDay(r.date, true);
+    savePersistedState();
+  }, () => {
+    const st = computeRoundStats(r);
+    return `Runde gespeichert: ${st.strokes} Schläge (${formatToPar(st.toPar)}) ⛳`;
+  });
+  updateMenuBadges();
+  renderTodayShortcuts();
+  setRoundsMode('detail', r.id);
+}
+
+function discardActiveRound() {
+  const r = activeScoredRound();
+  if (!r) return;
+  if (!window.confirm('Laufende Runde verwerfen? Alle eingetragenen Löcher gehen verloren.')) return;
+  scoredRounds = scoredRounds.filter(x => x !== r);
+  savePersistedState();
+  showToast('Runde verworfen.');
+  updateMenuBadges();
+  renderTodayRoundCard();
+  setRoundsMode('list');
+}
+
+function reopenScoredRound(id) {
+  const r = scoredRounds.find(x => x.id === id);
+  if (!r) return;
+  if (activeScoredRound()) { showToast('Beende zuerst die laufende Runde.'); return; }
+  r.status = 'active';
+  r.cur = Math.max(0, r.h.findIndex(x => x.s === null));
+  if (r.h.every(x => x.s !== null)) r.cur = 0;
+  syncRoundCreditForDay(r.date, false);
+  savePersistedState();
+  renderTodayShortcuts();
+  setRoundsMode('play');
+}
+
+function deleteScoredRound(id) {
+  const r = scoredRounds.find(x => x.id === id);
+  if (!r) return;
+  if (!window.confirm(`Runde „${r.course}“ vom ${formatRoundDate(r.date)} löschen?\n\nDas kann nicht rückgängig gemacht werden.`)) return;
+  scoredRounds = scoredRounds.filter(x => x !== r);
+  syncRoundCreditForDay(r.date, false);
+  savePersistedState();
+  showToast('Runde gelöscht.');
+  updateMenuBadges();
+  renderTodayShortcuts();
+  setRoundsMode('list');
+}
+
+function roundShareText(r) {
+  const st = computeRoundStats(r);
+  const lines = [
+    `⛳ ${r.course} · ${formatRoundDate(r.date)}`,
+    `${st.strokes} Schläge (${formatToPar(st.toPar)}) über ${st.played} Loch`,
+    st.puttHoles ? `Putts: ${st.putts}` : '',
+    st.fwHoles ? `Fairways: ${st.fwHit}/${st.fwHoles}` : '',
+    st.girHoles ? `Grüns in Regulation: ${st.gir}/${st.girHoles}` : '',
+    st.scrambleTry ? `Up & Down: ${st.udOk}/${st.scrambleTry} · Scrambling: ${st.scrambleOk}/${st.scrambleTry}` : '',
+    st.sandTry ? `Sand Saves: ${st.sandOk}/${st.sandTry}` : '',
+    st.birdies + st.eagles ? `Birdies oder besser: ${st.birdies + st.eagles}` : '',
+    '— Golf Pocket Trainer'
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+async function shareScoredRound(id) {
+  const r = scoredRounds.find(x => x.id === id);
+  if (!r) return;
+  const text = roundShareText(r);
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Ergebnis kopiert – einfach einfügen.');
+  } catch (e) {
+    showToast('Teilen ist auf diesem Gerät nicht möglich.');
+  }
+}
+
+/* --- Darstellung --- */
+function scorecardTableHtml(r, highlight) {
+  const block = (from, to, label, withTotal) => {
+    const idx = [];
+    for (let i = from; i < to; i++) idx.push(i);
+    const sum = (f) => idx.reduce((a, i) => a + (f(r.h[i]) || 0), 0);
+    const anyS = idx.some(i => r.h[i].s !== null);
+    const anyP = idx.some(i => r.h[i].p !== null);
+    const head = idx.map(i => `<th${i === highlight ? ' style="color: var(--md-sys-color-primary);"' : ''}>${i + 1}</th>`).join('');
+    const pars = idx.map(i => `<td>${r.h[i].par}</td>`).join('');
+    const scores = idx.map(i => { const x = r.h[i]; return `<td>${x.s === null ? '·' : `<span class="sc-score ${scoreClass(x.s, x.par)}">${x.s}</span>`}</td>`; }).join('');
+    const putts = idx.map(i => `<td>${r.h[i].p === null ? '·' : r.h[i].p}</td>`).join('');
+    const anyCl = r.h.some(x => x.cl);
+    const clRow = anyCl ? `<tr><td>Grün mit</td>${idx.map(i => `<td style="font-size: 0.68rem;">${r.h[i].cl ? escRound(clubShort(r.h[i].cl)) : '·'}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
+    const anySand = r.h.some(x => typeof x.sand === 'number' && x.sand > 0);
+    const sandRow = anySand ? `<tr><td>Sand</td>${idx.map(i => `<td>${typeof r.h[i].sand === 'number' ? r.h[i].sand : '·'}</td>`).join('')}<td class="sum">${sum(x => x.sand)}</td>${withTotal ? `<td class="sum">${r.h.reduce((a, x) => a + (x.sand || 0), 0)}</td>` : ''}</tr>` : '';
+    const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
+    const total = withTotal ? computeRoundStats(r) : null;
+    return `<div class="sc-table-wrap"><table class="sc-table">
+      <tr><th>Loch</th>${head}<th class="sum">${label}</th>${total ? '<th class="sum">Ges.</th>' : ''}</tr>
+      ${hcpRow}
+      <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>
+      <tr><td>Score</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
+      <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
+      ${sandRow}
+      ${clRow}
+    </table></div>`;
+  };
+  if (r.holes === 9) return block(0, 9, 'Ges.', false);
+  return block(0, 9, 'Out', false) + block(9, 18, 'In', true);
+}
+
+function renderRoundsView() {
+  const root = document.getElementById('roundsRoot');
+  if (!root) return;
+  const active = activeScoredRound();
+  let mode = roundsUi.mode;
+  if (mode === 'auto') mode = active ? 'play' : 'list';
+  if (mode === 'play' && !active) mode = 'list';
+  if (mode === 'new' && (active || !roundsUi.form)) mode = active ? 'play' : 'list';
+  const detail = mode === 'detail' ? scoredRounds.find(r => r.id === roundsUi.id && r.status === 'done') : null;
+  if (mode === 'detail' && !detail) mode = 'list';
+  roundsUi.mode = mode;
+  if (mode === 'play') root.innerHTML = renderRoundPlayHtml(active);
+  else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
+  else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
+  else root.innerHTML = renderRoundsListHtml(active);
+}
+
+function newRoundPresetFieldsHtml() {
+  const f = roundsUi.form;
+  const preset = presetFor(f.course);
+  if (!preset) {
+    return `<div class="sc-chips" style="justify-content: flex-start;">${COURSE_PRESETS.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', '${c.name}')"><span class="material-symbols-rounded">verified</span>${c.name}</button>`).join('')}</div>`;
+  }
+  const { tee } = presetTeeOf(preset, f);
+  return `
+    <div class="sc-field">Abschlag
+      <div class="sc-chips" role="group" aria-label="Abschlag wählen">
+        ${preset.tees.map(t => `<button type="button" class="sc-chip ${t.key === tee.key ? 'on' : ''}" aria-pressed="${t.key === tee.key}" onclick="updateNewRoundForm('tee', '${t.key}')"><span class="sc-tee-dot" style="background: ${t.color};"></span>${t.label}</button>`).join('')}
+      </div>
+    </div>
+    ${f.holes === 18 ? `<div class="sc-row2">
+      <div class="sc-field">Wertung
+        <div class="sc-chips" role="group" aria-label="Herren- oder Damenwertung">
+          <button type="button" class="sc-chip ${f.gender !== 'w' || !tee.w ? 'on' : ''}" onclick="updateNewRoundForm('gender', 'm')">Herren</button>
+          <button type="button" class="sc-chip ${f.gender === 'w' && tee.w ? 'on' : ''}" ${tee.w ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'w')">Damen</button>
+        </div>
+      </div>
+      <label class="sc-field">Handicap-Index
+        <input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 28,4" value="${escRound(f.hi)}" oninput="updateNewRoundForm('hi', this.value)" />
+      </label>
+    </div>` : ''}`;
+}
+
+function renderNewRoundHtml() {
+  const f = roundsUi.form;
+  const names = [...new Set(savedCourses.map(c => c.name))];
+  return `
+  <article class="md-home-card">
+    <div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Neue Runde</span>
+        <span class="md-today-title">Scorekarte anlegen</span>
+      </span>
+    </div>
+    <label class="sc-field">Golfplatz
+      <input id="scCourseInput" class="sc-input" type="text" maxlength="60" list="scCourseList" autocomplete="off" placeholder="z. B. GC Musterdorf" value="${escRound(f.course)}" oninput="updateNewRoundForm('course', this.value)" />
+      <datalist id="scCourseList">${names.map(n => `<option value="${escRound(n)}"></option>`).join('')}</datalist>
+    </label>
+    <div class="sc-row2">
+      <label class="sc-field">Datum
+        <input class="sc-input" type="date" max="${localDateKey()}" value="${f.date}" onchange="updateNewRoundForm('date', this.value)" />
+      </label>
+      <div class="sc-field">Löcher
+        <div class="sc-chips" role="group" aria-label="Anzahl Löcher">
+          ${[9, 18].map(n => `<button type="button" class="sc-chip ${f.holes === n ? 'on' : ''}" aria-pressed="${f.holes === n}" onclick="updateNewRoundForm('holes', ${n})" style="min-height: 44px;">${n} Loch</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${newRoundPresetFieldsHtml()}
+    <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
+    <div class="md-home-btns">
+      <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
+      <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
+    </div>
+  </article>
+  <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway und Strafschläge ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
+}
+
+function renderRoundPlayHtml(r) {
+  const x = r.h[r.cur];
+  const st = computeRoundStats(r);
+  const isLast = r.cur === r.holes - 1;
+  const quick = [[-1, 'Birdie'], [0, 'Par'], [1, 'Bogey'], [2, 'Doppel']];
+  const fwOpts = [['left', 'arrow_back', 'Links'], ['hit', 'check', 'Fairway'], ['right', 'arrow_forward', 'Rechts']];
+  const gir = holeHitGir(x);
+  const ch = roundCourseHcp(r);
+  const rec = r.si ? strokesReceived(ch, r.si[r.cur]) : 0;
+  const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+  const holeInfo = [
+    r.si ? `Hcp ${r.si[r.cur]}` : '',
+    r.len ? `${r.len[r.cur]} m` : '',
+    ch !== null && rec ? `${rec > 0 ? `${rec} Vorgabeschlag${rec > 1 ? 'e' : ''}` : `${-rec} Schlag zurück`}` : ''
+  ].filter(Boolean).join(' · ');
+  return `
+  <article class="md-home-card" aria-live="polite">
+    <div class="sc-hole-head">
+      <div>
+        <div class="md-today-label">${escRound(r.course)} · ${formatRoundDate(r.date)}</div>
+        <div class="sc-hole-num">Loch ${r.cur + 1}<span style="font-size: 1rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant);"> / ${r.holes}</span></div>
+        ${holeInfo ? `<div class="md-today-label" style="margin-top: 0.25rem;">${holeInfo}</div>` : ''}
+      </div>
+      <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : '<strong>–</strong>noch kein Loch'}</div>
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Par</span></div>
+      <div class="sc-chips" role="group" aria-label="Par dieses Lochs">
+        ${[3, 4, 5, 6].map(p => `<button type="button" class="sc-chip ${x.par === p ? 'on' : ''}" aria-pressed="${x.par === p}" onclick="editHole('par', ${p})">Par ${p}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
+      <div class="sc-stepper">
+        <button type="button" class="sc-step-btn" aria-label="Ein Schlag weniger" onclick="editHole('sStep', -1)"><span class="material-symbols-rounded">remove</span></button>
+        <div class="sc-step-val" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
+        <button type="button" class="sc-step-btn" aria-label="Ein Schlag mehr" onclick="editHole('sStep', 1)"><span class="material-symbols-rounded">add</span></button>
+      </div>
+      <div class="sc-chips">
+        ${quick.map(([d, label]) => `<button type="button" class="sc-chip ${x.s === x.par + d ? 'on' : ''}" onclick="editHole('s', ${x.par + d})">${label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Putts</span>${x.p !== 0 ? '<span style="text-transform: none; letter-spacing: 0;">Abstand 1. Putt, in Metern</span>' : ''}</div>
+      <div class="sc-stepper">
+        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt weniger" onclick="editHole('pStep', -1)"><span class="material-symbols-rounded">remove</span></button>
+        <div class="sc-step-val" style="font-size: 1.6rem;">${x.p === null ? '–' : x.p}</div>
+        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt mehr" onclick="editHole('pStep', 1)"><span class="material-symbols-rounded">add</span></button>
+      </div>
+      ${x.p !== 0 ? `<div class="sc-chips sc-chips-6" role="group" aria-label="Abstand zur Fahne beim ersten Putt in Metern">${PUTT_DIST.map((b, i) => `<button type="button" class="sc-chip ${x.d1 === i ? 'on' : ''}" aria-pressed="${x.d1 === i}" aria-label="${b.long}" onclick="editHole('d1', ${i})">${b.label}</button>`).join('')}</div>` : '<p class="sc-hint" style="margin: 0;">Eingelocht ohne Putt – kein Puttabstand nötig.</p>'}
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Abschlag</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      ${x.par >= 4
+        ? `<div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>`
+        : '<p class="sc-hint">Par 3 – hier zählt kein Fairway. Grün in Regulation rechnet die App aus Schlägen und Putts.</p>'}
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span><span style="text-transform: none; letter-spacing: 0;">${x.cl ? escRound(x.cl) : 'Schläger wählen'}</span></div>
+      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
+      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
+    </div>
+
+    <div class="sc-row2">
+      <div class="sc-line">
+        <div class="sc-line-label"><span>Strafschläge</span></div>
+        <div class="sc-stepper">
+          <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Strafschlag weniger" onclick="editHole('pen', -1)"><span class="material-symbols-rounded">remove</span></button>
+          <div class="sc-step-val" style="font-size: 1.6rem;">${x.pen}</div>
+          <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Strafschlag mehr" onclick="editHole('pen', 1)"><span class="material-symbols-rounded">add</span></button>
+        </div>
+      </div>
+      <div class="sc-line">
+        <div class="sc-line-label"><span>Sandschläge</span></div>
+        <div class="sc-stepper">
+          <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Sandschlag weniger" onclick="editHole('sand', -1)"><span class="material-symbols-rounded">remove</span></button>
+          <div class="sc-step-val" style="font-size: 1.6rem;">${typeof x.sand === 'number' ? x.sand : '–'}</div>
+          <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Sandschlag mehr" onclick="editHole('sand', 1)"><span class="material-symbols-rounded">add</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-nav">
+      <button type="button" class="md-tonal-btn" ${r.cur === 0 ? 'disabled style="opacity: 0.45;"' : ''} onclick="goToHole(${r.cur - 1})"><span class="material-symbols-rounded" style="font-size: 18px;">chevron_left</span><span>Loch ${Math.max(1, r.cur)}</span></button>
+      ${isLast
+        ? '<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Runde beenden</span></button>'
+        : `<button type="button" class="md-filled-btn" onclick="goToHole(${r.cur + 1})"><span>Loch ${r.cur + 2}</span><span class="material-symbols-rounded" style="font-size: 18px;">chevron_right</span></button>`}
+    </div>
+
+    <div class="sc-dots" aria-label="Loch wählen">
+      ${r.h.map((h, i) => `<button type="button" class="sc-dot ${h.s !== null ? 'done' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${h.s !== null ? `, ${h.s} Schläge` : ''}" onclick="goToHole(${i})">${h.s !== null ? h.s : i + 1}</button>`).join('')}
+    </div>
+  </article>
+
+  <div class="md-home-section">Scorekarte</div>
+  ${scorecardTableHtml(r, r.cur)}
+
+  <div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-outlined-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">list</span><span>Übersicht</span></button>
+    ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
+    <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
+  </div>
+  <p class="sc-hint">Wird automatisch gespeichert – du kannst die App jederzeit schließen und später weiter scoren.</p>`;
+}
+
+function roundKpisHtml(st) {
+  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+  return `<div class="sc-kpis">
+    ${kpi(st.puttHoles ? st.putts : '–', st.puttHoles && st.puttHoles < st.played ? `Putts (${st.puttHoles} Loch)` : 'Putts')}
+    ${kpi(st.fwHoles ? `${st.fwHit}/${st.fwHoles}` : '–', 'Fairways')}
+    ${kpi(st.girHoles ? `${st.gir}/${st.girHoles}` : '–', 'Grüns in Reg.')}
+    ${kpi(st.eagles + st.birdies, 'Birdies+')}
+    ${kpi(st.pars, 'Pars')}
+    ${kpi(st.pen, 'Strafschläge')}
+  </div>
+  ${st.apHoles || st.sandHoles || st.d1Holes ? `<div class="sc-kpis">
+    ${kpi(st.apHoles ? `${st.ap.green}/${st.apHoles}` : '–', 'Schläge ins Grün')}
+    ${kpi(st.sandHoles ? st.sand : '–', st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge')}
+    ${kpi(st.d1Holes ? `${formatDec(st.d1Sum / st.d1Holes)} m` : '–', 'Ø Abstand 1. Putt')}
+  </div>` : ''}`;
+}
+
+function roundHcpSummaryHtml(r) {
+  if (!r.tee) return '';
+  const ch = roundCourseHcp(r);
+  const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+  const d = roundDifferential(r);
+  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+  return `<div class="md-today-label">Abschlag ${escRound(r.tee.label)} · CR ${formatDec(r.tee.cr)} / Slope ${r.tee.slope}${typeof r.hi === 'number' ? ` · HCP-Index ${formatHcp(r.hi)}` : ''}</div>
+    <div class="sc-kpis">
+      ${kpi(ch === null ? '–' : (ch < 0 ? `+${-ch}` : ch), 'Spielvorgabe')}
+      ${kpi(stb === null ? '–' : stb, 'Stableford netto')}
+      ${kpi(d ? formatDec(d.diff) : '–', 'Score-Differential')}
+    </div>
+    <p class="sc-hint">${d ? `Score-Differential = 113 / Slope × (angepasstes Brutto ${d.ags} − CR). ` : 'Das Score-Differential gibt es, sobald alle 18 Löcher eingetragen sind. '}${ch === null ? 'Trag beim Start deinen Handicap-Index ein, dann rechnet die App Spielvorgabe und Stableford. ' : ''}Schätzung nach WHS – offiziell zählt nur die Wertung über deinen Club.</p>`;
+}
+
+function renderRoundDetailHtml(r) {
+  const st = computeRoundStats(r);
+  const credit = roundCreditHoles(r);
+  return `
+  <article class="md-home-card">
+    <div class="sc-hole-head">
+      <div style="min-width: 0;">
+        <div class="md-today-label">${formatRoundDate(r.date)} · ${st.played} von ${r.holes} Loch</div>
+        <div class="font-display" style="font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere;">${escRound(r.course)}</div>
+      </div>
+      <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}</div>
+    </div>
+    ${roundKpisHtml(st)}
+    <div class="md-home-meta">${[
+      st.bogeys ? `${st.bogeys}× Bogey` : '',
+      st.doubles ? `${st.doubles}× Doppelbogey oder schlechter` : '',
+      st.threePutts ? `${st.threePutts}× 3-Putt` : '',
+      st.scrambleTry ? `Up & Down: ${st.udOk}/${st.scrambleTry}` : '',
+      st.scrambleTry ? `Scrambling: ${st.scrambleOk}/${st.scrambleTry}` : ''
+    ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
+    ${roundHcpSummaryHtml(r)}
+    ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
+    ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
+  </article>
+  ${scorecardTableHtml(r, -1)}
+  <div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>Alle Runden</span></button>
+    <button type="button" class="md-tonal-btn" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Teilen</span></button>
+  </div>
+  <div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
+    <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>
+  </div>`;
+}
+
+function roundsTrendSvg(rounds) {
+  const pts = scoreTrendSeries(rounds);
+  if (pts.length < 2) return '';
+  const vals = pts.map(p => p.v);
+  const { lo, hi, ticks } = scoreTrendScale(vals);
+  const W = 320, H = 168, padL = 34, padR = 12, padT = 12, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  // Weniger über Par = besser = oben
+  const y = v => padT + ((v - lo) / (hi - lo)) * plotH;
+  const x = i => padL + (pts.length === 1 ? plotW / 2 : (i * plotW) / (pts.length - 1));
+  const xy = pts.map((p, i) => [x(i), y(p.v)]);
+  const path = xy.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const n = pts.length, step = n <= 5 ? 1 : 2;
+  const showX = i => i === n - 1 || (i % step === 0 && n - 1 - i >= step);
+  const anyEst = pts.some(p => p.est);
+  const last = xy[n - 1];
+  const fmt = v => formatToPar(Math.round(v));
+  return `<div>
+    <div class="md-home-meta" style="margin-bottom: 0.25rem;">Verlauf der letzten ${n} Runden · Schläge über Par, auf 18 Loch gerechnet · oben = besser</div>
+    <svg class="sc-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score-Verlauf: ${pts.map(p => `${trendDayLabel(p.date)} ${fmt(p.v)}`).join(', ')}. Durchschnitt ${fmt(avg)}.">
+      ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
+      <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${formatToPar(t)}</text>`).join('')}
+      <line x1="${padL}" y1="${y(avg).toFixed(1)}" x2="${W - padR}" y2="${y(avg).toFixed(1)}" stroke="var(--md-sys-color-tertiary)" stroke-width="1.2" stroke-dasharray="4 3" />
+      <path d="${path}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+      ${xy.map(([px, py], i) => pts[i].est
+        ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--md-sys-color-surface-container)" stroke="var(--md-sys-color-primary)" stroke-width="2" />`
+        : `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--md-sys-color-primary)" />`).join('')}
+      <text x="${last[0].toFixed(1)}" y="${(last[1] - 8).toFixed(1)}" text-anchor="${n > 1 ? 'end' : 'middle'}" font-size="10.5" font-weight="800" fill="var(--md-sys-color-primary)">${fmt(pts[n - 1].v)}</text>
+      ${pts.map((p, i) => showX(i) ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--md-sys-color-on-surface-variant)">${trendDayLabel(p.date)}</text>` : '').join('')}
+    </svg>
+    <div class="md-home-meta"><span style="color: var(--md-sys-color-tertiary); font-weight: 700;">- - Ø ${fmt(avg)}</span> über Par${anyEst ? ' · ○ = 9-Loch-Runde, auf 18 Loch hochgerechnet' : ''}</div>
+  </div>`;
+}
+
+function roundListItemHtml(r) {
+  const st = computeRoundStats(r);
+  return `<button type="button" class="sc-round-item" onclick="setRoundsMode('detail', '${r.id}')">
+    <span class="sc-round-score">${st.strokes}<small>${formatToPar(st.toPar)}</small></span>
+    <span class="sc-round-main">
+      <strong>${escRound(r.course)}</strong>
+      <span>${formatRoundDate(r.date)} · ${st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
+    </span>
+    <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+  </button>`;
+}
+
+// Runden nach Jahr gruppiert: das neueste Jahr offen, ältere Jahre aufklappbar
+function roundsByYearHtml(done) {
+  const years = [...new Set(done.map(r => r.date.slice(0, 4)))];
+  if (years.length < 2) return done.map(roundListItemHtml).join('');
+  return years.map((y, idx) => {
+    const rs = done.filter(r => r.date.startsWith(y));
+    const full = rs.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes);
+    const best = full.length ? Math.min(...full) : null;
+    return `<details class="sc-year" ${idx === 0 ? 'open' : ''}>
+      <summary><span>${y}</span><span class="sc-year-meta">${rs.length} ${rs.length === 1 ? 'Runde' : 'Runden'}${best !== null ? ` · beste 18 Loch: ${best}` : ''}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+      <div class="md-home-stack" style="gap: 0.5rem;">${rs.map(roundListItemHtml).join('')}</div>
+    </details>`;
+  }).join('');
+}
+
+function renderRoundsListHtml(active) {
+  const done = finishedRounds();
+  const recent = done.slice(0, 10);
+  const agg = computeRoundsAggregate(recent);
+  const leak = findBiggestLeak(agg);
+  const best = (holes) => done.filter(r => r.holes === holes && r.h.every(x => x.s !== null))
+    .map(r => computeRoundStats(r)).sort((a, b) => a.toPar - b.toPar)[0];
+  const best18 = best(18), best9 = best(9);
+  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
+
+  const top = active
+    ? `<article class="md-home-card md-chal-promo" role="button" tabindex="0" onclick="setRoundsMode('play')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRoundsMode('play');}">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">sports_golf</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Runde läuft · ${escRound(active.course)}</span>
+            <span class="md-today-title">Weiter mit Loch ${active.cur + 1} von ${active.holes}</span>
+          </span>
+          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+        </div>
+      </article>`
+    : `<article class="md-home-card">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Eigene Scorekarte · ohne Konto</span>
+            <span class="md-today-title">Score deine Runde Loch für Loch</span>
+          </span>
+        </div>
+        <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
+        ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
+      </article>`;
+
+  const stats = done.length ? `
+    <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
+    <article class="md-home-card">
+      <div class="sc-kpis">
+        ${kpi(agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch')}
+        ${kpi(agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch')}
+        ${kpi(agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18')}
+        ${kpi(agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways')}
+        ${kpi(agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.')}
+        ${kpi(best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
+      </div>
+      <div class="sc-kpis">
+        ${kpi(agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`)}
+        ${kpi(agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`)}
+        ${kpi(agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`)}
+      </div>
+      ${agg.scrambleTry ? '<p class="sc-hint">Bei verfehltem Grün in Regulation: Up & Down = danach mit höchstens 1 Putt eingelocht, Scrambling = trotzdem Par oder besser.</p>' : ''}
+      ${roundsTrendSvg(done)}
+      ${shortGameStatsHtml(agg, done)}
+      ${leak ? `<div class="sc-leak">
+        <span class="material-symbols-rounded filled" aria-hidden="true">${leak.icon}</span>
+        <div style="display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;">
+          <strong>Größtes Score-Leck: ${leak.title}</strong>
+          <span>${leak.text}</span>
+          <button type="button" class="md-filled-btn" style="align-self: flex-start;" onclick="openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>
+        </div>
+      </div>` : '<p class="sc-hint">Ab 9 gespielten Löchern zeigt dir die App hier dein größtes Score-Leck und passende Drills.</p>'}
+    </article>` : '';
+
+  const list = done.length ? `
+    <div class="md-home-section">Gespielte Runden (${done.length})</div>
+    <div class="md-home-stack">
+      ${roundsByYearHtml(done)}
+    </div>` : '';
+
+  return `${top}${stats}${list}
+    <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
+    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Sie sind in deinem Backup (Menü ⋮ → Daten sichern) enthalten. Über „Runden importieren“ kannst du eine Runden-Datei (z. B. aus Hole19 übertragene Scorekarten) hinzufügen – vorhandene Runden bleiben erhalten.</p>`;
+}
+
+/* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */
+function triggerRoundsImport() {
+  const input = document.getElementById('roundsImportInput');
+  if (!input) return;
+  input.value = '';
+  input.click();
+}
+
+function roundSignature(r) {
+  return `${r.date}|${cleanCourseName(r.course).toLowerCase()}|${r.h.map(x => x.s ?? '-').join(',')}`;
+}
+
+function importScoredRounds(payload) {
+  const raw = isPlainObject(payload) && Array.isArray(payload.rounds) ? payload.rounds
+    : isPlainObject(payload) && isPlainObject(payload.data) && Array.isArray(payload.data.rounds) ? payload.data.rounds : null;
+  if (!raw || !isPlainObject(payload) || !BACKUP_APP_IDS.includes(payload.app)) return { error: 'Das ist keine Runden-Datei des Golf Pocket Trainers.' };
+  const incoming = sanitizeScoredRounds(raw.map(r => (isPlainObject(r) ? { ...r, status: 'done' } : r)))
+    .filter(r => r.h.some(x => x.s !== null));
+  const ids = new Set(scoredRounds.map(r => r.id));
+  const sigs = new Set(scoredRounds.map(roundSignature));
+  const added = incoming.filter(r => !ids.has(r.id) && !sigs.has(roundSignature(r)));
+  if (!added.length) return { added: 0, skipped: incoming.length };
+  withXpFeedback(() => {
+    scoredRounds = [...scoredRounds, ...added].slice(0, ROUNDS_MAX);
+    // Als Training (Golf-Form, Serie, XP) zählen nur Runden aus dem laufenden Jahr – ältere Runden sind Historie
+    const yearStart = `${localDateKey().slice(0, 4)}-01-01`;
+    [...new Set(added.map(r => r.date))].filter(day => day >= yearStart).forEach(day => syncRoundCreditForDay(day, true));
+    // Verlauf nach Datum ordnen, damit alte Runden keine neueren Einträge verdrängen
+    activityLog.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+    savePersistedState();
+  }, () => `${added.length} ${added.length === 1 ? 'Runde' : 'Runden'} importiert ⛳`);
+  return { added: added.length, skipped: incoming.length - added.length };
+}
+
+function handleRoundsImportFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('Datei ist zu groß.'); return; }
+  const reader = new FileReader();
+  reader.onerror = () => showToast('Datei konnte nicht gelesen werden.');
+  reader.onload = () => {
+    let payload;
+    try { payload = JSON.parse(String(reader.result)); } catch (e) { showToast('Keine gültige Runden-Datei (JSON nicht lesbar).'); return; }
+    const res = importScoredRounds(payload);
+    if (res.error) { showToast(res.error, 5000); return; }
+    if (!res.added) showToast(res.skipped ? 'Alle Runden aus der Datei sind schon vorhanden.' : 'Keine Runden in der Datei gefunden.', 4000);
+    else if (res.skipped) setTimeout(() => showToast(`${res.skipped} Runden waren schon vorhanden und wurden übersprungen.`, 4000), 4300);
+    updateMenuBadges();
+    renderTodayShortcuts();
+    setRoundsMode('list');
+  };
+  reader.readAsText(file);
+}
+
+function openDrillsForLeak(key) {
+  switchMainTab('drills');
+  if (DRILL_FILTERS.some(f => f.key === key)) setTrainingFilter(key);
+}

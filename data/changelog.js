@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.2',
+    version: 'v4.58.3',
     date: 'Aktuell',
-    title: 'Statistik-Berechnungen automatisch geprüft',
+    title: 'Technischer Umbau: Runden und Plätze als eigene Bausteine',
     latest: true,
+    notes: [
+      'Unter der Haube: Scorekarte, Rundenübersicht und die Platz-Datenbank liegen jetzt in eigenen Dateien. Für dich ändert sich nichts.'
+    ]
+  },
+  {
+    version: 'v4.58.2',
+    date: 'Vorherige Version',
+    title: 'Statistik-Berechnungen automatisch geprüft',
+    latest: false,
     notes: [
       'Die Rechenlogik der Runden (Score, Grüns in Regulation, Up & Down, Scrambling, Sand Save, Spielvorgabe, Stableford, Score-Differential, Score-Leck) ist jetzt ein eigener Baustein mit automatischen Tests.',
       'Korrigiert: Bei Plus-Handicaps konnte intern „−0“ als Vorgabeschlag entstehen – ohne sichtbare Auswirkung, jetzt sauber 0.'
@@ -14,7 +23,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.58.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: App in mehrere Dateien aufgeteilt',
     latest: false,
     notes: [

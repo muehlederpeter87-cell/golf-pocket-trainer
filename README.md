@@ -19,6 +19,8 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze, Schläger-Katalog
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
+js/rounds.js          Scorekarte, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
+js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
@@ -38,7 +40,8 @@ Braucht nur Node.js (ab Version 18), keine Pakete. Läuft auch automatisch bei j
 
 1. `APP_VERSION` in `js/app.js` und `VERSION` in `sw.js` erhöhen, Version in `index.html` (Titel, Anzeige) anpassen.
 2. Eintrag oben in `data/changelog.js` ergänzen (`latest: true` nur beim neuesten).
-3. Neue Dateien in `SHELL_FILES` in `sw.js` und als `<script>`/`<link>` in `index.html` eintragen.
+3. Neue Dateien in `SHELL_FILES` in `sw.js` und als `<script>`/`<link>` in `index.html` eintragen
+   (ein Test prüft, dass beides zusammenpasst).
 
 Lokal testen: `python3 -m http.server` im Projektordner, dann http://localhost:8000 öffnen
 (der Service Worker funktioniert nicht über `file://`).
