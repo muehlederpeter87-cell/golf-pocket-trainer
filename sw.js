@@ -7,7 +7,7 @@
      "stale-while-revalidate" in einem Laufzeit-Cache. Nach dem ersten Online-Besuch sind sie offline da.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.58.3';
+const VERSION = 'v4.58.4';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -29,6 +29,7 @@ const SHELL_FILES = [
   './js/round-stats.js',
   './js/rounds.js',
   './js/courses.js',
+  './js/bag.js',
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
