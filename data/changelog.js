@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.61.0',
+    version: 'v4.61.1',
     date: 'Aktuell',
-    title: 'Strokes Gained Putten',
+    title: '„Schlag ins Grün“ klar definiert',
     latest: true,
+    notes: [
+      '„Schlag ins Grün“ meint nur den ersten vollen Schlag aufs Grün (ab ca. 40 m, bei Par 3 den Abschlag). Chips und Pitches rund ums Grün gehören nicht hierher – die wertet die App über Up & Down und Scrambling aus.',
+      'Liegst du nach einem Notschlag schon nah am Grün, lässt du das Feld einfach leer.',
+      'Der Hinweis steht jetzt direkt bei der Eingabe sowie in der Statistik und im Verlauf. So bleiben Trefferquote, Fehlschlag-Muster und die Schläger-Analyse sauber.'
+    ]
+  },
+  {
+    version: 'v4.61.0',
+    date: 'Vorherige Version',
+    title: 'Strokes Gained Putten',
+    latest: false,
     notes: [
       'Neu: Strokes Gained Putten – die Kennzahl, mit der auch die PGA Tour das Putten bewertet. Sie vergleicht deine Putts mit dem, was ein Tour-Profi aus denselben Entfernungen bräuchte. 0 = Tour-Niveau, −2 = du brauchst 2 Putts mehr pro Runde.',
       'Anders als die reine Putt-Anzahl berücksichtigt SG, von wo du puttest: Wer oft nah an die Fahne chippt, hat wenige Putts, puttet aber nicht unbedingt gut.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.60.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Statistik: Referenzwerte für deine Handicap-Klasse',
     latest: false,
     notes: [
