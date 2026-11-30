@@ -27,6 +27,7 @@ js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse
 js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
+js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
