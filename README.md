@@ -21,6 +21,7 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/rounds.js          Scorekarte, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
+js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)

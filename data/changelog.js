@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.3',
+    version: 'v4.58.4',
     date: 'Aktuell',
-    title: 'Technischer Umbau: Runden und Plätze als eigene Bausteine',
+    title: 'Technischer Umbau: Mein Bag als eigener Baustein',
     latest: true,
+    notes: [
+      'Unter der Haube: „Mein Bag“ liegt jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
+    ]
+  },
+  {
+    version: 'v4.58.3',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: Runden und Plätze als eigene Bausteine',
+    latest: false,
     notes: [
       'Unter der Haube: Scorekarte, Rundenübersicht und die Platz-Datenbank liegen jetzt in eigenen Dateien. Für dich ändert sich nichts.'
     ]
   },
   {
     version: 'v4.58.2',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Statistik-Berechnungen automatisch geprüft',
     latest: false,
     notes: [
