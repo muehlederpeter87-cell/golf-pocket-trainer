@@ -356,12 +356,24 @@ function shiftDayKey(day, delta) {
   return localDateKey(new Date(y, m - 1, d + delta));
 }
 
-function computeGolfForm(refDay = localDateKey(), load = dailyTrainingLoad()) {
+/* v4.66.0: Die Golf-Form berücksichtigt auch die Ergebnisse der letzten Runden – gemessen am Handicap
+   (zur Runde eingetragener HCP-Index, sonst dein eigener). Rechenlogik in js/round-stats.js. */
+function golfFormRoundPoints() {
+  return roundFormPoints(finishedRounds(), typeof userHcp === 'number' ? userHcp : null);
+}
+
+function trainingFormAt(load, day) {
   let sum = 0;
-  for (let i = 0; i < FORM_RULES.windowDays; i++) sum += (load.get(shiftDayKey(refDay, -i)) || 0) * Math.pow(FORM_RULES.decay, i);
-  const value = Math.min(100, Math.round((sum / FORM_RULES.target) * 100));
+  for (let i = 0; i < FORM_RULES.windowDays; i++) sum += (load.get(shiftDayKey(day, -i)) || 0) * Math.pow(FORM_RULES.decay, i);
+  return Math.min(100, Math.round((sum / FORM_RULES.target) * 100));
+}
+
+function computeGolfForm(refDay = localDateKey(), load = dailyTrainingLoad(), roundPoints = golfFormRoundPoints()) {
+  const training = trainingFormAt(load, refDay);
+  const rounds = roundFormAt(roundPoints, refDay);
+  const { value, roundShare } = combineGolfForm(training, rounds);
   const lastDay = [...load.keys()].filter(d => d <= refDay && load.get(d) > 0).sort().pop() || null;
-  return { value, lastDay, daysSince: lastDay ? daysBetweenKeys(lastDay, refDay) : null };
+  return { value, training, rounds, roundShare, lastDay, daysSince: lastDay ? daysBetweenKeys(lastDay, refDay) : null };
 }
 
 function golfFormStatus(value, hasHistory) {
@@ -375,10 +387,8 @@ function golfFormStatus(value, hasHistory) {
 /* ========================================================================
    PERSÖNLICHE BESTWERTE & WOCHENKARTE ZUM TEILEN (v4.38.0) – ohne Server
    ======================================================================== */
-function formValueAt(load, day) {
-  let sum = 0;
-  for (let i = 0; i < FORM_RULES.windowDays; i++) sum += (load.get(shiftDayKey(day, -i)) || 0) * Math.pow(FORM_RULES.decay, i);
-  return Math.min(100, Math.round((sum / FORM_RULES.target) * 100));
+function formValueAt(load, day, roundPoints = golfFormRoundPoints()) {
+  return combineGolfForm(trainingFormAt(load, day), roundFormAt(roundPoints, day)).value;
 }
 
 // Alle Tage mit Training (Drills, Warm-up, Check-in, Challenge, Runden …)
@@ -389,7 +399,7 @@ function allTrainingDays() {
 }
 
 // Bestwerte bis einschließlich 'until'
-function computePersonalBests(until = localDateKey(), load = dailyTrainingLoad(), daySet = allTrainingDays()) {
+function computePersonalBests(until = localDateKey(), load = dailyTrainingLoad(), daySet = allTrainingDays(), roundPoints = golfFormRoundPoints()) {
   const bests = { form: { value: 0, day: null }, streak: { value: 0, day: null }, week: { value: 0, day: null } };
   const loadDays = [...load.keys()].filter(d => d <= until && load.get(d) > 0).sort();
   if (loadDays.length) {
@@ -398,7 +408,7 @@ function computePersonalBests(until = localDateKey(), load = dailyTrainingLoad()
     const earliest = shiftDayKey(until, -730);
     if (d < earliest) d = earliest;
     while (d <= until) {
-      const v = formValueAt(load, d);
+      const v = formValueAt(load, d, roundPoints);
       if (v > bests.form.value) bests.form = { value: v, day: d };
       d = shiftDayKey(d, 1);
     }
@@ -423,8 +433,9 @@ function personalBestsWithRecords() {
   const daySet = allTrainingDays();
   const today = localDateKey();
   const monday = weekKeyOf(today);
-  const now = computePersonalBests(today, load, daySet);
-  const before = computePersonalBests(shiftDayKey(monday, -1), load, daySet);
+  const rp = golfFormRoundPoints();
+  const now = computePersonalBests(today, load, daySet, rp);
+  const before = computePersonalBests(shiftDayKey(monday, -1), load, daySet, rp);
   const isNew = k => now[k].value > 0 && now[k].value > before[k].value && now[k].day >= monday;
   return { bests: now, isNew: { form: isNew('form'), streak: isNew('streak'), week: isNew('week') } };
 }

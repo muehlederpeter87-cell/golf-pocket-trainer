@@ -424,6 +424,74 @@ function compareToReference(key, value, ref) {
   return isBetterMetric(key, value, ref) ? 'better' : 'worse';
 }
 
+/* Runden-Form (v4.66.0): Wie gut waren die letzten Runden – gemessen am eigenen Handicap?
+   Erwartet wird ein durchschnittlicher Score für den Index (siehe hcpReferenceAt: über Par ≈ 1,13 × HCP + 2,5,
+   Differential ≈ HCP + 2,2). 50 = genau wie für dein HCP zu erwarten, 70 = eine typische Streuung besser,
+   100 = eine Ausnahmerunde. Die Streuung wächst mit dem Handicap: Bei HCP 30 sind 4 Schläge besser normal,
+   bei HCP 2 eine starke Runde. */
+const ROUND_FORM_RULES = {
+  windowDays: 42,    // Runden der letzten 6 Wochen
+  halfLifeDays: 14,  // nach 2 Wochen zählt eine Runde nur noch halb
+  maxShare: 0.4,     // höchstens 40 % der Golf-Form kommen aus den Runden
+  fullEvidence: 2,   // ab ≈ 2 frischen 18-Loch-Runden zählen die Runden voll
+  diffOffset: 2.2,   // Ø Differential liegt so viel über dem Index
+  sdBase: 2.5,       // Streuung (Schläge pro 18 Loch) bei Scratch …
+  sdPerHcp: 0.08     // … plus so viel je HCP-Punkt
+};
+
+// Leistung einer Runde gegenüber dem Handicap. hi: Index zum Zeitpunkt der Runde (r.hi) oder ersatzweise der eigene.
+function roundFormPerformance(r, fallbackHcp = null) {
+  const played = r.h.filter(x => x.s !== null).length;
+  if (played < 9) return null;
+  const hi = typeof r.hi === 'number' ? r.hi : typeof fallbackHcp === 'number' ? fallbackHcp : null;
+  if (hi === null) return null;
+  const R = ROUND_FORM_RULES;
+  let perf;
+  const d = roundDifferential(r);
+  if (d) perf = (hi + R.diffOffset - d.diff) * (r.tee.slope / 113);
+  else {
+    const st = computeRoundStats(r);
+    perf = 1.13 * hi + 2.5 - (st.toPar / played) * 18;
+  }
+  // 9 Loch auf 18 hochgerechnet streuen stärker
+  const sd = (R.sdBase + R.sdPerHcp * Math.max(0, hi)) * Math.sqrt(18 / Math.min(18, played));
+  const score = Math.max(0, Math.min(100, 50 + (20 * perf) / sd));
+  return { date: r.date, hi, perf: Math.round(perf * 10) / 10, score: Math.round(score), w: Math.min(18, played) / 18 };
+}
+
+// Alle auswertbaren Runden als Punkte für roundFormAt (einmal berechnen, dann für jeden Tag nutzbar)
+function roundFormPoints(rounds, fallbackHcp = null) {
+  return rounds.map(r => roundFormPerformance(r, fallbackHcp)).filter(Boolean);
+}
+
+function dayKeyToUtc(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+// Runden-Form an einem Tag: gewichteter Schnitt der Runden der letzten 6 Wochen (neuere zählen mehr)
+function roundFormAt(points, refDay) {
+  const R = ROUND_FORM_RULES;
+  const ref = dayKeyToUtc(refDay);
+  let wSum = 0, sSum = 0, pSum = 0, n = 0;
+  points.forEach(p => {
+    if (!p.date || p.date > refDay) return;
+    const age = Math.round((ref - dayKeyToUtc(p.date)) / 86400000);
+    if (age >= R.windowDays) return;
+    const w = p.w * Math.pow(0.5, age / R.halfLifeDays);
+    wSum += w; sSum += w * p.score; pSum += w * p.perf; n++;
+  });
+  if (!n) return null;
+  return { value: Math.round(sSum / wSum), perf: Math.round((pSum / wSum) * 10) / 10, weight: wSum, n };
+}
+
+// Golf-Form = Trainingsform, ergänzt um die Runden-Form (Anteil wächst mit der Zahl frischer Runden)
+function combineGolfForm(trainingValue, roundForm) {
+  if (!roundForm) return { value: trainingValue, roundShare: 0 };
+  const share = ROUND_FORM_RULES.maxShare * Math.min(1, roundForm.weight / ROUND_FORM_RULES.fullEvidence);
+  return { value: Math.round(trainingValue * (1 - share) + roundForm.value * share), roundShare: share };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     APPROACH_OPTS,
@@ -459,6 +527,11 @@ if (typeof module !== 'undefined' && module.exports) {
     hcpReferenceAt,
     hcpClassOf,
     hcpClassReference,
-    compareToReference
+    compareToReference,
+    ROUND_FORM_RULES,
+    roundFormPerformance,
+    roundFormPoints,
+    roundFormAt,
+    combineGolfForm
   };
 }

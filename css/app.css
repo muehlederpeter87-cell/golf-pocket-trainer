@@ -859,6 +859,8 @@ button {
 .md-form-kpi strong { font-size: 1.05rem; font-weight: 800; }
 .md-form-kpi span { font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); }
 .md-form-help { font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); }
+.md-form-rounds { display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); max-width: 22rem; line-height: 1.35; }
+.md-form-rounds .material-symbols-rounded { font-size: 16px; flex-shrink: 0; }
 .md-form-share { height: 2.4rem; padding: 0 1rem; }
 .md-form-record { display: inline-block; margin-left: 0.25rem; font-weight: 700; color: var(--md-sys-color-primary); }
 /* Persönliche Bestwerte & Wochenkarte (v4.38.0) */
