@@ -18,11 +18,21 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   scratch.js          Weg zu Scratch
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze, Schläger-Katalog
-js/app.js             App-Logik (Navigation, Runden, Statistik, Challenge, …)
+js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
+js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
+tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 ```
+
+## Tests
+
+```
+node --test
+```
+
+Braucht nur Node.js (ab Version 18), keine Pakete. Läuft auch automatisch bei jedem Push und Pull Request (GitHub Actions).
 
 ## Release-Checkliste
 
