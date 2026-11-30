@@ -670,6 +670,31 @@ function renderNewRoundHtml() {
   <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway, Strafschläge und den Schlag ins Grün ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
 }
 
+// Kompakte Leiste in der Loch-Eingabe: laufende Quoten der Runde (Zeile 1 langes Spiel, Zeile 2 Kurzspiel),
+// Ergebnis des aktuellen Lochs farbig
+function roundShortGameStripHtml(st, x) {
+  if (!st.played) return '';
+  const cur = holeShortGame(x);
+  cur.fw = x.s !== null && x.par >= 4 && x.fw ? x.fw === 'hit' : null;
+  cur.gir = x.s !== null && x.p !== null ? holeHitGir(x) : null;
+  const pill = ([k, label, ok, n]) => {
+    const c = cur[k];
+    const state = c === null ? '' : c ? 'ok' : 'miss';
+    const title = `${label}: ${n ? `${ok} von ${n}` : 'noch kein Versuch'}${c === null ? '' : ` – dieses Loch ${c ? 'geschafft' : 'nicht geschafft'}`}`;
+    return `<span class="sc-sg-pill ${state}" title="${title}" aria-label="${title}">${c === null ? '' : `<span class="material-symbols-rounded" aria-hidden="true">${c ? 'check' : 'close'}</span>`}${label} <b>${n ? `${ok}/${n}` : '–'}</b></span>`;
+  };
+  const long = [['fw', 'Fairway', st.fwHit, st.fwHoles], ['gir', 'GIR', st.gir, st.girHoles]];
+  const short = [
+    ['ud', 'Up & Down', st.udOk, st.scrambleTry],
+    ['scr', 'Scrambling', st.scrambleOk, st.scrambleTry],
+    ['sand', 'Sand Save', st.sandOk, st.sandTry]
+  ].filter(([k, , , n]) => k !== 'sand' || n || cur.sand !== null);
+  return `<div class="sc-sg-strip" aria-label="Quoten dieser Runde">
+      <div class="sc-sg-strip-row" aria-label="Langes Spiel">${long.map(pill).join('')}</div>
+      <div class="sc-sg-strip-row" aria-label="Kurzspiel">${short.map(pill).join('')}</div>
+    </div>`;
+}
+
 function renderRoundPlayHtml(r) {
   const x = r.h[r.cur];
   const st = computeRoundStats(r);
@@ -696,6 +721,7 @@ function renderRoundPlayHtml(r) {
       </div>
       <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : '<strong>–</strong>noch kein Loch'}</div>
     </div>
+    ${roundShortGameStripHtml(st, x)}
 
     <div class="sc-line">
       <div class="sc-line-label"><span>Par</span>${parsLocked ? '<span style="text-transform: none; letter-spacing: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">lock</span> vom Platz vorgegeben</span>' : ''}</div>
