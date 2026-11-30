@@ -2162,7 +2162,8 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-hole-num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
 .sc-total { text-align: right; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-total strong { display: block; font-size: 1.35rem; color: var(--md-sys-color-on-surface); }
-.sc-sg-strip { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: -0.2rem; }
+.sc-sg-strip { display: flex; flex-direction: column; gap: 0.2rem; margin-top: -0.2rem; }
+.sc-sg-strip-row { display: flex; flex-wrap: wrap; gap: 0.2rem; }
 .sc-sg-pill { display: inline-flex; align-items: center; gap: 0.1rem; padding: 0.1rem 0.3rem; border-radius: 999px; font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); background-color: var(--md-sys-color-surface); border: 1px solid transparent; white-space: nowrap; }
 .sc-sg-pill b { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
 .sc-sg-pill .material-symbols-rounded { font-size: 12px; }

@@ -5,11 +5,12 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.64.0',
     date: 'Aktuell',
-    title: 'Kurzspiel direkt bei der Loch-Eingabe',
+    title: 'Quoten direkt bei der Loch-Eingabe',
     latest: true,
     notes: [
-      'Unter der Lochnummer steht jetzt eine schmale Leiste mit Up & Down, Scrambling und Sand Save der laufenden Runde (z. B. 2/4).',
-      'Das aktuelle Loch ist farbig markiert: grün mit Häkchen, wenn Up & Down, Scrambling oder Sand Save geklappt hat, rot, wenn nicht.',
+      'Unter der Lochnummer stehen jetzt zwei schmale Zeilen mit den Quoten der laufenden Runde (z. B. 2/4): Fairway und GIR, darunter Up & Down, Scrambling und Sand Save.',
+      'Das aktuelle Loch ist farbig markiert: grün mit Häkchen, wenn es geklappt hat, rot, wenn nicht.',
+      'Alles ergibt sich aus deinen Eingaben (Schläge, Putts, Abschlag, Sandschläge) – nichts zusätzlich einzutragen.',
       'Sand Save erscheint, sobald du in der Runde einen Sandschlag eingetragen hast.'
     ]
   },
