@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.58.11',
+    version: 'v4.58.12',
     date: 'Aktuell',
-    title: 'Technischer Umbau: Trainings-Check-in als eigener Baustein',
+    title: 'Technischer Umbau: Startseite „Heute“ als eigener Baustein',
     latest: true,
+    notes: [
+      'Unter der Haube: Die Startseite „Heute“ liegt jetzt in einer eigenen Datei. Damit ist der Umbau abgeschlossen – jeder Bereich der App hat seine eigene Datei. Für dich ändert sich nichts.'
+    ]
+  },
+  {
+    version: 'v4.58.11',
+    date: 'Vorherige Version',
+    title: 'Technischer Umbau: Trainings-Check-in als eigener Baustein',
+    latest: false,
     notes: [
       'Unter der Haube: Der tägliche Trainings-Check-in liegt jetzt in einer eigenen Datei. Für dich ändert sich nichts.'
     ]
   },
   {
     version: 'v4.58.10',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Technischer Umbau: Fortschritt als eigener Baustein',
     latest: false,
     notes: [

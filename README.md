@@ -29,12 +29,25 @@ js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
-js/app.js             App-Logik und Oberfläche (Navigation, Runden, Challenge, …)
+js/today.js           Startseite „Heute“ (Karten, Spruch, Verlauf)
+js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
+                      Range-Checkliste und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 ```
+
+### So hängen die Dateien zusammen
+
+Alle Skripte sind klassische Skripte ohne Module: Was eine Datei auf oberster Ebene mit
+`function`, `const` oder `let` anlegt, ist in allen anderen Dateien sichtbar. Die App startet
+erst bei `DOMContentLoaded` (am Ende von `js/app.js`) – dann sind alle Dateien geladen, und
+Funktionen dürfen sich gegenseitig aufrufen, egal in welcher Datei sie stehen.
+
+Eine Regel gibt es: Was beim **Laden** sofort ausgeführt wird (z. B. `const X = TRAINING_DRILLS.filter(…)`),
+darf nur auf Dateien zugreifen, die in `index.html` **davor** stehen. Deshalb kommen die
+Inhaltsdaten (`data/`) zuerst und `js/app.js` zuletzt.
 
 ## Tests
 
