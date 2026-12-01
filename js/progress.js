@@ -502,22 +502,34 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const F = 'Barlow, "Helvetica Neue", Arial, sans-serif';
-  const FD = '"Barlow Condensed", Barlow, "Helvetica Neue", Arial, sans-serif';
-  try { await Promise.all([...['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Barlow`)), document.fonts.load('700 40px "Barlow Condensed"')]); } catch (e) { /* Systemschrift */ }
+  const F = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+  const FD = F;
+  try { await Promise.all(['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Archivo`))); } catch (e) { /* Systemschrift */ }
+  const wide = on => { if ('fontStretch' in ctx) ctx.fontStretch = on ? 'expanded' : 'normal'; };
 
-  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
-  bg.addColorStop(0, '#12502F');
-  bg.addColorStop(1, '#0E4029');
-  ctx.fillStyle = bg;
+  ctx.fillStyle = '#0B3324';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.05)';
-  ctx.beginPath(); ctx.arc(W - 80, 140, 260, 0, Math.PI * 2); ctx.fill();
+  // Höhenlinien wie im Green-Buch
+  ctx.strokeStyle = 'rgba(166, 221, 184, 0.13)';
+  ctx.lineWidth = 3;
+  for (let k = 1; k <= 11; k++) {
+    const base = 70 * k;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const a = (i / 120) * Math.PI * 2;
+      const r = base * (1 + 0.13 * Math.sin(2 * a + k * 0.35) + 0.07 * Math.sin(3 * a - k * 0.5) + 0.04 * Math.cos(5 * a + k));
+      const x = W - 120 + r * Math.cos(a) * 1.25, y = 190 + r * Math.sin(a);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#CDEBD5';
-  ctx.font = `700 34px ${F}`;
-  ctx.fillText('MEINE GOLF-WOCHE', W / 2, 110);
+  ctx.fillStyle = '#E9D49C';
+  wide(true);
+  ctx.font = `800 40px ${F}`;
+  ctx.fillText('Meine Golf-Woche', W / 2, 110);
+  wide(false);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `400 34px ${F}`;
   ctx.fillText(w.range, W / 2, 160);
@@ -525,16 +537,18 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   // Ring
   const cx = W / 2, cy = 445, r = 210;
   ctx.lineWidth = 42; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
   if (w.form > 0) {
-    ctx.strokeStyle = '#F3C843';
+    ctx.strokeStyle = '#E9D49C';
     ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (w.form / 100)); ctx.stroke();
   }
   ctx.fillStyle = '#CDEBD5'; ctx.font = `700 32px ${F}`;
-  ctx.fillText('GOLF-FORM', cx, cy - 90);
-  ctx.fillStyle = '#FFFFFF'; ctx.font = `700 190px ${FD}`;
+  ctx.fillText('Golf-Form', cx, cy - 90);
+  wide(true);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 170px ${FD}`;
   ctx.fillText(String(w.form), cx, cy + 58);
+  wide(false);
   ctx.font = `700 38px ${F}`;
   ctx.fillText(w.status, cx, cy + 118);
 
@@ -548,23 +562,25 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   tiles.forEach(([val, lab], i) => {
     const x = tx0 + i * (tw + gap);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    roundRectPath(ctx, x, ty, tw, th, 36); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = `700 88px ${FD}`;
+    roundRectPath(ctx, x, ty, tw, th, 26); ctx.fill();
+    wide(true);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `800 76px ${FD}`;
     ctx.fillText(val, x + tw / 2, ty + 105);
+    wide(false);
     ctx.fillStyle = '#CDEBD5'; ctx.font = `400 30px ${F}`;
     ctx.fillText(lab, x + tw / 2, ty + 155);
   });
 
   // Level
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  roundRectPath(ctx, tx0, 960, tw * 3 + gap * 2, 110, 36); ctx.fill();
+  roundRectPath(ctx, tx0, 960, tw * 3 + gap * 2, 110, 26); ctx.fill();
   ctx.fillStyle = '#FFFFFF'; ctx.font = `700 42px ${F}`;
   ctx.fillText(`Level ${w.level.level} · ${w.level.name}`, W / 2, 1030);
 
   // Rekord
   let y = 1150;
   if (w.records.length) {
-    ctx.fillStyle = '#FFD877'; ctx.font = `800 40px ${F}`;
+    ctx.fillStyle = '#E9D49C'; ctx.font = `800 40px ${F}`;
     ctx.fillText('🏆 Neuer Rekord', W / 2, y);
     ctx.fillStyle = '#FFFFFF'; ctx.font = `400 34px ${F}`;
     ctx.fillText(w.records.join(' · '), W / 2, y + 50, W - 120);
