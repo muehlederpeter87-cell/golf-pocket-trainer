@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.68.0',
+    version: 'v4.69.0',
     date: 'Aktuell',
-    title: 'GPS: Schlägervorschlag und Schlag messen',
+    title: 'Automatische Schwunganalyse',
     latest: true,
+    notes: [
+      'In der Video-Schwunganalyse gibt es „Schwung automatisch analysieren“: Die App erkennt deinen Körper Bild für Bild und setzt Setup, Top, Treffmoment und Finish selbst.',
+      'Dazu bekommst du vier Kennzahlen mit Ampel und Tipp: Tempo (Rückschwung zu Abschwung, ideal etwa 3 : 1), Kopfbewegung bis zum Treffmoment, ob du deinen Oberkörperwinkel hältst, und wie gestreckt der führende Arm im Top ist.',
+      'Über dem Video zeichnet die App deine Körperlinien und den Weg deiner Hände ein – gelb im Rückschwung, blau im Abschwung.',
+      'Alles läuft auf deinem Handy, das Video verlässt das Gerät nicht. Beim ersten Mal lädt die App die Bewegungserkennung (ca. 25 MB), danach geht es auch offline.'
+    ]
+  },
+  {
+    version: 'v4.68.0',
+    date: 'Vorherige Version',
+    title: 'GPS: Schlägervorschlag und Schlag messen',
+    latest: false,
     notes: [
       'Unter der Entfernung zum Grün schlägt die App den passenden Schläger aus deinem Bag vor – zum Beispiel „Eisen 7 (110–130 m)“ oder „weiter als dein Driver – vorlegen?“.',
       'Neu: „Schlag messen“. Vor dem Schlag tippen, zum Ball gehen, Schläger wählen, „Am Ball – speichern“. Die Weite misst die App per GPS; der vorgeschlagene Schläger ist schon ausgewählt.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.67.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'GPS: Entfernung zum Grün',
     latest: false,
     notes: [
