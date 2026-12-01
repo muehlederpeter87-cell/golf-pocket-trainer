@@ -2164,6 +2164,21 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-hole-num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
 .sc-total { text-align: right; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-total strong { display: block; font-size: 1.35rem; color: var(--md-sys-color-on-surface); }
+/* Automatische Schwunganalyse (v4.69.0) */
+.swing-auto-tips { margin: 0; padding-left: 1.1rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.5; }
+.swing-auto-progress { height: 0.5rem; border-radius: 999px; background-color: var(--md-sys-color-surface-variant, var(--md-sys-color-outline-variant)); overflow: hidden; }
+.swing-auto-progress i { display: block; height: 100%; background-color: var(--md-sys-color-primary); transition: width 0.2s; }
+.swing-metrics { display: flex; flex-direction: column; gap: 0.5rem; }
+.swing-metric { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0.7rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.swing-metric-head { display: flex; align-items: center; gap: 0.45rem; }
+.swing-metric-head strong { font-size: 0.86rem; }
+.swing-metric-val { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.swing-metric-tip { font-size: 0.8rem; line-height: 1.45; color: var(--md-sys-color-on-surface); }
+.swing-dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; flex-shrink: 0; background-color: var(--md-sys-color-outline); }
+.swing-metric.good .swing-dot { background-color: var(--sc-good); }
+.swing-metric.ok .swing-dot { background-color: #D99A00; }
+.swing-metric.bad .swing-dot { background-color: var(--sc-bad); }
+
 /* GPS-Entfernung zum Grün (v4.67.0) */
 .gps-box { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
 .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }

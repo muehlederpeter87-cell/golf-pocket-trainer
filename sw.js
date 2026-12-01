@@ -5,9 +5,10 @@
      offline greift der Cache. Icons und Manifest: cache-first.
    - Google Fonts (CSS + Schriftdateien) und YouTube-Vorschaubilder:
      "stale-while-revalidate" in einem Laufzeit-Cache. Nach dem ersten Online-Besuch sind sie offline da.
+   - Bewegungserkennung der Schwunganalyse (jsdelivr + Google-Modell, feste Version): cache-first.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.68.0';
+const VERSION = 'v4.69.0';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -34,6 +35,7 @@ const SHELL_FILES = [
   './js/hcp.js',
   './js/challenge.js',
   './js/technique.js',
+  './js/swing-pose.js',
   './js/training.js',
   './js/rules.js',
   './js/progress.js',
@@ -49,6 +51,13 @@ const SHELL_FILES = [
 ];
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.ytimg.com'];
+// Bewegungserkennung für die Schwunganalyse (Bibliothek + Modell, ca. 25 MB): einmal laden, dann offline.
+// Die Adressen enthalten eine feste Version – ein neuer Stand bekommt eine neue Adresse.
+const POSE_CACHE = 'gpg-pose-v1';
+function isPoseAsset(url) {
+  return (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@mediapipe/tasks-vision@'))
+    || (url.hostname === 'storage.googleapis.com' && url.pathname.startsWith('/mediapipe-models/'));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -136,6 +145,15 @@ async function staleWhileRevalidate(request) {
   return res || Response.error();
 }
 
+async function poseCacheFirst(request) {
+  const cache = await caches.open(POSE_CACHE);
+  const cached = await cache.match(request.url);
+  if (cached) return cached;
+  const res = await fetch(request);
+  if (res && res.ok) cache.put(request.url, res.clone());
+  return res;
+}
+
 async function cacheFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
@@ -168,5 +186,10 @@ self.addEventListener('fetch', (event) => {
 
   if (RUNTIME_HOSTS.includes(url.hostname)) {
     event.respondWith(staleWhileRevalidate(request));
+    return;
+  }
+
+  if (isPoseAsset(url)) {
+    event.respondWith(poseCacheFirst(request));
   }
 });
