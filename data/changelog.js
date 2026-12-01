@@ -10,7 +10,8 @@ const CHANGELOG_ENTRIES = [
     notes: [
       'Überschriften und große Zahlen werden nicht mehr in die Breite gezogen und wirken dadurch nicht mehr verzerrt.',
       'Gilt auch für das Bild zum Teilen deiner Woche und die Beschriftungen der Technik-Grafiken.',
-      'Die Schrift lädt etwas schneller, weil die breiten Varianten nicht mehr heruntergeladen werden.'
+      'Die Schrift lädt etwas schneller, weil die breiten Varianten nicht mehr heruntergeladen werden.',
+      'Der Strich über dem aktiven Bereich in der unteren Navigation sitzt jetzt genau auf der Trennlinie statt lose darüber.'
     ]
   },
   {

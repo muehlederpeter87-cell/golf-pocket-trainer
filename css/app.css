@@ -3309,7 +3309,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
   .md-nav-destination { position: relative; border-radius: 0; font-weight: 600; }
   .md-nav-destination .material-symbols-rounded { width: auto; height: auto; background: none !important; }
   .md-nav-destination.active::before {
-    content: ''; position: absolute; top: -0.36rem; left: 28%; right: 28%;
+    content: ''; position: absolute; top: calc(-0.35rem - 1px); left: 28%; right: 28%;
     height: 3px; border-radius: 0 0 3px 3px; background-color: var(--md-sys-color-primary);
   }
   .md-nav-destination.active { font-weight: 800; }
