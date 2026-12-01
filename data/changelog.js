@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.71.0',
+    version: 'v4.71.1',
     date: 'Aktuell',
-    title: 'Neues Aussehen: Green-Buch',
+    title: 'Schrift wieder in normaler Breite',
     latest: true,
+    notes: [
+      'Überschriften und große Zahlen werden nicht mehr in die Breite gezogen und wirken dadurch nicht mehr verzerrt.',
+      'Gilt auch für das Bild zum Teilen deiner Woche und die Beschriftungen der Technik-Grafiken.',
+      'Die Schrift lädt etwas schneller, weil die breiten Varianten nicht mehr heruntergeladen werden.'
+    ]
+  },
+  {
+    version: 'v4.71.0',
+    date: 'Vorherige Version',
+    title: 'Neues Aussehen: Green-Buch',
+    latest: false,
     notes: [
       'Die Kopfbereiche (Golf-Form, Warm-up-Timer, Level) zeigen jetzt Höhenlinien – wie die Grün-Skizzen in einem Yardage-Buch.',
       'Neue Schrift Archivo: normal für Texte, breit und kräftig für Überschriften und große Zahlen – wie auf Abschlagtafeln und Entfernungsmarkern.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.70.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Flugkurve zum Antippen',
     latest: false,
     notes: [
