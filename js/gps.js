@@ -1,0 +1,462 @@
+/* ========================================================================
+   GPS-ENTFERNUNG ZUM GRÜN (v4.67.0)
+   Während der Loch-Eingabe zeigt die App die Entfernung vom aktuellen Standort zur Grünmitte.
+   Die Grün-Positionen merkst du dir selbst: einmal auf dem Grün „Grün hier merken“ tippen –
+   ab dann kennt die App das Loch auf diesem Platz. Der Standort verlässt das Gerät nie.
+   v4.68.0: Schlägervorschlag aus „Mein Bag“ und „Schlag messen“ (Weite per GPS, landet in „Mein Bag“).
+   ======================================================================== */
+let courseGreens = {};   // { [Platz-Schlüssel]: { [Loch-Index]: { lat, lon, acc } } } – gespeichert, im Backup
+let shotLog = [];        // gemessene Schläge { d: 'YYYY-MM-DD', c: Schlägername, m: Meter } – gespeichert, im Backup
+const gpsUi = { watchId: null, pos: null, error: null, lastPaint: 0, paintTimer: null, shot: null };
+const SHOTS_MAX = 500;
+const SHOT_MIN_M = 5;
+const SHOT_MAX_M = 400;
+const SHOT_MIN_FOR_BAG = 3;  // so viele Messungen braucht ein Schläger, bevor die App eine Weite vorschlägt
+const GPS_COURSES_MAX = 60;
+const GPS_GOOD_ACC = 15;     // ab hier gilt das Signal als gut (Meter)
+const GPS_SAVE_MAX_ACC = 30; // ungenauer wird kein Grün gespeichert
+const GPS_FAR = 700;         // weiter weg: vermutlich falsches Loch oder falscher Platz
+
+/* --- Reine Rechenfunktionen (getestet) --- */
+
+// Entfernung zweier Punkte auf der Erde in Metern (Haversine)
+function gpsDistance(a, b) {
+  const R = 6371008.8;
+  const rad = d => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function isValidGeoPoint(p) {
+  return p !== null && typeof p === 'object'
+    && typeof p.lat === 'number' && isFinite(p.lat) && Math.abs(p.lat) <= 90
+    && typeof p.lon === 'number' && isFinite(p.lon) && Math.abs(p.lon) <= 180;
+}
+
+// Schlüssel eines Platzes: hinterlegte Plätze über ihre ID, eigene über den Namen
+function gpsCourseKey(presetId, courseName) {
+  if (presetId) return `p:${presetId}`;
+  const n = String(courseName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return n ? `own:${n}` : null;
+}
+
+// Welches echte Loch gespielt wird: Bei 9-Loch-Plätzen, die für 18 Loch zweimal gespielt werden, ist Loch 10 wieder Loch 1.
+function gpsHoleIndex(cur, loop9) {
+  return loop9 ? cur % 9 : cur;
+}
+
+function sanitizeCourseGreens(raw) {
+  const out = {};
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).slice(0, GPS_COURSES_MAX).forEach(key => {
+    if (typeof key !== 'string' || !/^(p|own):./.test(key) || key.length > 120) return;
+    const holes = raw[key];
+    if (holes === null || typeof holes !== 'object' || Array.isArray(holes)) return;
+    const clean = {};
+    Object.keys(holes).forEach(i => {
+      const idx = Number(i);
+      const g = holes[i];
+      if (!Number.isInteger(idx) || idx < 0 || idx > 17 || !isValidGeoPoint(g)) return;
+      clean[idx] = {
+        lat: Math.round(g.lat * 1e6) / 1e6,
+        lon: Math.round(g.lon * 1e6) / 1e6,
+        acc: typeof g.acc === 'number' && isFinite(g.acc) && g.acc >= 0 ? Math.round(g.acc) : null
+      };
+    });
+    if (Object.keys(clean).length) out[key] = clean;
+  });
+  return out;
+}
+
+function sanitizeShotLog(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(x => x !== null && typeof x === 'object'
+      && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d)
+      && typeof x.c === 'string' && x.c.trim() && x.c.length <= 30
+      && typeof x.m === 'number' && isFinite(x.m) && x.m >= SHOT_MIN_M && x.m <= SHOT_MAX_M)
+    .map(x => ({ d: x.d, c: x.c.trim(), m: Math.round(x.m) }))
+    .slice(0, SHOTS_MAX);
+}
+
+// Schläger für eine Entfernung. list: Schläger mit min/max (Carry), lang → kurz oder beliebig sortiert.
+// type: 'fit' (passt genau), 'near' (keiner passt genau, nächster), 'far' (weiter als der längste), 'short' (kürzer als der kürzeste), 'none'
+function clubForDistance(list, d) {
+  const clubs = (list || []).filter(c => typeof c.min === 'number' && typeof c.max === 'number' && c.max > 0);
+  if (!clubs.length || !(d > 0)) return { type: 'none', clubs: [] };
+  const fits = clubs.filter(c => d >= c.min && d <= c.max).sort((a, b) => a.max - b.max);
+  if (fits.length) return { type: 'fit', clubs: fits.slice(0, 2) };
+  const longest = clubs.reduce((a, b) => (b.max > a.max ? b : a));
+  if (d > longest.max) return { type: 'far', clubs: [longest] };
+  const shortest = clubs.reduce((a, b) => (b.min < a.min ? b : a));
+  if (d < shortest.min) return { type: 'short', clubs: [shortest] };
+  const gapTo = c => Math.min(Math.abs(d - c.min), Math.abs(d - c.max));
+  return { type: 'near', clubs: [[...clubs].sort((a, b) => gapTo(a) - gapTo(b))[0]] };
+}
+
+// Auswertung der gemessenen Schläge eines Schlägers: Anzahl, Schnitt und typischer Bereich (mittlere Hälfte, mindestens ±5 m)
+function shotStatsFor(shots, club) {
+  const m = shots.filter(x => x.c === club).map(x => x.m).sort((a, b) => a - b);
+  if (!m.length) return null;
+  const q = f => {
+    const pos = (m.length - 1) * f;
+    const lo = Math.floor(pos);
+    return m[lo] + (m[Math.min(m.length - 1, lo + 1)] - m[lo]) * (pos - lo);
+  };
+  const avg = Math.round(m.reduce((a, b) => a + b, 0) / m.length);
+  // Nie enger als ±5 m um den Schnitt – so genau misst GPS nicht
+  return { n: m.length, avg, lo: Math.min(Math.round(q(0.25)), avg - 5), hi: Math.max(Math.round(q(0.75)), avg + 5), best: m[m.length - 1] };
+}
+
+// Entfernung für die Anzeige: auf ganze Meter, ab 1 km in km
+function formatGpsDistance(m) {
+  if (m >= 1000) return `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`;
+  return `${Math.round(m)} m`;
+}
+
+/* --- App-Teil (Browser) --- */
+
+function gpsBagClubs() {
+  return typeof sortedBag === 'function' ? sortedBag().filter(c => c.key !== 'putter') : [];
+}
+
+function clubSuggestionHtml(d) {
+  const s = clubForDistance(gpsBagClubs(), d);
+  const range = c => `${c.min}–${c.max} m`;
+  let text = '';
+  if (s.type === 'fit') text = s.clubs.length === 1 ? `<strong>${escRound(s.clubs[0].name)}</strong> (${range(s.clubs[0])})` : `<strong>${escRound(s.clubs[0].name)}</strong> oder <strong>${escRound(s.clubs[1].name)}</strong>`;
+  else if (s.type === 'near') text = `am ehesten <strong>${escRound(s.clubs[0].name)}</strong> (${range(s.clubs[0])})`;
+  else if (s.type === 'far') text = `weiter als dein ${escRound(s.clubs[0].name)} (bis ${s.clubs[0].max} m) – vorlegen?`;
+  else if (s.type === 'short') text = `kürzer als dein ${escRound(s.clubs[0].name)} – Chip oder Pitch`;
+  else return '';
+  return `<div class="gps-club"><span class="material-symbols-rounded" aria-hidden="true">sports_golf</span><span>${text}</span></div>`;
+}
+
+/* --- Schlag messen: Startpunkt merken, zum Ball gehen, speichern --- */
+
+function readShotStart() {
+  try {
+    const v = JSON.parse(localStorage.getItem('gpg_shot_start') || 'null');
+    return v && isValidGeoPoint(v) ? v : null;
+  } catch (e) { return null; }
+}
+
+function writeShotStart(v) {
+  try {
+    if (v) localStorage.setItem('gpg_shot_start', JSON.stringify(v));
+    else localStorage.removeItem('gpg_shot_start');
+  } catch (e) {}
+}
+
+function startShotMeasure() {
+  const pos = gpsUi.pos;
+  if (!pos) return;
+  if (pos.acc > GPS_SAVE_MAX_ACC) { showToast(`GPS noch zu ungenau (±${Math.round(pos.acc)} m) – warte kurz.`, 3500); return; }
+  const r = activeScoredRound();
+  const green = r ? gpsGreenFor(r) : null;
+  // Vorauswahl: der vorgeschlagene Schläger für die Entfernung zum Grün
+  const sug = green ? clubForDistance(gpsBagClubs(), gpsDistance(pos, green)) : null;
+  gpsUi.shot = { lat: pos.lat, lon: pos.lon, acc: Math.round(pos.acc), club: sug && sug.clubs.length && sug.type !== 'short' ? sug.clubs[0].name : null };
+  writeShotStart(gpsUi.shot);
+  paintGpsBox();
+}
+
+function setShotClub(i) {
+  const c = gpsBagClubs()[i];
+  if (!gpsUi.shot || !c) return;
+  gpsUi.shot.club = gpsUi.shot.club === c.name ? null : c.name;
+  writeShotStart(gpsUi.shot);
+  paintGpsBox();
+}
+
+function cancelShotMeasure() {
+  gpsUi.shot = null;
+  writeShotStart(null);
+  paintGpsBox();
+}
+
+function saveShotMeasure() {
+  const shot = gpsUi.shot;
+  const pos = gpsUi.pos;
+  if (!shot || !pos) return;
+  if (!shot.club) { showToast('Wähle zuerst den Schläger.', 2500); return; }
+  if (pos.acc > GPS_SAVE_MAX_ACC) { showToast(`GPS gerade zu ungenau (±${Math.round(pos.acc)} m) – warte kurz.`, 3500); return; }
+  const m = Math.round(gpsDistance(shot, pos));
+  if (m < SHOT_MIN_M || m > SHOT_MAX_M) { showToast(`${m} m – das sieht nicht nach einem Schlag aus. Nicht gespeichert.`, 3500); return; }
+  shotLog.unshift({ d: localDateKey(), c: shot.club, m });
+  shotLog = shotLog.slice(0, SHOTS_MAX);
+  gpsUi.shot = null;
+  writeShotStart(null);
+  savePersistedState();
+  const st = shotStatsFor(shotLog, shot.club);
+  showToast(`${shot.club}: ${m} m gespeichert${st.n > 1 ? ` · Ø ${st.avg} m aus ${st.n} Schlägen` : ''}.`, 3500);
+  paintGpsBox();
+}
+
+function shotBoxHtml(pos) {
+  const shot = gpsUi.shot;
+  if (!shot) return '';
+  const m = Math.round(gpsDistance(shot, pos));
+  const clubs = gpsBagClubs();
+  return `<div class="gps-shot">
+    <div class="gps-row">
+      <div>
+        <div class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">straighten</span>Schlag messen – geh zum Ball</div>
+        <div class="gps-dist gps-dist-sm">${m} m</div>
+      </div>
+      <span class="sc-hint" style="text-align: right;">Start ±${shot.acc} m</span>
+    </div>
+    <div class="md-today-label">Schläger: ${shot.club ? escRound(shot.club) : 'bitte wählen'}</div>
+    <div class="sc-club-chips" role="group" aria-label="Schläger für diesen Schlag">${clubs.map((c, i) => `<button type="button" class="sc-chip ${shot.club === c.name ? 'on' : ''}" aria-pressed="${shot.club === c.name}" aria-label="${escRound(c.name)}" title="${escRound(c.name)}" onclick="setShotClub(${i})">${escRound(clubShort(c.name))}</button>`).join('')}</div>
+    <div class="gps-row">
+      <button type="button" class="md-filled-btn" onclick="saveShotMeasure()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Am Ball – speichern</span></button>
+      <button type="button" class="md-text-btn" onclick="cancelShotMeasure()">Abbrechen</button>
+    </div>
+  </div>`;
+}
+
+function gpsSupported() {
+  return typeof navigator !== 'undefined' && !!navigator.geolocation;
+}
+
+function gpsWanted() {
+  try { return localStorage.getItem('gpg_gps_on') === '1'; } catch (e) { return false; }
+}
+
+function setGpsWanted(on) {
+  try { localStorage.setItem('gpg_gps_on', on ? '1' : '0'); } catch (e) {}
+}
+
+function gpsRoundTarget(r) {
+  const preset = presetFor(r.course);
+  return {
+    key: gpsCourseKey(preset ? preset.id : null, cleanCourseName(r.course)),
+    idx: gpsHoleIndex(r.cur, !!(preset && preset.loop9))
+  };
+}
+
+function gpsGreenFor(r) {
+  const t = gpsRoundTarget(r);
+  return t.key && courseGreens[t.key] ? courseGreens[t.key][t.idx] || null : null;
+}
+
+function startGpsWatch() {
+  if (!gpsSupported() || gpsUi.watchId !== null) return;
+  gpsUi.error = null;
+  gpsUi.watchId = navigator.geolocation.watchPosition(
+    p => {
+      gpsUi.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+      gpsUi.error = null;
+      scheduleGpsPaint();
+    },
+    err => {
+      gpsUi.error = err && err.code === 1 ? 'denied' : err && err.code === 3 ? 'timeout' : 'unavailable';
+      if (gpsUi.error === 'denied') { stopGpsWatch(); setGpsWanted(false); }
+      paintGpsBox();
+    },
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
+  );
+}
+
+// Höchstens einmal pro Sekunde neu zeichnen – nur den GPS-Kasten, nicht die ganze Loch-Eingabe.
+// Ein zu frühes Update wird nicht verworfen, sondern kurz danach nachgeholt.
+function scheduleGpsPaint() {
+  if (gpsUi.paintTimer) return;
+  const wait = Math.max(0, 1000 - (Date.now() - gpsUi.lastPaint));
+  gpsUi.paintTimer = setTimeout(() => { gpsUi.paintTimer = null; paintGpsBox(); }, wait);
+}
+
+function stopGpsWatch() {
+  if (gpsUi.watchId !== null && gpsSupported()) navigator.geolocation.clearWatch(gpsUi.watchId);
+  gpsUi.watchId = null;
+}
+
+function toggleGps(on) {
+  setGpsWanted(on);
+  if (on) startGpsWatch();
+  else { stopGpsWatch(); gpsUi.pos = null; gpsUi.error = null; }
+  paintGpsBox();
+}
+
+// Wird nach jedem Zeichnen der Rundenseite aufgerufen: GPS läuft nur, solange die Loch-Eingabe zu sehen ist.
+function syncGpsWatch() {
+  if (!gpsUi.shot) gpsUi.shot = readShotStart();
+  const visible = !!document.getElementById('gpsBox') && document.visibilityState !== 'hidden';
+  if (visible && gpsWanted()) startGpsWatch();
+  else stopGpsWatch();
+}
+
+function saveGreenHere() {
+  const r = activeScoredRound();
+  const pos = gpsUi.pos;
+  if (!r || !pos) return;
+  if (pos.acc > GPS_SAVE_MAX_ACC) {
+    showToast(`GPS noch zu ungenau (±${Math.round(pos.acc)} m). Warte kurz, bis es unter ${GPS_SAVE_MAX_ACC} m liegt.`, 4000);
+    return;
+  }
+  const t = gpsRoundTarget(r);
+  if (!t.key) { showToast('Gib der Runde einen Platznamen, damit sich die App das Grün merken kann.', 4000); return; }
+  const old = courseGreens[t.key] && courseGreens[t.key][t.idx];
+  if (old && !window.confirm(`Für Loch ${t.idx + 1} ist schon ein Grün gespeichert (${formatGpsDistance(gpsDistance(pos, old))} von hier).\n\nDurch deinen jetzigen Standort ersetzen?`)) return;
+  if (!courseGreens[t.key]) {
+    if (Object.keys(courseGreens).length >= GPS_COURSES_MAX) { showToast('Zu viele Plätze mit Grüns gespeichert.', 3500); return; }
+    courseGreens[t.key] = {};
+  }
+  courseGreens[t.key][t.idx] = { lat: Math.round(pos.lat * 1e6) / 1e6, lon: Math.round(pos.lon * 1e6) / 1e6, acc: Math.round(pos.acc) };
+  savePersistedState();
+  showToast(`Grün von Loch ${t.idx + 1} gespeichert – ab jetzt siehst du hier die Entfernung.`, 3500);
+  paintGpsBox();
+}
+
+function forgetGreen() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const t = gpsRoundTarget(r);
+  if (!t.key || !courseGreens[t.key] || !courseGreens[t.key][t.idx]) return;
+  if (!window.confirm(`Gespeichertes Grün von Loch ${t.idx + 1} löschen?`)) return;
+  delete courseGreens[t.key][t.idx];
+  if (!Object.keys(courseGreens[t.key]).length) delete courseGreens[t.key];
+  savePersistedState();
+  paintGpsBox();
+}
+
+// Für die Platz-Karten: wie viele Grüns gespeichert sind, und alle wieder löschen
+function gpsGreensCount(presetId, courseName) {
+  const key = gpsCourseKey(presetId, courseName);
+  return key && courseGreens[key] ? Object.keys(courseGreens[key]).length : 0;
+}
+
+function forgetCourseGreens(presetId, courseName) {
+  const key = gpsCourseKey(presetId, courseName);
+  if (!key || !courseGreens[key]) return;
+  if (!window.confirm(`Alle gespeicherten Grün-Positionen von „${courseName}“ löschen?`)) return;
+  delete courseGreens[key];
+  savePersistedState();
+  renderCoursesView();
+}
+
+function gpsCourseLineHtml(presetId, courseName, holes) {
+  const n = gpsGreensCount(presetId, courseName);
+  if (!n) return '';
+  return `<div class="gps-course-line"><span class="material-symbols-rounded" aria-hidden="true">my_location</span><span>GPS: ${n} von ${holes} Grüns gespeichert</span>
+    <button type="button" class="md-text-btn" onclick="forgetCourseGreens(${escRound(JSON.stringify(presetId))}, ${escRound(JSON.stringify(courseName))})">Löschen</button></div>`;
+}
+
+function gpsBoxInnerHtml(r) {
+  const btn = (fn, icon, label, cls = 'md-tonal-btn') => `<button type="button" class="${cls}" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
+  if (!gpsSupported()) return '<p class="sc-hint" style="margin: 0;">Dieses Gerät oder dieser Browser liefert keinen Standort.</p>';
+  if (!gpsWanted()) {
+    return `<div class="gps-row">
+      <span class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">my_location</span>Entfernung zum Grün</span>
+      ${btn('toggleGps(true)', 'location_on', 'GPS an')}
+    </div>
+    ${gpsUi.error === 'denied' ? '<p class="sc-hint" style="margin: 0;">Standort-Zugriff ist blockiert. Erlaube ihn in den Einstellungen deines Handys bzw. Browsers für diese App und tippe dann erneut auf „GPS an“.</p>' : ''}`;
+  }
+  const t = gpsRoundTarget(r);
+  const green = gpsGreenFor(r);
+  const pos = gpsUi.pos;
+  const off = btn('toggleGps(false)', 'location_off', 'Aus', 'md-text-btn');
+  if (!pos) {
+    const msg = gpsUi.error === 'timeout' || gpsUi.error === 'unavailable'
+      ? 'Noch kein GPS-Signal. Unter freiem Himmel klappt es meist nach ein paar Sekunden.'
+      : 'Suche GPS-Signal …';
+    return `<div class="gps-row"><span class="gps-label"><span class="material-symbols-rounded gps-pulse" aria-hidden="true">my_location</span>${msg}</span>${off}</div>`;
+  }
+  const acc = Math.round(pos.acc);
+  const accCls = acc <= GPS_GOOD_ACC ? 'ok' : acc <= GPS_SAVE_MAX_ACC ? '' : 'bad';
+  const accHtml = `<span class="gps-acc ${accCls}">GPS ±${acc} m</span>`;
+  const shotBtn = gpsUi.shot ? '' : btn('startShotMeasure()', 'straighten', 'Schlag messen', 'md-text-btn');
+  if (!green) {
+    return `<div class="gps-row">
+      <span class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">my_location</span>Loch ${t.idx + 1}: noch kein Grün gespeichert</span>
+      ${accHtml}
+    </div>
+    <p class="sc-hint" style="margin: 0;">Stell dich beim Putten in die Mitte des Grüns und tippe auf „Grün hier merken“. Beim nächsten Mal siehst du hier die Entfernung.</p>
+    <div class="gps-row">${btn('saveGreenHere()', 'flag', 'Grün hier merken')}${shotBtn}${off}</div>
+    ${shotBoxHtml(pos)}`;
+  }
+  const d = gpsDistance(pos, green);
+  return `<div class="gps-row">
+      <div>
+        <div class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Grünmitte</div>
+        <div class="gps-dist" aria-live="off">${formatGpsDistance(d)}</div>
+      </div>
+      <div class="gps-side">${accHtml}${acc > GPS_SAVE_MAX_ACC ? '<span class="sc-hint">Signal ungenau</span>' : ''}</div>
+    </div>
+    ${d > GPS_FAR ? `<p class="sc-hint" style="margin: 0;">Ziemlich weit weg – bist du auf Loch ${r.cur + 1}?</p>` : d > 25 ? clubSuggestionHtml(d) : ''}
+    <div class="gps-row">
+      ${shotBtn}
+      ${d <= 40 ? btn('saveGreenHere()', 'edit_location_alt', 'Grün neu setzen', 'md-text-btn') : btn('forgetGreen()', 'delete', 'Grün löschen', 'md-text-btn')}
+      ${off}
+    </div>
+    ${shotBoxHtml(pos)}`;
+}
+
+function gpsBoxHtml(r) {
+  return `<div id="gpsBox" class="gps-box">${gpsBoxInnerHtml(r)}</div>`;
+}
+
+function paintGpsBox() {
+  const el = document.getElementById('gpsBox');
+  const r = activeScoredRound();
+  if (!el || !r) { syncGpsWatch(); return; }
+  gpsUi.lastPaint = Date.now();
+  el.innerHTML = gpsBoxInnerHtml(r);
+}
+
+/* --- Gemessene Weiten in „Mein Bag“ --- */
+
+function measuredShotsHtml() {
+  if (!shotLog.length) {
+    return `<div class="md-home-section">Gemessen auf dem Platz</div>
+    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Miss deine Schläge mit GPS: In der Loch-Eingabe „GPS an“ und dann „Schlag messen“ tippen, zum Ball gehen, Schläger wählen, speichern. Ab ${SHOT_MIN_FOR_BAG} Messungen pro Schläger kannst du die Weite hier in dein Bag übernehmen.</p></article>`;
+  }
+  const rows = sortedBag().filter(c => c.key !== 'putter').map(c => ({ c, st: shotStatsFor(shotLog, c.name) })).filter(x => x.st);
+  const known = new Set(myBag.map(c => c.name));
+  const orphans = [...new Set(shotLog.map(x => x.c))].filter(n => !known.has(n));
+  return `<div class="md-home-section">Gemessen auf dem Platz</div>
+  <article class="md-home-card">
+    ${rows.map(({ c, st }) => {
+      const same = c.min === st.lo && c.max === st.hi;
+      return `<div class="gps-measured">
+        <div>
+          <strong>${escRound(c.name)}</strong>
+          <span class="sc-hint">${st.n}× gemessen · Ø ${st.avg} m${st.n >= 2 ? ` · meist ${st.lo}–${st.hi} m` : ''} · weitester ${st.best} m</span>
+        </div>
+        ${st.n >= SHOT_MIN_FOR_BAG && !same ? `<button type="button" class="md-tonal-btn" onclick="adoptMeasuredRange('${c.id}')"><span>${st.lo}–${st.hi} m übernehmen</span></button>` : st.n < SHOT_MIN_FOR_BAG ? `<span class="sc-hint">noch ${SHOT_MIN_FOR_BAG - st.n}×</span>` : '<span class="sc-hint">übernommen ✓</span>'}
+      </div>`;
+    }).join('')}
+    ${orphans.length ? `<p class="sc-hint" style="margin: 0;">Außerdem Messungen für Schläger, die nicht mehr im Bag sind: ${orphans.map(escRound).join(', ')}.</p>` : ''}
+    <p class="sc-hint" style="margin: 0;">GPS misst die ganze Weite bis zum Ball, also mit Ausrollen. Bei Driver und Hölzern ist der Carry meist 10–20 m kürzer. Einzelne Messungen schwanken um die GPS-Genauigkeit (etwa ±5 m).</p>
+    <div class="md-home-btns" style="justify-content: flex-start;"><button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearShotLog()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Alle ${shotLog.length} Messungen löschen</span></button></div>
+  </article>`;
+}
+
+function adoptMeasuredRange(id) {
+  const c = myBag.find(x => x.id === id);
+  const st = c ? shotStatsFor(shotLog, c.name) : null;
+  if (!c || !st || st.n < SHOT_MIN_FOR_BAG) return;
+  c.min = st.lo;
+  c.max = st.hi;
+  markBagCustomized();
+  savePersistedState();
+  showToast(`${c.name}: ${st.lo}–${st.hi} m übernommen.`, 2500);
+  renderBagView();
+}
+
+function clearShotLog() {
+  if (!shotLog.length || !window.confirm(`Alle ${shotLog.length} gemessenen Schläge löschen?`)) return;
+  shotLog = [];
+  savePersistedState();
+  renderBagView();
+}
+
+if (typeof document !== 'undefined') {
+  // Bildschirm aus oder App im Hintergrund: GPS pausieren (Akku), beim Zurückkommen wieder starten
+  document.addEventListener('visibilitychange', () => { if (typeof activeScoredRound === 'function') syncGpsWatch(); });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { gpsDistance, isValidGeoPoint, gpsCourseKey, gpsHoleIndex, sanitizeCourseGreens, formatGpsDistance, sanitizeShotLog, clubForDistance, shotStatsFor };
+}

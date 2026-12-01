@@ -53,6 +53,7 @@ function presetCardHtml(c) {
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span>
     </button>
     ${courseStatsHtml(rounds)}
+    ${gpsCourseLineHtml(c.id, c.name, c.pars.length)}
     ${isOpen ? `
     <div class="md-today-label">Wertung${c.loop9 ? ' (für 18 Loch)' : ''} · Course Rating / Slope</div>
     <div class="sc-table-wrap"><table class="sc-table crs-rating">
@@ -83,6 +84,7 @@ function customCourseCardHtml(c, i) {
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span>
     </button>
     ${courseStatsHtml(rounds)}
+    ${gpsCourseLineHtml(null, c.name, c.holes)}
     ${isOpen ? courseHoleTableHtml(c.pars, null, null) : ''}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" onclick="startRoundOnCourse(${escRound(JSON.stringify(c.name))}, ${c.holes})"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>

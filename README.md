@@ -22,6 +22,7 @@ js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/rounds.js          Scorekarte, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
+js/gps.js             GPS in der Loch-Eingabe: Entfernung zum Grün, Schlägervorschlag, Schlag messen
 js/hcp.js             Handicap-Index (Eingabe, Anzeige, aus Runden übernehmen)
 js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder, Ausrüstung)
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse
