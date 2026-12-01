@@ -505,7 +505,6 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   const F = 'Archivo, "Helvetica Neue", Arial, sans-serif';
   const FD = F;
   try { await Promise.all(['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Archivo`))); } catch (e) { /* Systemschrift */ }
-  const wide = on => { if ('fontStretch' in ctx) ctx.fontStretch = on ? 'expanded' : 'normal'; };
 
   ctx.fillStyle = '#0B3324';
   ctx.fillRect(0, 0, W, H);
@@ -526,10 +525,8 @@ async function renderWeekShareImage(w = weekShareSummary()) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#E9D49C';
-  wide(true);
   ctx.font = `800 40px ${F}`;
   ctx.fillText('Meine Golf-Woche', W / 2, 110);
-  wide(false);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `400 34px ${F}`;
   ctx.fillText(w.range, W / 2, 160);
@@ -545,10 +542,8 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   }
   ctx.fillStyle = '#CDEBD5'; ctx.font = `700 32px ${F}`;
   ctx.fillText('Golf-Form', cx, cy - 90);
-  wide(true);
   ctx.fillStyle = '#FFFFFF'; ctx.font = `800 170px ${FD}`;
   ctx.fillText(String(w.form), cx, cy + 58);
-  wide(false);
   ctx.font = `700 38px ${F}`;
   ctx.fillText(w.status, cx, cy + 118);
 
@@ -563,10 +558,8 @@ async function renderWeekShareImage(w = weekShareSummary()) {
     const x = tx0 + i * (tw + gap);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     roundRectPath(ctx, x, ty, tw, th, 26); ctx.fill();
-    wide(true);
     ctx.fillStyle = '#FFFFFF'; ctx.font = `800 76px ${FD}`;
     ctx.fillText(val, x + tw / 2, ty + 105);
-    wide(false);
     ctx.fillStyle = '#CDEBD5'; ctx.font = `400 30px ${F}`;
     ctx.fillText(lab, x + tw / 2, ty + 155);
   });

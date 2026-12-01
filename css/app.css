@@ -3190,7 +3190,6 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 :root {
   --gpt-font-text: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gpt-font-display: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --gpt-wide: 118%;
   --gpt-accent: #E9D49C;
   --gpt-on-accent: #2A2208;
   --gpt-sand-deep: #C7A548;
@@ -3242,7 +3241,6 @@ body { letter-spacing: -0.003em; }
 h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .md-promo-title,
 .md-home-section, .md-subnav-title {
   font-family: var(--gpt-font-display);
-  font-stretch: var(--gpt-wide);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -3250,18 +3248,17 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
 .md-timer-display, #timerDisplay, .md-comp-tele-val {
   font-family: var(--gpt-font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-.md-form-ring-num { font-size: 3.4rem; font-stretch: 125%; }
+.md-form-ring-num { font-size: 3.4rem; }
 .md-game-score { font-size: 2.4rem; }
 .sc-kpi b, .md-game-kpis b { font-size: 1.3rem; }
 .md-form-kpi strong { font-size: 1.25rem; }
 .md-best strong { font-size: 1.55rem; }
 .sc-round-score { font-size: 1.4rem; }
-.md-kpi-value { font-size: 1.05rem; font-stretch: 100%; }
+.md-kpi-value { font-size: 1.05rem; }
 .sc-kpi span, .md-game-kpis span, .md-form-kpi span, .md-best-when, .md-level-pill-sub,
 .md-form-help, .pv-phase-name, .md-game-spark-cap, .sc-kpi .sc-kpi-ref, .md-brand-sub { font-size: 0.74rem; }
 .md-brand-title { font-size: 1.15rem; line-height: 1.1; }
@@ -3312,7 +3309,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
   .md-nav-destination { position: relative; border-radius: 0; font-weight: 600; }
   .md-nav-destination .material-symbols-rounded { width: auto; height: auto; background: none !important; }
   .md-nav-destination.active::before {
-    content: ''; position: absolute; top: -0.36rem; left: 28%; right: 28%;
+    content: ''; position: absolute; top: calc(-0.35rem - 1px); left: 28%; right: 28%;
     height: 3px; border-radius: 0 0 3px 3px; background-color: var(--md-sys-color-primary);
   }
   .md-nav-destination.active { font-weight: 800; }
