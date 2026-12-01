@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.69.0',
+    version: 'v4.70.0',
     date: 'Aktuell',
-    title: 'Automatische Schwunganalyse',
+    title: 'Flugkurve zum Antippen',
     latest: true,
+    notes: [
+      'In der Video-Schwunganalyse kannst du die Flugbahn deines Balls einzeichnen – wie im Fernsehen.',
+      'Tippe den Ball an drei Stellen an: beim Abflug, am höchsten Punkt und bei der Landung (oder dort, wo er aus dem Bild verschwindet) – jeweils in dem Videobild, in dem er dort ist. Die App legt eine Kurve hindurch.',
+      'Beim Abspielen wächst die Kurve zeitgleich mit dem Ball mit. Hat die automatische Analyse den Treffmoment gefunden, springt die App für den Abflug direkt dorthin.',
+      '„Clip mit Flugkurve speichern“ macht daraus ein Video zum Teilen – ab 1 s vor dem Treffmoment bis kurz nach der Landung.'
+    ]
+  },
+  {
+    version: 'v4.69.0',
+    date: 'Vorherige Version',
+    title: 'Automatische Schwunganalyse',
+    latest: false,
     notes: [
       'In der Video-Schwunganalyse gibt es „Schwung automatisch analysieren“: Die App erkennt deinen Körper Bild für Bild und setzt Setup, Top, Treffmoment und Finish selbst.',
       'Dazu bekommst du vier Kennzahlen mit Ampel und Tipp: Tempo (Rückschwung zu Abschwung, ideal etwa 3 : 1), Kopfbewegung bis zum Treffmoment, ob du deinen Oberkörperwinkel hältst, und wie gestreckt der führende Arm im Top ist.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.68.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'GPS: Schlägervorschlag und Schlag messen',
     latest: false,
     notes: [

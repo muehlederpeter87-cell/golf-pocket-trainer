@@ -600,6 +600,7 @@ function setComparator(idx, playAnimation = false) {
 function renderVideoSwingTool() {
   renderSwingKeyframesGrid();
   renderSwingAutoPanel();
+  renderSwingTracerPanel();
   drawSwingOverlayCanvas();
 }
 
@@ -628,6 +629,7 @@ function handleSwingVideoUpload(event) {
   swingKeyframes = { setup: null, top: null, impact: null, finish: null };
   renderSwingKeyframesGrid();
   resetSwingPose();
+  resetSwingTracer();
 }
 
 function onSwingVideoLoaded() {
@@ -751,6 +753,7 @@ async function toggleSwingCamera() {
     return;
   }
 
+  if (swingTracer.picking !== null) cancelTracerPick();
   try {
     swingCameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -840,6 +843,7 @@ function toggleSwingRecording() {
         swingKeyframes = { setup: null, top: null, impact: null, finish: null };
         renderSwingKeyframesGrid();
         resetSwingPose();
+        resetSwingTracer();
         if (statusText) statusText.textContent = 'Aufnahme bereit für Zeitlupe & Analyse – mit „Clip speichern“ sicherst du sie.';
       };
       swingMediaRecorder.start();
@@ -963,6 +967,7 @@ function drawSwingOverlayCanvas() {
   }
 
   drawSwingPoseOverlay(ctx, w, h);
+  drawSwingTracerOverlay(ctx, w, h);
   ctx.restore();
 }
 
