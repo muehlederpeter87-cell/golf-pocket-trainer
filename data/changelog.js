@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.70.0',
+    version: 'v4.71.0',
     date: 'Aktuell',
-    title: 'Flugkurve zum Antippen',
+    title: 'Neues Aussehen: Green-Buch',
     latest: true,
+    notes: [
+      'Die Kopfbereiche (Golf-Form, Warm-up-Timer, Level) zeigen jetzt Höhenlinien – wie die Grün-Skizzen in einem Yardage-Buch.',
+      'Neue Schrift Archivo: normal für Texte, breit und kräftig für Überschriften und große Zahlen – wie auf Abschlagtafeln und Entfernungsmarkern.',
+      'Bunkersand statt Gelb als Akzentfarbe, ein tieferes Grün für die Kopfbereiche.',
+      'Straffere Formen: Knöpfe, Karten und Filter sind weniger rund. Unten in der Navigation markiert ein Strich den aktiven Bereich.',
+      'Das Bild zum Teilen deiner Woche hat das neue Aussehen.'
+    ]
+  },
+  {
+    version: 'v4.70.0',
+    date: 'Vorherige Version',
+    title: 'Flugkurve zum Antippen',
+    latest: false,
     notes: [
       'In der Video-Schwunganalyse kannst du die Flugbahn deines Balls einzeichnen – wie im Fernsehen.',
       'Tippe den Ball an drei Stellen an: beim Abflug, am höchsten Punkt und bei der Landung (oder dort, wo er aus dem Bild verschwindet) – jeweils in dem Videobild, in dem er dort ist. Die App legt eine Kurve hindurch.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.69.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Automatische Schwunganalyse',
     latest: false,
     notes: [
