@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.66.0';
+const APP_VERSION = 'v4.67.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -157,6 +157,7 @@ function applyStateSnapshot(snap) {
   challengeArchivedSessions = Number.isFinite(Number(data.challengeArchived)) ? Math.max(0, Math.round(Number(data.challengeArchived))) : 0;
   scoredRounds = sanitizeScoredRounds(data.rounds);
   savedCourses = sanitizeSavedCourses(data.courses);
+  courseGreens = sanitizeCourseGreens(data.greens);
   myBag = sanitizeBag(data.bag);
   bagIsDefault = data.bagDefault === true || (data.bagDefault !== false && !myBag.length);
   if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
@@ -263,6 +264,7 @@ function buildStateSnapshot() {
     challengePlan: CHALLENGE_PLAN_VERSION,
     rounds: scoredRounds,
     courses: savedCourses,
+    greens: courseGreens,
     bag: myBag,
     bagDefault: bagIsDefault,
     activityLog: activityLog.slice(0, 300),
@@ -297,6 +299,7 @@ function loadPersistedState() {
     challengePlan: readStoredString('gpg_chal_plan'),
     rounds: readStoredJSON('gpg_rounds', [], Array.isArray),
     courses: readStoredJSON('gpg_courses', [], Array.isArray),
+    greens: readStoredJSON('gpg_greens', {}, isPlainObject),
     bag: readStoredJSON('gpg_bag', [], Array.isArray),
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
@@ -332,6 +335,7 @@ function savePersistedState() {
     else localStorage.setItem('gpg_hcp', String(snap.hcp));
     localStorage.setItem('gpg_rounds', JSON.stringify(snap.rounds));
     localStorage.setItem('gpg_courses', JSON.stringify(snap.courses));
+    localStorage.setItem('gpg_greens', JSON.stringify(snap.greens));
     localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));

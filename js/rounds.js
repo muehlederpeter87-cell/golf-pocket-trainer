@@ -606,6 +606,7 @@ function renderRoundsView() {
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
   else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
   else root.innerHTML = renderRoundsListHtml(active);
+  syncGpsWatch();
 }
 
 function newRoundPresetFieldsHtml() {
@@ -721,6 +722,7 @@ function renderRoundPlayHtml(r) {
       </div>
       <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : '<strong>–</strong>noch kein Loch'}</div>
     </div>
+    ${gpsBoxHtml(r)}
     ${roundShortGameStripHtml(st, x)}
 
     <div class="sc-line">

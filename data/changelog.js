@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.66.0',
+    version: 'v4.67.0',
     date: 'Aktuell',
-    title: 'Golf-Form mit deinen Rundenergebnissen',
+    title: 'GPS: Entfernung zum Grün',
     latest: true,
+    notes: [
+      'In der Loch-Eingabe gibt es oben einen GPS-Kasten: Tippe auf „GPS an“, und die App zeigt die Entfernung von deinem Standort zur Grünmitte – sie aktualisiert sich, während du gehst.',
+      'Die Grüns merkst du dir selbst: Beim ersten Mal auf dem Platz stellst du dich in die Mitte des Grüns und tippst „Grün hier merken“. Ab dann kennt die App das Loch – auf eigenen und hinterlegten Plätzen.',
+      'Die Genauigkeit steht daneben (grün = gut, rot = ungenau). Bei mehr als ±30 m speichert die App kein Grün.',
+      'GPS läuft nur, solange die Loch-Eingabe offen ist, und pausiert bei ausgeschaltetem Bildschirm. Dein Standort bleibt auf dem Gerät; die gemerkten Grüns sind im Backup enthalten.',
+      'Unter „Plätze“ siehst du, wie viele Grüns pro Platz gespeichert sind, und kannst sie dort wieder löschen.'
+    ]
+  },
+  {
+    version: 'v4.66.0',
+    date: 'Vorherige Version',
+    title: 'Golf-Form mit deinen Rundenergebnissen',
+    latest: false,
     notes: [
       'Die Golf-Form zählt jetzt nicht nur, wie viel du trainierst und spielst, sondern auch, wie gut deine Runden waren – gemessen an deinem Handicap.',
       'Verglichen wird mit dem Score, der für dein Handicap typisch ist (mit Abschlag über das Score-Differential). Bei HCP 30 sind ein paar Schläge Unterschied normal, bei HCP 4 eine starke oder schwache Runde.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.65.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Quoten auch in der Rundenübersicht',
     latest: false,
     notes: [

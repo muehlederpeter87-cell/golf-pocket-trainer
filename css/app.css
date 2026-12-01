@@ -2164,6 +2164,22 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-hole-num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
 .sc-total { text-align: right; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-total strong { display: block; font-size: 1.35rem; color: var(--md-sys-color-on-surface); }
+/* GPS-Entfernung zum Grün (v4.67.0) */
+.gps-box { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem 0.8rem; border-radius: 1rem; background-color: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.gps-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.gps-label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.gps-label .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.gps-dist { font-size: 2.4rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface); }
+.gps-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; }
+.gps-acc { font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.gps-acc.ok { border-color: var(--sc-good); color: var(--sc-good); }
+.gps-acc.bad { border-color: var(--sc-bad); color: var(--sc-bad); }
+.gps-pulse { animation: gps-pulse 1.4s ease-in-out infinite; }
+@keyframes gps-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .gps-pulse { animation: none; } }
+.gps-course-line { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+.gps-course-line .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-primary); }
+.gps-course-line .md-text-btn { margin-left: auto; }
 .sc-sg-strip { display: flex; flex-direction: column; gap: 0.2rem; margin-top: -0.2rem; }
 .sc-sg-strip-row { display: flex; flex-wrap: wrap; gap: 0.2rem; }
 .sc-sg-pill { display: inline-flex; align-items: center; gap: 0.1rem; padding: 0.1rem 0.3rem; border-radius: 999px; font-size: 0.66rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); background-color: var(--md-sys-color-surface); border: 1px solid transparent; white-space: nowrap; }
