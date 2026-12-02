@@ -476,6 +476,8 @@ function finishScoredRound() {
   updateMenuBadges();
   renderTodayShortcuts();
   setRoundsMode('detail', r.id);
+  const fin = computeRoundStats(r);
+  celebrate('Runde abgeschlossen!', `${cleanCourseName(r.course) || 'Golfrunde'} · ${fin.strokes} Schläge (${formatToPar(fin.toPar)})`, { icon: 'flag' });
 }
 
 function discardActiveRound() {

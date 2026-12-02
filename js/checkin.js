@@ -276,6 +276,10 @@ function toggleCheckinBlockDone(i, ev) {
   entry.done = [...done];
   savePersistedState();
   renderStatsView();
+  if (done.has(i)) {
+    const total = buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle).blocks.length;
+    if (total && done.size >= total) celebrate('Training abgeschlossen!', `Alle ${total} Blöcke erledigt – starkes Training! 💪`, { icon: 'fitness_center' });
+  }
 }
 
 function openCheckinDrillVideo(id, ev) {

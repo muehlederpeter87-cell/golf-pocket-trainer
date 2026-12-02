@@ -18,6 +18,10 @@ let warmupWarnedIdx = -1;
 let warmupWakeLock = null;
 let warmupAudioCtx = null;
 let warmupSignalOn = true;
+// Tag, an dem der Timer gestartet wurde – ein liegen gelassener Timer darf nichts für einen anderen Tag abhaken.
+let warmupStartDay = '';
+// So lange nach dem Ende gilt das Warm-up noch als durchgezogen; danach war die App weg und es wird nichts abgehakt.
+const WARMUP_STALE_MS = 10 * 60 * 1000;
 try { warmupSignalOn = localStorage.getItem('gpt-warmup-signal') !== 'off'; } catch (e) { /* ohne Storage: Standard an */ }
 
 function getActiveWarmupRoutine() {
@@ -184,6 +188,12 @@ function updateWarmupTimerUI() {
 
 function warmupTick() {
   if (!isTimerRunning) return;
+  // Timer lief unbeachtet weiter (App im Hintergrund, Tag vorbei): abbrechen statt alles abzuhaken
+  if (localDateKey() !== warmupStartDay || (warmupEndAt && Date.now() - warmupEndAt > WARMUP_STALE_MS)) {
+    resetWarmupTimer();
+    setWarmupStatus('Abgelaufen');
+    return;
+  }
   syncWarmupRemaining();
   const routine = getActiveWarmupRoutine();
   const prevIdx = warmupPhaseIdx;
@@ -197,6 +207,7 @@ function warmupTick() {
     setWarmupStatus('Fertig');
     document.getElementById('tee1ReadyBanner')?.classList.remove('hidden');
     playWarmupSignal('done');
+    celebrate('Warm-up geschafft!', 'Du bist bereit für Tee 1.', { icon: 'sports_golf', sound: false });
     renderWarmupView();
     return;
   }
@@ -227,6 +238,7 @@ function startWarmupTimer() {
   unlockWarmupAudio();
   isTimerRunning = true;
   warmupEndAt = Date.now() + remainingSeconds * 1000;
+  warmupStartDay = localDateKey();
   if (warmupPhaseIdx < 0) {
     warmupPhaseIdx = warmupPhaseIndexAt(getActiveWarmupRoutine(), totalSeconds - remainingSeconds);
   }

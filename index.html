@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.71.1 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.71.1)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.72.1 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.72.1)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -100,6 +100,14 @@
             <span id="themeStateBadge" class="md-menu-badge">Hell</span>
           </button>
 
+          <button type="button" onclick="toggleSuccessSound()" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span id="successSoundIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">volume_up</span>
+              <span>Ton bei Erfolgen</span>
+            </span>
+            <span id="successSoundBadge" class="md-menu-badge">An</span>
+          </button>
+
           <button type="button" onclick="exportBackup()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">download</span>
@@ -121,7 +129,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.71.1</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.72.1</span>
           </button>
         </div>
       </div>
@@ -1016,7 +1024,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.71.1</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.72.1</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1162,7 +1170,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.71.1)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.72.1)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -1177,6 +1185,13 @@
   </div>
 
   <div id="appToast" class="md-toast" role="status" aria-live="polite"></div>
+  <div id="successBanner" class="md-success" role="status" aria-live="polite" onclick="hideCelebration()">
+    <span class="md-success-icon material-symbols-rounded filled" aria-hidden="true">emoji_events</span>
+    <span class="md-success-text">
+      <strong class="md-success-title"></strong>
+      <span class="md-success-sub"></span>
+    </span>
+  </div>
   <input type="file" id="backupFileInput" accept="application/json,.json" hidden onchange="handleBackupFile(event)" />
 
   <!-- Inhaltsdaten zuerst (globale Konstanten), danach die App-Logik. Reihenfolge nicht ändern. -->
@@ -1204,6 +1219,7 @@
   <script src="js/progress.js"></script>
   <script src="js/checkin.js"></script>
   <script src="js/today.js"></script>
+  <script src="js/celebrate.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

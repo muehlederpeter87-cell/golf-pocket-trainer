@@ -3,10 +3,31 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.71.1',
+    version: 'v4.72.1',
     date: 'Aktuell',
-    title: 'Schrift wieder in normaler Breite',
+    title: 'Warm-up hakt sich nicht mehr von selbst ab',
     latest: true,
+    notes: [
+      'Ein gestarteter und dann liegen gelassener Warm-up-Timer hat beim späteren Öffnen der App alle Phasen abgehakt – teils sogar für den nächsten Tag – und dafür XP vergeben.',
+      'Jetzt zählt das Warm-up nur, wenn du innerhalb von 10 Minuten nach dem Ende zurück in der App bist und der Tag noch derselbe ist. Sonst wird der Timer zurückgesetzt („Abgelaufen“) und nichts abgehakt.'
+    ]
+  },
+  {
+    version: 'v4.72.0',
+    date: 'Vorherige Version',
+    title: 'Erfolgsmeldung mit Ton',
+    latest: false,
+    notes: [
+      'Wenn du ein Training abschließt, eine Runde beendest oder eine Challenge-Einheit schaffst, erscheint oben eine kleine Erfolgsmeldung mit kurzer Fanfare.',
+      'Gilt für das fertige Warm-up, den komplett erledigten Trainingsplan, beendete und schnell eingetragene Runden sowie jede Challenge-Einheit – die letzte Einheit einer Challenge wird extra gefeiert.',
+      'Den Ton (und die Vibration) kannst du im Menü unter „Einstellungen → Ton bei Erfolgen“ ausschalten. Die Meldung verschwindet von selbst oder per Antippen.'
+    ]
+  },
+  {
+    version: 'v4.71.1',
+    date: 'Ältere Version',
+    title: 'Schrift wieder in normaler Breite',
+    latest: false,
     notes: [
       'Überschriften und große Zahlen werden nicht mehr in die Breite gezogen und wirken dadurch nicht mehr verzerrt.',
       'Gilt auch für das Bild zum Teilen deiner Woche und die Beschriftungen der Technik-Grafiken.',
@@ -16,7 +37,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.71.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neues Aussehen: Green-Buch',
     latest: false,
     notes: [
