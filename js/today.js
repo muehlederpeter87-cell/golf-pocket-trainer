@@ -30,6 +30,7 @@ function logRound(holes) {
       recordActivityEvent(`round-${holes}@${today}`, 'round', `Golfrunde gespielt: ${holes} Loch`, 'Zählt als Training für deine Golf-Form', holes === 18 ? 240 : 120);
     }, () => `${holes} Loch eingetragen ⛳`);
     savePersistedState();
+    celebrate('Runde geschafft!', `${holes} Loch gespielt – zählt für deine Golf-Form.`, { icon: 'flag' });
   }
   renderTodayShortcuts();
   if (currentMainTab === 'warmup') renderWarmupRoundPrompt();

@@ -1096,6 +1096,12 @@ function toggleChallengeDayDone(dayNum) {
     }, () => `Einheit ${session ? session.sessionNum : ''} geschafft ✓`);
     const nextUnfinished = sessions.find(s => s.day > dayNum && !completedChallengeDays.has(s.day));
     if (nextUnfinished) selectedChallengeDay = nextUnfinished.day;
+    const total = challengeTotal();
+    if (completedChallengeDays.size >= total) {
+      celebrate('Challenge abgeschlossen! 🏆', `${challengeDisplayName()}: alle ${total} Einheiten geschafft.`, { icon: 'military_tech', big: true });
+    } else {
+      celebrate('Einheit geschafft!', `${completedChallengeDays.size} von ${total} Einheiten · ${challengeDisplayName()}`, { icon: 'task_alt' });
+    }
   }
   savePersistedState();
   updateChallengeMenuBadge();

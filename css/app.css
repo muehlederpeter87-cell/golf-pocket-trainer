@@ -3325,3 +3325,55 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 
 /* Dialoge & Menü */
 .md-dialog { border-radius: 18px; }
+
+/* Erfolgsmeldung (v4.72.0) */
+.md-success {
+  position: fixed;
+  left: 50%;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  transform: translate(-50%, -140%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: min(92vw, 26rem);
+  padding: 0.7rem 1.1rem 0.7rem 0.8rem;
+  border-radius: 14px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--md-sys-elevation-3);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  z-index: 3100;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 0.2s ease;
+}
+.md-success.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.md-success-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 1.5rem;
+}
+.md-success.show .md-success-icon { animation: md-success-pop 0.6s ease 0.1s both; }
+.md-success-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.md-success-title { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.md-success-sub { font-size: 0.82rem; line-height: 1.3; opacity: 0.85; }
+[data-theme="dark"] .md-success { box-shadow: var(--md-sys-elevation-3), 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.md-success.big { padding: 0.9rem 1.3rem 0.9rem 0.9rem; }
+.md-success.big .md-success-icon { width: 3rem; height: 3rem; font-size: 1.85rem; background: var(--gpt-sand-deep, var(--md-sys-color-primary)); color: #241A00; }
+.md-success.big .md-success-title { font-size: 1.1rem; }
+@keyframes md-success-pop {
+  0% { transform: scale(0.4) rotate(-20deg); }
+  60% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-success { transition: opacity 0.2s ease; transform: translate(-50%, 0); }
+  .md-success.show .md-success-icon { animation: none; }
+}

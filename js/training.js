@@ -197,6 +197,7 @@ function warmupTick() {
     setWarmupStatus('Fertig');
     document.getElementById('tee1ReadyBanner')?.classList.remove('hidden');
     playWarmupSignal('done');
+    celebrate('Warm-up geschafft!', 'Du bist bereit für Tee 1.', { icon: 'sports_golf', sound: false });
     renderWarmupView();
     return;
   }
