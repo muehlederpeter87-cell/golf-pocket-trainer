@@ -5,9 +5,10 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.73.2',
     date: 'Aktuell',
-    title: 'Golf-Form wieder auf der Startseite',
+    title: 'Golf-Form wieder auf der Startseite, Menü am Handy voll erreichbar',
     latest: true,
     notes: [
+      'Das Menü ⋮ endet am Handy jetzt über der Tab-Leiste und lässt sich scrollen – auch die letzten Einträge (Daten sichern, Versionsverlauf) sind wieder antippbar, selbst bei großer Schrift.',
       'Die Golf-Form steht wieder ganz oben auf Plans → Heute – am großen Bildschirm links neben deinen Karten. Ein Tipp darauf öffnet Performance → Level.',
       'Läuft eine Runde, steht die Karte „Weiter auf Loch …“ darüber.'
     ]
