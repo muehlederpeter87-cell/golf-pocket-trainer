@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.76.0',
+    version: 'v4.77.0',
     date: 'Aktuell',
-    title: 'Mitspieler auf der Scorekarte mit Stableford',
+    title: 'Ergebnis als Bild teilen',
     latest: true,
+    notes: [
+      'Im Rundendetail macht „Als Bild teilen“ aus deiner Runde eine Scorekarten-Grafik – fertig für WhatsApp, Instagram und Co.',
+      'Auf dem Bild: Platz, Datum, Score zu Par, Stableford-Punkte, Putts, Fairways, Grüns in Regulation, Birdies und die Scorekarte mit Birdie-Kreisen und Bogey-Quadraten. Mit Mitspielern stehen ihre Zeilen und die Wertung mit drauf.',
+      'Am Handy öffnet sich das Teilen-Menü; am Computer wird das Bild heruntergeladen. Der Text zum Teilen bleibt unter „Als Text“.'
+    ]
+  },
+  {
+    version: 'v4.76.0',
+    date: 'Vorherige Version',
+    title: 'Mitspieler auf der Scorekarte mit Stableford',
+    latest: false,
     notes: [
       'Neu im Menü ⋮: Golffreunde – deine festen Mitspieler mit Handicap-Index, ähnlich wie „Mein Bag“. Dort siehst du auch, wie oft ihr zusammen gespielt habt.',
       'Beim Start einer Runde wählst du bis zu 3 Golffreunde mit einem Tipp aus oder trägst jemand anderen ein; neue Namen merkt sich die App als Golffreund. Während der Runde kannst du noch jemanden dazunehmen.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.75.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Schläge tracken: Strokes Gained und Streuung',
     latest: false,
     notes: [
