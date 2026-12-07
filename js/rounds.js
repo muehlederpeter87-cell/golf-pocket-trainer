@@ -1124,7 +1124,10 @@ function renderRoundDetailHtml(r) {
   ${scorecardTableHtml(r, -1)}
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : 'Alle Runden'}</span></button>
-    <button type="button" class="md-tonal-btn" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Teilen</span></button>
+  </div>
+  <div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareRoundImage('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
+    <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
