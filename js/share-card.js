@@ -129,22 +129,26 @@ function drawRoundShareCard(canvas, r) {
   y += 190;
   const players = [{ name: lb ? 'Ich' : 'Score', s: r.h.map(x => x.s), me: true }, ...(r.pl || []).map(p => ({ name: p.n, s: p.s }))];
   const labelW = 150;
-  const colW = (w - pad * 2 - labelW) / 10;
-  const blocks = r.holes === 18 ? [[0, 9, 'Out'], [9, 18, 'In']] : [[0, 9, 'Ges.']];
-  blocks.forEach(([from, to, sumLabel]) => {
+  // Bei 18 Loch: 9 Löcher + Out/In + Gesamt (nur im zweiten Block); beide Blöcke gleich breit, damit die Spalten fluchten
+  const cols = r.holes === 18 ? 11 : 10;
+  const colW = (w - pad * 2 - labelW) / cols;
+  const blocks = r.holes === 18 ? [[0, 9, 'Out', false], [9, 18, 'In', true]] : [[0, 9, 'Ges.', false]];
+  blocks.forEach(([from, to, sumLabel, withTotal]) => {
     const rows = 2 + players.length;
-    scRoundRect(ctx, pad, y, w - pad * 2, rows * L.rowH, 26, c.tile);
+    const tileW = r.holes === 18 && !withTotal ? labelW + colW * 10 : w - pad * 2;
+    scRoundRect(ctx, pad, y, tileW, rows * L.rowH, 26, c.tile);
     ctx.save();
-    scRoundPath(ctx, pad, y, w - pad * 2, rows * L.rowH, 26);
+    scRoundPath(ctx, pad, y, tileW, rows * L.rowH, 26);
     ctx.clip();
     const colX = (k) => pad + labelW + colW * k + colW / 2;
     const rowY = (k) => y + L.rowH * k + L.rowH / 2;
     // Zeilen-Hintergrund für „Ich“, Trennlinien
-    if (lb) { ctx.fillStyle = c.me; ctx.fillRect(pad, y + L.rowH * 2, w - pad * 2, L.rowH); }
+    if (lb) { ctx.fillStyle = c.me; ctx.fillRect(pad, y + L.rowH * 2, tileW, L.rowH); }
     ctx.fillStyle = c.line;
-    for (let k = 1; k < rows; k++) ctx.fillRect(pad + 20, y + L.rowH * k, w - pad * 2 - 40, 2);
+    for (let k = 1; k < rows; k++) ctx.fillRect(pad + 20, y + L.rowH * k, tileW - 40, 2);
     ctx.fillStyle = '#EFEBDF';
-    ctx.fillRect(pad + labelW + colW * 9, y, colW, rows * L.rowH);
+    ctx.fillRect(pad + labelW + colW * 9, y, colW * (withTotal ? 2 : 1), rows * L.rowH);
+    if (withTotal) { ctx.fillStyle = c.line; ctx.fillRect(pad + labelW + colW * 10, y + 14, 2, rows * L.rowH - 28); }
     ctx.restore();
     scText(ctx, 'Loch', pad + 24, rowY(0) + 9, 26, 700, c.sub);
     scText(ctx, 'Par', pad + 24, rowY(1) + 9, 26, 700, c.sub);
@@ -154,6 +158,10 @@ function drawRoundShareCard(canvas, r) {
     }
     scText(ctx, sumLabel, colX(9), rowY(0) + 9, 26, 800, c.sub, 'center');
     scText(ctx, r.h.slice(from, to).reduce((a, x) => a + x.par, 0), colX(9), rowY(1) + 9, 26, 800, c.ink, 'center');
+    if (withTotal) {
+      scText(ctx, 'Ges.', colX(10), rowY(0) + 9, 26, 800, c.sub, 'center');
+      scText(ctx, r.h.reduce((a, x) => a + x.par, 0), colX(10), rowY(1) + 9, 26, 800, c.ink, 'center');
+    }
     players.forEach((p, k) => {
       const ry = rowY(2 + k);
       ctx.font = `700 26px ${SHARE_CARD.font}`;
@@ -166,6 +174,10 @@ function drawRoundShareCard(canvas, r) {
         scScore(ctx, s, r.h[i].par, colX(i - from), ry);
       }
       scText(ctx, any ? sum : '·', colX(9), ry + 10, 28, 800, c.ink, 'center');
+      if (withTotal) {
+        const all = p.s.filter(v => v !== null && v !== undefined);
+        scText(ctx, all.length ? all.reduce((a, b) => a + b, 0) : '·', colX(10), ry + 10, 30, 800, c.ink, 'center');
+      }
     });
     y += L.blockH;
   });
