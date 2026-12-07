@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.73.0',
+    version: 'v4.73.1',
     date: 'Aktuell',
-    title: 'Neue Navigation: Plans · Drills · Activity · Performance · Play',
+    title: 'Performance in den Farben der App',
     latest: true,
+    notes: [
+      'Die Balken der Performance-Übersicht nutzen jetzt die Farben des Green-Buch-Designs: Abschlag, Annäherung und Putten in Fairway-Grün, Kurzspiel in Bunkersand.',
+      'Die Trainingsdisziplin verläuft von Sand („Unregelmäßig“) zu sattem Grün („Konsequent“) statt von Rot zu Grün – auch im Dark Mode passend.'
+    ]
+  },
+  {
+    version: 'v4.73.0',
+    date: 'Vorherige Version',
+    title: 'Neue Navigation: Plans · Drills · Activity · Performance · Play',
+    latest: false,
     notes: [
       'Die Tab-Leiste hat jetzt fünf Bereiche: Plans (Startseite mit Tagestraining und Challenges), Drills (Drills, Schlagtechnik, Video), Activity (Verlauf und alle Runden), Performance (Übersicht, Statistik, Level) und Play (Runde scoren, Warm-up, Plätze).',
       'Läuft gerade eine Runde, steht auf der Startseite ganz oben „Weiter auf Loch …“ – ein Tipp führt direkt zur Scorekarte.',
@@ -19,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.72.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Warm-up hakt sich nicht mehr von selbst ab',
     latest: false,
     notes: [

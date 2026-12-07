@@ -3372,8 +3372,17 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 /* ======================================================================
    PERFORMANCE · ÜBERSICHT (v4.73.0): Trainingsdisziplin + Bereiche als Balken
    ====================================================================== */
-:root { --perf-tee: #5B6CF0; --perf-approach: #F08A3C; --perf-short: #22B3CF; --perf-putting: #2E9E5B; }
-[data-theme="dark"] { --perf-tee: #8C98FF; --perf-approach: #FFA866; --perf-short: #5ED2E8; --perf-putting: #5FD891; }
+/* Farben aus dem Green-Buch: Fairway-Grün in drei Tönen und Bunkersand (v4.73.1) */
+:root {
+  --perf-tee: #0B3324; --perf-approach: #11633D; --perf-short: #C7A548; --perf-putting: #4E9A6C;
+  --perf-scale: linear-gradient(90deg, #EFE3BC 0%, #C7A548 35%, #4E9A6C 70%, #11633D 100%);
+  --perf-marker: #0B3324;
+}
+[data-theme="dark"] {
+  --perf-tee: #CDEFD8; --perf-approach: #7BD3A2; --perf-short: #E9D49C; --perf-putting: #3F8F62;
+  --perf-scale: linear-gradient(90deg, #4A3F1E 0%, #C7A548 35%, #3F8F62 70%, #7BD3A2 100%);
+  --perf-marker: #F1F5F2;
+}
 .perf-overview { display: flex; flex-direction: column; gap: 0.6rem; }
 .perf-card {
   display: flex; flex-direction: column; gap: 0.45rem; width: 100%; text-align: left;
@@ -3389,8 +3398,8 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .perf-title { font-family: var(--gpt-font-display); font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.02em; }
 .perf-pct { font-family: var(--gpt-font-display); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
 .perf-sub { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
-.perf-gradient { position: relative; height: 1.6rem; border-radius: 0.45rem; background: linear-gradient(90deg, #E5484D 0%, #F5A524 45%, #9BD23C 80%, #46C35A 100%); }
-.perf-marker { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.3rem; margin-left: -0.15rem; border-radius: 99px; background-color: var(--md-sys-color-on-surface); box-shadow: 0 0 0 2px var(--gpt-card-bg); }
+.perf-gradient { position: relative; height: 1.6rem; border-radius: 0.45rem; background: var(--perf-scale); }
+.perf-marker { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.3rem; margin-left: -0.15rem; border-radius: 99px; background-color: var(--perf-marker); box-shadow: 0 0 0 2px var(--gpt-card-bg); }
 .perf-scale { display: flex; justify-content: space-between; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
 .perf-section { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.6rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--md-sys-color-on-surface-variant); }
 .perf-bar { height: 1.6rem; border-radius: 0.45rem; background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); overflow: hidden; }
