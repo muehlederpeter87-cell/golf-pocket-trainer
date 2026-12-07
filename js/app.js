@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.73.0';
+const APP_VERSION = 'v4.73.1';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -730,7 +730,7 @@ function openStatsTool() {
 }
 
 // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
-// v4.73.0: Plans · Drills · Activity · Performance · Play
+// v4.73.1: Plans · Drills · Activity · Performance · Play
 const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['challenge', 'Challenges']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
@@ -757,7 +757,7 @@ const lastSectionInGroup = {};
 function openNavGroup(group) {
   const items = NAV_GROUPS[group];
   if (!items) return;
-  // Performance startet immer mit der Übersicht (v4.73.0)
+  // Performance startet immer mit der Übersicht (v4.73.1)
   switchMainTab(group === 'performance' ? items[0][0] : (lastSectionInGroup[group] || items[0][0]));
 }
 
