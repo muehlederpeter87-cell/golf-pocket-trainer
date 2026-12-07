@@ -2206,6 +2206,9 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .gps-dist-sm { font-size: 1.8rem; }
 .gps-club { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; color: var(--md-sys-color-on-surface); }
 .gps-club .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.gps-club-sub { color: var(--md-sys-color-on-surface-variant); font-size: 0.8rem; }
+.gps-club-hz { font-size: 0.82rem; }
+.gps-club-hz .material-symbols-rounded { color: var(--md-sys-color-on-surface-variant); }
 .gps-shot { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.55rem; border-top: 1px dashed var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
 .gps-measured { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding: 0.35rem 0; border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
 .gps-measured > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }

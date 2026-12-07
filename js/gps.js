@@ -186,6 +186,46 @@ function shotStatsFor(shots, club) {
   return { n: m.length, avg, lo: Math.min(Math.round(q(0.25)), avg - 5), hi: Math.max(Math.round(q(0.75)), avg + 5), best: m[m.length - 1] };
 }
 
+/* Schlägerwahl (v4.78.0): eigene gemessene Weiten haben Vorrang vor den Weiten aus „Mein Bag“ */
+const HAZARD_SAFETY_M = 10;   // Sicherheitsabstand beim Überspielen bzw. Davorbleiben
+
+// Schläger mit der Weite, mit der die App rechnet: ab minN Messungen der gemessene Bereich, sonst der aus dem Bag
+function effectiveClubs(bag, shots, minN = SHOT_MIN_FOR_BAG) {
+  const out = [];
+  (bag || []).forEach(c => {
+    if (!c || c.key === 'putter') return;
+    const st = shotStatsFor(shots || [], c.name);
+    if (st && st.n >= minN) { out.push({ name: c.name, min: st.lo, max: st.hi, avg: st.avg, n: st.n, src: 'measured' }); return; }
+    if (typeof c.min === 'number' && typeof c.max === 'number' && c.max > 0) {
+      out.push({ name: c.name, min: c.min, max: c.max, avg: Math.round((c.min + c.max) / 2), n: st ? st.n : 0, src: 'bag' });
+    }
+  });
+  return out;
+}
+
+// Hindernisse vor dir: welcher Schläger trägt sicher drüber (auch der kürzeste typische Schlag),
+// welcher bleibt sicher davor (auch der längste typische Schlag). Vorlage-Punkte: Schläger für genau diese Weite.
+function hazardAdvice(clubs, hazards, center) {
+  const list = (clubs || []).filter(c => typeof c.min === 'number' && typeof c.max === 'number');
+  if (!list.length) return [];
+  const reach = Math.max(...list.map(c => c.max));
+  return (hazards || [])
+    // nur Hindernisse vor dem Grün, die du von hier überhaupt erreichen kannst
+    .filter(h => h.d >= 30 && h.d - HAZARD_SAFETY_M <= reach && (center === null || center === undefined || h.d < center - HAZARD_SAFETY_M))
+    .slice(0, 3)
+    .map(h => {
+      if (h.t === 'layup') {
+        const s = clubForDistance(list, h.d);
+        return { t: h.t, d: h.d, fit: s.type === 'fit' || s.type === 'near' ? s.clubs[0] : null };
+      }
+      const carryNeed = h.d + HAZARD_SAFETY_M;
+      const layMax = h.d - HAZARD_SAFETY_M;
+      const carry = list.filter(c => c.min >= carryNeed).sort((a, b) => a.min - b.min)[0] || null;
+      const lay = list.filter(c => c.max <= layMax).sort((a, b) => b.max - a.max)[0] || null;
+      return { t: h.t, d: h.d, carry, lay };
+    });
+}
+
 // Entfernung für die Anzeige: auf ganze Meter, ab 1 km in km
 function formatGpsDistance(m) {
   if (m >= 1000) return `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`;
@@ -198,16 +238,44 @@ function gpsBagClubs() {
   return typeof sortedBag === 'function' ? sortedBag().filter(c => c.key !== 'putter') : [];
 }
 
-function clubSuggestionHtml(d) {
-  const s = clubForDistance(gpsBagClubs(), d);
-  const range = c => `${c.min}–${c.max} m`;
+// Schläger mit den Weiten, mit denen die App rechnet (gemessen vor Bag)
+function playClubs() {
+  return effectiveClubs(gpsBagClubs(), typeof allMeasuredShots === 'function' ? allMeasuredShots() : shotLog);
+}
+
+function clubWidthLabel(c) {
+  return c.src === 'measured' ? `Ø ${c.avg} m, ${c.n}× gemessen` : `${c.min}–${c.max} m laut Bag`;
+}
+
+function clubSuggestionHtml(d, hd) {
+  const clubs = playClubs();
+  const s = clubForDistance(clubs, d);
+  const name = c => `<strong>${escRound(c.name)}</strong>`;
   let text = '';
-  if (s.type === 'fit') text = s.clubs.length === 1 ? `<strong>${escRound(s.clubs[0].name)}</strong> (${range(s.clubs[0])})` : `<strong>${escRound(s.clubs[0].name)}</strong> oder <strong>${escRound(s.clubs[1].name)}</strong>`;
-  else if (s.type === 'near') text = `am ehesten <strong>${escRound(s.clubs[0].name)}</strong> (${range(s.clubs[0])})`;
-  else if (s.type === 'far') text = `weiter als dein ${escRound(s.clubs[0].name)} (bis ${s.clubs[0].max} m) – vorlegen?`;
-  else if (s.type === 'short') text = `kürzer als dein ${escRound(s.clubs[0].name)} – Chip oder Pitch`;
+  if (s.type === 'fit') {
+    const c = s.clubs[0];
+    text = `${name(c)} <span class="gps-club-sub">${clubWidthLabel(c)}${hd && hd.front !== null && hd.back !== null && c.min >= hd.front && c.max <= hd.back ? ', landet zwischen Grünanfang und -ende' : ''}</span>`;
+    if (s.clubs[1]) text += ` · oder ${name(s.clubs[1])}`;
+  } else if (s.type === 'near') text = `am ehesten ${name(s.clubs[0])} <span class="gps-club-sub">${clubWidthLabel(s.clubs[0])}</span>`;
+  else if (s.type === 'far') {
+    const c = s.clubs[0];
+    text = `${name(c)} <span class="gps-club-sub">${clubWidthLabel(c)}</span> – danach bleiben etwa <strong>${Math.max(0, Math.round(d - c.avg))} m</strong>`;
+  } else if (s.type === 'short') text = `kürzer als dein ${escRound(s.clubs[0].name)} – Chip oder Pitch`;
   else return '';
-  return `<div class="gps-club"><span class="material-symbols-rounded" aria-hidden="true">sports_golf</span><span>${text}</span></div>`;
+  const advice = hd ? hazardAdvice(clubs, hd.hazards, hd.center) : [];
+  const adv = advice.map(a => {
+    const label = `${MARK_TYPES[a.t].short} ${formatGpsDistance(a.d)}`;
+    let t;
+    if (a.t === 'layup') t = a.fit ? `${escRound(a.fit.name)} bringt dich hin` : 'kein passender Schläger';
+    else {
+      const parts = [];
+      if (a.carry) parts.push(`drüber ab <strong>${escRound(a.carry.name)}</strong>`);
+      if (a.lay) parts.push(`davor bleiben mit <strong>${escRound(a.lay.name)}</strong>`);
+      t = parts.length ? parts.join(' · ') : 'mit deinen Weiten weder sicher drüber noch davor';
+    }
+    return `<div class="gps-club gps-club-hz"><span class="material-symbols-rounded" aria-hidden="true">${MARK_TYPES[a.t].icon}</span><span>${label}: ${t}</span></div>`;
+  }).join('');
+  return `<div class="gps-club"><span class="material-symbols-rounded" aria-hidden="true">sports_golf</span><span>${text}</span></div>${adv}`;
 }
 
 /* --- Schlag messen: Startpunkt merken, zum Ball gehen, speichern --- */
@@ -233,7 +301,7 @@ function startShotMeasure() {
   const r = activeScoredRound();
   const green = r ? gpsGreenFor(r) : null;
   // Vorauswahl: der vorgeschlagene Schläger für die Entfernung zum Grün
-  const sug = green ? clubForDistance(gpsBagClubs(), gpsDistance(pos, green)) : null;
+  const sug = green ? clubForDistance(playClubs(), gpsDistance(pos, green)) : null;
   gpsUi.shot = { lat: pos.lat, lon: pos.lon, acc: Math.round(pos.acc), club: sug && sug.clubs.length && sug.type !== 'short' ? sug.clubs[0].name : null };
   writeShotStart(gpsUi.shot);
   paintGpsBox();
@@ -537,7 +605,7 @@ function trackDefaults(r) {
   let club = null;
   if (first && x.par >= 4 && clubs.length) club = clubs.reduce((a, b) => ((b.max || 0) > (a.max || 0) ? b : a)).name;
   else if (green && gpsUi.pos) {
-    const sug = clubForDistance(clubs, gpsDistance(gpsUi.pos, green));
+    const sug = clubForDistance(playClubs(), gpsDistance(gpsUi.pos, green));
     if (sug.clubs.length && sug.type !== 'short') club = sug.clubs[0].name;
   }
   return { lie, club };
@@ -792,7 +860,7 @@ function gpsBoxInnerHtml(r) {
       <div class="gps-side">${accHtml}${acc > GPS_SAVE_MAX_ACC ? '<span class="sc-hint">Signal ungenau</span>' : ''}</div>
     </div>
     ${hazards}
-    ${d > GPS_FAR ? `<p class="sc-hint" style="margin: 0;">Ziemlich weit weg – bist du auf Loch ${r.cur + 1}?</p>` : d > 25 ? clubSuggestionHtml(d) : ''}
+    ${d > GPS_FAR ? `<p class="sc-hint" style="margin: 0;">Ziemlich weit weg – bist du auf Loch ${r.cur + 1}?</p>` : d > 25 ? clubSuggestionHtml(d, hd) : ''}
     <div class="gps-row">
       ${shotBtn}
       ${markBtn}
@@ -876,5 +944,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { gpsDistance, isValidGeoPoint, gpsCourseKey, gpsHoleIndex, sanitizeCourseGreens, sanitizeCourseMarks, holeDistances, shouldAutoAdvance, AUTO_HOLE_LEAVE_M, formatGpsDistance, sanitizeShotLog, clubForDistance, shotStatsFor };
+  module.exports = { gpsDistance, isValidGeoPoint, gpsCourseKey, gpsHoleIndex, sanitizeCourseGreens, sanitizeCourseMarks, holeDistances, shouldAutoAdvance, AUTO_HOLE_LEAVE_M, formatGpsDistance, sanitizeShotLog, clubForDistance, shotStatsFor, effectiveClubs, hazardAdvice, HAZARD_SAFETY_M };
 }

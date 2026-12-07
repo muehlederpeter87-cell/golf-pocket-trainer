@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.77.1',
+    version: 'v4.78.0',
     date: 'Aktuell',
-    title: 'Gesamtschläge auf der Scorekarte',
+    title: 'Schlägerempfehlung mit deinen echten Weiten und Hindernissen',
     latest: true,
+    notes: [
+      'Die Schlägerempfehlung in der GPS-Box nimmt jetzt deine gemessenen Weiten: Hast du einen Schläger mindestens 3× gemessen oder getrackt, rechnet sie mit deinem Schnitt („Eisen 7 · Ø 133 m, 4× gemessen“), sonst mit den Weiten aus „Mein Bag“.',
+      'Hast du Grünanfang und -ende eingemessen, sagt die App, ob der Schläger zwischen beiden landet.',
+      'Bei eingemessenen Bunkern und Wasser vor dir: mit welchem Schläger du sicher drüber kommst und mit welchem du sicher davor bleibst (je 10 m Abstand). Bei Vorlage-Punkten: welcher Schläger dich hinbringt. Hindernisse außer Reichweite blendet die App aus.',
+      'Ist das Grün zu weit, zeigt die App deinen längsten Schläger und wie viel danach etwa bleibt.'
+    ]
+  },
+  {
+    version: 'v4.77.1',
+    date: 'Vorherige Version',
+    title: 'Gesamtschläge auf der Scorekarte',
+    latest: false,
     notes: [
       'Die Scorekarte passt jetzt ganz aufs Handy: Neben „In“ siehst du die Spalte „Ges.“ mit den Gesamtschlägen, ohne seitlich zu wischen – für dich und deine Mitspieler.',
       'Auch auf dem Bild zum Teilen steht bei 18 Loch neben „Out“ und „In“ jetzt das Gesamt-Ergebnis.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.77.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Ergebnis als Bild teilen',
     latest: false,
     notes: [

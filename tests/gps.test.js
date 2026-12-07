@@ -124,3 +124,49 @@ test('Automatischer Lochwechsel erst nach dem Weggehen', () => {
   assert.equal(G.shouldAutoAdvance(at(0), at(100, 45)), false, 'Signal zu ungenau');
   assert.equal(G.shouldAutoAdvance(at(0, 45), at(100)), false, 'Startpunkt zu ungenau');
 });
+
+/* Schlägerwahl mit gemessenen Weiten und Hindernissen (v4.78.0) */
+test('effectiveClubs: ab 3 Messungen zählt die gemessene Weite, sonst das Bag', () => {
+  const bag = [
+    { name: 'Driver', key: 'driver', min: 190, max: 210 },
+    { name: 'Eisen 7', key: 'i7', min: 120, max: 130 },
+    { name: 'Eisen 9', key: 'i9', min: null, max: null },
+    { name: 'Putter', key: 'putter', min: null, max: null }
+  ];
+  const shots = [140, 136, 132, 138].map(m => ({ d: '2026-05-01', c: 'Eisen 7', m })).concat([{ d: '2026-05-01', c: 'Driver', m: 230 }]);
+  const eff = G.effectiveClubs(bag, shots);
+  assert.deepEqual(eff.map(c => [c.name, c.src]), [['Driver', 'bag'], ['Eisen 7', 'measured']]);
+  assert.equal(eff[0].n, 1);
+  assert.equal(eff[0].avg, 200);
+  assert.equal(eff[1].avg, 137);
+  assert.ok(eff[1].min <= 132 && eff[1].max >= 140);
+  assert.deepEqual(G.effectiveClubs(null, null), []);
+});
+
+test('hazardAdvice: sicher drüber, sicher davor, Vorlage', () => {
+  const clubs = [
+    { name: 'Driver', min: 190, max: 215 },
+    { name: 'Holz 5', min: 165, max: 185 },
+    { name: 'Eisen 7', min: 120, max: 135 },
+    { name: 'Eisen 9', min: 100, max: 112 },
+    { name: 'PW', min: 85, max: 98 }
+  ];
+  // Nach Entfernung sortiert wie in holeDistances: Vorlage 105, Bunker 150, Wasser 205
+  const [layup, bunker, water] = G.hazardAdvice(clubs, [
+    { t: 'layup', d: 105 }, { t: 'bunker', d: 150 }, { t: 'water', d: 205 }
+  ], 300);
+  assert.equal(layup.fit.name, 'Eisen 9');
+  assert.equal(bunker.carry.name, 'Holz 5');  // min 165 ≥ 160
+  assert.equal(bunker.lay.name, 'Eisen 7');   // max 135 ≤ 140
+  assert.equal(water.carry, null);            // 215 nötig – Driver-Minimum 190 reicht nicht sicher
+  assert.equal(water.lay.name, 'Holz 5');     // max 185 ≤ 195
+  // Hindernisse am Grün und ganz nah werden ausgelassen
+  assert.deepEqual(G.hazardAdvice(clubs, [{ t: 'bunker', d: 20 }, { t: 'bunker', d: 145 }], 150), []);
+  assert.deepEqual(G.hazardAdvice([], [{ t: 'bunker', d: 100 }], 200), []);
+});
+
+test('hazardAdvice: Hindernisse außer Reichweite werden ausgelassen', () => {
+  const clubs = [{ name: 'Driver', min: 190, max: 220 }, { name: 'Eisen 7', min: 120, max: 135 }];
+  assert.deepEqual(G.hazardAdvice(clubs, [{ t: 'water', d: 280 }, { t: 'layup', d: 310 }], 420), []);
+  assert.equal(G.hazardAdvice(clubs, [{ t: 'bunker', d: 225 }], 420).length, 1);
+});
