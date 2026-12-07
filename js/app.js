@@ -757,7 +757,8 @@ const lastSectionInGroup = {};
 function openNavGroup(group) {
   const items = NAV_GROUPS[group];
   if (!items) return;
-  switchMainTab(lastSectionInGroup[group] || items[0][0]);
+  // Performance startet immer mit der Übersicht (v4.73.0)
+  switchMainTab(group === 'performance' ? items[0][0] : (lastSectionInGroup[group] || items[0][0]));
 }
 
 function renderSubNav(tabKey) {

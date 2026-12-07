@@ -10,7 +10,7 @@ const CHANGELOG_ENTRIES = [
     notes: [
       'Die Tab-Leiste hat jetzt fünf Bereiche: Plans (Startseite mit Tagestraining und Challenges), Drills (Drills, Schlagtechnik, Video), Activity (Verlauf und alle Runden), Performance (Übersicht, Statistik, Level) und Play (Runde scoren, Warm-up, Plätze).',
       'Läuft gerade eine Runde, steht auf der Startseite ganz oben „Weiter auf Loch …“ – ein Tipp führt direkt zur Scorekarte.',
-      'Performance → Übersicht ist neu: oben deine Trainingsdisziplin der letzten 4 Wochen als Farbbalken, darunter Abschlag, Annäherung, Kurzspiel und Putten mit Balken (100 % = Scratch-Niveau) und Strichen für deine Trainingswochen. Ein Tipp auf einen Bereich öffnet die Detail-Analyse mit Verlauf.',
+      'Performance → Übersicht ist neu: oben deine Trainingsdisziplin der letzten 4 Wochen als Farbbalken, darunter Abschlag, Annäherung, Kurzspiel und Putten mit Balken (100 % = Scratch-Niveau) und Strichen für deine Trainingswochen. Ein Tipp auf einen Bereich öffnet die Detail-Analyse mit Verlauf. Der Tab Performance startet immer mit dieser Übersicht.',
       'Das Warm-up mit Timer findest du jetzt unter Play – direkt unter „Neue Runde starten“ und als eigener Reiter.',
       'Die Golf-Form steht jetzt bei Performance → Level, die letzte Runde mit HCP und Score-Leck unter der Übersicht.',
       'Activity → Verlauf zeigt die letzten 14 Tage, den Fortschritt nach Bereichen und den Zeitverlauf aller Einheiten und Runden.',
