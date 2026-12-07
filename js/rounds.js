@@ -276,12 +276,27 @@ function syncRoundCreditForDay(day, keepManual) {
 }
 
 /* --- Aktionen --- */
+// v4.73.0: Die Runden-Seite gehört zu drei Bereichen –
+// Play → Runde (rounds), Activity → Runden (roundlog), Performance → Statistik (roundstats).
+// Welcher Bereich zu einem Modus passt; null = im aktuellen Bereich bleiben.
+function roundsTabForMode(mode) {
+  if (mode === 'play' || mode === 'new') return 'rounds';
+  if (mode === 'metric') return 'roundstats';
+  if (mode === 'detail') return currentMainTab === 'roundstats' ? 'roundstats' : 'roundlog';
+  return ROUND_TABS.includes(currentMainTab) ? null : 'rounds';
+}
+
 function openRoundsPage(mode) {
-  roundsUi = { mode: mode || 'auto', id: null, form: null };
-  switchMainTab('rounds');
+  if (mode === 'list') { switchMainTab('roundlog'); return; }
+  if (currentMainTab !== 'rounds') switchMainTab('rounds');
+  if (mode && mode !== 'auto') setRoundsMode(mode);
 }
 
 function setRoundsMode(mode, id) {
+  const tab = roundsTabForMode(mode);
+  const form = roundsUi.form;
+  if (tab && tab !== currentMainTab) switchMainTab(tab);
+  roundsUi.form = form;
   roundsUi.mode = mode;
   roundsUi.id = id || null;
   renderRoundsView();
@@ -488,7 +503,7 @@ function discardActiveRound() {
   savePersistedState();
   showToast('Runde verworfen.');
   updateMenuBadges();
-  renderTodayRoundCard();
+  renderTodayShortcuts();
   setRoundsMode('list');
 }
 
@@ -595,8 +610,9 @@ function renderRoundsView() {
   const root = document.getElementById('roundsRoot');
   if (!root) return;
   const active = activeScoredRound();
+  const tab = ROUND_TABS.includes(currentMainTab) ? currentMainTab : 'rounds';
   let mode = roundsUi.mode;
-  if (mode === 'auto') mode = active ? 'play' : 'list';
+  if (mode === 'auto') mode = active && tab === 'rounds' ? 'play' : 'list';
   if (mode === 'play' && !active) mode = 'list';
   if (mode === 'new' && (active || !roundsUi.form)) mode = active ? 'play' : 'list';
   const detail = mode === 'detail' ? scoredRounds.find(r => r.id === roundsUi.id && r.status === 'done') : null;
@@ -607,7 +623,9 @@ function renderRoundsView() {
   else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
   else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
-  else root.innerHTML = renderRoundsListHtml(active);
+  else if (tab === 'roundlog') root.innerHTML = renderRoundLogHtml();
+  else if (tab === 'roundstats') root.innerHTML = renderRoundStatsHtml();
+  else root.innerHTML = renderRoundsStartHtml(active);
   syncGpsWatch();
 }
 
@@ -875,7 +893,7 @@ function renderRoundDetailHtml(r) {
   </article>
   ${scorecardTableHtml(r, -1)}
   <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>Alle Runden</span></button>
+    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : 'Alle Runden'}</span></button>
     <button type="button" class="md-tonal-btn" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Teilen</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
@@ -1138,16 +1156,8 @@ function roundsByYearHtml(done) {
   }).join('');
 }
 
-function renderRoundsListHtml(active) {
-  const done = finishedRounds();
-  const recent = done.slice(0, 10);
-  const agg = computeRoundsAggregate(recent);
-  const leak = findBiggestLeak(agg);
-  const best = (holes) => done.filter(r => r.holes === holes && r.h.every(x => x.s !== null))
-    .map(r => computeRoundStats(r)).sort((a, b) => a.toPar - b.toPar)[0];
-  const best18 = best(18), best9 = best(9);
-  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
-
+// Play → Runde: neue Runde starten bzw. laufende fortsetzen
+function renderRoundsStartHtml(active) {
   const top = active
     ? `<article class="md-home-card md-chal-promo" role="button" tabindex="0" onclick="setRoundsMode('play')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRoundsMode('play');}">
         <div class="md-home-row">
@@ -1170,7 +1180,41 @@ function renderRoundsListHtml(active) {
         <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
         ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
       </article>`;
+  const last = finishedRounds()[0];
+  const lastHtml = last ? `
+    <div class="md-home-section">Zuletzt gespielt</div>
+    <div class="md-home-stack">${roundListItemHtml(last)}</div>` : '';
+  // Warm-up vor der Runde (v4.73.0, bisher auf der Startseite)
+  const warmup = active ? '' : `
+    <div class="md-home-section">Vor der Runde</div>
+      <article class="md-home-card">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Warm-up vor der Runde · mit Timer</span>
+            <span class="md-today-title">Wie viel Zeit hast du bis zum Abschlag?</span>
+          </span>
+        </div>
+        <div class="md-home-btns">
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
+        </div>
+      </article>`;
+  return `${top}${warmup}${lastHtml}
+    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Alle Runden findest du unter Activity → Runden, deine Kennzahlen unter Performance → Statistik.</p>`;
+}
 
+// Performance → Statistik: Kennzahlen, Trend, Kurzspiel, Score-Leck
+function renderRoundStatsHtml() {
+  const done = finishedRounds();
+  const recent = done.slice(0, 10);
+  const agg = computeRoundsAggregate(recent);
+  const leak = findBiggestLeak(agg);
+  const best = (holes) => done.filter(r => r.holes === holes && r.h.every(x => x.s !== null))
+    .map(r => computeRoundStats(r)).sort((a, b) => a.toPar - b.toPar)[0];
+  const best18 = best(18), best9 = best(9);
+  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
   const stats = done.length ? `
     <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
     <article class="md-home-card">
@@ -1201,14 +1245,37 @@ function renderRoundsListHtml(active) {
         </div>
       </div>` : '<p class="sc-hint">Ab 9 gespielten Löchern zeigt dir die App hier dein größtes Score-Leck und passende Drills.</p>'}
     </article>` : '';
+  return stats || `<article class="md-home-card">
+      <div class="md-home-row">
+        <span class="md-today-icon"><span class="material-symbols-rounded filled">insights</span></span>
+        <span class="md-today-text">
+          <span class="md-today-label">Statistik</span>
+          <span class="md-today-title">Noch keine Runden gespielt – nach deiner ersten Runde siehst du hier Schnitt, Fairways, Grüns, Putts und dein größtes Score-Leck.</span>
+        </span>
+      </div>
+      <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+    </article>`;
+}
 
+// Activity → Runden: alle gespielten Runden nach Jahr, Import
+function renderRoundLogHtml() {
+  const done = finishedRounds();
   const list = done.length ? `
     <div class="md-home-section">Gespielte Runden (${done.length})</div>
     <div class="md-home-stack">
       ${roundsByYearHtml(done)}
     </div>` : '';
-
-  return `${top}${stats}${list}
+  const empty = done.length ? '' : `<article class="md-home-card">
+      <div class="md-home-row">
+        <span class="md-today-icon"><span class="material-symbols-rounded filled">history</span></span>
+        <span class="md-today-text">
+          <span class="md-today-label">Runden</span>
+          <span class="md-today-title">Noch keine Runden gespeichert. Starte eine Runde unter Play oder importiere eine Runden-Datei.</span>
+        </span>
+      </div>
+      <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+    </article>`;
+  return `${empty}${list}
     <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
     <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Sie sind in deinem Backup (Menü ⋮ → Daten sichern) enthalten. Über „Runden importieren“ kannst du eine Runden-Datei (z. B. aus Hole19 übertragene Scorekarten) hinzufügen – vorhandene Runden bleiben erhalten.</p>`;
 }

@@ -32,7 +32,7 @@ js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
-js/today.js           Startseite „Heute“ (Karten, Spruch, Verlauf)
+js/today.js           Plans → Heute, Performance-Übersicht, Activity-Verlauf
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       Range-Checkliste und der Start der App (wird als Letztes geladen)

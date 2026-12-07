@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.72.1 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.72.1)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.73.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.73.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -50,20 +50,24 @@
 
         <!-- Dropdown Menu -->
         <div id="toolsDropdown" class="md-menu hidden" role="menu">
-          <div class="md-menu-heading" role="presentation">Mein Fortschritt</div>
-          <button type="button" onclick="openMenuPage('progress')" class="md-menu-item" role="menuitem">
+          <div class="md-menu-heading" role="presentation">Wissen</div>
+          <button type="button" onclick="openMenuPage('rules')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">military_tech</span>
-              <span>Level &amp; Abzeichen</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">gavel</span>
+              <span>Golfregeln</span>
             </span>
-            <span id="dropdownStatsBadge" class="md-menu-badge font-mono">Lvl 1 · 0 XP</span>
           </button>
-          <button type="button" onclick="openMenuPage('rounds')" class="md-menu-item" role="menuitem">
+          <button type="button" onclick="openMenuPage('scratch')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">golf_course</span>
-              <span>Runden &amp; Scorekarte</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">emoji_events</span>
+              <span>Weg zu Scratch · 8 Säulen</span>
             </span>
-            <span id="dropdownRoundsBadge" class="md-menu-badge font-mono">0</span>
+          </button>
+          <button type="button" onclick="openMenuPage('comparator')" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">compare_arrows</span>
+              <span>Schläger-Vergleich</span>
+            </span>
           </button>
 
           <div class="md-menu-divider"></div>
@@ -74,13 +78,6 @@
               <span>Mein Bag</span>
             </span>
             <span id="dropdownBagBadge" class="md-menu-badge font-mono">0/14</span>
-          </button>
-          <button type="button" onclick="openMenuPage('courses')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">map</span>
-              <span>Plätze (Course-Datenbank)</span>
-            </span>
-            <span id="dropdownCoursesBadge" class="md-menu-badge font-mono">0</span>
           </button>
           <button type="button" onclick="openChecklistDrawer()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
@@ -129,7 +126,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.72.1</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.73.0</span>
           </button>
         </div>
       </div>
@@ -137,30 +134,30 @@
   </header>
 
   <!-- ========================================================================
-       MATERIAL 3 MAIN NAVIGATION BAR (5 PRIMARY TABS)
+       MATERIAL 3 MAIN NAVIGATION BAR (5 PRIMARY TABS: PLANS · DRILLS · ACTIVITY · PERFORMANCE · PLAY)
        ======================================================================== -->
   <nav class="md-nav-section" aria-label="Hauptnavigation">
     <div class="md-container">
       <div class="md-nav-bar" role="tablist" aria-label="Bereiche">
-        <button type="button" class="md-nav-destination" data-group="today" role="tab" aria-selected="false" onclick="openNavGroup('today')">
-          <span class="material-symbols-rounded" style="font-size: 18px;">home</span>
-          <span>Heute</span>
+        <button type="button" class="md-nav-destination" data-group="plans" role="tab" aria-selected="false" onclick="openNavGroup('plans')">
+          <span class="material-symbols-rounded" style="font-size: 18px;">event_note</span>
+          <span>Plans</span>
         </button>
-        <button type="button" class="md-nav-destination" data-group="rounds" role="tab" aria-selected="false" onclick="openNavGroup('rounds')">
-          <span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span>
-          <span>Runden</span>
-        </button>
-        <button type="button" class="md-nav-destination" data-group="training" role="tab" aria-selected="false" onclick="openNavGroup('training')">
+        <button type="button" class="md-nav-destination" data-group="drills" role="tab" aria-selected="false" onclick="openNavGroup('drills')">
           <span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span>
-          <span>Training</span>
+          <span>Drills</span>
         </button>
-        <button type="button" class="md-nav-destination" data-group="technique" role="tab" aria-selected="false" onclick="openNavGroup('technique')">
-          <span class="material-symbols-rounded" style="font-size: 18px;">sports_golf</span>
-          <span>Technik</span>
+        <button type="button" class="md-nav-destination" data-group="activity" role="tab" aria-selected="false" onclick="openNavGroup('activity')">
+          <span class="material-symbols-rounded" style="font-size: 18px;">history</span>
+          <span>Activity</span>
         </button>
-        <button type="button" class="md-nav-destination" data-group="rules" role="tab" aria-selected="false" onclick="openNavGroup('rules')">
-          <span class="material-symbols-rounded" style="font-size: 18px;">gavel</span>
-          <span>Regeln</span>
+        <button type="button" class="md-nav-destination" data-group="performance" role="tab" aria-selected="false" onclick="openNavGroup('performance')">
+          <span class="material-symbols-rounded" style="font-size: 18px;">insights</span>
+          <span>Performance</span>
+        </button>
+        <button type="button" class="md-nav-destination" data-group="play" role="tab" aria-selected="false" onclick="openNavGroup('play')">
+          <span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span>
+          <span>Play</span>
         </button>
       </div>
     </div>
@@ -831,14 +828,9 @@
     <!-- ======================================================================
          TAB 9: TOOL – PERSÖNLICHE STATISTIK, GAMIFICATION & ZEITVERLAUF
          ====================================================================== -->
-    <section id="tabStats" role="tabpanel" aria-label="Heute" style="display: flex; flex-direction: column; gap: 1rem;">
-      <!-- Golf-Form (Kreis) + Level-Abzeichen + Kennzahlen -->
-      <div id="todayFormHero" class="md-form-hero" role="button" tabindex="0" onclick="switchMainTab('progress')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('progress');}"></div>
-
-      <div class="md-home-section">Dein Spiel</div>
-      <!-- Runden-Bilanz: letzte Runde, Schnitt, Trend, HCP, Score-Leck (v4.50.0) -->
-      <article id="todayRoundCard" class="md-home-card md-game-card"></article>
-
+    <section id="tabStats" role="tabpanel" aria-label="Plans · Heute" style="display: flex; flex-direction: column; gap: 1rem;">
+      <!-- Laufende Runde: Sprung nach Play (v4.73.0) -->
+      <article id="todayLiveRoundCard" class="md-home-card md-chal-promo hidden" role="button" tabindex="0" onclick="openRoundsPage('play')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoundsPage('play');}"></article>
       <div class="md-home-section">Heute trainieren</div>
       <div id="todayTrainStack" class="md-home-stack">
         <!-- Tagestraining: Check-in -> individueller Trainingsplan -->
@@ -849,23 +841,61 @@
         <article id="todayPromoCard" class="md-home-card md-chal-promo hidden" role="button" tabindex="0" onclick="openChallengeLibraryFromToday()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChallengeLibraryFromToday();}"></article>
       </div>
 
-      <div class="md-home-section">Vor der Runde</div>
-      <article class="md-home-card">
-        <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
-          <span class="md-today-text">
-            <span class="md-today-label">Warm-up vor der Runde · mit Timer</span>
-            <span class="md-today-title">Wie viel Zeit hast du bis zum Abschlag?</span>
-          </span>
-        </div>
-        <div class="md-home-btns">
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
-        </div>
-      </article>
     </section>
 
+    <!-- ======================================================================
+         PERFORMANCE · ÜBERSICHT (v4.73.0): Trainingsdisziplin, Bereiche, letzte Runde
+         ====================================================================== -->
+    <section id="tabPerformance" class="hidden" role="tabpanel" aria-label="Performance · Übersicht" style="display: flex; flex-direction: column; gap: 1rem;">
+      <!-- Trainingsdisziplin + Bereiche als Balken (js/performance.js) -->
+      <div id="perfOverview" class="perf-overview"></div>
+
+      <div class="md-home-section">Dein Spiel</div>
+      <!-- Runden-Bilanz: letzte Runde, Schnitt, Trend, HCP, Score-Leck (v4.50.0) -->
+      <article id="todayRoundCard" class="md-home-card md-game-card"></article>
+    </section>
+    <!-- ======================================================================
+         ACTIVITY · VERLAUF (v4.73.0): 14-Tage-Verlauf, Bereiche, Zeitverlauf
+         ====================================================================== -->
+    <section id="tabActivity" class="hidden" role="tabpanel" aria-label="Activity · Verlauf" style="display: flex; flex-direction: column; gap: 1.15rem;">
+      <!-- Charts & Timeline -->
+      <div class="md-stats-grid">
+        <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">14-Tage Aktivitätsverlauf</h3>
+              <span id="stats14DaySumBadge" class="md-assist-badge font-mono">0 in 14 Tagen</span>
+            </div>
+            <div id="stats14DayChartSvg" class="md-svg-grid" style="border-radius: 1rem;"></div>
+          </article>
+
+          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Fortschritt nach App-Bereichen</h3>
+            <div id="statsModuleBreakdown" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+          </article>
+
+          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Disziplin-Schwerpunkt (Drills)</h3>
+            <div id="statsDisciplineBreakdown" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          </article>
+        </div>
+
+        <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Chronologischer Zeitverlauf</h3>
+            <button type="button" onclick="clearActivityLogHistory()" class="md-text-btn md-text-btn-quiet" style="font-size: 0.75rem;">Verlauf leeren</button>
+          </div>
+
+          <div class="md-segmented-group">
+            <button type="button" class="md-segmented-btn stats-range-btn selected" data-range="all" onclick="setStatsTimelineFilter('all')" style="height: 2rem;">Alle</button>
+            <button type="button" class="md-segmented-btn stats-range-btn" data-range="7" onclick="setStatsTimelineFilter('7')" style="height: 2rem;">Letzte 7 Tage</button>
+            <button type="button" class="md-segmented-btn stats-range-btn" data-range="30" onclick="setStatsTimelineFilter('30')" style="height: 2rem;">Letzte 30 Tage</button>
+          </div>
+
+          <div id="statsTimelineList" class="md-timeline-list"></div>
+        </article>
+      </div>
+    </section>
     <!-- ======================================================================
          RUNDEN & SCORE-KARTE (v4.45.0): eigenes Scoring ohne Drittanbieter
          ====================================================================== -->
@@ -886,7 +916,9 @@
     <!-- ======================================================================
          FORTSCHRITT: LEVEL, ABZEICHEN & VERLAUF
          ====================================================================== -->
-    <section id="tabProgress" class="hidden" role="tabpanel" aria-label="Fortschritt" style="display: flex; flex-direction: column; gap: 1.15rem;">
+    <section id="tabProgress" class="hidden" role="tabpanel" aria-label="Performance · Level" style="display: flex; flex-direction: column; gap: 1.15rem;">
+      <!-- Golf-Form (Kreis) -->
+      <div id="todayFormHero" class="md-form-hero"></div>
       <!-- Gamification Hero Banner -->
       <article class="md-gamification-hero">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;">
@@ -969,43 +1001,6 @@
         <div id="statsAchievementsGrid" class="md-badges-grid"></div>
       </details>
 
-      <!-- Charts & Timeline -->
-      <div class="md-stats-grid">
-        <div style="display: flex; flex-direction: column; gap: 1.15rem;">
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">14-Tage Aktivitätsverlauf</h3>
-              <span id="stats14DaySumBadge" class="md-assist-badge font-mono">0 in 14 Tagen</span>
-            </div>
-            <div id="stats14DayChartSvg" class="md-svg-grid" style="border-radius: 1rem;"></div>
-          </article>
-
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
-            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Fortschritt nach App-Bereichen</h3>
-            <div id="statsModuleBreakdown" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
-          </article>
-
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
-            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Disziplin-Schwerpunkt (Drills)</h3>
-            <div id="statsDisciplineBreakdown" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
-          </article>
-        </div>
-
-        <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Chronologischer Zeitverlauf</h3>
-            <button type="button" onclick="clearActivityLogHistory()" class="md-text-btn md-text-btn-quiet" style="font-size: 0.75rem;">Verlauf leeren</button>
-          </div>
-
-          <div class="md-segmented-group">
-            <button type="button" class="md-segmented-btn stats-range-btn selected" data-range="all" onclick="setStatsTimelineFilter('all')" style="height: 2rem;">Alle</button>
-            <button type="button" class="md-segmented-btn stats-range-btn" data-range="7" onclick="setStatsTimelineFilter('7')" style="height: 2rem;">Letzte 7 Tage</button>
-            <button type="button" class="md-segmented-btn stats-range-btn" data-range="30" onclick="setStatsTimelineFilter('30')" style="height: 2rem;">Letzte 30 Tage</button>
-          </div>
-
-          <div id="statsTimelineList" class="md-timeline-list"></div>
-        </article>
-      </div>
       <!-- Mental Tee-Box: kompakter Spruch, Tippen zeigt den nächsten -->
       <button type="button" class="md-mental-banner" onclick="nextMentalQuote()" aria-label="Motivationsspruch – tippen für den nächsten">
         <span class="material-symbols-rounded filled" style="font-size: 18px; flex-shrink: 0;" aria-hidden="true">psychology</span>
@@ -1024,7 +1019,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.72.1</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.73.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1089,8 +1084,8 @@
           <div style="display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.83rem;">
             <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); margin-top: 1px;">tab</span>
             <div>
-              <strong>Klarere Navigation:</strong>
-              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Drills, Warm-up und Challenge sowie Schlagtechnik, Vergleich und Video sind jetzt Reiter mit Unterstrich. Auf dem großen Bildschirm steht die Golf-Form links neben deinen Karten.</div>
+              <strong>Neue Navigation:</strong>
+              <div style="color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">Fünf Bereiche: Plans, Drills, Activity, Performance und Play. Regeln, Scratch-Weg, Schläger-Vergleich und Mein Bag findest du im Menü ⋮ rechts oben.</div>
             </div>
           </div>
                   </div>
@@ -1170,7 +1165,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.72.1)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.73.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -1219,6 +1214,7 @@
   <script src="js/progress.js"></script>
   <script src="js/checkin.js"></script>
   <script src="js/today.js"></script>
+  <script src="js/performance.js"></script>
   <script src="js/celebrate.js"></script>
   <script src="js/app.js"></script>
 </body>

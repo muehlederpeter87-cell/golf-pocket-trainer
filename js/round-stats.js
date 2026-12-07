@@ -394,6 +394,33 @@ function hcpReferenceAt(hi) {
   return ref;
 }
 
+/* Performance-Übersicht (v4.73.0): Bereiche mit Wert 0–100 %.
+   Der eigene Schnitt wird auf der Referenzkurve einem Handicap-Niveau zugeordnet:
+   100 % = Scratch (HCP 0), 0 % = HCP 54. disciplines = Drill-Disziplinen, die den Bereich trainieren. */
+const PERF_AREAS = [
+  { key: 'tee', label: 'Abschlag', metric: 'fw', disciplines: ['driver'] },
+  { key: 'approach', label: 'Annäherung', metric: 'gir', disciplines: ['irons', 'shaping'] },
+  { key: 'short', label: 'Kurzspiel', metric: 'ud', disciplines: ['wedges'] },
+  { key: 'putting', label: 'Putten', metric: 'putts', disciplines: ['putting'] }
+];
+
+// Handicap-Niveau (0–54, auf 0,5 gerundet), dessen Referenzwert dem eigenen Wert am nächsten liegt
+function hcpLevelForMetric(key, value) {
+  if (!HCP_REF_KEYS.includes(key) || key === 'toPar' || typeof value !== 'number' || !Number.isFinite(value)) return null;
+  let best = 0, bestGap = Infinity;
+  for (let hi = 0; hi <= 54; hi += 0.5) {
+    const gap = Math.abs(hcpReferenceAt(hi)[key] - value);
+    if (gap < bestGap - 1e-9) { best = hi; bestGap = gap; }
+  }
+  return best;
+}
+
+// Bereichs-Wert in Prozent: 100 = Scratch-Niveau, 0 = HCP 54
+function perfAreaScore(key, value) {
+  const lvl = hcpLevelForMetric(key, value);
+  return lvl === null ? null : Math.round(((54 - lvl) / 54) * 100);
+}
+
 // Handicap-Klassen wie die früheren EGA-Vorgabenklassen; rep = typischer Index der Klasse (Mitte)
 const HCP_CLASSES = [
   { n: 1, range: 'bis 4,4', max: 4.4, rep: 2.2 },
@@ -524,6 +551,9 @@ if (typeof module !== 'undefined' && module.exports) {
     PUTT_DIST_EXPECTED,
     HCP_REF_ANCHORS,
     HCP_CLASSES,
+    PERF_AREAS,
+    hcpLevelForMetric,
+    perfAreaScore,
     hcpReferenceAt,
     hcpClassOf,
     hcpClassReference,

@@ -394,7 +394,27 @@ function renderTodayRoundCard() {
     ${quickLog}`;
 }
 
+// Plans · Heute (v4.73.0): laufende Runde ganz oben, Tippen führt nach Play
+function renderTodayLiveRoundCard() {
+  const card = document.getElementById('todayLiveRoundCard');
+  if (!card) return;
+  const active = activeScoredRound();
+  card.classList.toggle('hidden', !active);
+  if (!active) { card.innerHTML = ''; return; }
+  const st = computeRoundStats(active);
+  card.innerHTML = `
+    <div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">sports_golf</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Runde läuft · ${escRound(active.course)}</span>
+        <span class="md-today-title">Weiter auf Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} Schläge (${formatToPar(st.toPar)})` : ''}</span>
+      </span>
+      <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+    </div>`;
+}
+
 function renderTodayShortcuts() {
+  renderTodayLiveRoundCard();
   renderTodayFormHero();
   const due = renderTodayChallengeCard();
   renderTodayPromoCard();
