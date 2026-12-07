@@ -612,7 +612,7 @@ function scorecardTableHtml(r, highlight) {
       const all = p.s.filter(v => v !== null);
       return `<tr><td title="${escRound(p.n)}">${escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n)}</td>${idx.map(i => `<td>${p.s[i] === null ? '·' : `<span class="sc-score ${scoreClass(p.s[i], r.h[i].par)}">${p.s[i]}</span>`}</td>`).join('')}<td class="sum">${any ? idx.reduce((a, i) => a + (p.s[i] || 0), 0) : '·'}</td>${total ? `<td class="sum">${all.length ? all.reduce((a, b) => a + b, 0) : '·'}</td>` : ''}</tr>`;
     }).join('');
-    return `<div class="sc-table-wrap"><table class="sc-table">
+    return `<div class="sc-table-wrap"><table class="sc-table sc-card">
       <tr><th>Loch</th>${head}<th class="sum">${label}</th>${total ? '<th class="sum">Ges.</th>' : ''}</tr>
       ${hcpRow}
       <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>

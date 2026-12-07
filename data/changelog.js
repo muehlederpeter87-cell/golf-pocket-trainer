@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.77.0',
+    version: 'v4.77.1',
     date: 'Aktuell',
-    title: 'Ergebnis als Bild teilen',
+    title: 'Gesamtschläge auf der Scorekarte',
     latest: true,
+    notes: [
+      'Die Scorekarte passt jetzt ganz aufs Handy: Neben „In“ siehst du die Spalte „Ges.“ mit den Gesamtschlägen, ohne seitlich zu wischen – für dich und deine Mitspieler.',
+      'Auch auf dem Bild zum Teilen steht bei 18 Loch neben „Out“ und „In“ jetzt das Gesamt-Ergebnis.'
+    ]
+  },
+  {
+    version: 'v4.77.0',
+    date: 'Vorherige Version',
+    title: 'Ergebnis als Bild teilen',
+    latest: false,
     notes: [
       'Im Rundendetail macht „Als Bild teilen“ aus deiner Runde eine Scorekarten-Grafik – fertig für WhatsApp, Instagram und Co.',
       'Auf dem Bild: Platz, Datum, Score zu Par, Stableford-Punkte, Putts, Fairways, Grüns in Regulation, Birdies und die Scorekarte mit Birdie-Kreisen und Bogey-Quadraten. Mit Mitspielern stehen ihre Zeilen und die Wertung mit drauf.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.76.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Mitspieler auf der Scorekarte mit Stableford',
     latest: false,
     notes: [
