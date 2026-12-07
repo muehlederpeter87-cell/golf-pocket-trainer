@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.72.1';
+const APP_VERSION = 'v4.73.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -730,19 +730,22 @@ function openStatsTool() {
 }
 
 // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
+// v4.73.0: Plans · Drills · Activity · Performance · Play
 const NAV_GROUPS = {
-  today: [['stats', 'Heute']],
-  rounds: [['rounds', 'Runden']],
-  training: [['drills', 'Drills'], ['warmup', 'Warm-up'], ['challenge', 'Challenge']],
-  technique: [['technique', 'Schlagtechnik'], ['comparator', 'Vergleich'], ['video', 'Video']],
-  rules: [['rules', 'Regeln']]
+  plans: [['stats', 'Heute'], ['challenge', 'Challenges']],
+  drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
+  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
+  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['progress', 'Level']],
+  play: [['rounds', 'Runde'], ['warmup', 'Warm-up'], ['courses', 'Plätze']]
 };
+// Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
+const ROUND_TABS = ['rounds', 'roundlog', 'roundstats'];
 // Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
 const MENU_PAGES = {
-  progress: 'Level & Abzeichen',
-  bag: 'Mein Bag',
-  courses: 'Plätze',
-  scratch: 'Weg zu Scratch · 8 Säulen'
+  rules: 'Golfregeln',
+  scratch: 'Weg zu Scratch · 8 Säulen',
+  comparator: 'Schläger-Vergleich',
+  bag: 'Mein Bag'
 };
 // Letzter Bereich aus der Tab-Leiste, zu dem „Zurück“ führt
 let lastNavSection = 'stats';
@@ -754,9 +757,8 @@ const lastSectionInGroup = {};
 function openNavGroup(group) {
   const items = NAV_GROUPS[group];
   if (!items) return;
-  // Runden: beim Wechsel in den Bereich laufende Runde bzw. Übersicht zeigen
-  if (group === 'rounds' && currentMainTab !== 'rounds') roundsUi = { mode: 'auto', id: null, form: null };
-  switchMainTab(lastSectionInGroup[group] || items[0][0]);
+  // Performance startet immer mit der Übersicht (v4.73.0)
+  switchMainTab(group === 'performance' ? items[0][0] : (lastSectionInGroup[group] || items[0][0]));
 }
 
 function renderSubNav(tabKey) {
@@ -814,6 +816,8 @@ function switchMainTab(tabKey) {
   }
   if (tabKey !== 'technique' && typeof proVideoPause === 'function') proVideoPause();
   const tabChanged = currentMainTab !== tabKey;
+  // Runden: beim Wechsel in einen Runden-Teil laufende Runde bzw. Übersicht zeigen
+  if (tabChanged && ROUND_TABS.includes(tabKey)) roundsUi = { ...roundsUi, mode: 'auto', id: null, form: null };
   currentMainTab = tabKey;
   const group = SECTION_GROUP[tabKey];
   if (group) { lastSectionInGroup[group] = tabKey; lastNavSection = tabKey; }
@@ -835,14 +839,19 @@ function switchMainTab(tabKey) {
     challenge: 'tabChallenge',
     stats: 'tabStats',
     progress: 'tabProgress',
+    performance: 'tabPerformance',
+    activity: 'tabActivity',
     rounds: 'tabRounds',
+    roundlog: 'tabRounds',
+    roundstats: 'tabRounds',
     bag: 'tabBag',
     courses: 'tabCourses'
   };
 
-  Object.entries(sections).forEach(([key, elId]) => {
+  const shownId = sections[tabKey];
+  new Set(Object.values(sections)).forEach(elId => {
     const el = document.getElementById(elId);
-    if (el) el.classList.toggle('hidden', key !== tabKey);
+    if (el) el.classList.toggle('hidden', elId !== shownId);
   });
 
   if (tabKey === 'technique') renderClubView();
@@ -853,9 +862,9 @@ function switchMainTab(tabKey) {
   if (tabKey === 'scratch') renderScratchView();
   if (tabKey === 'video') renderVideoSwingTool();
   if (tabKey === 'challenge') renderChallenge40View();
-  if (tabKey === 'stats' || tabKey === 'progress') renderStatsView();
-  if (tabKey === 'stats') renderTodayShortcuts();
-  if (tabKey === 'rounds') renderRoundsView();
+  if (['stats', 'progress', 'performance', 'activity'].includes(tabKey)) renderStatsView();
+  if (tabKey === 'performance') renderPerformanceOverview();
+  if (ROUND_TABS.includes(tabKey)) renderRoundsView();
   if (tabKey === 'courses') renderCoursesView();
   if (tabKey === 'bag') renderBagView();
 }

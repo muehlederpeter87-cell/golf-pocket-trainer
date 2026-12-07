@@ -3155,18 +3155,9 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 /* Fußzeile */
 .md-footer { background-color: transparent; border-top-color: var(--gpt-card-border); }
 
-/* ---- Startseite auf großen Bildschirmen: Golf-Form links, Inhalte rechts ---- */
 @media (min-width: 1024px) {
-  #tabStats:not(.hidden) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: 1.5rem;
-    row-gap: 1rem;
-    align-items: start;
-  }
-  #tabStats > * { grid-column: 2; }
-  #tabStats > #todayFormHero { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: 8.5rem; padding: 1.75rem 1.5rem 1.5rem; }
-  #tabStats > #todayFormHero + .md-home-section { margin-top: 0; }
+  /* Plans · Heute: Karten in Lesebreite */
+  #tabStats:not(.hidden), #tabPerformance:not(.hidden) { width: 100%; max-width: 860px; margin: 0 auto; }
   /* Listen-Seiten in angenehmer Lesebreite */
   #roundsRoot, #bagRoot, #coursesRoot { width: 100%; max-width: 860px; margin: 0 auto; }
 }
@@ -3377,3 +3368,40 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
   .md-success { transition: opacity 0.2s ease; transform: translate(-50%, 0); }
   .md-success.show .md-success-icon { animation: none; }
 }
+
+/* ======================================================================
+   PERFORMANCE · ÜBERSICHT (v4.73.0): Trainingsdisziplin + Bereiche als Balken
+   ====================================================================== */
+:root { --perf-tee: #5B6CF0; --perf-approach: #F08A3C; --perf-short: #22B3CF; --perf-putting: #2E9E5B; }
+[data-theme="dark"] { --perf-tee: #8C98FF; --perf-approach: #FFA866; --perf-short: #5ED2E8; --perf-putting: #5FD891; }
+.perf-overview { display: flex; flex-direction: column; gap: 0.6rem; }
+.perf-card {
+  display: flex; flex-direction: column; gap: 0.45rem; width: 100%; text-align: left;
+  padding: 0.9rem 1rem; border-radius: var(--gpt-radius-tile, 1rem);
+  background-color: var(--gpt-card-bg); border: 1px solid var(--gpt-card-border);
+  color: var(--md-sys-color-on-surface); cursor: pointer; font: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.perf-card:active { transform: scale(0.99); }
+.perf-card:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+@media (hover: hover) { .perf-card:hover { border-color: var(--md-sys-color-outline); } }
+.perf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.perf-title { font-family: var(--gpt-font-display); font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.perf-pct { font-family: var(--gpt-font-display); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.perf-sub { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
+.perf-gradient { position: relative; height: 1.6rem; border-radius: 0.45rem; background: linear-gradient(90deg, #E5484D 0%, #F5A524 45%, #9BD23C 80%, #46C35A 100%); }
+.perf-marker { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.3rem; margin-left: -0.15rem; border-radius: 99px; background-color: var(--md-sys-color-on-surface); box-shadow: 0 0 0 2px var(--gpt-card-bg); }
+.perf-scale { display: flex; justify-content: space-between; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
+.perf-section { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.6rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--md-sys-color-on-surface-variant); }
+.perf-bar { height: 1.6rem; border-radius: 0.45rem; background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); overflow: hidden; }
+.perf-bar-fill { display: block; height: 100%; border-radius: 0.45rem; background-color: var(--perf-c); transition: width 0.4s cubic-bezier(0.2, 0, 0, 1); }
+.perf-tee { --perf-c: var(--perf-tee); }
+.perf-approach { --perf-c: var(--perf-approach); }
+.perf-short { --perf-c: var(--perf-short); }
+.perf-putting { --perf-c: var(--perf-putting); }
+.perf-train { display: flex; align-items: center; gap: 0.5rem; }
+.perf-train-label, .perf-train-count { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); flex-shrink: 0; }
+.perf-dashes { display: flex; gap: 0.2rem; flex: 1; min-width: 0; }
+.perf-dashes i { flex: 1; height: 0.22rem; border-radius: 99px; background-color: var(--md-sys-color-outline-variant); }
+.perf-dashes i.on1 { background-color: var(--perf-c); opacity: 0.5; }
+.perf-dashes i.on2 { background-color: var(--perf-c); }

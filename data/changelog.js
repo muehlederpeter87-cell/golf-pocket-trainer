@@ -3,10 +3,25 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.72.1',
+    version: 'v4.73.0',
     date: 'Aktuell',
-    title: 'Warm-up hakt sich nicht mehr von selbst ab',
+    title: 'Neue Navigation: Plans · Drills · Activity · Performance · Play',
     latest: true,
+    notes: [
+      'Die Tab-Leiste hat jetzt fünf Bereiche: Plans (Startseite mit Tagestraining und Challenges), Drills (Drills, Schlagtechnik, Video), Activity (Verlauf und alle Runden), Performance (Übersicht, Statistik, Level) und Play (Runde scoren, Warm-up, Plätze).',
+      'Läuft gerade eine Runde, steht auf der Startseite ganz oben „Weiter auf Loch …“ – ein Tipp führt direkt zur Scorekarte.',
+      'Performance → Übersicht ist neu: oben deine Trainingsdisziplin der letzten 4 Wochen als Farbbalken, darunter Abschlag, Annäherung, Kurzspiel und Putten mit Balken (100 % = Scratch-Niveau) und Strichen für deine Trainingswochen. Ein Tipp auf einen Bereich öffnet die Detail-Analyse mit Verlauf. Der Tab Performance startet immer mit dieser Übersicht.',
+      'Das Warm-up mit Timer findest du jetzt unter Play – direkt unter „Neue Runde starten“ und als eigener Reiter.',
+      'Die Golf-Form steht jetzt bei Performance → Level, die letzte Runde mit HCP und Score-Leck unter der Übersicht.',
+      'Activity → Verlauf zeigt die letzten 14 Tage, den Fortschritt nach Bereichen und den Zeitverlauf aller Einheiten und Runden.',
+      'Golfregeln, Weg zu Scratch, Schläger-Vergleich, Mein Bag und die Range-Checkliste findest du im Menü ⋮ rechts oben.'
+    ]
+  },
+  {
+    version: 'v4.72.1',
+    date: 'Vorherige Version',
+    title: 'Warm-up hakt sich nicht mehr von selbst ab',
+    latest: false,
     notes: [
       'Ein gestarteter und dann liegen gelassener Warm-up-Timer hat beim späteren Öffnen der App alle Phasen abgehakt – teils sogar für den nächsten Tag – und dafür XP vergeben.',
       'Jetzt zählt das Warm-up nur, wenn du innerhalb von 10 Minuten nach dem Ende zurück in der App bist und der Tag noch derselbe ist. Sonst wird der Timer zurückgesetzt („Abgelaufen“) und nichts abgehakt.'
@@ -14,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.72.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Erfolgsmeldung mit Ton',
     latest: false,
     notes: [

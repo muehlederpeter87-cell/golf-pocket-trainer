@@ -438,3 +438,18 @@ test('Runden-Form: Zeitfenster, Gewichtung und Kombination mit dem Training', ()
   // Wenig Evidenz: kleinerer Anteil
   assert.equal(S.combineGolfForm(50, { value: 100, weight: 1 }).value, 60);
 });
+
+test('Performance-Bereiche: Wert auf der Handicap-Kurve (v4.73.0)', () => {
+  assert.equal(S.hcpLevelForMetric('gir', 55), 0);
+  assert.equal(S.hcpLevelForMetric('gir', 80), 0, 'besser als Scratch bleibt Scratch');
+  assert.equal(S.hcpLevelForMetric('gir', 33), 10);
+  assert.equal(S.hcpLevelForMetric('gir', 1), 54, 'schlechter als HCP 54 bleibt 54');
+  assert.equal(S.hcpLevelForMetric('putts', 32.5), 10, 'weniger Putts ist besser');
+  assert.equal(S.hcpLevelForMetric('toPar', 10), null);
+  assert.equal(S.hcpLevelForMetric('gir', null), null);
+  assert.equal(S.perfAreaScore('fw', 56), 100);
+  assert.equal(S.perfAreaScore('fw', 28), 0);
+  assert.equal(S.perfAreaScore('ud', 27), Math.round((34 / 54) * 100));
+  assert.equal(S.perfAreaScore('putts', undefined), null);
+  assert.deepEqual(S.PERF_AREAS.map(a => a.metric), ['fw', 'gir', 'ud', 'putts']);
+});
