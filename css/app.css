@@ -3442,3 +3442,32 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
   .md-menu-heading { padding: 0.35rem 1rem 0.1rem; }
   .md-menu-divider { margin: 0.2rem 0; }
 }
+
+/* ======================================================================
+   GPS: GRÜNANFANG/-ENDE, HINDERNISSE, EINMESSEN, AUTO-LOCHWECHSEL (v4.74.0)
+   ====================================================================== */
+.gps-trio { display: grid; grid-template-columns: auto auto auto; align-items: end; gap: 0.9rem; }
+.gps-mid { display: flex; flex-direction: column; }
+.gps-edge { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; padding-bottom: 0.3rem; }
+.gps-edge span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
+.gps-edge b { font-family: var(--gpt-font-display); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface); }
+.gps-hazards { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.gps-hz { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.55rem 0.2rem 0.4rem; border-radius: 999px; font-size: 0.78rem; color: var(--md-sys-color-on-surface); background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); }
+.gps-hz b { font-variant-numeric: tabular-nums; }
+.gps-hz .material-symbols-rounded { font-size: 16px; }
+.gps-hz-bunker .material-symbols-rounded { color: var(--gpt-sand-deep, #C7A548); }
+.gps-hz-water .material-symbols-rounded { color: #2F7FB5; }
+[data-theme="dark"] .gps-hz-water .material-symbols-rounded { color: #8CC4EA; }
+.gps-hz-layup .material-symbols-rounded { color: var(--md-sys-color-primary); }
+.gps-hz-other .material-symbols-rounded { color: var(--sc-bad, var(--md-sys-color-error)); }
+.gps-mark { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.55rem; border-top: 1px dashed var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.gps-mark-list { display: flex; flex-direction: column; }
+.gps-mark-item { display: grid; grid-template-columns: 1.4rem 1fr auto auto; align-items: center; gap: 0.4rem; min-height: 2.4rem; font-size: 0.84rem; border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.gps-mark-item:last-child { border-bottom: 0; }
+.gps-mark-item > .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.gps-mark-d { font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.gps-mark-del { width: 2.25rem; height: 2.25rem; color: var(--md-sys-color-on-surface-variant); }
+.gps-mark-del .material-symbols-rounded { font-size: 18px; }
+.gps-auto { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; padding: 0.25rem 0.6rem 0.25rem 0.45rem; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); font: inherit; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); background: transparent; cursor: pointer; }
+.gps-auto .material-symbols-rounded { font-size: 16px; }
+.gps-auto.on { color: var(--md-sys-color-on-primary-container); background-color: var(--md-sys-color-primary-container); border-color: transparent; }

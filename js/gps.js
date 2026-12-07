@@ -4,10 +4,14 @@
    Die Grün-Positionen merkst du dir selbst: einmal auf dem Grün „Grün hier merken“ tippen –
    ab dann kennt die App das Loch auf diesem Platz. Der Standort verlässt das Gerät nie.
    v4.68.0: Schlägervorschlag aus „Mein Bag“ und „Schlag messen“ (Weite per GPS, landet in „Mein Bag“).
+   v4.74.0: Grünanfang/-ende und Hindernisse (Bunker, Wasser, Vorlage) selbst einmessen;
+   automatischer Lochwechsel, sobald du nach dem Eintragen des Scores weitergehst.
    ======================================================================== */
 let courseGreens = {};   // { [Platz-Schlüssel]: { [Loch-Index]: { lat, lon, acc } } } – gespeichert, im Backup
+// v4.74.0: weitere Punkte je Loch { [Platz-Schlüssel]: { [Loch-Index]: { f?, b?, hz: [{ t, lat, lon, acc }] } } } – gespeichert, im Backup
+let courseMarks = {};
 let shotLog = [];        // gemessene Schläge { d: 'YYYY-MM-DD', c: Schlägername, m: Meter } – gespeichert, im Backup
-const gpsUi = { watchId: null, pos: null, error: null, lastPaint: 0, paintTimer: null, shot: null };
+const gpsUi = { watchId: null, pos: null, error: null, lastPaint: 0, paintTimer: null, shot: null, markOpen: false, markType: 'center', scored: null };
 const SHOTS_MAX = 500;
 const SHOT_MIN_M = 5;
 const SHOT_MAX_M = 400;
@@ -16,6 +20,20 @@ const GPS_COURSES_MAX = 60;
 const GPS_GOOD_ACC = 15;     // ab hier gilt das Signal als gut (Meter)
 const GPS_SAVE_MAX_ACC = 30; // ungenauer wird kein Grün gespeichert
 const GPS_FAR = 700;         // weiter weg: vermutlich falsches Loch oder falscher Platz
+// Punkte, die du je Loch einmessen kannst (Grünmitte steht weiter in courseGreens)
+const MARK_TYPES = {
+  center: { label: 'Grünmitte', short: 'Mitte', icon: 'flag' },
+  front: { label: 'Grünanfang', short: 'Anfang', icon: 'vertical_align_bottom' },
+  back: { label: 'Grünende', short: 'Ende', icon: 'vertical_align_top' },
+  bunker: { label: 'Bunker', short: 'Bunker', icon: 'beach_access' },
+  water: { label: 'Wasser', short: 'Wasser', icon: 'water' },
+  layup: { label: 'Vorlage', short: 'Vorlage', icon: 'adjust' },
+  other: { label: 'Hindernis', short: 'Hindernis', icon: 'warning' }
+};
+const HAZARD_TYPES = ['bunker', 'water', 'layup', 'other'];
+const HAZARDS_PER_HOLE = 8;
+const HAZARD_BEHIND_GREEN_M = 15; // Hindernisse, die so viel weiter als die Grünmitte liegen, sind hinter dem Grün
+const AUTO_HOLE_LEAVE_M = 60;     // so weit weg vom Ort, an dem du den Score eingetragen hast → nächstes Loch
 
 /* --- Reine Rechenfunktionen (getestet) --- */
 
@@ -68,6 +86,63 @@ function sanitizeCourseGreens(raw) {
     if (Object.keys(clean).length) out[key] = clean;
   });
   return out;
+}
+
+function cleanGeoPoint(g) {
+  return {
+    lat: Math.round(g.lat * 1e6) / 1e6,
+    lon: Math.round(g.lon * 1e6) / 1e6,
+    acc: typeof g.acc === 'number' && isFinite(g.acc) && g.acc >= 0 ? Math.round(g.acc) : null
+  };
+}
+
+// v4.74.0: Grünanfang (f), Grünende (b) und Hindernisse (hz) je Loch
+function sanitizeCourseMarks(raw) {
+  const out = {};
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).slice(0, GPS_COURSES_MAX).forEach(key => {
+    if (typeof key !== 'string' || !/^(p|own):./.test(key) || key.length > 120) return;
+    const holes = raw[key];
+    if (holes === null || typeof holes !== 'object' || Array.isArray(holes)) return;
+    const clean = {};
+    Object.keys(holes).forEach(i => {
+      const idx = Number(i);
+      const m = holes[i];
+      if (!Number.isInteger(idx) || idx < 0 || idx > 17 || m === null || typeof m !== 'object' || Array.isArray(m)) return;
+      const hole = { hz: [] };
+      if (isValidGeoPoint(m.f)) hole.f = cleanGeoPoint(m.f);
+      if (isValidGeoPoint(m.b)) hole.b = cleanGeoPoint(m.b);
+      if (Array.isArray(m.hz)) {
+        hole.hz = m.hz.filter(h => isValidGeoPoint(h) && HAZARD_TYPES.includes(h.t))
+          .slice(0, HAZARDS_PER_HOLE)
+          .map(h => ({ t: h.t, ...cleanGeoPoint(h) }));
+      }
+      if (hole.f || hole.b || hole.hz.length) clean[idx] = hole;
+    });
+    if (Object.keys(clean).length) out[key] = clean;
+  });
+  return out;
+}
+
+// Entfernungen eines Lochs vom Standort: Grünanfang/-mitte/-ende und Hindernisse (nächste zuerst).
+// Mit Grünmitte werden Hindernisse weggelassen, die hinter dem Grün liegen oder an denen du schon vorbei bist
+// (weiter vom Grün entfernt als du selbst). i = Index in marks.hz (zum Löschen).
+function holeDistances(pos, center, marks) {
+  const d = p => (p ? gpsDistance(pos, p) : null);
+  const out = { center: d(center), front: d(marks && marks.f), back: d(marks && marks.b), hazards: [] };
+  const hz = (marks && marks.hz) || [];
+  out.hazards = hz.map((h, i) => ({ t: h.t, i, d: gpsDistance(pos, h) }))
+    .filter(h => out.center === null || (h.d <= out.center + HAZARD_BEHIND_GREEN_M
+      && gpsDistance(hz[h.i], center) <= out.center + HAZARD_BEHIND_GREEN_M))
+    .sort((a, b) => a.d - b.d);
+  return out;
+}
+
+// Automatischer Lochwechsel: Score ist eingetragen (anchor = Standort dabei) und du bist seither weit genug gegangen
+function shouldAutoAdvance(anchor, pos, maxAcc = GPS_SAVE_MAX_ACC) {
+  if (!anchor || !pos || !isValidGeoPoint(anchor) || !isValidGeoPoint(pos)) return false;
+  if (!(pos.acc <= maxAcc) || !(anchor.acc <= maxAcc)) return false;
+  return gpsDistance(anchor, pos) > AUTO_HOLE_LEAVE_M;
 }
 
 function sanitizeShotLog(raw) {
@@ -248,6 +323,7 @@ function startGpsWatch() {
     p => {
       gpsUi.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
       gpsUi.error = null;
+      if (checkAutoHole()) return;
       scheduleGpsPaint();
     },
     err => {
@@ -321,6 +397,153 @@ function forgetGreen() {
   paintGpsBox();
 }
 
+/* --- v4.74.0: Grünanfang/-ende und Hindernisse einmessen --- */
+
+function gpsMarksFor(r) {
+  const t = gpsRoundTarget(r);
+  return t.key && courseMarks[t.key] ? courseMarks[t.key][t.idx] || null : null;
+}
+
+function toggleMarkPanel() {
+  gpsUi.markOpen = !gpsUi.markOpen;
+  paintGpsBox();
+}
+
+function setMarkType(type) {
+  if (!MARK_TYPES[type]) return;
+  gpsUi.markType = type;
+  paintGpsBox();
+}
+
+function saveMarkHere() {
+  const type = gpsUi.markType;
+  if (type === 'center') { saveGreenHere(); return; }
+  const r = activeScoredRound();
+  const pos = gpsUi.pos;
+  if (!r || !pos || !MARK_TYPES[type]) return;
+  if (pos.acc > GPS_SAVE_MAX_ACC) {
+    showToast(`GPS noch zu ungenau (±${Math.round(pos.acc)} m). Warte kurz, bis es unter ${GPS_SAVE_MAX_ACC} m liegt.`, 4000);
+    return;
+  }
+  const t = gpsRoundTarget(r);
+  if (!t.key) { showToast('Gib der Runde einen Platznamen, damit sich die App den Punkt merken kann.', 4000); return; }
+  if (!courseMarks[t.key]) {
+    if (Object.keys(courseMarks).length >= GPS_COURSES_MAX) { showToast('Zu viele Plätze mit Markierungen gespeichert.', 3500); return; }
+    courseMarks[t.key] = {};
+  }
+  const hole = courseMarks[t.key][t.idx] || { hz: [] };
+  const pt = { lat: Math.round(pos.lat * 1e6) / 1e6, lon: Math.round(pos.lon * 1e6) / 1e6, acc: Math.round(pos.acc) };
+  const label = MARK_TYPES[type].label;
+  if (type === 'front' || type === 'back') {
+    const k = type === 'front' ? 'f' : 'b';
+    if (hole[k] && !window.confirm(`${label} von Loch ${t.idx + 1} ist schon gespeichert (${formatGpsDistance(gpsDistance(pos, hole[k]))} von hier).\n\nDurch deinen jetzigen Standort ersetzen?`)) return;
+    hole[k] = pt;
+  } else {
+    if (hole.hz.length >= HAZARDS_PER_HOLE) { showToast(`Höchstens ${HAZARDS_PER_HOLE} Hindernisse pro Loch – lösch zuerst eines.`, 3500); return; }
+    hole.hz.push({ t: type, ...pt });
+  }
+  courseMarks[t.key][t.idx] = hole;
+  savePersistedState();
+  showToast(`${label} von Loch ${t.idx + 1} gespeichert.`, 2500);
+  paintGpsBox();
+}
+
+// kind: 'f' | 'b' | Index eines Hindernisses
+function deleteMark(kind) {
+  const r = activeScoredRound();
+  if (!r) return;
+  const t = gpsRoundTarget(r);
+  const hole = t.key && courseMarks[t.key] ? courseMarks[t.key][t.idx] : null;
+  if (!hole) return;
+  const label = kind === 'f' ? MARK_TYPES.front.label : kind === 'b' ? MARK_TYPES.back.label : hole.hz[kind] ? MARK_TYPES[hole.hz[kind].t].label : null;
+  if (!label || !window.confirm(`${label} von Loch ${t.idx + 1} löschen?`)) return;
+  if (kind === 'f' || kind === 'b') delete hole[kind];
+  else hole.hz.splice(kind, 1);
+  if (!hole.f && !hole.b && !hole.hz.length) delete courseMarks[t.key][t.idx];
+  if (!Object.keys(courseMarks[t.key]).length) delete courseMarks[t.key];
+  savePersistedState();
+  paintGpsBox();
+}
+
+function markPanelHtml(r, dist) {
+  const btn = (fn, icon, label, cls = 'md-tonal-btn') => `<button type="button" class="${cls}" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
+  const t = gpsRoundTarget(r);
+  const marks = gpsMarksFor(r);
+  const green = gpsGreenFor(r);
+  const type = gpsUi.markType;
+  const hint = {
+    center: 'Stell dich in die Mitte des Grüns.',
+    front: 'Stell dich an den vorderen Rand des Grüns – dort, wo du von der Spielbahn draufkommst.',
+    back: 'Stell dich an den hinteren Rand des Grüns.',
+    bunker: 'Stell dich an die vordere Kante des Bunkers – die Entfernung zeigt dann, wie weit du bis hinein schlägst.',
+    water: 'Stell dich an den Rand des Wassers, an dem dein Ball hineinfallen würde.',
+    layup: 'Stell dich dorthin, wo du gern vorlegen würdest.',
+    other: 'Stell dich an das Hindernis (z. B. Aus, Bäume, Graben).'
+  }[type];
+  const rows = [];
+  if (green) rows.push({ icon: 'flag', label: MARK_TYPES.center.label, d: dist(green), del: 'forgetGreen()' });
+  if (marks && marks.f) rows.push({ icon: MARK_TYPES.front.icon, label: MARK_TYPES.front.label, d: dist(marks.f), del: "deleteMark('f')" });
+  if (marks && marks.b) rows.push({ icon: MARK_TYPES.back.icon, label: MARK_TYPES.back.label, d: dist(marks.b), del: "deleteMark('b')" });
+  ((marks && marks.hz) || []).forEach((h, i) => rows.push({ icon: MARK_TYPES[h.t].icon, label: MARK_TYPES[h.t].label, d: dist(h), del: `deleteMark(${i})` }));
+  return `<div class="gps-mark">
+    <div class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">add_location_alt</span>Loch ${t.idx + 1} einmessen</div>
+    <div class="sc-club-chips" role="group" aria-label="Was möchtest du merken?">${Object.keys(MARK_TYPES).map(k => `<button type="button" class="sc-chip ${type === k ? 'on' : ''}" aria-pressed="${type === k}" onclick="setMarkType('${k}')">${MARK_TYPES[k].short}</button>`).join('')}</div>
+    <p class="sc-hint" style="margin: 0;">${hint}</p>
+    <div class="gps-row">${btn('saveMarkHere()', MARK_TYPES[type].icon, `${MARK_TYPES[type].label} hier merken`)}${btn('toggleMarkPanel()', 'check', 'Fertig', 'md-text-btn')}</div>
+    ${rows.length ? `<div class="gps-mark-list">${rows.map(x => `<div class="gps-mark-item">
+        <span class="material-symbols-rounded" aria-hidden="true">${x.icon}</span>
+        <span>${x.label}</span>
+        <span class="gps-mark-d">${x.d === null ? '' : formatGpsDistance(x.d)}</span>
+        <button type="button" class="md-icon-btn gps-mark-del" onclick="${x.del}" aria-label="${x.label} löschen" title="Löschen"><span class="material-symbols-rounded">delete</span></button>
+      </div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* --- v4.74.0: automatischer Lochwechsel --- */
+
+function autoHoleWanted() {
+  try { return localStorage.getItem('gpg_gps_auto') !== '0'; } catch (e) { return true; }
+}
+
+function toggleAutoHole() {
+  try { localStorage.setItem('gpg_gps_auto', autoHoleWanted() ? '0' : '1'); } catch (e) {}
+  if (!autoHoleWanted()) gpsUi.scored = null;
+  paintGpsBox();
+}
+
+// Aus editHole: Score für das aktuelle Loch eingetragen → Standort merken
+function gpsNoteScored(r) {
+  if (!r || !autoHoleWanted() || gpsUi.watchId === null) return;
+  const pos = gpsUi.pos;
+  if (r.h[r.cur].s === null || r.cur >= r.holes - 1) { gpsUi.scored = null; return; }
+  if (gpsUi.scored && gpsUi.scored.id === r.id && gpsUi.scored.idx === r.cur) return;
+  gpsUi.scored = pos && pos.acc <= GPS_SAVE_MAX_ACC ? { id: r.id, idx: r.cur, lat: pos.lat, lon: pos.lon, acc: pos.acc } : null;
+}
+
+// Bei jedem neuen Standort: weit genug weg vom Ort des Eintragens → nächstes Loch. true = Ansicht neu gezeichnet.
+function checkAutoHole() {
+  const a = gpsUi.scored;
+  if (!a || !autoHoleWanted()) return false;
+  const r = activeScoredRound();
+  if (!r || r.id !== a.id || r.cur !== a.idx || r.h[r.cur].s === null || r.cur >= r.holes - 1) { gpsUi.scored = null; return false; }
+  if (!shouldAutoAdvance(a, gpsUi.pos)) return false;
+  gpsUi.scored = null;
+  goToHole(r.cur + 1);
+  showToast(`Weiter auf Loch ${r.cur + 1} – automatisch, weil du das Grün verlassen hast.`, 3500);
+  return true;
+}
+
+function autoHoleLineHtml(r) {
+  const on = autoHoleWanted();
+  const armed = on && gpsUi.scored && gpsUi.scored.id === r.id && gpsUi.scored.idx === r.cur;
+  const text = !on ? 'Automatischer Lochwechsel aus'
+    : armed ? `Weiter zu Loch ${r.cur + 2}, sobald du ${AUTO_HOLE_LEAVE_M} m weitergehst`
+    : r.cur >= r.holes - 1 ? 'Letztes Loch' : 'Automatischer Lochwechsel nach dem Eintragen';
+  return `<button type="button" class="gps-auto ${on ? 'on' : ''}" onclick="toggleAutoHole()" aria-pressed="${on}" title="Automatischen Lochwechsel ${on ? 'ausschalten' : 'einschalten'}">
+    <span class="material-symbols-rounded" aria-hidden="true">${armed ? 'directions_walk' : on ? 'autorenew' : 'sync_disabled'}</span><span>${text}</span>
+  </button>`;
+}
+
 // Für die Platz-Karten: wie viele Grüns gespeichert sind, und alle wieder löschen
 function gpsGreensCount(presetId, courseName) {
   const key = gpsCourseKey(presetId, courseName);
@@ -329,17 +552,25 @@ function gpsGreensCount(presetId, courseName) {
 
 function forgetCourseGreens(presetId, courseName) {
   const key = gpsCourseKey(presetId, courseName);
-  if (!key || !courseGreens[key]) return;
-  if (!window.confirm(`Alle gespeicherten Grün-Positionen von „${courseName}“ löschen?`)) return;
+  if (!key || (!courseGreens[key] && !courseMarks[key])) return;
+  if (!window.confirm(`Alle gespeicherten GPS-Punkte (Grüns und Hindernisse) von „${courseName}“ löschen?`)) return;
   delete courseGreens[key];
+  delete courseMarks[key];
   savePersistedState();
   renderCoursesView();
 }
 
+function gpsMarksCount(presetId, courseName) {
+  const key = gpsCourseKey(presetId, courseName);
+  if (!key || !courseMarks[key]) return 0;
+  return Object.values(courseMarks[key]).reduce((a, h) => a + (h.f ? 1 : 0) + (h.b ? 1 : 0) + h.hz.length, 0);
+}
+
 function gpsCourseLineHtml(presetId, courseName, holes) {
   const n = gpsGreensCount(presetId, courseName);
-  if (!n) return '';
-  return `<div class="gps-course-line"><span class="material-symbols-rounded" aria-hidden="true">my_location</span><span>GPS: ${n} von ${holes} Grüns gespeichert</span>
+  const m = gpsMarksCount(presetId, courseName);
+  if (!n && !m) return '';
+  return `<div class="gps-course-line"><span class="material-symbols-rounded" aria-hidden="true">my_location</span><span>GPS: ${n} von ${holes} Grüns${m ? ` · ${m} ${m === 1 ? 'weiterer Punkt' : 'weitere Punkte'}` : ''} gespeichert</span>
     <button type="button" class="md-text-btn" onclick="forgetCourseGreens(${escRound(JSON.stringify(presetId))}, ${escRound(JSON.stringify(courseName))})">Löschen</button></div>`;
 }
 
@@ -355,6 +586,7 @@ function gpsBoxInnerHtml(r) {
   }
   const t = gpsRoundTarget(r);
   const green = gpsGreenFor(r);
+  const marks = gpsMarksFor(r);
   const pos = gpsUi.pos;
   const off = btn('toggleGps(false)', 'location_off', 'Aus', 'md-text-btn');
   if (!pos) {
@@ -367,29 +599,49 @@ function gpsBoxInnerHtml(r) {
   const accCls = acc <= GPS_GOOD_ACC ? 'ok' : acc <= GPS_SAVE_MAX_ACC ? '' : 'bad';
   const accHtml = `<span class="gps-acc ${accCls}">GPS ±${acc} m</span>`;
   const shotBtn = gpsUi.shot ? '' : btn('startShotMeasure()', 'straighten', 'Schlag messen', 'md-text-btn');
+  const markBtn = gpsUi.markOpen ? '' : btn('toggleMarkPanel()', 'add_location_alt', 'Einmessen', 'md-text-btn');
+  const dist = p => (p ? gpsDistance(pos, p) : null);
+  const panel = gpsUi.markOpen ? markPanelHtml(r, dist) : '';
+  const hd = holeDistances(pos, green, marks);
+  const hazards = hd.hazards.length ? `<div class="gps-hazards" aria-label="Hindernisse">${hd.hazards.map(h => `<span class="gps-hz gps-hz-${h.t}"><span class="material-symbols-rounded" aria-hidden="true">${MARK_TYPES[h.t].icon}</span>${MARK_TYPES[h.t].short} <b>${formatGpsDistance(h.d)}</b></span>`).join('')}</div>` : '';
   if (!green) {
     return `<div class="gps-row">
       <span class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">my_location</span>Loch ${t.idx + 1}: noch kein Grün gespeichert</span>
       ${accHtml}
     </div>
-    <p class="sc-hint" style="margin: 0;">Stell dich beim Putten in die Mitte des Grüns und tippe auf „Grün hier merken“. Beim nächsten Mal siehst du hier die Entfernung.</p>
-    <div class="gps-row">${btn('saveGreenHere()', 'flag', 'Grün hier merken')}${shotBtn}${off}</div>
+    ${hazards}
+    ${gpsUi.markOpen ? '' : `<p class="sc-hint" style="margin: 0;">Stell dich beim Putten in die Mitte des Grüns und tippe auf „Grün hier merken“. Beim nächsten Mal siehst du hier die Entfernung. Unter „Einmessen“ kannst du auch Grünanfang, -ende, Bunker und Wasser merken.</p>
+    <div class="gps-row">${btn('saveGreenHere()', 'flag', 'Grün hier merken')}${shotBtn}${markBtn}${off}</div>`}
+    ${panel}
+    ${autoHoleLineHtml(r)}
     ${shotBoxHtml(pos)}`;
   }
-  const d = gpsDistance(pos, green);
+  const d = hd.center;
+  const side = (k, v) => `<div class="gps-edge"><span>${MARK_TYPES[k].short}</span><b>${v === null ? '–' : formatGpsDistance(v)}</b></div>`;
+  const hasEdges = hd.front !== null || hd.back !== null;
   return `<div class="gps-row">
-      <div>
+      ${hasEdges ? `<div class="gps-trio">
+        ${side('front', hd.front)}
+        <div class="gps-mid">
+          <div class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Mitte</div>
+          <div class="gps-dist" aria-live="off">${formatGpsDistance(d)}</div>
+        </div>
+        ${side('back', hd.back)}
+      </div>` : `<div>
         <div class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Grünmitte</div>
         <div class="gps-dist" aria-live="off">${formatGpsDistance(d)}</div>
-      </div>
+      </div>`}
       <div class="gps-side">${accHtml}${acc > GPS_SAVE_MAX_ACC ? '<span class="sc-hint">Signal ungenau</span>' : ''}</div>
     </div>
+    ${hazards}
     ${d > GPS_FAR ? `<p class="sc-hint" style="margin: 0;">Ziemlich weit weg – bist du auf Loch ${r.cur + 1}?</p>` : d > 25 ? clubSuggestionHtml(d) : ''}
     <div class="gps-row">
       ${shotBtn}
-      ${d <= 40 ? btn('saveGreenHere()', 'edit_location_alt', 'Grün neu setzen', 'md-text-btn') : btn('forgetGreen()', 'delete', 'Grün löschen', 'md-text-btn')}
+      ${markBtn}
       ${off}
     </div>
+    ${panel}
+    ${autoHoleLineHtml(r)}
     ${shotBoxHtml(pos)}`;
 }
 
@@ -458,5 +710,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { gpsDistance, isValidGeoPoint, gpsCourseKey, gpsHoleIndex, sanitizeCourseGreens, formatGpsDistance, sanitizeShotLog, clubForDistance, shotStatsFor };
+  module.exports = { gpsDistance, isValidGeoPoint, gpsCourseKey, gpsHoleIndex, sanitizeCourseGreens, sanitizeCourseMarks, holeDistances, shouldAutoAdvance, AUTO_HOLE_LEAVE_M, formatGpsDistance, sanitizeShotLog, clubForDistance, shotStatsFor };
 }

@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.73.2';
+const APP_VERSION = 'v4.74.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -158,6 +158,7 @@ function applyStateSnapshot(snap) {
   scoredRounds = sanitizeScoredRounds(data.rounds);
   savedCourses = sanitizeSavedCourses(data.courses);
   courseGreens = sanitizeCourseGreens(data.greens);
+  courseMarks = sanitizeCourseMarks(data.marks);
   shotLog = sanitizeShotLog(data.shots);
   myBag = sanitizeBag(data.bag);
   bagIsDefault = data.bagDefault === true || (data.bagDefault !== false && !myBag.length);
@@ -266,6 +267,7 @@ function buildStateSnapshot() {
     rounds: scoredRounds,
     courses: savedCourses,
     greens: courseGreens,
+    marks: courseMarks,
     shots: shotLog,
     bag: myBag,
     bagDefault: bagIsDefault,
@@ -302,6 +304,7 @@ function loadPersistedState() {
     rounds: readStoredJSON('gpg_rounds', [], Array.isArray),
     courses: readStoredJSON('gpg_courses', [], Array.isArray),
     greens: readStoredJSON('gpg_greens', {}, isPlainObject),
+    marks: readStoredJSON('gpg_marks', {}, isPlainObject),
     shots: readStoredJSON('gpg_shots', [], Array.isArray),
     bag: readStoredJSON('gpg_bag', [], Array.isArray),
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
@@ -339,6 +342,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_rounds', JSON.stringify(snap.rounds));
     localStorage.setItem('gpg_courses', JSON.stringify(snap.courses));
     localStorage.setItem('gpg_greens', JSON.stringify(snap.greens));
+    localStorage.setItem('gpg_marks', JSON.stringify(snap.marks));
     localStorage.setItem('gpg_shots', JSON.stringify(snap.shots));
     localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
