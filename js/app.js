@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.75.0';
+const APP_VERSION = 'v4.76.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -163,6 +163,7 @@ function applyStateSnapshot(snap) {
   myBag = sanitizeBag(data.bag);
   bagIsDefault = data.bagDefault === true || (data.bagDefault !== false && !myBag.length);
   if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
+  golfFriends = sanitizeFriends(data.friends);
 
   activityLog = Array.isArray(data.activityLog)
     ? data.activityLog
@@ -271,6 +272,7 @@ function buildStateSnapshot() {
     shots: shotLog,
     bag: myBag,
     bagDefault: bagIsDefault,
+    friends: golfFriends,
     activityLog: activityLog.slice(0, 300),
     dailyCheckins
   };
@@ -308,6 +310,7 @@ function loadPersistedState() {
     shots: readStoredJSON('gpg_shots', [], Array.isArray),
     bag: readStoredJSON('gpg_bag', [], Array.isArray),
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
+    friends: readStoredJSON('gpg_friends', [], Array.isArray),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
     dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
   });
@@ -346,6 +349,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_shots', JSON.stringify(snap.shots));
     localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
+    localStorage.setItem('gpg_friends', JSON.stringify(snap.friends));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
     // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
@@ -749,7 +753,8 @@ const MENU_PAGES = {
   rules: 'Golfregeln',
   scratch: 'Weg zu Scratch · 8 Säulen',
   comparator: 'Schläger-Vergleich',
-  bag: 'Mein Bag'
+  bag: 'Mein Bag',
+  friends: 'Golffreunde'
 };
 // Letzter Bereich aus der Tab-Leiste, zu dem „Zurück“ führt
 let lastNavSection = 'stats';
@@ -803,6 +808,8 @@ function updateMenuBadges() {
   if (rb) { const a = activeScoredRound(); rb.textContent = a ? `Loch ${a.cur + 1}` : String(finishedRounds().length); }
   const cb = document.getElementById('dropdownCoursesBadge');
   if (cb) cb.textContent = String(COURSE_PRESETS.length + savedCourses.filter(c => !presetFor(c.name)).length);
+  const fb = document.getElementById('dropdownFriendsBadge');
+  if (fb) fb.textContent = String(golfFriends.length);
   const bb = document.getElementById('dropdownBagBadge');
   if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
   const sc = document.getElementById('dropdownScratchBadge');
@@ -849,6 +856,7 @@ function switchMainTab(tabKey) {
     roundlog: 'tabRounds',
     roundstats: 'tabRounds',
     bag: 'tabBag',
+    friends: 'tabFriends',
     courses: 'tabCourses'
   };
 
@@ -871,6 +879,7 @@ function switchMainTab(tabKey) {
   if (ROUND_TABS.includes(tabKey)) renderRoundsView();
   if (tabKey === 'courses') renderCoursesView();
   if (tabKey === 'bag') renderBagView();
+  if (tabKey === 'friends') renderFriendsView();
 }
 
 /* ========================================================================

@@ -173,9 +173,63 @@ function dispersionSummary(pts) {
 
 // Course Handicap nach WHS: HCP-Index × Slope/113 + (Course Rating − Par). Nur für 18-Loch-Runden mit Wertung.
 function roundCourseHcp(r) {
-  if (!r.tee || r.holes !== 18 || typeof r.hi !== 'number') return null;
+  return playerCourseHcp(r, r.hi);
+}
+
+// Spielvorgabe für einen beliebigen Handicap-Index auf dem Abschlag der Runde (auch für Mitspieler)
+function playerCourseHcp(r, hi) {
+  if (!r.tee || r.holes !== 18 || typeof hi !== 'number') return null;
   const par = r.h.reduce((a, x) => a + x.par, 0);
-  return Math.round(r.hi * (r.tee.slope / 113) + (r.tee.cr - par));
+  return Math.round(hi * (r.tee.slope / 113) + (r.tee.cr - par));
+}
+
+/* Mitspieler auf der Scorekarte (v4.76.0): bis zu 3, je Name, Handicap-Index (optional) und Schläge pro Loch */
+const PARTNERS_MAX = 3;
+
+function sanitizePartners(raw, holes) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach(p => {
+    if (out.length >= PARTNERS_MAX || !p || typeof p !== 'object' || Array.isArray(p)) return;
+    const n = typeof p.n === 'string' ? p.n.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+    if (!n) return;
+    const hi = typeof p.hi === 'number' && Number.isFinite(p.hi) && p.hi >= -10 && p.hi <= 54 ? Math.round(p.hi * 10) / 10 : null;
+    const s = [];
+    for (let i = 0; i < holes; i++) {
+      const v = Array.isArray(p.s) ? p.s[i] : null;
+      s.push(Number.isInteger(v) && v >= 1 && v <= 20 ? v : null);
+    }
+    out.push({ n, hi, s });
+  });
+  return out;
+}
+
+// Brutto, Netto-Stableford und Spielvorgabe eines Spielers. scores = Schläge pro Loch (null = offen)
+function playerRoundResult(r, scores, hi) {
+  const ch = playerCourseHcp(r, hi);
+  const withStb = ch !== null && Array.isArray(r.si);
+  let strokes = 0, par = 0, played = 0, stb = 0;
+  r.h.forEach((x, i) => {
+    const s = scores[i];
+    if (s === null || s === undefined) return;
+    played++;
+    strokes += s;
+    par += x.par;
+    if (withStb) stb += holeStableford({ s, par: x.par }, strokesReceived(ch, r.si[i]));
+  });
+  return { ch, played, strokes, toPar: strokes - par, stb: withStb ? stb : null };
+}
+
+// Wertung aller Spieler der Runde: ich + Mitspieler, sortiert nach Stableford (falls für alle vorhanden), sonst nach Brutto zu Par
+function roundLeaderboard(r) {
+  const me = { name: 'Ich', me: true, ...playerRoundResult(r, r.h.map(x => x.s), r.hi) };
+  const rows = [me, ...(r.pl || []).map((p, i) => ({ name: p.n, idx: i, ...playerRoundResult(r, p.s, p.hi) }))];
+  const byStb = rows.every(x => x.stb !== null);
+  const key = (x) => byStb ? -x.stb : x.played ? x.toPar : 1e9;
+  const sorted = rows.slice().sort((a, b) => key(a) - key(b) || (a.me ? -1 : b.me ? 1 : 0));
+  let rank = 0, prev = null;
+  sorted.forEach((x, i) => { const k = key(x); if (k !== prev) { rank = i + 1; prev = k; } x.rank = x.played ? rank : null; });
+  return { byStb, rows: sorted };
 }
 
 // Vorgabeschläge auf einem Loch (Plus-Handicaps geben auf den leichtesten Löchern Schläge zurück)
@@ -694,6 +748,11 @@ if (typeof module !== 'undefined' && module.exports) {
     formatMetric,
     formatMetricDelta,
     formatSigned,
+    playerCourseHcp,
+    PARTNERS_MAX,
+    sanitizePartners,
+    playerRoundResult,
+    roundLeaderboard,
     TOUR_PUTT_BASELINE,
     SHOT_LIES,
     SG_BASELINE_YD,

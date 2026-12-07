@@ -526,3 +526,74 @@ test('Streuung relativ zur Linie zum Grün', () => {
   assert.equal(sum.within10, 50);
   assert.equal(S.dispersionSummary([pts[0]]), null);
 });
+
+/* Mitspieler und Stableford (v4.76.0) */
+function partnerRound() {
+  const pars = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
+  return {
+    holes: 18,
+    tee: { label: 'Gelb', cr: 72, slope: 113 },
+    si: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+    hi: 18,
+    h: pars.map(par => ({ par, s: par + 1 })),
+    pl: []
+  };
+}
+
+test('sanitizePartners: Name Pflicht, max. 3, Schläge passend zur Lochzahl', () => {
+  const out = S.sanitizePartners([
+    { n: '  Anna   Maier ', hi: 12.34, s: [4, 25, 'x', 3] },
+    { n: '', hi: 5, s: [] },
+    { n: 'Ben', hi: 99, s: null },
+    { n: 'Cara', hi: -2 },
+    { n: 'Dora' }
+  ], 9);
+  assert.equal(out.length, 3);
+  assert.deepEqual(out[0], { n: 'Anna Maier', hi: 12.3, s: [4, null, null, 3, null, null, null, null, null] });
+  assert.equal(out[1].hi, null);
+  assert.equal(out[2].hi, -2);
+  assert.equal(out[2].s.length, 9);
+  assert.deepEqual(S.sanitizePartners('kaputt', 18), []);
+});
+
+test('playerRoundResult: Spielvorgabe und Stableford für Mitspieler', () => {
+  const r = partnerRound();
+  // HCP 18, CR = Par, Slope 113 → Spielvorgabe 18, Bogey überall = 2 Punkte
+  const me = S.playerRoundResult(r, r.h.map(x => x.s), 18);
+  assert.equal(me.ch, 18);
+  assert.equal(me.stb, 36);
+  assert.equal(me.toPar, 18);
+  // Scratch-Spieler mit Bogeys: 1 Punkt pro Loch
+  const scratch = S.playerRoundResult(r, r.h.map(x => x.s), 0);
+  assert.equal(scratch.stb, 18);
+  // Ohne Handicap: nur Brutto
+  const none = S.playerRoundResult(r, r.h.map(x => x.par), null);
+  assert.equal(none.stb, null);
+  assert.equal(none.toPar, 0);
+  // Offene Löcher zählen nicht
+  const part = S.playerRoundResult(r, [4, null, ...Array(16).fill(null)], 18);
+  assert.equal(part.played, 1);
+  assert.equal(part.stb, 3);
+  // 9 Loch: keine Spielvorgabe
+  assert.equal(S.playerCourseHcp({ ...r, holes: 9 }, 18), null);
+});
+
+test('roundLeaderboard: sortiert nach Stableford, bei fehlendem HCP nach Brutto', () => {
+  const r = partnerRound();
+  r.pl = [
+    { n: 'Anna', hi: 0, s: r.h.map(x => x.par) },       // 36 Punkte, Brutto ±0
+    { n: 'Ben', hi: 36, s: r.h.map(x => x.par + 2) }    // 36 Vorgabe, Doppelbogey = 2 Punkte → 36
+  ];
+  let lb = S.roundLeaderboard(r);
+  assert.equal(lb.byStb, true);
+  assert.deepEqual(lb.rows.map(x => [x.name, x.stb, x.rank]), [['Ich', 36, 1], ['Anna', 36, 1], ['Ben', 36, 1]]);
+  r.pl[1].s[0] = 1; // Ben: Ass auf Loch 1 → mehr Punkte
+  lb = S.roundLeaderboard(r);
+  assert.equal(lb.rows[0].name, 'Ben');
+  assert.equal(lb.rows[1].rank, 2);
+  r.pl[0].hi = null;
+  lb = S.roundLeaderboard(r);
+  assert.equal(lb.byStb, false);
+  assert.equal(lb.rows[0].name, 'Anna');
+  assert.equal(lb.rows[0].stb, null);
+});

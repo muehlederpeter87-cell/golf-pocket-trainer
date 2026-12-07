@@ -70,7 +70,8 @@ function sanitizeScoredRounds(raw) {
       status: r.status === 'active' ? 'active' : 'done',
       cur: sanitizeRoundInt(r.cur, 0, r.holes - 1) || 0,
       h,
-      ...sanitizeRoundCourseInfo(r)
+      ...sanitizeRoundCourseInfo(r),
+      pl: sanitizePartners(r.pl, r.holes)
     });
   });
   // Höchstens eine laufende Runde (die zuletzt angelegte bleibt offen)
@@ -298,6 +299,7 @@ function setRoundsMode(mode, id) {
   const form = roundsUi.form;
   if (tab && tab !== currentMainTab) switchMainTab(tab);
   roundsUi.form = form;
+  roundsUi.plAdd = false;
   roundsUi.mode = mode;
   roundsUi.id = id || null;
   renderRoundsView();
@@ -307,7 +309,7 @@ function setRoundsMode(mode, id) {
 function openNewRoundForm() {
   if (activeScoredRound()) { setRoundsMode('play'); return; }
   const last = finishedRounds()[0];
-  roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18, tee: 'gelb', gender: 'm', hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '' };
+  roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18, tee: 'gelb', gender: 'm', hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '', pl: [] };
   setRoundsMode('new');
 }
 
@@ -413,10 +415,13 @@ function startScoredRound() {
     holes: f.holes,
     status: 'active',
     cur: 0,
+    pl: sanitizePartners((f.pl || []).map(p => ({ n: p.n, hi: parseHcpInput(p.hi), s: [] })), f.holes),
     h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
+  const newFriends = rememberPartnersAsFriends(scoredRounds[0].pl);
   savePersistedState();
+  if (newFriends.length) showToast(`${newFriends.join(', ')} als Golffreund${newFriends.length > 1 ? 'e' : ''} gespeichert.`, 3000);
   roundsUi.form = null;
   setRoundsMode('play');
   updateMenuBadges();
@@ -549,9 +554,16 @@ function roundShareText(r) {
     st.scrambleTry ? `Up & Down: ${st.udOk}/${st.scrambleTry} · Scrambling: ${st.scrambleOk}/${st.scrambleTry}` : '',
     st.sandTry ? `Sand Saves: ${st.sandOk}/${st.sandTry}` : '',
     st.birdies + st.eagles ? `Birdies oder besser: ${st.birdies + st.eagles}` : '',
+    ...partnerShareLines(r),
     '— Golf Pocket Trainer'
   ];
   return lines.filter(Boolean).join('\n');
+}
+
+function partnerShareLines(r) {
+  if (!r.pl || !r.pl.length) return [];
+  const lb = roundLeaderboard(r);
+  return ['', 'Wertung:', ...lb.rows.map(x => `${x.rank ?? '–'}. ${x.me ? 'Ich' : x.name}: ${x.played ? `${x.strokes} (${formatToPar(x.toPar)})` : '–'}${x.stb !== null ? ` · ${x.stb} Stableford` : ''}`)];
 }
 
 async function shareScoredRound(id) {
@@ -595,11 +607,17 @@ function scorecardTableHtml(r, highlight) {
     const girRow = anyP ? `<tr><td>GIR</td>${idx.map(i => { const x = r.h[i]; const known = x.s !== null && x.p !== null; return `<td${known && holeHitGir(x) ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${!known ? 'kein Eintrag' : holeHitGir(x) ? 'Grün in Regulation' : 'Grün nicht in Regulation'}">${!known ? '·' : holeHitGir(x) ? '✓' : '–'}</td>`; }).join('')}<td class="sum">${girCount(idx.map(i => r.h[i]))}</td>${withTotal ? `<td class="sum">${girCount(r.h)}</td>` : ''}</tr>` : '';
     const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
     const total = withTotal ? computeRoundStats(r) : null;
+    const plRows = (r.pl || []).map(p => {
+      const any = idx.some(i => p.s[i] !== null);
+      const all = p.s.filter(v => v !== null);
+      return `<tr><td title="${escRound(p.n)}">${escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n)}</td>${idx.map(i => `<td>${p.s[i] === null ? '·' : `<span class="sc-score ${scoreClass(p.s[i], r.h[i].par)}">${p.s[i]}</span>`}</td>`).join('')}<td class="sum">${any ? idx.reduce((a, i) => a + (p.s[i] || 0), 0) : '·'}</td>${total ? `<td class="sum">${all.length ? all.reduce((a, b) => a + b, 0) : '·'}</td>` : ''}</tr>`;
+    }).join('');
     return `<div class="sc-table-wrap"><table class="sc-table">
       <tr><th>Loch</th>${head}<th class="sum">${label}</th>${total ? '<th class="sum">Ges.</th>' : ''}</tr>
       ${hcpRow}
       <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>
-      <tr><td>Score</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
+      <tr><td>${r.pl && r.pl.length ? 'Ich' : 'Score'}</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
+      ${plRows}
       <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
       ${fwRow}
       ${girRow}
@@ -660,6 +678,207 @@ function newRoundPresetFieldsHtml() {
     </div>` : ''}`;
 }
 
+/* ========================================================================
+   MITSPIELER (v4.76.0): bis zu 3 Mitspieler mit Schlägen pro Loch, Spielvorgabe und Stableford
+   ======================================================================== */
+// Namen aus früheren Runden (neueste zuerst) mit dem zuletzt eingetragenen Handicap-Index
+function recentPartners() {
+  const seen = new Map();
+  scoredRounds.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).forEach(r => {
+    (r.pl || []).forEach(p => { const k = p.n.toLowerCase(); if (!seen.has(k)) seen.set(k, { n: p.n, hi: p.hi }); });
+  });
+  return [...seen.values()].slice(0, 8);
+}
+
+function addFormPartner(name, hi) {
+  const f = roundsUi.form;
+  if (!f || f.pl.length >= PARTNERS_MAX) return;
+  f.pl.push({ n: name || '', hi: typeof hi === 'number' ? formatHcp(hi) : '' });
+  renderRoundsView();
+  if (!name) {
+    const inputs = document.querySelectorAll('.sc-pl-name');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+}
+
+function addRecentPartner(i) {
+  const p = recentPartners()[i];
+  if (p) addFormPartner(p.n, p.hi);
+}
+
+// Golffreund in die Runde nehmen oder wieder herausnehmen
+function toggleFormFriend(id) {
+  const f = roundsUi.form;
+  const fr = golfFriends.find(x => x.id === id);
+  if (!f || !fr) return;
+  const i = f.pl.findIndex(p => p.n.trim().toLowerCase() === fr.n.toLowerCase());
+  if (i >= 0) { f.pl.splice(i, 1); renderRoundsView(); return; }
+  if (f.pl.length >= PARTNERS_MAX) { showToast(`Höchstens ${PARTNERS_MAX} Mitspieler.`); return; }
+  addFormPartner(fr.n, fr.hi);
+}
+
+// Neue Namen beim Rundenstart als Golffreund merken
+function rememberPartnersAsFriends(pl) {
+  const added = [];
+  pl.forEach(p => {
+    if (golfFriends.length >= FRIENDS_MAX || friendByName(p.n)) return;
+    golfFriends.push({ id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, n: p.n, hi: p.hi });
+    added.push(p.n);
+  });
+  return added;
+}
+
+function updateFormPartner(i, field, value) {
+  const f = roundsUi.form;
+  if (f && f.pl[i]) f.pl[i][field] = value;
+}
+
+function removeFormPartner(i) {
+  const f = roundsUi.form;
+  if (!f) return;
+  f.pl.splice(i, 1);
+  renderRoundsView();
+}
+
+function partnerHcpPlaceholder() {
+  return roundsUi.form && roundsUi.form.holes === 18 ? 'HCP-Index' : 'HCP (optional)';
+}
+
+function newRoundPartnersHtml() {
+  const f = roundsUi.form;
+  const taken = new Set(f.pl.map(p => p.n.trim().toLowerCase()));
+  const friends = sortedFriends();
+  const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
+  return `<div class="sc-field">Mitspieler <span style="font-weight: 400; color: var(--md-sys-color-on-surface-variant);">(optional, bis zu ${PARTNERS_MAX})</span>
+      ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
+        ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')"><span class="material-symbols-rounded">${on ? 'check' : 'person'}</span>${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
+      </div>` : ''}
+      ${f.pl.map((p, i) => `<div class="sc-pl-row">
+        <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
+        <input class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="${partnerHcpPlaceholder()}" aria-label="Handicap-Index Mitspieler ${i + 1}" value="${escRound(p.hi)}" oninput="updateFormPartner(${i}, 'hi', this.value)" />
+        <button type="button" class="sc-pl-del" aria-label="Mitspieler ${i + 1} entfernen" onclick="removeFormPartner(${i})"><span class="material-symbols-rounded">close</span></button>
+      </div>`).join('')}
+      ${f.pl.length < PARTNERS_MAX ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
+        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>${friends.length ? 'Jemand anderes' : 'Mitspieler'}</button>
+        ${recent.slice(0, 5).map(p => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addRecentPartner(${p.i})">${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
+      </div>` : ''}
+      ${!friends.length ? '<p class="sc-hint" style="margin: 0;">Tipp: Unter „Golffreunde“ (Menü ⋮) legst du feste Mitspieler an – dann reicht hier ein Tipp. Neue Namen merkt sich die App beim Start.</p>' : ''}
+      ${f.pl.length ? `<p class="sc-hint" style="margin: 0;">${f.holes === 18 ? 'Mit Handicap-Index und hinterlegtem Platz rechnet die App für alle Spielvorgabe und Stableford-Punkte.' : 'Bei 9 Loch zählt das Brutto-Ergebnis – Stableford gibt es bei 18 Loch auf einem hinterlegten Platz.'}</p>` : ''}
+    </div>`;
+}
+
+function editPartner(i, mode, value) {
+  const r = activeScoredRound();
+  if (!r || !r.pl || !r.pl[i]) return;
+  const x = r.h[r.cur];
+  const p = r.pl[i];
+  const cur = p.s[r.cur];
+  if (mode === 'set') p.s[r.cur] = cur === value ? null : value;
+  else if (mode === 'step') p.s[r.cur] = cur === null ? (value > 0 ? x.par : x.par - 1) : Math.max(1, Math.min(20, cur + value));
+  savePersistedState();
+  renderRoundsView();
+}
+
+function openAddPartner() {
+  roundsUi.plAdd = true;
+  renderRoundsView();
+  const inp = document.getElementById('plAddName');
+  if (inp) inp.focus();
+}
+
+function addPartnerToRound() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const name = (document.getElementById('plAddName') || {}).value || '';
+  const hiRaw = (document.getElementById('plAddHi') || {}).value || '';
+  const hi = parseHcpInput(hiRaw);
+  if (!name.trim()) { showToast('Bitte einen Namen eingeben.'); return; }
+  if (hiRaw.trim() && hi === null) { showToast('Handicap zwischen +10 und 54 eingeben – oder leer lassen.', 2800); return; }
+  if ((r.pl || []).some(p => p.n.toLowerCase() === name.trim().toLowerCase())) { showToast('Dieser Name ist schon auf der Scorekarte.'); return; }
+  r.pl = sanitizePartners([...(r.pl || []), { n: name, hi, s: [] }], r.holes);
+  rememberPartnersAsFriends(r.pl.slice(-1));
+  roundsUi.plAdd = false;
+  savePersistedState();
+  renderRoundsView();
+}
+
+function addFriendToRound(id) {
+  const r = activeScoredRound();
+  const fr = golfFriends.find(x => x.id === id);
+  if (!r || !fr) return;
+  r.pl = sanitizePartners([...(r.pl || []), { n: fr.n, hi: fr.hi, s: [] }], r.holes);
+  roundsUi.plAdd = false;
+  savePersistedState();
+  renderRoundsView();
+}
+
+function removePartnerFromRound(i) {
+  const r = activeScoredRound();
+  if (!r || !r.pl || !r.pl[i]) return;
+  if (!window.confirm(`${r.pl[i].n} von der Scorekarte entfernen? Die eingetragenen Schläge gehen verloren.`)) return;
+  r.pl.splice(i, 1);
+  savePersistedState();
+  renderRoundsView();
+}
+
+function partnersPlayHtml(r) {
+  const x = r.h[r.cur];
+  const pl = r.pl || [];
+  const rows = pl.map((p, i) => {
+    const s = p.s[r.cur];
+    const ch = playerCourseHcp(r, p.hi);
+    const rec = ch !== null && r.si ? strokesReceived(ch, r.si[r.cur]) : null;
+    const pts = rec !== null && s !== null ? holeStableford({ s, par: x.par }, rec) : null;
+    const info = [
+      rec ? (rec > 0 ? `+${rec} Vorgabe` : `${-rec} zurück`) : '',
+      s !== null ? scoreName(s, x.par) : '',
+      pts !== null ? `${pts} Pkt` : ''
+    ].filter(Boolean).join(' · ');
+    return `<div class="sc-pl-play">
+      <div class="sc-pl-who"><b>${escRound(p.n)}</b><span>${info || (s === null ? 'noch offen' : '')}</span></div>
+      <div class="sc-pl-ctrl">
+        <button type="button" class="sc-step-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(p.n)}: ein Schlag weniger" onclick="editPartner(${i}, 'step', -1)"><span class="material-symbols-rounded">remove</span></button>
+        <div class="sc-step-val" style="font-size: 1.45rem; min-width: 2.2rem;" aria-label="Schläge ${escRound(p.n)}">${s === null ? '–' : `<span class="sc-score ${scoreClass(s, x.par)}">${s}</span>`}</div>
+        <button type="button" class="sc-step-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(p.n)}: ein Schlag mehr" onclick="editPartner(${i}, 'step', 1)"><span class="material-symbols-rounded">add</span></button>
+        <button type="button" class="sc-chip ${s === x.par ? 'on' : ''}" style="flex: 0 0 auto; min-height: 2.4rem; padding: 0 0.6rem;" onclick="editPartner(${i}, 'set', ${x.par})">Par</button>
+      </div>
+    </div>`;
+  }).join('');
+  const inRound = new Set(pl.map(p => p.n.toLowerCase()));
+  const freeFriends = sortedFriends().filter(f => !inRound.has(f.n.toLowerCase()));
+  const add = roundsUi.plAdd
+    ? `${freeFriends.length ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap; margin-top: 0.4rem;">${freeFriends.map(f => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFriendToRound('${f.id}')"><span class="material-symbols-rounded">person</span>${escRound(f.n)}${typeof f.hi === 'number' ? ` · ${formatHcp(f.hi)}` : ''}</button>`).join('')}</div>` : ''}<div class="sc-pl-row" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerToRound();}">
+        <input id="plAddName" class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name" />
+        <input id="plAddHi" class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="HCP-Index" aria-label="Handicap-Index" />
+        <button type="button" class="sc-pl-del" aria-label="Hinzufügen" onclick="addPartnerToRound()"><span class="material-symbols-rounded">check</span></button>
+      </div>`
+    : pl.length < PARTNERS_MAX ? `<button type="button" class="md-text-btn" style="align-self: flex-start;" onclick="openAddPartner()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Mitspieler hinzufügen</span></button>` : '';
+  return `<div class="sc-line">
+      <div class="sc-line-label"><span>Mitspieler</span>${pl.length ? '<span style="text-transform: none; letter-spacing: 0;">Schläge auf diesem Loch</span>' : ''}</div>
+      ${rows}
+      ${add}
+    </div>`;
+}
+
+// Wertung aller Spieler (in der Loch-Eingabe und im Rundendetail)
+function leaderboardHtml(r, removable) {
+  if (!r.pl || !r.pl.length) return '';
+  const lb = roundLeaderboard(r);
+  const anyStb = lb.rows.some(x => x.stb !== null);
+  return `<div class="sc-table-wrap"><table class="sc-table sc-lb">
+    <tr><th>#</th><th style="text-align: left;">Spieler</th><th>Loch</th><th>Brutto</th>${anyStb ? '<th>Vorg.</th><th>Stbl.</th>' : ''}${removable ? '<th></th>' : ''}</tr>
+    ${lb.rows.map(x => `<tr${x.me ? ' class="me"' : ''}>
+      <td>${x.rank ?? '–'}</td>
+      <td style="text-align: left; overflow-wrap: anywhere;">${x.me ? '<b>Ich</b>' : escRound(x.name)}</td>
+      <td>${x.played}</td>
+      <td>${x.played ? `${x.strokes} <span style="color: var(--md-sys-color-on-surface-variant);">(${formatToPar(x.toPar)})</span>` : '–'}</td>
+      ${anyStb ? `<td>${x.ch === null ? '–' : x.ch < 0 ? `+${-x.ch}` : x.ch}</td><td><b>${x.stb ?? '–'}</b></td>` : ''}
+      ${removable ? `<td>${x.me ? '' : `<button type="button" class="sc-pl-del sm" aria-label="${escRound(x.name)} entfernen" onclick="removePartnerFromRound(${x.idx})"><span class="material-symbols-rounded">close</span></button>`}</td>` : ''}
+    </tr>`).join('')}
+  </table></div>
+  <p class="sc-hint" style="margin: 0.35rem 0 0;">${lb.byStb ? 'Reihenfolge nach Stableford-Punkten (netto).' : anyStb ? 'Reihenfolge nach Brutto zu Par – Stableford fehlt, wenn ein Handicap-Index fehlt.' : 'Reihenfolge nach Brutto zu Par.'}</p>`;
+}
+
 function renderNewRoundHtml() {
   const f = roundsUi.form;
   const names = [...new Set(savedCourses.map(c => c.name))];
@@ -688,6 +907,7 @@ function renderNewRoundHtml() {
     </div>
     ${newRoundPresetFieldsHtml()}
     <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
+    ${newRoundPartnersHtml()}
     <div class="md-home-btns">
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
@@ -771,6 +991,8 @@ function renderRoundPlayHtml(r) {
       </div>
     </div>
 
+    ${partnersPlayHtml(r)}
+
     <div class="sc-line">
       <div class="sc-line-label"><span>Putts</span>${x.p !== 0 ? '<span style="text-transform: none; letter-spacing: 0;">Abstand 1. Putt, in Metern</span>' : ''}</div>
       <div class="sc-stepper">
@@ -828,6 +1050,7 @@ function renderRoundPlayHtml(r) {
     </div>
   </article>
 
+  ${r.pl && r.pl.length ? `<div class="md-home-section">Wertung</div>${leaderboardHtml(r, true)}` : ''}
   <div class="md-home-section">Scorekarte</div>
   ${scorecardTableHtml(r, r.cur)}
 
@@ -897,6 +1120,7 @@ function renderRoundDetailHtml(r) {
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
+  ${r.pl && r.pl.length ? `<div class="md-home-section">Wertung</div>${leaderboardHtml(r, false)}` : ''}
   ${scorecardTableHtml(r, -1)}
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : 'Alle Runden'}</span></button>

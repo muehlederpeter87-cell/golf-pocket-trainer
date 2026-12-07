@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.75.0',
+    version: 'v4.76.0',
     date: 'Aktuell',
-    title: 'Schläge tracken: Strokes Gained und Streuung',
+    title: 'Mitspieler auf der Scorekarte mit Stableford',
     latest: true,
+    notes: [
+      'Neu im Menü ⋮: Golffreunde – deine festen Mitspieler mit Handicap-Index, ähnlich wie „Mein Bag“. Dort siehst du auch, wie oft ihr zusammen gespielt habt.',
+      'Beim Start einer Runde wählst du bis zu 3 Golffreunde mit einem Tipp aus oder trägst jemand anderen ein; neue Namen merkt sich die App als Golffreund. Während der Runde kannst du noch jemanden dazunehmen.',
+      'In der Loch-Eingabe zählst du die Schläge deiner Mitspieler mit ± oder einem Tipp auf „Par“. Die Scorekarte zeigt eine Zeile pro Spieler.',
+      'Die Wertung zeigt Brutto zu Par und – auf 18 Loch eines hinterlegten Platzes mit Handicap-Index – Spielvorgabe und Stableford-Punkte netto für alle, sortiert nach Punkten.',
+      'Die Wertung steht im Rundendetail und beim Teilen des Ergebnisses. Deine Statistiken zählen weiterhin nur deine eigenen Schläge.'
+    ]
+  },
+  {
+    version: 'v4.75.0',
+    date: 'Vorherige Version',
+    title: 'Schläge tracken: Strokes Gained und Streuung',
+    latest: false,
     notes: [
       'In der Loch-Eingabe (GPS an) trackst du jetzt jeden Schlag: Lage und Schläger wählen, „von hier“ tippen – am Grün „Ball auf dem Grün“. Die App schlägt Lage und Schläger vor; die Putts trägst du wie gewohnt ein.',
       'Strokes Gained für Abschlag, Annäherung, Kurzspiel und Putten unter Performance → Statistik – verglichen mit einem Tour-Profi (Broadie-Baseline). Ein Loch zählt, wenn Schläge + Putts + Strafschläge den Score ergeben; die App zeigt das direkt an.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.74.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Grünanfang, Grünende, Hindernisse und automatischer Lochwechsel',
     latest: false,
     notes: [
