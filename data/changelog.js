@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.74.0',
+    version: 'v4.75.0',
     date: 'Aktuell',
-    title: 'Grünanfang, Grünende, Hindernisse und automatischer Lochwechsel',
+    title: 'Schläge tracken: Strokes Gained und Streuung',
     latest: true,
+    notes: [
+      'In der Loch-Eingabe (GPS an) trackst du jetzt jeden Schlag: Lage und Schläger wählen, „von hier“ tippen – am Grün „Ball auf dem Grün“. Die App schlägt Lage und Schläger vor; die Putts trägst du wie gewohnt ein.',
+      'Strokes Gained für Abschlag, Annäherung, Kurzspiel und Putten unter Performance → Statistik – verglichen mit einem Tour-Profi (Broadie-Baseline). Ein Loch zählt, wenn Schläge + Putts + Strafschläge den Score ergeben; die App zeigt das direkt an.',
+      'Streuung je Schläger: wohin deine Bälle relativ zur Linie zur Grünmitte gehen – links/rechts und kurz/lang, mit Schnitt und Anteil innerhalb ±10 m.',
+      'Getrackte Weiten fließen in „Mein Bag“ ein. In der Rundenübersicht steht Strokes Gained pro Runde; jeder Bereich hat einen Verlauf über deine Runden.'
+    ]
+  },
+  {
+    version: 'v4.74.0',
+    date: 'Vorherige Version',
+    title: 'Grünanfang, Grünende, Hindernisse und automatischer Lochwechsel',
+    latest: false,
     notes: [
       'Unter „Einmessen“ in der Loch-Eingabe merkst du dir neben der Grünmitte jetzt auch Grünanfang und Grünende – danach siehst du alle drei Entfernungen auf einen Blick.',
       'Bunker, Wasser, Vorlage-Punkte und andere Hindernisse kannst du genauso einmessen (bis zu 8 pro Loch). Sie erscheinen nach Entfernung sortiert; Hindernisse hinter dem Grün oder hinter dir blendet die App aus.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.73.2',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Golf-Form wieder auf der Startseite, Menü am Handy voll erreichbar',
     latest: false,
     notes: [

@@ -41,6 +41,136 @@ const PUTT_DIST_EXPECTED = PUTT_DIST.map(b => {
   return Math.round((sum / steps) * 1000) / 1000;
 });
 
+/* Strokes Gained für alle Schläge (v4.75.0). Basis: erwartete Schläge eines Tour-Profis bis ins Loch
+   je Lage und Entfernung (PGA-Tour-Baseline nach Mark Broadie, „Every Shot Counts“, gerundet; Yards).
+   Lagen: tee (Abschlag), fw (Fairway), rough (Rough), sand (Bunker), rec (Problemlage: Bäume, Unterholz). */
+const SHOT_LIES = ['tee', 'fw', 'rough', 'sand', 'rec'];
+const SG_BASELINE_YD = {
+  tee: [[100, 2.92], [120, 2.99], [140, 2.97], [160, 2.99], [180, 3.05], [200, 3.12], [220, 3.17], [240, 3.25], [260, 3.45], [280, 3.65], [300, 3.71], [320, 3.79], [340, 3.86], [360, 3.92], [380, 3.96], [400, 3.99], [420, 4.02], [440, 4.08], [460, 4.17], [480, 4.28], [500, 4.41], [520, 4.54], [540, 4.65], [560, 4.74], [580, 4.79], [600, 4.82]],
+  fw: [[5, 2.1], [10, 2.18], [20, 2.4], [30, 2.52], [40, 2.6], [50, 2.66], [60, 2.7], [80, 2.75], [100, 2.8], [120, 2.85], [140, 2.91], [160, 2.98], [180, 3.08], [200, 3.19], [220, 3.32], [240, 3.45], [260, 3.58], [280, 3.69], [300, 3.78], [320, 3.84], [340, 3.88], [360, 3.95], [380, 4.03], [400, 4.11], [450, 4.25], [500, 4.53], [550, 4.82], [600, 5.04]],
+  rough: [[5, 2.2], [10, 2.34], [20, 2.59], [30, 2.7], [40, 2.78], [60, 2.91], [80, 2.96], [100, 3.02], [120, 3.08], [140, 3.15], [160, 3.23], [180, 3.31], [200, 3.42], [220, 3.53], [240, 3.64], [260, 3.74], [280, 3.83], [300, 3.9], [350, 4.06], [400, 4.3], [500, 4.75], [600, 5.2]],
+  sand: [[5, 2.3], [10, 2.43], [20, 2.53], [30, 2.66], [40, 2.82], [60, 3.15], [80, 3.24], [100, 3.23], [120, 3.21], [140, 3.22], [160, 3.28], [180, 3.4], [200, 3.55], [220, 3.7], [240, 3.84], [260, 3.93], [280, 4.0], [300, 4.04], [400, 4.4], [600, 5.2]],
+  rec: [[20, 3.2], [50, 3.45], [100, 3.8], [120, 3.78], [140, 3.8], [160, 3.81], [180, 3.82], [200, 3.87], [220, 3.92], [240, 3.97], [260, 4.03], [280, 4.1], [300, 4.2], [400, 4.6], [600, 5.4]]
+};
+const YD_PER_M = 1 / 0.9144;
+const SG_AROUND_GREEN_M = 27.4; // bis 30 Yards vom Loch gilt ein Schlag als Kurzspiel (Broadie)
+const TRACKED_SHOTS_MAX = 15;
+
+function interpolateTable(t, x) {
+  if (x <= t[0][0]) return t[0][1];
+  if (x >= t[t.length - 1][0]) return t[t.length - 1][1];
+  const i = t.findIndex(([d]) => d >= x);
+  const [d0, v0] = t[i - 1], [d1, v1] = t[i];
+  return v0 + ((v1 - v0) * (x - d0)) / (d1 - d0);
+}
+
+// Erwartete Schläge eines Tour-Profis bis ins Loch aus m Metern und einer Lage ('green' = Putts)
+function expectedStrokes(lie, m) {
+  if (lie === 'green') return tourExpectedPutts(m);
+  const t = SG_BASELINE_YD[lie] || SG_BASELINE_YD.fw;
+  return interpolateTable(t, m * YD_PER_M);
+}
+
+// Entfernung zweier Punkte in Metern (wie gpsDistance in js/gps.js; hier ohne Abhängigkeit)
+function geoDistance(a, b) {
+  const R = 6371008.8;
+  const rad = d => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function isGeoPoint(p) {
+  return p !== null && typeof p === 'object' && typeof p.lat === 'number' && isFinite(p.lat) && Math.abs(p.lat) <= 90
+    && typeof p.lon === 'number' && isFinite(p.lon) && Math.abs(p.lon) <= 180;
+}
+
+function cleanPoint(p) {
+  return { lat: Math.round(p.lat * 1e6) / 1e6, lon: Math.round(p.lon * 1e6) / 1e6, acc: typeof p.acc === 'number' && isFinite(p.acc) && p.acc >= 0 ? Math.round(p.acc) : null };
+}
+
+// Getrackte Schläge eines Lochs prüfen: sh = Startpunkte der Schläge, ge = Ball auf dem Grün, gp = Grünmitte
+function sanitizeTrackedHole(x) {
+  const out = {};
+  if (Array.isArray(x.sh)) {
+    const sh = x.sh.filter(z => isGeoPoint(z) && SHOT_LIES.includes(z.lie)).slice(0, TRACKED_SHOTS_MAX)
+      .map(z => ({ ...cleanPoint(z), lie: z.lie, cl: typeof z.cl === 'string' && z.cl.trim() ? z.cl.trim().slice(0, 30) : null }));
+    if (sh.length) out.sh = sh;
+  }
+  if (isGeoPoint(x.ge)) out.ge = cleanPoint(x.ge);
+  if (isGeoPoint(x.gp)) out.gp = { lat: Math.round(x.gp.lat * 1e6) / 1e6, lon: Math.round(x.gp.lon * 1e6) / 1e6 };
+  return out;
+}
+
+// Wo ein getrackter Schlag endet: Start des nächsten Schlags, Ball auf dem Grün oder (ohne Putts) im Loch
+function trackedShotEnd(x, i) {
+  if (i < x.sh.length - 1) return x.sh[i + 1];
+  if (x.ge) return x.ge;
+  if (x.p === 0 && x.gp) return x.gp;
+  return null;
+}
+
+// Strokes Gained eines Lochs aus den getrackten Schlägen. null, wenn etwas fehlt oder
+// Schläge + Putts + Strafschläge nicht den Score ergeben. Strafschläge zählen beim Abschlag
+// (Par 4/5) bzw. bei der Annäherung (Par 3) – dort entstehen sie meistens.
+function holeStrokesGained(x) {
+  if (!x || !Array.isArray(x.sh) || !x.sh.length || !x.gp || x.s === null || x.p === null) return null;
+  const n = x.sh.length;
+  if (n + x.p + (x.pen || 0) !== x.s) return null;
+  let firstPutt = null;
+  if (x.p > 0) {
+    if (typeof x.d1 === 'number' && PUTT_DIST[x.d1]) firstPutt = PUTT_DIST[x.d1].mid;
+    else if (x.ge) firstPutt = geoDistance(x.ge, x.gp);
+    else return null;
+  }
+  const endGreen = x.p === 0 ? 0 : expectedStrokes('green', firstPutt);
+  const out = { ott: 0, app: 0, arg: 0, putt: x.p === 0 ? 0 : endGreen - x.p, total: 0, shots: [] };
+  for (let i = 0; i < n; i++) {
+    const z = x.sh[i];
+    const lie = i === 0 ? 'tee' : z.lie;
+    const dh = geoDistance(z, x.gp);
+    const start = expectedStrokes(lie, dh);
+    const next = i < n - 1 ? expectedStrokes(x.sh[i + 1].lie, geoDistance(x.sh[i + 1], x.gp)) : endGreen;
+    const sg = start - next - 1;
+    const cat = i === 0 && x.par >= 4 ? 'ott' : dh > SG_AROUND_GREEN_M ? 'app' : 'arg';
+    out[cat] += sg;
+    out.shots.push({ cat, sg, dh, lie });
+  }
+  if (x.pen) out[x.par >= 4 ? 'ott' : 'app'] -= x.pen;
+  out.total = out.ott + out.app + out.arg + out.putt;
+  return out;
+}
+
+// Streuung: Endpunkt jedes getrackten Schlags relativ zur Linie Start → Grünmitte.
+// along = Meter Richtung Grün, side = Meter quer dazu (rechts positiv), m = ganze Weite.
+function shotDispersion(rounds) {
+  const out = [];
+  rounds.forEach(r => r.h.forEach(x => {
+    if (!Array.isArray(x.sh) || !x.gp) return;
+    x.sh.forEach((z, i) => {
+      const end = trackedShotEnd(x, i);
+      if (!end || !z.cl) return;
+      const k = Math.cos((z.lat * Math.PI) / 180) * 111320;
+      const tx = (x.gp.lon - z.lon) * k, ty = (x.gp.lat - z.lat) * 110574;
+      const ex = (end.lon - z.lon) * k, ey = (end.lat - z.lat) * 110574;
+      const tl = Math.hypot(tx, ty);
+      if (tl < 1) return;
+      out.push({ club: z.cl, lie: i === 0 ? 'tee' : z.lie, along: (ex * tx + ey * ty) / tl, side: (ex * ty - ey * tx) / tl, m: Math.hypot(ex, ey), toGreen: tl, date: r.date });
+    });
+  }));
+  return out;
+}
+
+// Zusammenfassung der Streuung eines Schlägers (ab 2 Schlägen)
+function dispersionSummary(pts) {
+  if (pts.length < 2) return null;
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const side = avg(pts.map(p => p.side));
+  const within = pts.filter(p => Math.abs(p.side) <= 10).length;
+  return { n: pts.length, avgM: avg(pts.map(p => p.m)), side, within10: (within / pts.length) * 100 };
+}
+
 // Course Handicap nach WHS: HCP-Index × Slope/113 + (Course Rating − Par). Nur für 18-Loch-Runden mit Wertung.
 function roundCourseHcp(r) {
   if (!r.tee || r.holes !== 18 || typeof r.hi !== 'number') return null;
@@ -119,7 +249,8 @@ function holeShortGame(x) {
 
 function computeRoundStats(r) {
   const st = { played: 0, strokes: 0, par: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, fwLeft: 0, fwRight: 0, girHoles: 0, gir: 0, pen: 0, eagles: 0, birdies: 0, pars: 0, bogeys: 0, doubles: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, threePutts: 0,
-    sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, ap: { green: 0, short: 0, long: 0, left: 0, right: 0 }, d1Holes: 0, d1Sum: 0, sgPutt: 0, d1: PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 })) };
+    sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, ap: { green: 0, short: 0, long: 0, left: 0, right: 0 }, d1Holes: 0, d1Sum: 0, sgPutt: 0, d1: PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 })),
+    sgHoles: 0, sgOtt: 0, sgApp: 0, sgArg: 0, sgPuttT: 0, sgTot: 0, trackedHoles: 0 };
   r.h.forEach(x => {
     if (x.s === null) return;
     st.played++;
@@ -163,6 +294,15 @@ function computeRoundStats(r) {
       if (x.p === 1) b.one++;
       if (x.p >= 3) b.three++;
     }
+    // v4.75.0: Strokes Gained aus getrackten Schlägen
+    if (Array.isArray(x.sh) && x.sh.length) {
+      st.trackedHoles++;
+      const sg = holeStrokesGained(x);
+      if (sg) {
+        st.sgHoles++;
+        st.sgOtt += sg.ott; st.sgApp += sg.app; st.sgArg += sg.arg; st.sgPuttT += sg.putt; st.sgTot += sg.total;
+      }
+    }
   });
   st.toPar = st.strokes - st.par;
   // Importierte Runden: Rundensummen verwenden, wenn Werte pro Loch fehlen
@@ -179,7 +319,7 @@ function computeRoundStats(r) {
 
 // Kennzahlen über die letzten Runden, hochgerechnet auf 18 Loch
 function computeRoundsAggregate(rounds) {
-  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0, sgPutt: 0 };
+  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0, sgPutt: 0, sgHoles: 0, sgOtt: 0, sgApp: 0, sgArg: 0, sgPuttT: 0, sgTot: 0, trackedHoles: 0 };
   const ap = { green: 0, short: 0, long: 0, left: 0, right: 0 };
   const d1 = PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 }));
   rounds.forEach(r => {
@@ -214,6 +354,10 @@ function computeRoundsAggregate(rounds) {
     d1Avg: sum.d1Holes ? sum.d1Sum / sum.d1Holes : null,
     // SG Putten pro 18 Loch erst ab 9 erfassten Grüns (sonst zu zufällig)
     sgPutt18: sum.d1Holes >= 9 ? (sum.sgPutt / sum.d1Holes) * 18 : null,
+    // v4.75.0: Strokes Gained aus getrackten Löchern, pro 18 Loch (ab 9 vollständig getrackten Löchern)
+    sgHoles: sum.sgHoles,
+    trackedHoles: sum.trackedHoles,
+    sg18: sum.sgHoles >= 9 ? { ott: (sum.sgOtt / sum.sgHoles) * 18, app: (sum.sgApp / sum.sgHoles) * 18, arg: (sum.sgArg / sum.sgHoles) * 18, putt: (sum.sgPuttT / sum.sgHoles) * 18, total: (sum.sgTot / sum.sgHoles) * 18 } : null,
     d1
   };
 }
@@ -290,6 +434,10 @@ const ROUND_METRICS = {
   sand: { label: 'Sand Save', long: 'Nach einem Bunkerschlag trotzdem Par oder besser', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.sandOk, st.sandTry, 100] },
   ap: { label: 'Schlag ins Grün', long: 'Erster voller Schlag aufs Grün (ab ca. 40 m, bei Par 3 der Abschlag): Grün getroffen', unit: 'pct', better: 'high', minDen: 1, pick: st => [st.ap.green, st.apHoles, 100] },
   sgPutt: { label: 'SG Putten', long: 'Strokes Gained Putten pro 18 Loch – gegenüber einem Tour-Profi aus denselben Entfernungen (0 = Tour-Niveau)', unit: 'sg', better: 'high', minDen: 9, pick: st => [st.sgPutt, st.d1Holes, 18] },
+  sgOtt: { label: 'SG Abschlag', long: 'Strokes Gained Abschlag (Par 4 und 5) pro 18 Loch, aus getrackten Schlägen – gegenüber einem Tour-Profi (0 = Tour-Niveau)', unit: 'sg', better: 'high', minDen: 6, pick: st => [st.sgOtt, st.sgHoles, 18] },
+  sgApp: { label: 'SG Annäherung', long: 'Strokes Gained Annäherung (Schläge ab 30 Yards, Abschläge auf Par 3) pro 18 Loch, aus getrackten Schlägen', unit: 'sg', better: 'high', minDen: 6, pick: st => [st.sgApp, st.sgHoles, 18] },
+  sgArg: { label: 'SG Kurzspiel', long: 'Strokes Gained rund ums Grün (bis 30 Yards, ohne Putts) pro 18 Loch, aus getrackten Schlägen', unit: 'sg', better: 'high', minDen: 6, pick: st => [st.sgArg, st.sgHoles, 18] },
+  sgTot: { label: 'SG gesamt', long: 'Strokes Gained gesamt pro 18 Loch über die getrackten Löcher – gegenüber einem Tour-Profi', unit: 'sg', better: 'high', minDen: 6, pick: st => [st.sgTot, st.sgHoles, 18] },
   d1: { label: 'Abstand 1. Putt', long: 'Ø Abstand zur Fahne beim ersten Putt', unit: 'm', better: 'low', minDen: 1, pick: st => [st.d1Sum, st.d1Holes, 1] },
   diff: { label: 'Score-Differential', long: 'Score-Differential nach WHS (18-Loch-Runden mit Abschlag)', unit: 'dec', better: 'low', minDen: 1,
     pick: (st, r) => { const d = roundDifferential(r); return d ? [d.diff, 1, 1] : [0, 0, 1]; } }
@@ -547,6 +695,15 @@ if (typeof module !== 'undefined' && module.exports) {
     formatMetricDelta,
     formatSigned,
     TOUR_PUTT_BASELINE,
+    SHOT_LIES,
+    SG_BASELINE_YD,
+    expectedStrokes,
+    geoDistance,
+    sanitizeTrackedHole,
+    trackedShotEnd,
+    holeStrokesGained,
+    shotDispersion,
+    dispersionSummary,
     tourExpectedPutts,
     PUTT_DIST_EXPECTED,
     HCP_REF_ANCHORS,

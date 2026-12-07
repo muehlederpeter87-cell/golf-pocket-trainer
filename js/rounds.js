@@ -57,7 +57,8 @@ function sanitizeScoredRounds(raw) {
         sand: sanitizeRoundInt(x.sand, 0, 10),
         ap: APPROACH_KEYS.includes(x.ap) ? x.ap : null,
         d1: sanitizeRoundInt(x.d1, 0, PUTT_DIST.length - 1),
-        cl: typeof x.cl === 'string' ? (cleanCourseName(x.cl).slice(0, 30) || null) : null
+        cl: typeof x.cl === 'string' ? (cleanCourseName(x.cl).slice(0, 30) || null) : null,
+        ...sanitizeTrackedHole(x)
       });
     }
     ids.add(r.id);
@@ -477,6 +478,8 @@ function finishScoredRound() {
   const played = r.h.filter(x => x.s !== null).length;
   if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
   if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
+  // v4.75.0: Grünmitte für getrackte Löcher festhalten (Strokes Gained, Streuung)
+  if (typeof gpsSnapshotAllGreens === 'function') gpsSnapshotAllGreens(r);
   withXpFeedback(() => {
     r.status = 'done';
     // Platz mit seinen Pars merken
@@ -890,6 +893,7 @@ function renderRoundDetailHtml(r) {
       st.threePutts ? `${st.threePutts}× 3-Putt` : ''
     ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
     ${roundHcpSummaryHtml(r)}
+    ${st.sgHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> Strokes Gained aus ${st.sgHoles} getrackten ${st.sgHoles === 1 ? 'Loch' : 'Löchern'}: Abschlag ${formatSigned(st.sgOtt)} · Annäherung ${formatSigned(st.sgApp)} · Kurzspiel ${formatSigned(st.sgArg)} · Putten ${formatSigned(st.sgPuttT)} · gesamt <strong>${formatSigned(st.sgTot)}</strong></div>` : st.trackedHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> ${st.trackedHoles} ${st.trackedHoles === 1 ? 'Loch' : 'Löcher'} getrackt – für Strokes Gained müssen Schläge + Putts + Strafschläge den Score ergeben und die Grünmitte gespeichert sein.</div>` : ''}
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
@@ -1246,7 +1250,9 @@ function renderRoundStatsHtml() {
           <button type="button" class="md-filled-btn" style="align-self: flex-start;" onclick="openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>
         </div>
       </div>` : '<p class="sc-hint">Ab 9 gespielten Löchern zeigt dir die App hier dein größtes Score-Leck und passende Drills.</p>'}
-    </article>` : '';
+    </article>
+    ${sgCardHtml(done)}
+    ${dispersionCardHtml(done)}` : '';
   return stats || `<article class="md-home-card">
       <div class="md-home-row">
         <span class="md-today-icon"><span class="material-symbols-rounded filled">insights</span></span>

@@ -453,3 +453,76 @@ test('Performance-Bereiche: Wert auf der Handicap-Kurve (v4.73.0)', () => {
   assert.equal(S.perfAreaScore('putts', undefined), null);
   assert.deepEqual(S.PERF_AREAS.map(a => a.metric), ['fw', 'gir', 'ud', 'putts']);
 });
+
+/* --- v4.75.0: Strokes Gained aus getrackten Schlägen, Streuung --- */
+const GP = { lat: 48.2, lon: 14.3 };
+// Punkt m Meter südlich der Grünmitte, side Meter nach Osten (= rechts, wenn man nach Norden spielt)
+const pt = (m, side = 0, extra = {}) => ({ lat: GP.lat - m / 110574, lon: GP.lon + side / (Math.cos(GP.lat * Math.PI / 180) * 111320), acc: 4, ...extra });
+
+test('Erwartete Schläge (Tour-Baseline)', () => {
+  assert.ok(Math.abs(S.expectedStrokes('tee', 400 * 0.9144) - 3.99) < 0.01);
+  assert.ok(Math.abs(S.expectedStrokes('fw', 100 * 0.9144) - 2.8) < 0.01);
+  assert.ok(S.expectedStrokes('rough', 100) > S.expectedStrokes('fw', 100), 'Rough ist schwerer als Fairway');
+  assert.ok(S.expectedStrokes('rec', 100) > S.expectedStrokes('sand', 100));
+  assert.equal(S.expectedStrokes('green', 0.5), 1.01);
+});
+
+test('Getrackte Schläge werden geprüft', () => {
+  const out = S.sanitizeTrackedHole({ sh: [pt(350, 0, { lie: 'tee', cl: ' Driver ' }), pt(100, 0, { lie: 'lava' }), { lat: 'x', lon: 1, lie: 'fw' }], ge: pt(3), gp: { lat: 48.2, lon: 14.3, acc: 3 } });
+  assert.equal(out.sh.length, 1);
+  assert.equal(out.sh[0].cl, 'Driver');
+  assert.equal(out.sh[0].lie, 'tee');
+  assert.deepEqual(out.gp, { lat: 48.2, lon: 14.3 });
+  assert.ok(out.ge);
+  assert.deepEqual(S.sanitizeTrackedHole({}), {});
+});
+
+test('Strokes Gained eines Lochs', () => {
+  // Par 4: Abschlag aus 366 m, zweiter Schlag aus 137 m vom Fairway, aufs Grün (erster Putt 1–2 m), 2 Putts = 4
+  const x = { par: 4, s: 4, p: 2, pen: 0, d1: 1, gp: GP, sh: [pt(366, 0, { lie: 'tee', cl: 'Driver' }), pt(137, 0, { lie: 'fw', cl: 'Eisen 7' })] };
+  const sg = S.holeStrokesGained(x);
+  const e = (lie, m) => S.expectedStrokes(lie, m);
+  assert.ok(Math.abs(sg.ott - (e('tee', 366) - e('fw', 137) - 1)) < 0.02);
+  assert.ok(Math.abs(sg.putt - (e('green', 1.5) - 2)) < 0.001);
+  assert.ok(Math.abs(sg.total - (e('tee', 366) - 4)) < 0.02, 'Summe = erwartete Schläge vom Abschlag − Score');
+  assert.equal(sg.arg, 0);
+  // Score passt nicht zu Schlägen + Putts + Strafe → nicht gewertet
+  assert.equal(S.holeStrokesGained({ ...x, s: 5 }), null);
+  // Strafschlag zählt auf Par 4 beim Abschlag
+  const pen = S.holeStrokesGained({ ...x, s: 5, pen: 1 });
+  assert.ok(Math.abs(pen.ott - (sg.ott - 1)) < 1e-9);
+  // Chip-in ohne Putts: letzter Schlag endet im Loch; Schlag aus 15 m zählt als Kurzspiel
+  const chip = S.holeStrokesGained({ par: 3, s: 2, p: 0, pen: 0, d1: null, gp: GP, sh: [pt(150, 0, { lie: 'tee' }), pt(15, 0, { lie: 'rough' })] });
+  assert.ok(chip.app !== 0 && chip.arg > 0, 'Par-3-Abschlag = Annäherung, Chip-in = Kurzspiel gewonnen');
+  assert.equal(chip.putt, 0);
+  // Ohne Grünmitte oder ohne Abstand zum ersten Putt: nicht gewertet
+  assert.equal(S.holeStrokesGained({ ...x, gp: null }), null);
+  assert.equal(S.holeStrokesGained({ ...x, d1: null }), null);
+  assert.ok(S.holeStrokesGained({ ...x, d1: null, ge: pt(4) }), 'Ball auf dem Grün ersetzt den Abstand');
+});
+
+test('Rundenwerte und Schnitt mit Strokes Gained', () => {
+  const x = { par: 4, s: 4, p: 2, pen: 0, d1: 1, fw: null, sand: null, ap: null, cl: null, gp: GP, sh: [pt(366, 0, { lie: 'tee', cl: 'Driver' }), pt(137, 0, { lie: 'fw', cl: 'Eisen 7' })] };
+  const r = round(Array.from({ length: 9 }, () => ({ ...x })));
+  const st = S.computeRoundStats(r);
+  assert.equal(st.sgHoles, 9);
+  assert.equal(st.trackedHoles, 9);
+  const agg = S.computeRoundsAggregate([r]);
+  assert.ok(Math.abs(agg.sg18.total - (S.expectedStrokes('tee', 366) - 4) * 18) < 0.3);
+  assert.equal(S.computeRoundsAggregate([round(Array.from({ length: 8 }, () => ({ ...x })))]).sg18, null, 'unter 9 Löchern kein Schnitt');
+  assert.ok(S.ROUND_METRICS.sgOtt && S.ROUND_METRICS.sgTot);
+});
+
+test('Streuung relativ zur Linie zum Grün', () => {
+  // Schlag aus 150 m, landet 140 m weiter und 12 m rechts
+  const x = { par: 4, s: 3, p: 1, gp: GP, sh: [pt(150, 0, { lie: 'fw', cl: 'Eisen 7' })], ge: pt(10, 12) };
+  const pts = S.shotDispersion([{ date: '2026-12-01', h: [x] }]);
+  assert.equal(pts.length, 1);
+  assert.ok(Math.abs(pts[0].along - 140) < 1);
+  assert.ok(Math.abs(pts[0].side - 12) < 1, 'rechts ist positiv');
+  assert.equal(pts[0].club, 'Eisen 7');
+  const sum = S.dispersionSummary([pts[0], { ...pts[0], side: -4, m: 130 }]);
+  assert.equal(sum.n, 2);
+  assert.equal(sum.within10, 50);
+  assert.equal(S.dispersionSummary([pts[0]]), null);
+});
