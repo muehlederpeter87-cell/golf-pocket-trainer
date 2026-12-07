@@ -3157,7 +3157,18 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 
 @media (min-width: 1024px) {
   /* Plans · Heute: Karten in Lesebreite */
-  #tabStats:not(.hidden), #tabPerformance:not(.hidden) { width: 100%; max-width: 860px; margin: 0 auto; }
+  #tabPerformance:not(.hidden) { width: 100%; max-width: 860px; margin: 0 auto; }
+  /* Plans · Heute: Golf-Form links, Karten rechts */
+  #tabStats:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+  }
+  #tabStats > * { grid-column: 2; }
+  #tabStats > #todayFormHero { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: 8.5rem; padding: 1.75rem 1.5rem 1.5rem; }
+  #tabStats > #todayFormHero + .md-home-section { margin-top: 0; }
   /* Listen-Seiten in angenehmer Lesebreite */
   #roundsRoot, #bagRoot, #coursesRoot { width: 100%; max-width: 860px; margin: 0 auto; }
 }
@@ -3414,3 +3425,20 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .perf-dashes i { flex: 1; height: 0.22rem; border-radius: 99px; background-color: var(--md-sys-color-outline-variant); }
 .perf-dashes i.on1 { background-color: var(--perf-c); opacity: 0.5; }
 .perf-dashes i.on2 { background-color: var(--perf-c); }
+
+/* ======================================================================
+   MENÜ ⋮ AM HANDY (v4.73.2): endet über der Tab-Leiste und scrollt,
+   damit auch die letzten Einträge erreichbar sind; Einträge etwas enger.
+   ====================================================================== */
+.md-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (max-width: 639px) {
+  .md-menu {
+    max-height: calc(100vh - 11rem);
+    max-height: calc(100dvh - 10.5rem - env(safe-area-inset-bottom, 0px));
+    width: min(19.5rem, calc(100vw - 1.5rem));
+    padding: 0.35rem 0;
+  }
+  .md-menu-item { min-height: 2.75rem; padding: 0.45rem 1rem; }
+  .md-menu-heading { padding: 0.35rem 1rem 0.1rem; }
+  .md-menu-divider { margin: 0.2rem 0; }
+}

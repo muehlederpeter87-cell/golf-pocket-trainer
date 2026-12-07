@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.73.1',
+    version: 'v4.73.2',
     date: 'Aktuell',
-    title: 'Performance in den Farben der App',
+    title: 'Golf-Form wieder auf der Startseite, Menü am Handy voll erreichbar',
     latest: true,
+    notes: [
+      'Das Menü ⋮ endet am Handy jetzt über der Tab-Leiste und lässt sich scrollen – auch die letzten Einträge (Daten sichern, Versionsverlauf) sind wieder antippbar, selbst bei großer Schrift.',
+      'Die Golf-Form steht wieder ganz oben auf Plans → Heute – am großen Bildschirm links neben deinen Karten. Ein Tipp darauf öffnet Performance → Level.',
+      'Läuft eine Runde, steht die Karte „Weiter auf Loch …“ darüber.'
+    ]
+  },
+  {
+    version: 'v4.73.1',
+    date: 'Vorherige Version',
+    title: 'Performance in den Farben der App',
+    latest: false,
     notes: [
       'Die Balken der Performance-Übersicht nutzen jetzt die Farben des Green-Buch-Designs: Abschlag, Annäherung und Putten in Fairway-Grün, Kurzspiel in Bunkersand.',
       'Die Trainingsdisziplin verläuft von Sand („Unregelmäßig“) zu sattem Grün („Konsequent“) statt von Rot zu Grün – auch im Dark Mode passend.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.73.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Navigation: Plans · Drills · Activity · Performance · Play',
     latest: false,
     notes: [
