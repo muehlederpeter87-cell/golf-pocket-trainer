@@ -3157,7 +3157,18 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 
 @media (min-width: 1024px) {
   /* Plans · Heute: Karten in Lesebreite */
-  #tabStats:not(.hidden), #tabPerformance:not(.hidden) { width: 100%; max-width: 860px; margin: 0 auto; }
+  #tabPerformance:not(.hidden) { width: 100%; max-width: 860px; margin: 0 auto; }
+  /* Plans · Heute: Golf-Form links, Karten rechts */
+  #tabStats:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+  }
+  #tabStats > * { grid-column: 2; }
+  #tabStats > #todayFormHero { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: 8.5rem; padding: 1.75rem 1.5rem 1.5rem; }
+  #tabStats > #todayFormHero + .md-home-section { margin-top: 0; }
   /* Listen-Seiten in angenehmer Lesebreite */
   #roundsRoot, #bagRoot, #coursesRoot { width: 100%; max-width: 860px; margin: 0 auto; }
 }
