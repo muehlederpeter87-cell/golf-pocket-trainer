@@ -79,6 +79,13 @@
             </span>
             <span id="dropdownBagBadge" class="md-menu-badge font-mono">0/14</span>
           </button>
+          <button type="button" onclick="openMenuPage('friends')" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">group</span>
+              <span>Golffreunde</span>
+            </span>
+            <span id="dropdownFriendsBadge" class="md-menu-badge font-mono">0</span>
+          </button>
           <button type="button" onclick="openChecklistDrawer()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">fact_check</span>
@@ -911,6 +918,11 @@
       <div id="bagRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
 
+    <!-- GOLFFREUNDE (v4.76.0): feste Mitspieler -->
+    <section id="tabFriends" class="hidden" role="tabpanel" aria-label="Golffreunde" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="friendsRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+    </section>
+
     <section id="tabCourses" class="hidden" role="tabpanel" aria-label="Plätze" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="coursesRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
@@ -1203,6 +1215,7 @@
   <script src="js/rounds.js"></script>
   <script src="js/courses.js"></script>
   <script src="js/bag.js"></script>
+  <script src="js/friends.js"></script>
   <script src="js/gps.js"></script>
   <script src="js/hcp.js"></script>
   <script src="js/challenge.js"></script>

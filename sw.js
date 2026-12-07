@@ -31,6 +31,7 @@ const SHELL_FILES = [
   './js/rounds.js',
   './js/courses.js',
   './js/bag.js',
+  './js/friends.js',
   './js/gps.js',
   './js/hcp.js',
   './js/challenge.js',

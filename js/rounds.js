@@ -419,7 +419,9 @@ function startScoredRound() {
     h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
+  const newFriends = rememberPartnersAsFriends(scoredRounds[0].pl);
   savePersistedState();
+  if (newFriends.length) showToast(`${newFriends.join(', ')} als Golffreund${newFriends.length > 1 ? 'e' : ''} gespeichert.`, 3000);
   roundsUi.form = null;
   setRoundsMode('play');
   updateMenuBadges();
@@ -704,6 +706,28 @@ function addRecentPartner(i) {
   if (p) addFormPartner(p.n, p.hi);
 }
 
+// Golffreund in die Runde nehmen oder wieder herausnehmen
+function toggleFormFriend(id) {
+  const f = roundsUi.form;
+  const fr = golfFriends.find(x => x.id === id);
+  if (!f || !fr) return;
+  const i = f.pl.findIndex(p => p.n.trim().toLowerCase() === fr.n.toLowerCase());
+  if (i >= 0) { f.pl.splice(i, 1); renderRoundsView(); return; }
+  if (f.pl.length >= PARTNERS_MAX) { showToast(`Höchstens ${PARTNERS_MAX} Mitspieler.`); return; }
+  addFormPartner(fr.n, fr.hi);
+}
+
+// Neue Namen beim Rundenstart als Golffreund merken
+function rememberPartnersAsFriends(pl) {
+  const added = [];
+  pl.forEach(p => {
+    if (golfFriends.length >= FRIENDS_MAX || friendByName(p.n)) return;
+    golfFriends.push({ id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, n: p.n, hi: p.hi });
+    added.push(p.n);
+  });
+  return added;
+}
+
 function updateFormPartner(i, field, value) {
   const f = roundsUi.form;
   if (f && f.pl[i]) f.pl[i][field] = value;
@@ -723,17 +747,22 @@ function partnerHcpPlaceholder() {
 function newRoundPartnersHtml() {
   const f = roundsUi.form;
   const taken = new Set(f.pl.map(p => p.n.trim().toLowerCase()));
-  const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()));
+  const friends = sortedFriends();
+  const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
   return `<div class="sc-field">Mitspieler <span style="font-weight: 400; color: var(--md-sys-color-on-surface-variant);">(optional, bis zu ${PARTNERS_MAX})</span>
+      ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
+        ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')"><span class="material-symbols-rounded">${on ? 'check' : 'person'}</span>${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
+      </div>` : ''}
       ${f.pl.map((p, i) => `<div class="sc-pl-row">
         <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
         <input class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="${partnerHcpPlaceholder()}" aria-label="Handicap-Index Mitspieler ${i + 1}" value="${escRound(p.hi)}" oninput="updateFormPartner(${i}, 'hi', this.value)" />
         <button type="button" class="sc-pl-del" aria-label="Mitspieler ${i + 1} entfernen" onclick="removeFormPartner(${i})"><span class="material-symbols-rounded">close</span></button>
       </div>`).join('')}
       ${f.pl.length < PARTNERS_MAX ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
-        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>Mitspieler</button>
+        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>${friends.length ? 'Jemand anderes' : 'Mitspieler'}</button>
         ${recent.slice(0, 5).map(p => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addRecentPartner(${p.i})">${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
       </div>` : ''}
+      ${!friends.length ? '<p class="sc-hint" style="margin: 0;">Tipp: Unter „Golffreunde“ (Menü ⋮) legst du feste Mitspieler an – dann reicht hier ein Tipp. Neue Namen merkt sich die App beim Start.</p>' : ''}
       ${f.pl.length ? `<p class="sc-hint" style="margin: 0;">${f.holes === 18 ? 'Mit Handicap-Index und hinterlegtem Platz rechnet die App für alle Spielvorgabe und Stableford-Punkte.' : 'Bei 9 Loch zählt das Brutto-Ergebnis – Stableford gibt es bei 18 Loch auf einem hinterlegten Platz.'}</p>` : ''}
     </div>`;
 }
@@ -765,7 +794,19 @@ function addPartnerToRound() {
   const hi = parseHcpInput(hiRaw);
   if (!name.trim()) { showToast('Bitte einen Namen eingeben.'); return; }
   if (hiRaw.trim() && hi === null) { showToast('Handicap zwischen +10 und 54 eingeben – oder leer lassen.', 2800); return; }
+  if ((r.pl || []).some(p => p.n.toLowerCase() === name.trim().toLowerCase())) { showToast('Dieser Name ist schon auf der Scorekarte.'); return; }
   r.pl = sanitizePartners([...(r.pl || []), { n: name, hi, s: [] }], r.holes);
+  rememberPartnersAsFriends(r.pl.slice(-1));
+  roundsUi.plAdd = false;
+  savePersistedState();
+  renderRoundsView();
+}
+
+function addFriendToRound(id) {
+  const r = activeScoredRound();
+  const fr = golfFriends.find(x => x.id === id);
+  if (!r || !fr) return;
+  r.pl = sanitizePartners([...(r.pl || []), { n: fr.n, hi: fr.hi, s: [] }], r.holes);
   roundsUi.plAdd = false;
   savePersistedState();
   renderRoundsView();
@@ -803,8 +844,10 @@ function partnersPlayHtml(r) {
       </div>
     </div>`;
   }).join('');
+  const inRound = new Set(pl.map(p => p.n.toLowerCase()));
+  const freeFriends = sortedFriends().filter(f => !inRound.has(f.n.toLowerCase()));
   const add = roundsUi.plAdd
-    ? `<div class="sc-pl-row" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerToRound();}">
+    ? `${freeFriends.length ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap; margin-top: 0.4rem;">${freeFriends.map(f => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFriendToRound('${f.id}')"><span class="material-symbols-rounded">person</span>${escRound(f.n)}${typeof f.hi === 'number' ? ` · ${formatHcp(f.hi)}` : ''}</button>`).join('')}</div>` : ''}<div class="sc-pl-row" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerToRound();}">
         <input id="plAddName" class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name" />
         <input id="plAddHi" class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="HCP-Index" aria-label="Handicap-Index" />
         <button type="button" class="sc-pl-del" aria-label="Hinzufügen" onclick="addPartnerToRound()"><span class="material-symbols-rounded">check</span></button>

@@ -8,7 +8,8 @@ const CHANGELOG_ENTRIES = [
     title: 'Mitspieler auf der Scorekarte mit Stableford',
     latest: true,
     notes: [
-      'Beim Start einer Runde trägst du bis zu 3 Mitspieler mit Name und Handicap-Index ein. Namen aus früheren Runden stehen als Vorschlag bereit; während der Runde kannst du noch jemanden dazunehmen.',
+      'Neu im Menü ⋮: Golffreunde – deine festen Mitspieler mit Handicap-Index, ähnlich wie „Mein Bag“. Dort siehst du auch, wie oft ihr zusammen gespielt habt.',
+      'Beim Start einer Runde wählst du bis zu 3 Golffreunde mit einem Tipp aus oder trägst jemand anderen ein; neue Namen merkt sich die App als Golffreund. Während der Runde kannst du noch jemanden dazunehmen.',
       'In der Loch-Eingabe zählst du die Schläge deiner Mitspieler mit ± oder einem Tipp auf „Par“. Die Scorekarte zeigt eine Zeile pro Spieler.',
       'Die Wertung zeigt Brutto zu Par und – auf 18 Loch eines hinterlegten Platzes mit Handicap-Index – Spielvorgabe und Stableford-Punkte netto für alle, sortiert nach Punkten.',
       'Die Wertung steht im Rundendetail und beim Teilen des Ergebnisses. Deine Statistiken zählen weiterhin nur deine eigenen Schläge.'
