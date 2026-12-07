@@ -3471,3 +3471,37 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .gps-auto { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; padding: 0.25rem 0.6rem 0.25rem 0.45rem; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); font: inherit; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); background: transparent; cursor: pointer; }
 .gps-auto .material-symbols-rounded { font-size: 16px; }
 .gps-auto.on { color: var(--md-sys-color-on-primary-container); background-color: var(--md-sys-color-primary-container); border-color: transparent; }
+
+/* ======================================================================
+   SCHLÄGE TRACKEN (v4.75.0)
+   ====================================================================== */
+.gps-track { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.55rem; border-top: 1px dashed var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.gps-track .gps-row > span:last-child { display: inline-flex; gap: 0.15rem; }
+.trk-list { display: flex; flex-direction: column; border-radius: var(--gpt-radius-tile, 0.75rem); background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); padding: 0.2rem 0.6rem; }
+.trk-row { display: grid; grid-template-columns: 1.5rem 1fr auto; align-items: center; gap: 0.4rem; min-height: 2rem; font-size: 0.84rem; border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--md-sys-color-outline)); }
+.trk-row:last-child { border-bottom: 0; }
+.trk-n { font-family: var(--gpt-font-display); font-weight: 800; color: var(--md-sys-color-primary); display: inline-flex; align-items: center; }
+.trk-n .material-symbols-rounded { font-size: 16px; }
+.trk-m { font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.trk-ok, .trk-bad { display: flex; align-items: flex-start; gap: 0.3rem; }
+.trk-ok .material-symbols-rounded, .trk-bad .material-symbols-rounded { font-size: 16px; margin-top: 1px; }
+.trk-ok .material-symbols-rounded { color: var(--sc-good, var(--md-sys-color-primary)); }
+.trk-bad .material-symbols-rounded { color: var(--sc-bad, var(--md-sys-color-error)); }
+/* Strokes Gained nach Bereichen + Streuung je Schläger (v4.75.0) */
+.sg-total { display: flex; align-items: baseline; justify-content: space-between; font-size: 0.82rem; color: var(--md-sys-color-on-surface-variant); }
+.sg-total b { font-family: var(--gpt-font-display); font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface); }
+.sg-list { display: flex; flex-direction: column; gap: 0.15rem; }
+.sg-row { display: grid; grid-template-columns: 6.2rem 1fr 3.2rem; align-items: center; gap: 0.6rem; min-height: 2.5rem; padding: 0 0.2rem; border: 0; border-radius: 0.6rem; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.84rem; text-align: left; cursor: pointer; }
+@media (hover: hover) { .sg-row:hover { background-color: var(--md-state-hover); } }
+.sg-track { position: relative; height: 0.9rem; border-radius: 0.3rem; background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); }
+.sg-zero { position: absolute; left: 50%; top: -0.2rem; bottom: -0.2rem; width: 2px; margin-left: -1px; background-color: var(--md-sys-color-on-surface-variant); }
+.sg-fill { position: absolute; top: 0; bottom: 0; border-radius: 0.3rem; }
+.sg-fill.pos { background-color: var(--perf-approach, var(--md-sys-color-primary)); }
+.sg-fill.neg { background-color: var(--perf-short, #C7A548); }
+.sg-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.disp-wrap { display: flex; justify-content: center; border-radius: var(--gpt-radius-tile, 0.75rem); background-color: var(--gpt-tile, var(--md-sys-color-surface-container)); }
+.disp-svg { width: 100%; max-width: 360px; height: auto; }
+.disp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+.disp-facts b { display: block; font-family: var(--gpt-font-display); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.disp-facts span { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
+.sc-chip small { font-size: 0.68rem; opacity: 0.75; }

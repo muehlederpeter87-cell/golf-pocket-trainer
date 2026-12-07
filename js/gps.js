@@ -6,12 +6,14 @@
    v4.68.0: Schlägervorschlag aus „Mein Bag“ und „Schlag messen“ (Weite per GPS, landet in „Mein Bag“).
    v4.74.0: Grünanfang/-ende und Hindernisse (Bunker, Wasser, Vorlage) selbst einmessen;
    automatischer Lochwechsel, sobald du nach dem Eintragen des Scores weitergehst.
+   v4.75.0: Schläge tracken (Startpunkt, Lage, Schläger) → Strokes Gained und Streuung je Schläger.
    ======================================================================== */
 let courseGreens = {};   // { [Platz-Schlüssel]: { [Loch-Index]: { lat, lon, acc } } } – gespeichert, im Backup
 // v4.74.0: weitere Punkte je Loch { [Platz-Schlüssel]: { [Loch-Index]: { f?, b?, hz: [{ t, lat, lon, acc }] } } } – gespeichert, im Backup
 let courseMarks = {};
 let shotLog = [];        // gemessene Schläge { d: 'YYYY-MM-DD', c: Schlägername, m: Meter } – gespeichert, im Backup
-const gpsUi = { watchId: null, pos: null, error: null, lastPaint: 0, paintTimer: null, shot: null, markOpen: false, markType: 'center', scored: null };
+const gpsUi = { watchId: null, pos: null, error: null, lastPaint: 0, paintTimer: null, shot: null, markOpen: false, markType: 'center', scored: null, trackLie: null, trackClub: null };
+const LIE_LABELS = { tee: 'Abschlag', fw: 'Fairway', rough: 'Rough', sand: 'Bunker', rec: 'Problem' };
 const SHOTS_MAX = 500;
 const SHOT_MIN_M = 5;
 const SHOT_MAX_M = 400;
@@ -380,6 +382,7 @@ function saveGreenHere() {
     courseGreens[t.key] = {};
   }
   courseGreens[t.key][t.idx] = { lat: Math.round(pos.lat * 1e6) / 1e6, lon: Math.round(pos.lon * 1e6) / 1e6, acc: Math.round(pos.acc) };
+  r.h[r.cur].gp = { lat: courseGreens[t.key][t.idx].lat, lon: courseGreens[t.key][t.idx].lon };
   savePersistedState();
   showToast(`Grün von Loch ${t.idx + 1} gespeichert – ab jetzt siehst du hier die Entfernung.`, 3500);
   paintGpsBox();
@@ -499,6 +502,159 @@ function markPanelHtml(r, dist) {
   </div>`;
 }
 
+/* --- v4.75.0: Schläge tracken --- */
+
+function trackWanted() {
+  try { return localStorage.getItem('gpg_track') !== '0'; } catch (e) { return true; }
+}
+
+function toggleTracking() {
+  try { localStorage.setItem('gpg_track', trackWanted() ? '0' : '1'); } catch (e) {}
+  paintGpsBox();
+}
+
+// Grünmitte ins Loch übernehmen (für Strokes Gained und Streuung, auch wenn sie später neu gesetzt wird)
+function gpsSnapshotGreen(r, i) {
+  const x = r.h[i];
+  if (!x || x.gp) return;
+  const preset = presetFor(r.course);
+  const key = gpsCourseKey(preset ? preset.id : null, cleanCourseName(r.course));
+  const g = key && courseGreens[key] ? courseGreens[key][gpsHoleIndex(i, !!(preset && preset.loop9))] : null;
+  if (g) x.gp = { lat: g.lat, lon: g.lon };
+}
+
+function gpsSnapshotAllGreens(r) {
+  if (r) r.h.forEach((x, i) => { if (Array.isArray(x.sh) && x.sh.length) gpsSnapshotGreen(r, i); });
+}
+
+// Vorschlag für den nächsten Schlag: erster Schlag vom Abschlag, sonst Fairway; Schläger nach Entfernung
+function trackDefaults(r) {
+  const x = r.h[r.cur];
+  const first = !(x.sh && x.sh.length);
+  const lie = first ? 'tee' : 'fw';
+  const green = gpsGreenFor(r);
+  const clubs = gpsBagClubs();
+  let club = null;
+  if (first && x.par >= 4 && clubs.length) club = clubs.reduce((a, b) => ((b.max || 0) > (a.max || 0) ? b : a)).name;
+  else if (green && gpsUi.pos) {
+    const sug = clubForDistance(clubs, gpsDistance(gpsUi.pos, green));
+    if (sug.clubs.length && sug.type !== 'short') club = sug.clubs[0].name;
+  }
+  return { lie, club };
+}
+
+function setTrackLie(lie) {
+  if (!LIE_LABELS[lie] || lie === 'tee') return;
+  gpsUi.trackLie = lie;
+  paintGpsBox();
+}
+
+function setTrackClub(i) {
+  const c = gpsBagClubs()[i];
+  if (!c) return;
+  const r = activeScoredRound();
+  const cur = gpsUi.trackClub !== null ? gpsUi.trackClub : (r ? trackDefaults(r).club : null);
+  gpsUi.trackClub = cur === c.name ? '' : c.name;
+  paintGpsBox();
+}
+
+function trackGoodPos() {
+  const pos = gpsUi.pos;
+  if (!pos) return null;
+  if (pos.acc > GPS_SAVE_MAX_ACC) { showToast(`GPS gerade zu ungenau (±${Math.round(pos.acc)} m) – warte kurz.`, 3500); return null; }
+  return { lat: Math.round(pos.lat * 1e6) / 1e6, lon: Math.round(pos.lon * 1e6) / 1e6, acc: Math.round(pos.acc) };
+}
+
+function trackShotHere() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const x = r.h[r.cur];
+  if (x.ge) { showToast('Der Ball liegt schon auf dem Grün – lösch „Ball auf dem Grün“, um weiterzutracken.', 3500); return; }
+  if ((x.sh || []).length >= TRACKED_SHOTS_MAX) { showToast(`Höchstens ${TRACKED_SHOTS_MAX} Schläge pro Loch.`, 3000); return; }
+  const p = trackGoodPos();
+  if (!p) return;
+  const def = trackDefaults(r);
+  const first = !(x.sh && x.sh.length);
+  const lie = first ? 'tee' : (gpsUi.trackLie || def.lie);
+  const club = gpsUi.trackClub !== null ? (gpsUi.trackClub || null) : def.club;
+  x.sh = [...(x.sh || []), { ...p, lie, cl: club }];
+  gpsSnapshotGreen(r, r.cur);
+  gpsUi.trackLie = null;
+  gpsUi.trackClub = null;
+  savePersistedState();
+  showToast(`Schlag ${x.sh.length} von hier: ${LIE_LABELS[lie]}${club ? ` · ${club}` : ''}.`, 2500);
+  paintGpsBox();
+}
+
+function trackOnGreen() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const x = r.h[r.cur];
+  if (!(x.sh && x.sh.length)) { showToast('Tippe zuerst vor dem Abschlag auf „Schlag von hier“.', 3000); return; }
+  const p = trackGoodPos();
+  if (!p) return;
+  x.ge = p;
+  gpsSnapshotGreen(r, r.cur);
+  savePersistedState();
+  showToast('Ball auf dem Grün – jetzt die Putts eintragen.', 2500);
+  paintGpsBox();
+}
+
+function trackUndo() {
+  const r = activeScoredRound();
+  if (!r) return;
+  const x = r.h[r.cur];
+  if (x.ge) delete x.ge;
+  else if (x.sh && x.sh.length) { x.sh = x.sh.slice(0, -1); if (!x.sh.length) delete x.sh; }
+  else return;
+  savePersistedState();
+  paintGpsBox();
+}
+
+function trackBoxHtml(r) {
+  if (!trackWanted()) {
+    return `<button type="button" class="gps-auto" onclick="toggleTracking()" aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">timeline</span><span>Schläge tracken aus – tippen zum Einschalten</span></button>`;
+  }
+  const x = r.h[r.cur];
+  const sh = x.sh || [];
+  const green = gpsGreenFor(r) || x.gp;
+  const pos = gpsUi.pos;
+  const def = trackDefaults(r);
+  const lie = sh.length ? (gpsUi.trackLie || def.lie) : 'tee';
+  const club = gpsUi.trackClub !== null ? gpsUi.trackClub : def.club;
+  const clubs = gpsBagClubs();
+  const rows = sh.map((z, i) => {
+    const end = i < sh.length - 1 ? sh[i + 1] : (x.ge || null);
+    const len = end ? `${Math.round(gpsDistance(z, end))} m` : pos ? `bisher ${Math.round(gpsDistance(z, pos))} m` : '';
+    return `<div class="trk-row"><span class="trk-n">${i + 1}</span><span>${i === 0 ? LIE_LABELS.tee : LIE_LABELS[z.lie]}${z.cl ? ` · ${escRound(clubShort(z.cl))}` : ''}</span><span class="trk-m">${len}</span></div>`;
+  }).join('');
+  const holed = x.ge ? `<div class="trk-row trk-green"><span class="trk-n"><span class="material-symbols-rounded" aria-hidden="true">flag</span></span><span>Ball auf dem Grün${green ? ` · ${Math.round(gpsDistance(x.ge, green))} m zur Mitte` : ''}</span><span></span></div>` : '';
+  // Abgleich mit dem Score: Schläge + Putts + Strafschläge
+  let check = '';
+  if (sh.length && x.s !== null && x.p !== null) {
+    const sum = sh.length + x.p + (x.pen || 0);
+    check = sum === x.s
+      ? `<p class="sc-hint trk-ok" style="margin: 0;"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> ${sh.length} Schläge + ${x.p} Putts${x.pen ? ` + ${x.pen} Strafe` : ''} = ${x.s} – zählt für Strokes Gained${green ? '' : ' (sobald die Grünmitte gespeichert ist)'}.</p>`
+      : `<p class="sc-hint trk-bad" style="margin: 0;"><span class="material-symbols-rounded" aria-hidden="true">error</span> ${sh.length} getrackte Schläge + ${x.p} Putts${x.pen ? ` + ${x.pen} Strafe` : ''} = ${sum}, eingetragen sind ${x.s}. Dieses Loch zählt nicht für Strokes Gained.</p>`;
+  }
+  const controls = x.ge ? '' : `
+    ${sh.length ? `<div class="sc-club-chips" role="group" aria-label="Lage des Balls">${['fw', 'rough', 'sand', 'rec'].map(k => `<button type="button" class="sc-chip ${lie === k ? 'on' : ''}" aria-pressed="${lie === k}" onclick="setTrackLie('${k}')">${LIE_LABELS[k]}</button>`).join('')}</div>` : ''}
+    <div class="sc-club-chips" role="group" aria-label="Schläger für den nächsten Schlag">${clubs.map((c, i) => `<button type="button" class="sc-chip ${club === c.name ? 'on' : ''}" aria-pressed="${club === c.name}" aria-label="${escRound(c.name)}" title="${escRound(c.name)}" onclick="setTrackClub(${i})">${escRound(clubShort(c.name))}</button>`).join('')}</div>
+    <div class="gps-row">
+      <button type="button" class="md-filled-btn" onclick="trackShotHere()"><span class="material-symbols-rounded" style="font-size: 18px;">sports_golf</span><span>${sh.length ? `Schlag ${sh.length + 1} von hier` : 'Abschlag von hier'}</span></button>
+      ${sh.length ? `<button type="button" class="md-tonal-btn" onclick="trackOnGreen()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Ball auf dem Grün</span></button>` : ''}
+    </div>`;
+  return `<div class="gps-track">
+    <div class="gps-row">
+      <span class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">timeline</span>Schläge tracken</span>
+      <span>${sh.length || x.ge ? '<button type="button" class="md-text-btn" onclick="trackUndo()"><span class="material-symbols-rounded" style="font-size: 18px;">undo</span><span>Zurück</span></button>' : ''}<button type="button" class="md-text-btn" onclick="toggleTracking()" aria-label="Schläge tracken ausschalten">Aus</button></span>
+    </div>
+    ${sh.length ? `<div class="trk-list">${rows}${holed}</div>` : `<p class="sc-hint" style="margin: 0;">Vor jedem Schlag: Lage und Schläger wählen, dann „von hier“ tippen. Am Grün „Ball auf dem Grün“ – die Putts trägst du wie gewohnt ein. Daraus berechnet die App Strokes Gained und deine Streuung.</p>`}
+    ${controls}
+    ${check}
+  </div>`;
+}
+
 /* --- v4.74.0: automatischer Lochwechsel --- */
 
 function autoHoleWanted() {
@@ -598,7 +754,8 @@ function gpsBoxInnerHtml(r) {
   const acc = Math.round(pos.acc);
   const accCls = acc <= GPS_GOOD_ACC ? 'ok' : acc <= GPS_SAVE_MAX_ACC ? '' : 'bad';
   const accHtml = `<span class="gps-acc ${accCls}">GPS ±${acc} m</span>`;
-  const shotBtn = gpsUi.shot ? '' : btn('startShotMeasure()', 'straighten', 'Schlag messen', 'md-text-btn');
+  // Mit Schlag-Tracking misst die App die Weiten ohnehin – „Schlag messen“ nur ohne Tracking
+  const shotBtn = gpsUi.shot || trackWanted() ? '' : btn('startShotMeasure()', 'straighten', 'Schlag messen', 'md-text-btn');
   const markBtn = gpsUi.markOpen ? '' : btn('toggleMarkPanel()', 'add_location_alt', 'Einmessen', 'md-text-btn');
   const dist = p => (p ? gpsDistance(pos, p) : null);
   const panel = gpsUi.markOpen ? markPanelHtml(r, dist) : '';
@@ -613,6 +770,7 @@ function gpsBoxInnerHtml(r) {
     ${gpsUi.markOpen ? '' : `<p class="sc-hint" style="margin: 0;">Stell dich beim Putten in die Mitte des Grüns und tippe auf „Grün hier merken“. Beim nächsten Mal siehst du hier die Entfernung. Unter „Einmessen“ kannst du auch Grünanfang, -ende, Bunker und Wasser merken.</p>
     <div class="gps-row">${btn('saveGreenHere()', 'flag', 'Grün hier merken')}${shotBtn}${markBtn}${off}</div>`}
     ${panel}
+    ${trackBoxHtml(r)}
     ${autoHoleLineHtml(r)}
     ${shotBoxHtml(pos)}`;
   }
@@ -641,6 +799,7 @@ function gpsBoxInnerHtml(r) {
       ${off}
     </div>
     ${panel}
+    ${trackBoxHtml(r)}
     ${autoHoleLineHtml(r)}
     ${shotBoxHtml(pos)}`;
 }
@@ -659,14 +818,20 @@ function paintGpsBox() {
 
 /* --- Gemessene Weiten in „Mein Bag“ --- */
 
+// Gemessene und getrackte Schläge zusammen (v4.75.0)
+function allMeasuredShots() {
+  return typeof trackedShotLog === 'function' ? shotLog.concat(trackedShotLog()) : shotLog;
+}
+
 function measuredShotsHtml() {
-  if (!shotLog.length) {
+  const allShots = allMeasuredShots();
+  if (!allShots.length) {
     return `<div class="md-home-section">Gemessen auf dem Platz</div>
     <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Miss deine Schläge mit GPS: In der Loch-Eingabe „GPS an“ und dann „Schlag messen“ tippen, zum Ball gehen, Schläger wählen, speichern. Ab ${SHOT_MIN_FOR_BAG} Messungen pro Schläger kannst du die Weite hier in dein Bag übernehmen.</p></article>`;
   }
-  const rows = sortedBag().filter(c => c.key !== 'putter').map(c => ({ c, st: shotStatsFor(shotLog, c.name) })).filter(x => x.st);
+  const rows = sortedBag().filter(c => c.key !== 'putter').map(c => ({ c, st: shotStatsFor(allShots, c.name) })).filter(x => x.st);
   const known = new Set(myBag.map(c => c.name));
-  const orphans = [...new Set(shotLog.map(x => x.c))].filter(n => !known.has(n));
+  const orphans = [...new Set(allShots.map(x => x.c))].filter(n => !known.has(n));
   return `<div class="md-home-section">Gemessen auf dem Platz</div>
   <article class="md-home-card">
     ${rows.map(({ c, st }) => {
@@ -681,13 +846,14 @@ function measuredShotsHtml() {
     }).join('')}
     ${orphans.length ? `<p class="sc-hint" style="margin: 0;">Außerdem Messungen für Schläger, die nicht mehr im Bag sind: ${orphans.map(escRound).join(', ')}.</p>` : ''}
     <p class="sc-hint" style="margin: 0;">GPS misst die ganze Weite bis zum Ball, also mit Ausrollen. Bei Driver und Hölzern ist der Carry meist 10–20 m kürzer. Einzelne Messungen schwanken um die GPS-Genauigkeit (etwa ±5 m).</p>
-    <div class="md-home-btns" style="justify-content: flex-start;"><button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearShotLog()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Alle ${shotLog.length} Messungen löschen</span></button></div>
+    ${allShots.length > shotLog.length ? `<p class="sc-hint" style="margin: 0;">Enthält ${allShots.length - shotLog.length} getrackte Schläge aus deinen Runden (Abschlag, Fairway, Rough).</p>` : ''}
+    ${shotLog.length ? `<div class="md-home-btns" style="justify-content: flex-start;"><button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearShotLog()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Alle ${shotLog.length} Messungen löschen</span></button></div>` : ''}
   </article>`;
 }
 
 function adoptMeasuredRange(id) {
   const c = myBag.find(x => x.id === id);
-  const st = c ? shotStatsFor(shotLog, c.name) : null;
+  const st = c ? shotStatsFor(allMeasuredShots(), c.name) : null;
   if (!c || !st || st.n < SHOT_MIN_FOR_BAG) return;
   c.min = st.lo;
   c.max = st.hi;

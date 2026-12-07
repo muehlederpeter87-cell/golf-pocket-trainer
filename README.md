@@ -22,7 +22,9 @@ js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/rounds.js          Scorekarte, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
-js/gps.js             GPS in der Loch-Eingabe: Entfernung zum Grün, Schlägervorschlag, Schlag messen
+js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
+                      Schlag messen, Schläge tracken, automatischer Lochwechsel
+js/shots.js           Getrackte Schläge: Strokes Gained nach Bereichen, Streuung je Schläger
 js/hcp.js             Handicap-Index (Eingabe, Anzeige, aus Runden übernehmen)
 js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder, Ausrüstung)
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse
@@ -32,7 +34,8 @@ js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
-js/today.js           Plans → Heute, Performance-Übersicht, Activity-Verlauf
+js/today.js           Plans → Heute, Activity-Verlauf
+js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       Range-Checkliste und der Start der App (wird als Letztes geladen)
