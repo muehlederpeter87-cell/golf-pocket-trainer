@@ -79,3 +79,48 @@ test('Gemessene Schläge auswerten und prüfen', () => {
   assert.deepEqual(clean, [{ d: '2026-12-01', c: 'Eisen 7', m: 128 }]);
   assert.deepEqual(G.sanitizeShotLog('x'), []);
 });
+
+test('Grünanfang, -ende und Hindernisse werden geprüft (v4.74.0)', () => {
+  assert.deepEqual(G.sanitizeCourseMarks(null), {});
+  assert.deepEqual(G.sanitizeCourseMarks([]), {});
+  const out = G.sanitizeCourseMarks({
+    'own:mein platz': {
+      0: { f: { lat: 48.1234567, lon: 14.1, acc: 4.6 }, b: { lat: 'x', lon: 1 }, hz: [{ t: 'bunker', lat: 48.2, lon: 14.2, acc: 8 }, { t: 'lava', lat: 1, lon: 1 }, { t: 'water', lat: 95, lon: 1 }] },
+      1: { hz: [] },
+      19: { f: { lat: 1, lon: 1 } }
+    },
+    'kaputt': { 0: { f: { lat: 1, lon: 1 } } }
+  });
+  assert.deepEqual(out, { 'own:mein platz': { 0: { hz: [{ t: 'bunker', lat: 48.2, lon: 14.2, acc: 8 }], f: { lat: 48.123457, lon: 14.1, acc: 5 } } } });
+  const many = G.sanitizeCourseMarks({ 'p:x': { 0: { hz: Array.from({ length: 12 }, () => ({ t: 'water', lat: 1, lon: 1 })) } } });
+  assert.equal(many['p:x'][0].hz.length, 8, 'höchstens 8 Hindernisse je Loch');
+});
+
+test('Entfernungen eines Lochs: Anfang, Mitte, Ende, Hindernisse', () => {
+  const pos = { lat: 48.0, lon: 14.0 };
+  const at = m => ({ lat: 48.0 + m / 111195, lon: 14.0 });
+  const marks = { f: at(140), b: at(165), hz: [{ t: 'water', ...at(120) }, { t: 'bunker', ...at(95) }, { t: 'bunker', ...at(200) }] };
+  const r = G.holeDistances(pos, at(150), marks);
+  assert.ok(Math.abs(r.center - 150) < 1);
+  assert.ok(Math.abs(r.front - 140) < 1);
+  assert.ok(Math.abs(r.back - 165) < 1);
+  assert.deepEqual(r.hazards.map(h => [h.t, h.i]), [['bunker', 1], ['water', 0]], 'nach Entfernung sortiert, Bunker hinter dem Grün fehlt');
+  // Bunker 30 m hinter dir (Richtung Abschlag) – schon vorbei
+  const passed = G.holeDistances(pos, at(150), { hz: [{ t: 'bunker', ...at(-30) }, { t: 'water', ...at(120) }] });
+  assert.deepEqual(passed.hazards.map(h => h.t), ['water'], 'Hindernis hinter dir fehlt');
+  const noGreen = G.holeDistances(pos, null, marks);
+  assert.equal(noGreen.center, null);
+  assert.equal(noGreen.hazards.length, 3, 'ohne Grünmitte alle Hindernisse');
+  const empty = G.holeDistances(pos, at(150), null);
+  assert.equal(empty.front, null);
+  assert.deepEqual(empty.hazards, []);
+});
+
+test('Automatischer Lochwechsel erst nach dem Weggehen', () => {
+  const at = (m, acc = 5) => ({ lat: 48.0 + m / 111195, lon: 14.0, acc });
+  assert.equal(G.shouldAutoAdvance(null, at(100)), false);
+  assert.equal(G.shouldAutoAdvance(at(0), at(30)), false, 'noch am Grün');
+  assert.equal(G.shouldAutoAdvance(at(0), at(G.AUTO_HOLE_LEAVE_M + 5)), true);
+  assert.equal(G.shouldAutoAdvance(at(0), at(100, 45)), false, 'Signal zu ungenau');
+  assert.equal(G.shouldAutoAdvance(at(0, 45), at(100)), false, 'Startpunkt zu ungenau');
+});

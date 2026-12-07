@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.73.2',
+    version: 'v4.74.0',
     date: 'Aktuell',
-    title: 'Golf-Form wieder auf der Startseite, Menü am Handy voll erreichbar',
+    title: 'Grünanfang, Grünende, Hindernisse und automatischer Lochwechsel',
     latest: true,
+    notes: [
+      'Unter „Einmessen“ in der Loch-Eingabe merkst du dir neben der Grünmitte jetzt auch Grünanfang und Grünende – danach siehst du alle drei Entfernungen auf einen Blick.',
+      'Bunker, Wasser, Vorlage-Punkte und andere Hindernisse kannst du genauso einmessen (bis zu 8 pro Loch). Sie erscheinen nach Entfernung sortiert; Hindernisse hinter dem Grün oder hinter dir blendet die App aus.',
+      'Automatischer Lochwechsel: Trägst du den Score ein und gehst dann mehr als 60 m weiter, springt die App zum nächsten Loch. Trägst du Scores erst später ein, ohne dich zu bewegen, passiert nichts. Ein Tipp auf die Zeile darunter schaltet es aus.',
+      'Alle Punkte bleiben nur auf deinem Gerät, sind im Backup enthalten und lassen sich unter Play → Plätze zusammen mit den Grüns löschen.'
+    ]
+  },
+  {
+    version: 'v4.73.2',
+    date: 'Vorherige Version',
+    title: 'Golf-Form wieder auf der Startseite, Menü am Handy voll erreichbar',
+    latest: false,
     notes: [
       'Das Menü ⋮ endet am Handy jetzt über der Tab-Leiste und lässt sich scrollen – auch die letzten Einträge (Daten sichern, Versionsverlauf) sind wieder antippbar, selbst bei großer Schrift.',
       'Die Golf-Form steht wieder ganz oben auf Plans → Heute – am großen Bildschirm links neben deinen Karten. Ein Tipp darauf öffnet Performance → Level.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.73.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Performance in den Farben der App',
     latest: false,
     notes: [

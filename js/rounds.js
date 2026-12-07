@@ -457,6 +457,8 @@ function editHole(field, value) {
     const name = approachClubOptions(x.cl)[value];
     if (name) x.cl = x.cl === name ? null : name;
   }
+  // v4.74.0: Standort beim Eintragen merken – geht man weiter, wechselt das Loch automatisch
+  if ((field === 's' || field === 'sStep') && typeof gpsNoteScored === 'function') gpsNoteScored(r);
   savePersistedState();
   renderRoundsView();
 }
