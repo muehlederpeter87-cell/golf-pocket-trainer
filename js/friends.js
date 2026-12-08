@@ -84,7 +84,7 @@ function removeFriend(id) {
 // Wie oft und wann zuletzt mit jemandem gespielt (aus den Runden)
 function friendRoundInfo(name) {
   const k = name.toLowerCase();
-  const rounds = finishedRounds().filter(r => (r.pl || []).some(p => p.n.toLowerCase() === k));
+  const rounds = (typeof playedRounds === 'function' ? playedRounds() : finishedRounds()).filter(r => (r.pl || []).some(p => p.n.toLowerCase() === k));
   return { count: rounds.length, last: rounds[0] ? rounds[0].date : null };
 }
 

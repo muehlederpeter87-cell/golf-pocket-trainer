@@ -312,3 +312,19 @@ test('Jahreswertung: jedes entschiedene Spiel einer Runde zählt einzeln', () =>
   assert.deepEqual([me.w, me.h, me.l], [1, 0, 1]);
   assert.deepEqual(G.standingsYears([r]), ['2026']);
 });
+
+test('Team-Ball-Löcher: nur Team-Score, zählen als gespielt', () => {
+  const r = round({ me: [4, 4, 4, 4], pl: [{ n: 'Anna', hi: 10, s: [] }] });
+  r.games = [
+    { id: 'g1', k: 'match', t: [0, 0], from: 0, end: 3 },
+    { id: 'g2', k: 'scramble', t: [0, 0], from: 4, end: null, ts: [[null, null, null, null, 3, 4], [null]] }
+  ];
+  assert.equal(G.teamBallGameAt(r, 2), null);
+  assert.equal(G.teamBallGameAt(r, 4).id, 'g2');
+  assert.equal(G.teamBallGameAt(r, 17).id, 'g2');
+  r.games[1].end = 9;
+  assert.equal(G.teamBallGameAt(r, 10), null);
+  // 4 eigene + 2 Team-Löcher = 6 gespielt; erst ab 9 gibt es Rundengutschrift
+  assert.equal(RS.roundPlayedHoles(r), 6);
+  assert.equal(RS.roundCreditHoles(r), null);
+});

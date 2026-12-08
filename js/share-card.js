@@ -158,17 +158,19 @@ function drawRoundShareCard(canvas, r) {
   scText(ctx, 'GOLF POCKET TRAINER', pad, 92, 26, 800, c.accent);
   ctx.font = `800 64px ${SHARE_CARD.font}`;
   scText(ctx, scFit(ctx, r.course || 'Golfrunde', w - pad * 2), pad, 180, 64, 800, '#FFFFFF');
-  const meta = [formatRoundDate(r.date), `${st.played} von ${r.holes} Loch`, L.games.length ? L.games.map(x => x.g.label).join(' + ') : '', r.tee ? `Abschlag ${r.tee.label}` : ''].filter(Boolean).join('  ·  ');
+  const tb = !st.played && typeof teamBallSummary === 'function' ? teamBallSummary(r) : null;
+  const big = tb && tb.played ? { strokes: tb.strokes, toPar: tb.toPar, par: tb.par, played: tb.played, label: 'Team-Score · ' } : { strokes: st.strokes, toPar: st.toPar, par: st.par, played: st.played, label: '' };
+  const meta = [formatRoundDate(r.date), `${big.played} von ${r.holes} Loch`, L.games.length ? L.games.map(x => x.g.label).join(' + ') : '', r.tee ? `Abschlag ${r.tee.label}` : ''].filter(Boolean).join('  ·  ');
   ctx.font = `500 30px ${SHARE_CARD.font}`;
   scText(ctx, scFit(ctx, meta, w - pad * 2), pad, 240, 30, 500, c.headSub);
 
   // Ergebnis
   let y = 330;
-  scText(ctx, st.strokes, pad, y + 170, 170, 800, c.ink);
+  scText(ctx, big.strokes, pad, y + 170, 170, 800, c.ink);
   ctx.font = `800 170px ${SHARE_CARD.font}`;
-  const sw = ctx.measureText(String(st.strokes)).width;
-  scText(ctx, formatToPar(st.toPar), pad + sw + 30, y + 100, 64, 800, st.toPar <= 0 ? c.good : c.ink);
-  scText(ctx, `Par ${st.par}`, pad + sw + 30, y + 160, 34, 600, c.sub);
+  const sw = ctx.measureText(String(big.strokes)).width;
+  scText(ctx, formatToPar(big.toPar), pad + sw + 30, y + 100, 64, 800, big.toPar <= 0 ? c.good : c.ink);
+  scText(ctx, `${big.label}Par ${big.par}`, pad + sw + 30, y + 160, 34, 600, c.sub);
   if (stb !== null) {
     scText(ctx, stb, w - pad, y + 130, 110, 800, c.good, 'right');
     scText(ctx, 'Stableford-Punkte', w - pad, y + 175, 30, 600, c.sub, 'right');

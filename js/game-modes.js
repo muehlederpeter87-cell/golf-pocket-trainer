@@ -1,7 +1,8 @@
 /* Golf Pocket Trainer – Spielformen einer Runde (v4.84.0).
    Zählspiel, Matchplay, Vierball-Bestball, Bestball-Aggregat, Vierer (Foursome), Greensome,
    Texas Scramble und Skins. Spieler 0 bin ich (r.h[].s), 1–3 sind die Mitspieler (r.pl[].s).
-   Seit v4.87.0 läuft jede Spielform als zusätzliches Spiel neben dem Einzel-Scoring:
+   Seit v4.87.0 läuft jede Spielform als zusätzliches Spiel neben dem Einzel-Scoring (Ausnahme
+   Team-Ball – Vierer, Greensome, Scramble: auf deren Löchern gibt es nur den Team-Score):
    r.games = [{ id, k, t: Team je Spieler (0 = A, 1 = B), gross, from: Startloch, end: letztes Loch,
    wenn vorzeitig beendet (sonst null), ts: Team-Scores [Team A, Team B] je Loch – nur bei Team-Ball }].
    Ältere Runden mit r.fmt werden als ein Spiel ab Loch 1 gelesen.
@@ -18,9 +19,9 @@ const GAME_MODES = [
   { k: 'match', label: 'Matchplay', short: 'Matchplay', icon: 'swords', desc: 'Du gegen einen Mitspieler, Loch für Loch. Wer auf einem Loch (netto) weniger Schläge braucht, gewinnt es.' },
   { k: 'fourball', label: 'Vierball-Bestball', short: 'Vierball', icon: 'groups', desc: 'Jeder spielt seinen Ball, der bessere Score des Teams zählt. 2 gegen 2 im Lochspiel oder zu zweit als Team (Stableford).' },
   { k: 'bba', label: 'Bestball-Aggregat', short: 'Bestball-Aggr.', icon: 'join_inner', desc: '2 gegen 2: pro Loch 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores (bei Gleichstand keiner). Dazu 1 Extrapunkt für jedes Birdie, 2 für jedes Eagle (brutto).' },
-  { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Zusätzlich zum Einzel-Scoring tragt ihr pro Loch den Team-Score ein.' },
-  { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Ein Team-Score pro Loch.' },
-  { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Ein Team-Score pro Loch.' },
+  { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Auf diesen Löchern gibt es nur den Team-Score, kein Einzel-Scoring.' },
+  { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Nur Team-Score, kein Einzel-Scoring.' },
+  { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Nur Team-Score, kein Einzel-Scoring.' },
   { k: 'p420', label: '4-2-0', short: '4-2-0', icon: 'looks_3', desc: 'Zu dritt: Auf jedem Loch gibt es 6 Punkte – 4 für den Besten, 2 für den Zweiten, 0 für den Letzten. Bei Gleichstand wird geteilt (3-3-0, 4-1-1, 2-2-2).' },
   { k: 'skins', label: 'Skins', short: 'Skins', icon: 'paid', desc: 'Jedes Loch ist ein Skin wert. Wer es allein gewinnt, kassiert – bei Gleichstand wandert der Skin weiter.' }
 ];
@@ -104,6 +105,12 @@ function sanitizeRoundGames(r, n, holes) {
     out.push(game);
   });
   return out;
+}
+
+// Team-Ball-Spiel, das Loch i abdeckt (dort gibt es nur den Team-Score, kein Einzel-Scoring)
+function teamBallGameAt(r, i) {
+  const games = rawRoundGames(r).filter(g => isTeamBallMode(g.k) && i >= (g.from || 0) && (!Number.isInteger(g.end) || i <= g.end));
+  return games.length ? games[games.length - 1] : null;
 }
 
 // Ein Spiel läuft noch: nicht beendet und noch nicht entschieden
@@ -569,6 +576,7 @@ if (typeof module !== 'undefined' && module.exports) {
     sanitizeRoundGames,
     rawRoundGames,
     isGameRunning,
+    teamBallGameAt,
     gameSides,
     teamBallHandicap,
     gameHandicaps,

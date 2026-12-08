@@ -245,9 +245,15 @@ function holeStableford(x, rec) {
   return x.s === null ? 0 : Math.max(0, 2 + x.par + rec - x.s);
 }
 
-// Spielformen mit einem Ball pro Team (v4.84.0). Seit v4.87.0 haben sie eigene Team-Scores im Spiel –
-// das Einzel-Scoring der Runde bleibt dein eigener Score und zählt normal für die Statistik.
+// Spielformen mit einem Ball pro Team (v4.84.0). Auf ihren Löchern gibt es nur den Team-Score
+// (r.games[].ts) – kein Einzel-Scoring. Für deine Statistik zählen nur Löcher mit eigenem Score.
 const TEAM_BALL_MODES = ['foursome', 'greensome', 'scramble'];
+
+// Gespielte Löcher: mit eigenem Score oder mit Team-Score eines Team-Ball-Spiels
+function roundPlayedHoles(r) {
+  const games = Array.isArray(r.games) ? r.games : [];
+  return r.h.filter((x, i) => x.s !== null || games.some(g => Array.isArray(g.ts) && g.ts.some(row => Array.isArray(row) && row[i] !== null && row[i] !== undefined))).length;
+}
 
 // Score-Differential (Schätzung): angepasstes Brutto mit Netto-Doppelbogey (ohne HCP: max. Par + 5)
 function roundDifferential(r) {
@@ -470,7 +476,7 @@ function findBiggestLeak(agg) {
 
 /* --- Runde als Training gutschreiben (Golf-Form, XP, Serie) --- */
 function roundCreditHoles(r) {
-  const played = r.h.filter(x => x.s !== null).length;
+  const played = roundPlayedHoles(r);
   if (played >= 18) return 18;
   if (played >= 9) return 9;
   return null;
@@ -758,6 +764,7 @@ if (typeof module !== 'undefined' && module.exports) {
     playerRoundResult,
     roundLeaderboard,
     TEAM_BALL_MODES,
+    roundPlayedHoles,
     TOUR_PUTT_BASELINE,
     SHOT_LIES,
     SG_BASELINE_YD,

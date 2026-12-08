@@ -8,9 +8,9 @@ const CHANGELOG_ENTRIES = [
     title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
     latest: true,
     notes: [
-      'Das Einzel-Scoring läuft jetzt immer: Jeder Spieler hat seine eigene Zeile, die Einzelwertung (Stableford bzw. Brutto) bleibt stehen. Die Spielform kommt als Spiel dazu.',
+      'Das Einzel-Scoring läuft jetzt immer mit: Jeder Spieler hat seine eigene Zeile, die Einzelwertung (Stableford bzw. Brutto) bleibt stehen. Die Spielform kommt als Spiel dazu.',
       'Ein Spiel lässt sich beenden, z. B. wenn der Rückstand zu groß ist – es zählt der Stand beim Beenden. Danach startest du auf derselben Runde ein weiteres Spiel, ab einem beliebigen Loch. Beendete Spiele kannst du fortsetzen oder löschen.',
-      'Vierer, Greensome und Scramble haben eine eigene Team-Score-Zeile neben dem Einzel-Scoring. Deshalb zählen jetzt alle Runden mit deinem eigenen Score für Statistik, Differential und Golf-Form.',
+      'Ausnahme Vierer, Greensome und Scramble: Auf diesen Löchern gibt es nur den Team-Score, kein Einzel-Scoring (keine Putts, Fairways usw.). Team-Löcher zählen nicht für deine persönliche Statistik; Löcher mit eigenem Score in derselben Runde schon. Reine Team-Runden erscheinen trotzdem in der Rundenliste, in der Jahreswertung und zählen für Serie und XP.',
       'Jahreswertung: Jedes entschiedene oder beendete Spiel zählt einzeln. Runden ohne Spiel zählen wie bisher nach der Einzelwertung.',
       'Rundendetail, Text und Bild zeigen alle Spiele der Runde mit ihrem Lochbereich. Bestehende Runden mit Spielform werden automatisch übernommen.'
     ]

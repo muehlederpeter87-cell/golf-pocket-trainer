@@ -64,6 +64,11 @@ function sanitizeScoredRounds(raw) {
     ids.add(r.id);
     const pl = sanitizePartners(r.pl, r.holes);
     const games = sanitizeRoundGames(r, 1 + pl.length, r.holes);
+    // Alte Team-Ball-Runden (r.fmt): der Team-Score stand in den Einzelzeilen – er liegt jetzt im Spiel
+    if (!Array.isArray(r.games) && r.fmt && TEAM_BALL_MODES.includes(r.fmt.k) && games.length) {
+      h.forEach(x => { x.s = null; x.p = null; });
+      pl.forEach(q => { q.s = q.s.map(() => null); });
+    }
     out.push({
       id: r.id,
       date: r.date,
@@ -131,10 +136,33 @@ function finishedRounds() {
     .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1));
 }
 
-// Runden für die persönliche Statistik. Seit v4.87.0 laufen Spielformen neben dem Einzel-Scoring –
-// der eigene Score zählt deshalb immer (auch bei Vierer, Greensome und Scramble).
+// Runden für die persönliche Statistik: alle mit eigenem Score. Löcher eines Vierers, Greensomes oder
+// Scrambles haben keinen Einzel-Score und zählen deshalb nicht mit.
 function statRounds() {
   return finishedRounds();
+}
+
+// Alle abgeschlossenen Runden – auch reine Team-Ball-Runden ohne eigenen Score (Liste, Jahreswertung)
+function playedRounds() {
+  return scoredRounds.filter(r => r.status === 'done' && roundPlayedHoles(r) > 0)
+    .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1));
+}
+
+// Gibt es überhaupt Einzel-Scores (von mir oder Mitspielern)?
+function roundHasSingles(r) {
+  return r.h.some(x => x.s !== null) || (r.pl || []).some(p => p.s.some(v => v !== null));
+}
+
+// Team-Score (Team A) aller Team-Ball-Spiele: Schläge, Par und Löcher
+function teamBallSummary(r) {
+  let strokes = 0, par = 0, played = 0;
+  r.h.forEach((x, i) => {
+    const g = teamBallGameAt(r, i);
+    const v = g && Array.isArray(g.ts) && g.ts[0] ? g.ts[0][i] : null;
+    if (v === null || v === undefined) return;
+    strokes += v; par += x.par; played++;
+  });
+  return { strokes, par, played, toPar: strokes - par };
 }
 
 function formatRoundDate(day) {
@@ -495,7 +523,7 @@ function goToHole(i) {
 function finishScoredRound() {
   const r = activeScoredRound();
   if (!r) return;
-  const played = r.h.filter(x => x.s !== null).length;
+  const played = roundPlayedHoles(r);
   if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
   if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
   // v4.75.0: Grünmitte für getrackte Löcher festhalten (Strokes Gained, Streuung)
@@ -511,13 +539,15 @@ function finishScoredRound() {
     savePersistedState();
   }, () => {
     const st = computeRoundStats(r);
-    return `Runde gespeichert: ${st.strokes} Schläge (${formatToPar(st.toPar)}) ⛳`;
+    const tb = teamBallSummary(r);
+    return st.played ? `Runde gespeichert: ${st.strokes} Schläge (${formatToPar(st.toPar)}) ⛳` : `Runde gespeichert: Team-Score ${tb.strokes} (${formatToPar(tb.toPar)}) ⛳`;
   });
   updateMenuBadges();
   renderTodayShortcuts();
   setRoundsMode('detail', r.id);
   const fin = computeRoundStats(r);
-  celebrate('Runde abgeschlossen!', `${cleanCourseName(r.course) || 'Golfrunde'} · ${fin.strokes} Schläge (${formatToPar(fin.toPar)})`, { icon: 'flag' });
+  const tbFin = teamBallSummary(r);
+  celebrate('Runde abgeschlossen!', `${cleanCourseName(r.course) || 'Golfrunde'} · ${fin.played ? `${fin.strokes} Schläge (${formatToPar(fin.toPar)})` : `Team-Score ${tbFin.strokes} (${formatToPar(tbFin.toPar)})`}`, { icon: 'flag' });
 }
 
 function discardActiveRound() {
@@ -562,7 +592,8 @@ function roundShareText(r) {
   const st = computeRoundStats(r);
   const lines = [
     `⛳ ${r.course} · ${formatRoundDate(r.date)}`,
-    `${st.strokes} Schläge (${formatToPar(st.toPar)}) über ${st.played} Loch`,
+    st.played ? `${st.strokes} Schläge (${formatToPar(st.toPar)}) über ${st.played} Loch` : '',
+    (() => { const tb = teamBallSummary(r); return tb.played ? `Team-Score: ${tb.strokes} (${formatToPar(tb.toPar)}) über ${tb.played} Loch` : ''; })(),
     st.puttHoles ? `Putts: ${st.putts}` : '',
     st.fwHoles ? `Fairways: ${st.fwHit}/${st.fwHoles}` : '',
     st.girHoles ? `Grüns in Regulation: ${st.gir}/${st.girHoles}` : '',
@@ -1191,7 +1222,8 @@ function gameLineHtml(r) {
 // Team-Score-Eingabe für laufende Team-Ball-Spiele auf dem aktuellen Loch
 function teamScoresPlayHtml(r) {
   const par = r.h[r.cur].par;
-  return roundGameResults(r).filter(g => !g.issue && g.teamBall && !g.ended && r.cur >= g.from && r.cur <= g.last).map(g => {
+  const cover = teamBallGameAt(r, r.cur);
+  return roundGameResults(r).filter(g => !g.issue && cover && g.id === cover.id).map(g => {
     const game = roundGameList(r).find(x => x.id === g.id);
     const rows = g.sides.map((sd, j) => {
       const s = game.ts && game.ts[j] ? game.ts[j][r.cur] ?? null : null;
@@ -1206,7 +1238,7 @@ function teamScoresPlayHtml(r) {
       </div>`;
     }).join('');
     return `<div class="sc-line sc-team-line">
-      <div class="sc-line-label"><span>Team-Score · ${escRound(g.label)}</span><span style="text-transform: none; letter-spacing: 0;">ein Ball pro Team</span></div>
+      <div class="sc-line-label"><span>Team-Score · ${escRound(g.label)}</span><span style="text-transform: none; letter-spacing: 0;">Schläge auf diesem Loch</span></div>
       ${rows}
     </div>`;
   }).join('');
@@ -1334,10 +1366,13 @@ function renderRoundPlayHtml(r) {
   const ch = roundCourseHcp(r);
   const rec = r.si ? strokesReceived(ch, r.si[r.cur]) : 0;
   const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+  // Loch eines Vierers, Greensomes oder Scrambles: nur Team-Score, kein Einzel-Scoring
+  const teamHole = teamBallGameAt(r, r.cur);
+  const tb = teamBallSummary(r);
   const holeInfo = [
     r.si ? `Hcp ${r.si[r.cur]}` : '',
     r.len ? `${r.len[r.cur]} m` : '',
-    ch !== null && rec ? `${rec > 0 ? `${rec} Vorgabeschlag${rec > 1 ? 'e' : ''}` : `${-rec} Schlag zurück`}` : ''
+    ch !== null && rec && !teamHole ? `${rec > 0 ? `${rec} Vorgabeschlag${rec > 1 ? 'e' : ''}` : `${-rec} Schlag zurück`}` : ''
   ].filter(Boolean).join(' · ');
   return `
   <article class="md-home-card" aria-live="polite">
@@ -1347,7 +1382,7 @@ function renderRoundPlayHtml(r) {
         <div class="sc-hole-num">Loch ${r.cur + 1}<span style="font-size: 1rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant);"> / ${r.holes}</span></div>
         ${holeInfo ? `<div class="md-today-label" style="margin-top: 0.25rem;">${holeInfo}</div>` : ''}
       </div>
-      <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : '<strong>–</strong>noch kein Loch'}</div>
+      <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : tb.played ? `<strong>${formatToPar(tb.toPar)}</strong>Team-Score ${tb.strokes} · ${tb.played} Loch` : '<strong>–</strong>noch kein Loch'}</div>
     </div>
     ${gameLineHtml(r)}
     ${gpsBoxHtml(r)}
@@ -1362,6 +1397,9 @@ function renderRoundPlayHtml(r) {
       </div>`}
     </div>
 
+    ${teamHole ? `${teamScoresPlayHtml(r)}
+    <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: ein Ball pro Team – auf diesem Loch gibt es nur den Team-Score, kein Einzel-Scoring. Team-Löcher zählen nicht für deine persönliche Statistik.</p>
+` : `
     <div class="sc-line">
       <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
       <div class="sc-stepper">
@@ -1375,7 +1413,6 @@ function renderRoundPlayHtml(r) {
     </div>
 
     ${partnersPlayHtml(r)}
-    ${teamScoresPlayHtml(r)}
 
     <div class="sc-line">
       <div class="sc-line-label"><span>Putts</span>${x.p !== 0 ? '<span style="text-transform: none; letter-spacing: 0;">Abstand 1. Putt, in Metern</span>' : ''}</div>
@@ -1422,6 +1459,7 @@ function renderRoundPlayHtml(r) {
       <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
     </div>
 
+`}
     <div class="sc-nav">
       <button type="button" class="md-tonal-btn" ${r.cur === 0 ? 'disabled style="opacity: 0.45;"' : ''} onclick="goToHole(${r.cur - 1})"><span class="material-symbols-rounded" style="font-size: 18px;">chevron_left</span><span>Loch ${Math.max(1, r.cur)}</span></button>
       ${isLast
@@ -1430,12 +1468,12 @@ function renderRoundPlayHtml(r) {
     </div>
 
     <div class="sc-dots" aria-label="Loch wählen">
-      ${r.h.map((h, i) => `<button type="button" class="sc-dot ${h.s !== null ? 'done' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${h.s !== null ? `, ${h.s} Schläge` : ''}" onclick="goToHole(${i})">${h.s !== null ? h.s : i + 1}</button>`).join('')}
+      ${r.h.map((h, i) => { const tg = teamBallGameAt(r, i); const v = h.s !== null ? h.s : tg && tg.ts && tg.ts[0] && tg.ts[0][i] != null ? tg.ts[0][i] : null; return `<button type="button" class="sc-dot ${v !== null ? 'done' : ''} ${tg ? 'team' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${v !== null ? `, ${v} Schläge${tg ? ' (Team)' : ''}` : ''}" onclick="goToHole(${i})">${v !== null ? v : i + 1}</button>`; }).join('')}
     </div>
   </article>
 
   ${gameSectionHtml(r, true)}
-  ${r.pl && r.pl.length ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, true)}` : ''}
+  ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, true)}` : ''}
   <div class="md-home-section">Scorekarte</div>
   ${scorecardTableHtml(r, r.cur)}
 
@@ -1484,6 +1522,25 @@ function roundHcpSummaryHtml(r) {
 function renderRoundDetailHtml(r) {
   const st = computeRoundStats(r);
   const credit = roundCreditHoles(r);
+  const tb = teamBallSummary(r);
+  const teamOnly = !st.played;
+  const teamMeta = tb.played ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${tb.played} Team-${tb.played === 1 ? 'Loch' : 'Löcher'} (Vierer, Greensome bzw. Scramble): Team-Score ${tb.strokes} (${formatToPar(tb.toPar)}). Team-Löcher haben keinen Einzel-Score und zählen nicht für deine Statistik.</div>` : '';
+  if (teamOnly) {
+    return `
+  <article class="md-home-card">
+    <div class="sc-hole-head">
+      <div style="min-width: 0;">
+        <div class="md-today-label">${formatRoundDate(r.date)} · ${tb.played} von ${r.holes} Loch · Team-Ball</div>
+        <div class="font-display" style="font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere;">${escRound(r.course)}</div>
+      </div>
+      <div class="sc-total"><strong style="font-size: 1.9rem;">${tb.strokes}</strong>Team ${formatToPar(tb.toPar)} · Par ${tb.par}</div>
+    </div>
+    ${teamMeta}
+    ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Serie und XP.</div>` : ''}
+  </article>
+  ${gameSectionHtml(r, false)}
+  ${roundDetailButtonsHtml(r)}`;
+  }
   return `
   <article class="md-home-card">
     <div class="sc-hole-head">
@@ -1493,6 +1550,7 @@ function renderRoundDetailHtml(r) {
       </div>
       <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}</div>
     </div>
+    ${teamMeta}
     ${st.fwHoles || st.girHoles ? roundShortGameStripHtml(st, null) : ''}
     ${roundKpisHtml(st, r)}
     <div class="md-home-meta">${[
@@ -1506,9 +1564,13 @@ function renderRoundDetailHtml(r) {
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
   ${gameSectionHtml(r, false)}
-  ${r.pl && r.pl.length ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
+  ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
   ${scorecardTableHtml(r, -1)}
-  <div class="md-home-btns" style="flex-wrap: wrap;">
+  ${roundDetailButtonsHtml(r)}`;
+}
+
+function roundDetailButtonsHtml(r) {
+  return `  <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : 'Alle Runden'}</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
@@ -1750,11 +1812,12 @@ function roundsTrendSvg(rounds) {
 
 function roundListItemHtml(r) {
   const st = computeRoundStats(r);
+  const tb = st.played ? null : teamBallSummary(r);
   return `<button type="button" class="sc-round-item" onclick="setRoundsMode('detail', '${r.id}')">
-    <span class="sc-round-score">${st.strokes}<small>${formatToPar(st.toPar)}</small></span>
+    <span class="sc-round-score">${tb ? tb.strokes : st.strokes}<small>${tb ? `Team ${formatToPar(tb.toPar)}` : formatToPar(st.toPar)}</small></span>
     <span class="sc-round-main">
       <strong>${escRound(r.course)}</strong>
-      <span>${formatRoundDate(r.date)} · ${st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${roundGameList(r).length ? ` · ${roundGameList(r).map(g => gameModeInfo(g.k).short).join(' + ')}` : st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
+      <span>${formatRoundDate(r.date)} · ${tb ? `${tb.played}/${r.holes} Loch` : st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${roundGameList(r).length ? ` · ${roundGameList(r).map(g => gameModeInfo(g.k).short).join(' + ')}` : st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
     </span>
     <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
   </button>`;
@@ -1913,7 +1976,7 @@ function yearStandingsHtml(done) {
 
 // Activity → Runden: alle gespielten Runden nach Jahr, Import
 function renderRoundLogHtml() {
-  const done = finishedRounds();
+  const done = playedRounds();
   const list = done.length ? `${yearStandingsHtml(done)}
     <div class="md-home-section">Gespielte Runden (${done.length})</div>
     <div class="md-home-stack">
