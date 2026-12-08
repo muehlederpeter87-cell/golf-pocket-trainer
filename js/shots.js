@@ -54,7 +54,7 @@ function sgCardHtml(done) {
 }
 
 function setDispersionClub(i) {
-  const clubs = dispersionClubs(shotDispersion(finishedRounds().slice(0, DISPERSION_ROUNDS)));
+  const clubs = dispersionClubs(shotDispersion(statRounds().slice(0, DISPERSION_ROUNDS)));
   if (!clubs[i]) return;
   roundsUi.dispClub = clubs[i].club;
   renderRoundsView();
