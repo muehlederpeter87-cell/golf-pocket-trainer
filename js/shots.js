@@ -25,7 +25,7 @@ function sgCardHtml(done) {
   if (!agg.trackedHoles) {
     return `${head}
     <article class="md-home-card">
-      <p class="sc-hint" style="margin: 0;">Track deine Schläge in der Loch-Eingabe (Play → Runde → GPS an → „Abschlag von hier“). Ab 9 vollständig getrackten Löchern zeigt die App hier, wo du gegenüber einem Tour-Profi Schläge gewinnst oder verlierst – Abschlag, Annäherung, Kurzspiel und Putten.</p>
+      <p class="sc-hint" style="margin: 0;">Tracke deine Schläge per GPS in der Loch-Eingabe. Ab 9 getrackten Löchern siehst du hier Strokes Gained.</p>
     </article>`;
   }
   if (!agg.sg18) {

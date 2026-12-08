@@ -222,7 +222,7 @@ function renderBagView() {
       <span class="material-symbols-rounded" aria-hidden="true">tune</span>
       <div>
         <strong>Das ist ein Standard-Bag</strong>
-        <span>12 typische Schläger mit Richtwerten für Durchschnitts-Amateure. Mach es zu deinem: unten Schläger entfernen oder hinzufügen und deine echten Weiten eintragen – jede Änderung wird sofort gespeichert.</span>
+        <span>Entferne oder ergänze Schläger und trag deine Weiten ein.</span>
         <button type="button" class="md-tonal-btn" onclick="acceptDefaultBag()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Passt so – übernehmen</span></button>
       </div>
     </div>` : ''}
@@ -278,7 +278,7 @@ function renderBagView() {
     </div>
   </article>
 
-  <p class="sc-hint">Die vorgeschlagenen Weiten sind Richtwerte für Durchschnitts-Amateure (Carry, ohne Ausrollen). Am besten misst du deine echten Weiten auf der Range oder dem Platz und trägst sie hier ein.</p>
+  <p class="sc-hint">Richtwerte (Carry) – trag am besten deine echten Weiten ein.</p>
   <div class="md-home-btns" style="flex-wrap: wrap; justify-content: flex-start;">
     ${bagIsDefault ? '' : '<button type="button" class="md-text-btn" style="flex: 0 0 auto;" onclick="resetBagToDefault()"><span class="material-symbols-rounded" style="font-size: 18px;">restart_alt</span><span>Auf Standard-Bag zurücksetzen</span></button>'}
     ${count ? '<button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearBag()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Bag leeren</span></button>' : ''}

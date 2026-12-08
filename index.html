@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.89.4 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.89.4)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.90.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.90.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -141,7 +141,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.89.4</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.90.0</span>
           </button>
         </div>
       </div>
@@ -367,7 +367,7 @@
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
             <div>
               <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Intensitäts- &amp; Zeitverlauf</h3>
-              <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Tippe auf einen Balken, um direkt in die Phase zu springen. Wechselzeiten zwischen Range und Grün sind eingeplant.</p>
+              <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Tipp auf einen Balken springt in die Phase.</p>
             </div>
             <button type="button" onclick="jumpToDrillsFromWarmup()" class="md-text-btn">
               <span>Platz-Simulations-Drills</span>
@@ -380,7 +380,7 @@
 
       <article class="md-card-outlined md-card-pad">
         <h3 class="font-display" style="font-size: 1.05rem; font-weight: 800;">Phasen-Checkliste</h3>
-        <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.2rem;">Läuft der Timer, wird jede Phase am Ende automatisch abgehakt. Antippen hakt ab oder nimmt das Häkchen zurück. Die Häkchen gelten für heute – jedes Warm-up zählt neu (+10 XP je Phase).</p>
+        <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.2rem;">Phasen haken sich mit dem Timer selbst ab · +10 XP je Phase.</p>
         <div id="warmupPhasesGrid" class="md-phases-grid"></div>
       </article>
     </section>
@@ -641,7 +641,7 @@
           </div>
           <span id="swingCameraStatusText" class="font-mono" style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-primary);">Bereit für Clip-Upload oder Kamera</span>
         </div>
-        <p style="font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">Lade ein Schwungvideo vom Smartphone oder nimm deinen Schwung live auf, um Umkehrpunkt (Top) und Treffmoment (Impact) in Zeitlupe zu prüfen – oder lass die App den Schwung automatisch auswerten.</p>
+        <p style="font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">Video laden oder live aufnehmen – in Zeitlupe prüfen oder automatisch auswerten.</p>
       </article>
 
       <div class="md-video-studio-grid">
@@ -1030,7 +1030,7 @@
           </span>
           <span id="statsBadgesCountBadge" class="md-assist-badge font-mono">0 / 10 Abzeichen</span>
         </summary>
-        <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.8rem;"><strong>Wiederholung zahlt sich aus:</strong> Drills, Warm-ups und die Range-Checkliste bringen an jedem Trainingstag neu XP. So sammelst du – rechts deine bisherigen XP:</p>
+        <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.8rem;">So sammelst du XP – rechts deine bisherigen:</p>
         <div id="statsXpRules" class="md-xp-rules"></div>
         <div id="statsAchievementsGrid" class="md-badges-grid"></div>
       </details>
@@ -1053,7 +1053,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.89.4</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.90.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1199,7 +1199,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.89.4)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.90.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

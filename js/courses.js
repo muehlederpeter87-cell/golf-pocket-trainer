@@ -121,7 +121,7 @@ function courseEditorHtml() {
       ${e.index !== null ? `<button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteCustomCourse(${e.index})"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>` : ''}
       <button type="button" class="md-filled-btn" onclick="saveCourseEditor()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Speichern</span></button>
     </div>
-    <p class="sc-hint">Gespeicherte Pars werden beim Start einer Runde auf diesem Platz automatisch übernommen. Bereits gespielte Runden bleiben unverändert.</p>
+    <p class="sc-hint">Gilt für neue Runden auf diesem Platz.</p>
   </article>`;
 }
 
@@ -155,10 +155,10 @@ function renderCoursesView() {
 
     <div class="md-home-section">Eigene Plätze (${own.length})</div>
     <div class="md-home-stack">
-      ${own.map(({ c, i }) => customCourseCardHtml(c, i)).join('') || `<p class="sc-hint">${ownTotal ? 'Kein eigener Platz passt zur Suche.' : 'Noch keine eigenen Plätze. Sie entstehen automatisch, wenn du eine Runde beendest – oder du legst sie hier an.'}</p>`}
+      ${own.map(({ c, i }) => customCourseCardHtml(c, i)).join('') || `<p class="sc-hint">${ownTotal ? 'Kein eigener Platz passt zur Suche.' : 'Noch keine eigenen Plätze – sie entstehen beim Beenden einer Runde.'}</p>`}
       <button type="button" class="md-outlined-btn" onclick="openCourseEditor(null)"><span class="material-symbols-rounded" style="font-size: 18px;">add_location_alt</span><span>Eigenen Platz anlegen</span></button>
     </div>
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Eigene Plätze werden nur auf diesem Gerät gespeichert und sind im Backup enthalten. Hinterlegte Plätze stammen von den Club-Websites; Course Rating und Slope können sich ändern – maßgeblich ist die Scorekarte des Clubs.</p>`;
+    <p class="sc-hint">Club-Daten ohne Gewähr – maßgeblich ist die Scorekarte des Clubs.</p>`;
 }
 
 function setCourseQuery(v) {

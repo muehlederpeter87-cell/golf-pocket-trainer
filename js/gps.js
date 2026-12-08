@@ -717,7 +717,7 @@ function trackBoxHtml(r) {
       <span class="gps-label"><span class="material-symbols-rounded" aria-hidden="true">timeline</span>Schläge tracken</span>
       <span>${sh.length || x.ge ? '<button type="button" class="md-text-btn" onclick="trackUndo()"><span class="material-symbols-rounded" style="font-size: 18px;">undo</span><span>Zurück</span></button>' : ''}<button type="button" class="md-text-btn" onclick="toggleTracking()" aria-label="Schläge tracken ausschalten">Aus</button></span>
     </div>
-    ${sh.length ? `<div class="trk-list">${rows}${holed}</div>` : `<p class="sc-hint" style="margin: 0;">Vor jedem Schlag: Lage und Schläger wählen, dann „von hier“ tippen. Am Grün „Ball auf dem Grün“ – die Putts trägst du wie gewohnt ein. Daraus berechnet die App Strokes Gained und deine Streuung.</p>`}
+    ${sh.length ? `<div class="trk-list">${rows}${holed}</div>` : `<p class="sc-hint" style="margin: 0;">Vor jedem Schlag Lage und Schläger wählen, dann „von hier“. Am Grün „Ball auf dem Grün“.</p>`}
     ${controls}
     ${check}
   </div>`;
@@ -835,7 +835,7 @@ function gpsBoxInnerHtml(r) {
       ${accHtml}
     </div>
     ${hazards}
-    ${gpsUi.markOpen ? '' : `<p class="sc-hint" style="margin: 0;">Stell dich beim Putten in die Mitte des Grüns und tippe auf „Grün hier merken“. Beim nächsten Mal siehst du hier die Entfernung. Unter „Einmessen“ kannst du auch Grünanfang, -ende, Bunker und Wasser merken.</p>
+    ${gpsUi.markOpen ? '' : `<p class="sc-hint" style="margin: 0;">In der Grünmitte „Grün hier merken“ – beim nächsten Mal siehst du die Entfernung.</p>
     <div class="gps-row">${btn('saveGreenHere()', 'flag', 'Grün hier merken')}${shotBtn}${markBtn}${off}</div>`}
     ${panel}
     ${trackBoxHtml(r)}
@@ -895,7 +895,7 @@ function measuredShotsHtml() {
   const allShots = allMeasuredShots();
   if (!allShots.length) {
     return `<div class="md-home-section">Gemessen auf dem Platz</div>
-    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Miss deine Schläge mit GPS: In der Loch-Eingabe „GPS an“ und dann „Schlag messen“ tippen, zum Ball gehen, Schläger wählen, speichern. Ab ${SHOT_MIN_FOR_BAG} Messungen pro Schläger kannst du die Weite hier in dein Bag übernehmen.</p></article>`;
+    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Miss Schläge per GPS in der Loch-Eingabe („Schlag messen“). Ab ${SHOT_MIN_FOR_BAG} Messungen übernimmst du die Weite hier.</p></article>`;
   }
   const rows = sortedBag().filter(c => c.key !== 'putter').map(c => ({ c, st: shotStatsFor(allShots, c.name) })).filter(x => x.st);
   const known = new Set(myBag.map(c => c.name));
@@ -913,7 +913,7 @@ function measuredShotsHtml() {
       </div>`;
     }).join('')}
     ${orphans.length ? `<p class="sc-hint" style="margin: 0;">Außerdem Messungen für Schläger, die nicht mehr im Bag sind: ${orphans.map(escRound).join(', ')}.</p>` : ''}
-    <p class="sc-hint" style="margin: 0;">GPS misst die ganze Weite bis zum Ball, also mit Ausrollen. Bei Driver und Hölzern ist der Carry meist 10–20 m kürzer. Einzelne Messungen schwanken um die GPS-Genauigkeit (etwa ±5 m).</p>
+    <p class="sc-hint" style="margin: 0;">GPS misst mit Ausrollen (±5 m).</p>
     ${allShots.length > shotLog.length ? `<p class="sc-hint" style="margin: 0;">Enthält ${allShots.length - shotLog.length} getrackte Schläge aus deinen Runden (Abschlag, Fairway, Rough).</p>` : ''}
     ${shotLog.length ? `<div class="md-home-btns" style="justify-content: flex-start;"><button type="button" class="md-text-btn" style="flex: 0 0 auto; color: var(--md-sys-color-error);" onclick="clearShotLog()"><span class="material-symbols-rounded" style="font-size: 18px;">delete_sweep</span><span>Alle ${shotLog.length} Messungen löschen</span></button></div>` : ''}
   </article>`;

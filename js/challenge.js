@@ -699,14 +699,14 @@ function renderChallengeLibrary() {
           <h2 class="font-display" style="font-size: 1.2rem; font-weight: 800; margin-top: 0.35rem;">Wähle deine Challenge</h2>
           <p class="md-chal-block-text" style="margin-top: 0.2rem;">${activeKey
             ? `Es läuft immer nur eine Challenge. ${isChallengePaused() ? 'Pausiert' : 'Aktiv'}: <strong>${challengeDisplayName()}</strong>.`
-            : 'Gerade läuft keine Challenge. Wähle eine aus – es läuft immer nur eine.'}</p>
+            : 'Wähle eine Challenge – es läuft immer nur eine.'}</p>
         </div>
         ${activeKey ? `<button type="button" class="md-icon-btn" onclick="closeChallengeLibrary()" aria-label="Bibliothek schließen" title="Schließen"><span class="material-symbols-rounded">close</span></button>` : ''}
       </div>
 
       <div class="md-lib-hcp">
         <div class="md-chal-q-title">Dein Handicap <span>(freiwillig)</span></div>
-        <p class="md-chal-block-text">Damit schlägt dir die App den passenden Weg vor. Die Angabe bleibt nur auf diesem Gerät.</p>
+        <p class="md-chal-block-text">Damit passt der Vorschlag zu dir.</p>
         <div class="md-lib-hcp-row">
           <input id="challengeHcpInput" type="text" inputmode="decimal" class="md-date-input md-lib-hcp-input" placeholder="z. B. 28,4" value="${hcpVal}" onchange="setUserHcp(this.value)" aria-label="Handicap-Index" ${userHcp === 'none' ? 'disabled' : ''} />
           <button type="button" class="md-filter-chip ${userHcp === 'none' ? 'selected' : ''}" onclick="setUserHcpNone()">Noch kein Handicap</button>

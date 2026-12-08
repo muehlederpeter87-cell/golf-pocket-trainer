@@ -801,7 +801,7 @@ function renderCalendarView() {
         <span class="cal-up-text"><strong>${escRound(title)}</strong>${sub ? `<span>${escRound(sub)}</span>` : ''}</span>
         <span class="cal-up-rel">${calRelLabel(d)}</span>
       </button>`;
-    }).join('') : '<p class="sc-hint" style="margin: 0;">In den nächsten Wochen steht nichts an. Plane ein Training, eine Runde oder ein Turnier – oder starte eine Challenge.</p>'}
+    }).join('') : '<p class="sc-hint" style="margin: 0;">In den nächsten Wochen steht nichts an.</p>'}
     ${upcoming.length ? `<button type="button" class="md-text-btn cal-export" onclick="exportUpcomingCalendar()"><span class="material-symbols-rounded">ios_share</span>Alle kommenden in den Handy-Kalender</button>` : ''}
   </article>`;
 }

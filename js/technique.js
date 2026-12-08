@@ -395,7 +395,7 @@ function renderGolferPostureCanvas(cfg, subLabel) {
           ${[1, 0.5, 0.25].map(s => `<button type="button" class="md-segmented-btn pv-speed" data-speed="${s}" onclick="proVideoSpeed(${s})">${s === 1 ? '1×' : s === 0.5 ? '½×' : '¼×'}</button>`).join('')}
         </div>
       </div>
-      ${type === 'lesson' ? `<div class="pv-hint">Lehrvideo: Nutze Zeitlupe und Einzelbild, um die Hand- bzw. Fußposition genau anzuschauen. Die Checkpunkte findest du unten auf der Seite.</div>` : `
+      ${type === 'lesson' ? `<div class="pv-hint">Tipp: Zeitlupe und Einzelbild nutzen.</div>` : `
       <div class="pv-phase-head">
         <span>Schwungphasen</span>
         <button type="button" class="md-filter-chip pv-edit" onclick="proVideoToggleEdit()"><span class="material-symbols-rounded" style="font-size: 16px;">bookmark_add</span><span class="pv-edit-label">Marker setzen</span></button>
