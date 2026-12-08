@@ -1020,5 +1020,5 @@ function renderSwingKeyframesGrid() {
 }
 
 window.addEventListener('resize', () => {
-  if (currentMainTab === 'video') { fitSwingViewportToVideo(); drawSwingOverlayCanvas(); }
+  if (typeof currentMainTab !== 'undefined' && currentMainTab === 'video') { fitSwingViewportToVideo(); drawSwingOverlayCanvas(); }
 });
