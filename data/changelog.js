@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.84.1',
+    version: 'v4.85.0',
     date: 'Aktuell',
-    title: 'Matchplay: Scorekarte über alle 18 Löcher',
+    title: 'Spielform im geteilten Ergebnisbild',
     latest: true,
+    notes: [
+      'Beim Teilen als Bild steht die Spielform jetzt im Kopf und in einem eigenen Block: Ergebnis („Ich gewinne 3 & 2“), Teams bzw. Spieler mit Sieger, bei Bestball-Aggregat die Punkte, bei Skins der Stand – und darunter das Ergebnis Loch für Loch in den Teamfarben.',
+      'Bei Vierer, Greensome und Scramble zeigt die Scorekarte im Bild eine Zeile pro Team und den Team-Score statt eigener Stableford-Punkte.',
+      'Skins: Nach 18 Löchern heißt es jetzt „gewinnt“ statt „führt“.'
+    ]
+  },
+  {
+    version: 'v4.84.1',
+    date: 'Vorherige Version',
+    title: 'Matchplay: Scorekarte über alle 18 Löcher',
+    latest: false,
     notes: [
       'Ist ein Match vorzeitig entschieden (z. B. „3 & 2“), scort ihr einfach bis Loch 18 weiter – die App sagt das jetzt direkt beim Spielstand.',
       'Score, Stableford, Differential und Statistik zählen über alle Löcher. Das Matchergebnis bleibt beim Stand der Entscheidung; die Löcher danach sind in der Ergebniskarte blass markiert.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.84.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielformen und Jahreswertung',
     latest: false,
     notes: [

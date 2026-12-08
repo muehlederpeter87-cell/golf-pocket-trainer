@@ -214,3 +214,8 @@ test('Jahreswertung: Siege, Teilungen, Duelle und Zählspiel nach Wertung', () =
   assert.deepEqual(y.duels.map(d => d.name), ['Anna', 'Ben', 'Carl']);
   assert.deepEqual(G.standingsYears(rounds), ['2026', '2025']);
 });
+
+test('Skins nach 18 Loch: Sieger statt Führender', () => {
+  const r = round({ me: [3, ...fill(4, 17)], hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4) }], fmt: { k: 'skins', t: [0, 0] } });
+  assert.equal(G.gameResult(r, ['Ich', 'Anna']).headline, 'Ich gewinne mit 1 Skin');
+});

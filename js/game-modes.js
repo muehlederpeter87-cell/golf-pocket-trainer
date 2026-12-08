@@ -294,7 +294,9 @@ function gameResult(r, names) {
       played,
       headline: !played ? 'Noch kein Loch gespielt'
         : !top ? `Noch kein Skin vergeben – ${sk.open} im Topf`
-          : `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} vorn` : gmVerb(nm(leaders[0]), 'führt', 'führe', 'führen')} mit ${top} Skin${top > 1 ? 's' : ''}${played === r.holes ? '' : ` nach ${played} Loch`}`,
+          : played === r.holes
+            ? `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} teilen sich den Sieg` : gmVerb(nm(leaders[0]), 'gewinnt', 'gewinne', 'gewinnen')} mit ${top} Skin${top > 1 ? 's' : ''}`
+            : `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} vorn` : gmVerb(nm(leaders[0]), 'führt', 'führe', 'führen')} mit ${top} Skin${top > 1 ? 's' : ''} nach ${played} Loch`,
       table: order.map(p => ({ name: nm(p), skins: tally[p] })),
       holes: sk.holes.map(h => (h === null ? null : h.w === null ? { win: -1, txt: '→' } : { win: h.w, txt: `${h.value}`, who: nm(h.w) })),
       winner: played === r.holes ? (leaders.length === 1 ? leaders[0] : -1) : null
