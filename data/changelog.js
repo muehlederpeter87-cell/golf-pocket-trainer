@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.87.0',
+    version: 'v4.88.0',
     date: 'Aktuell',
-    title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
+    title: 'Jahreswertung teilen und Bilanz mit deinen Golffreunden',
     latest: true,
+    notes: [
+      'Jahreswertung teilen: als Bild (Tabelle mit Medaillen und deinen Duellen) oder als Text, z. B. für die WhatsApp-Gruppe.',
+      'Golffreunde: Unter jedem Namen steht eure Bilanz im aktuellen Jahr – im Duell gegeneinander und im Team zusammen (Siege–geteilt–Niederlagen).',
+      'Tipp auf einen Golffreund zeigt die Bilanz je Jahr und insgesamt sowie die gemeinsamen Spiele. Ein Tipp auf ein Spiel öffnet die Runde.'
+    ]
+  },
+  {
+    version: 'v4.87.0',
+    date: 'Vorherige Version',
+    title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
+    latest: false,
     notes: [
       'Das Einzel-Scoring läuft jetzt immer mit: Jeder Spieler hat seine eigene Zeile, die Einzelwertung (Stableford bzw. Brutto) bleibt stehen. Die Spielform kommt als Spiel dazu.',
       'Ein Spiel lässt sich beenden, z. B. wenn der Rückstand zu groß ist – es zählt der Stand beim Beenden. Danach startest du auf derselben Runde ein weiteres Spiel, ab einem beliebigen Loch. Beendete Spiele kannst du fortsetzen oder löschen.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.86.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Bestball-Aggregat: neue Zählweise mit Birdie-Bonus',
     latest: false,
     notes: [

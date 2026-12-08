@@ -1947,6 +1947,39 @@ function setStandingsYear(y) {
   renderRoundsView();
 }
 
+// Jahreswertung als Text (v4.88.0), z. B. für die WhatsApp-Gruppe
+function yearStandingsText(y) {
+  const medal = ['🥇', '🥈', '🥉'];
+  const me = typeof myShareName === 'function' ? myShareName() : 'Ich';
+  const lines = [`🏆 Jahreswertung ${y.year} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
+  y.rows.forEach(x => {
+    const pts = formatHalf(x.pts) || '0';
+    lines.push(`${x.rank <= 3 && x.pts ? medal[x.rank - 1] : `${x.rank}.`} ${x.me ? me : x.name} – ${pts} ${pts === '1' ? 'Punkt' : 'Punkte'} (${x.rounds} ${x.rounds === 1 ? 'Spiel' : 'Spiele'}, ${x.w}–${x.h}–${x.l})`);
+  });
+  if (y.duels.length) {
+    lines.push('', `${me === 'Ich' ? 'Meine Duelle' : `Duelle von ${me}`} (S–U–N): ${y.duels.map(d => `${d.name} ${d.w}–${d.h}–${d.l}`).join(' · ')}`);
+  }
+  lines.push('', 'Sieg = 1 Punkt, geteilt = ½ · Golf Pocket Trainer');
+  return lines.join('\n');
+}
+
+async function shareYearText(year) {
+  const y = yearStandings(playedRounds(), String(year));
+  if (!y.rounds) { showToast('Für dieses Jahr gibt es noch keine Wertung.'); return; }
+  const text = yearStandingsText(y);
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Wertung kopiert – einfach einfügen.');
+  } catch (e) {
+    showToast('Teilen ist auf diesem Gerät nicht möglich.');
+  }
+}
+
 function yearStandingsHtml(done) {
   const years = standingsYears(done);
   if (!years.length) return '';
@@ -1970,7 +2003,11 @@ function yearStandingsHtml(done) {
       </table></div>
       ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
       <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes entschiedene oder beendete Spiel einer abgeschlossenen Runde zählt einzeln: Matchplay, Vierball &amp; Co. nach dem Ergebnis, Skins und 4-2-0 nach Punkten. Runden ohne Spiel zählen nach der Einzelwertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes entschiedene oder beendete Spiel einer abgeschlossenen Runde zählt einzeln: Matchplay, Vierball &amp; Co. nach dem Ergebnis, Skins und 4-2-0 nach Punkten. Runden ohne Spiel zählen nach der Einzelwertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner. Die Bilanz gegen einzelne Golffreunde findest du unter Golffreunde (Menü ⋮).</p>
+      <div class="md-home-btns" style="flex-wrap: wrap;">
+        <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
+        <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
+      </div>
     </article>`;
 }
 

@@ -501,6 +501,11 @@ function gameResult(r, names, game) {
    nach Punkten). Gibt es kein gewertetes Spiel, zählt die Einzelwertung (Zählspiel, alle mit gleich
    vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
 function roundStandingsList(r) {
+  return roundStandingsGames(r).map(x => x.ps);
+}
+
+// Wie roundStandingsList, aber mit Bezeichnung je Spiel: [{ label, ps }]
+function roundStandingsGames(r) {
   const pl = r.pl || [];
   if (r.status !== 'done' || !pl.length) return [];
   const names = ['Ich', ...pl.map(p => p.n)];
@@ -511,10 +516,10 @@ function roundStandingsList(r) {
     const g = gameResult(r, names, game);
     if (!g || g.issue || g.winner === null || g.winner === undefined) return;
     if (g.kind === 'skins' || g.kind === 'tally') {
-      list.push(entry(names.map((_, i) => i), g.tally.map(v => 1 + g.tally.filter(o => o > v).length)));
+      list.push({ label: g.label, ps: entry(names.map((_, i) => i), g.tally.map(v => 1 + g.tally.filter(o => o > v).length)) });
     } else {
       const side = names.map((_, i) => g.sides.findIndex(sd => sd.idx.includes(i)));
-      list.push(entry(side, side.map(sd => (g.winner === -1 || sd === g.winner ? 1 : 2))));
+      list.push({ label: g.label, ps: entry(side, side.map(sd => (g.winner === -1 || sd === g.winner ? 1 : 2))) });
     }
   });
   if (list.length) return list;
@@ -523,7 +528,36 @@ function roundStandingsList(r) {
   if (most < 9 || lb.rows.some(x => x.played !== most)) return [];
   const rank = Array(n).fill(null);
   lb.rows.forEach(x => { rank[x.me ? 0 : x.idx + 1] = x.rank; });
-  return [entry(names.map((_, i) => i), rank)];
+  return [{ label: lb.byStb ? 'Einzel · Stableford' : 'Einzel · Brutto', ps: entry(names.map((_, i) => i), rank) }];
+}
+
+// Bilanz mit einem Mitspieler (v4.88.0): als Gegner (vs) und als Partner im Team (with),
+// je Jahr und insgesamt, dazu die gemeinsamen Spiele (neueste zuerst). Ergebnis aus meiner Sicht.
+function friendRecord(rounds, name) {
+  const key = String(name || '').trim().toLowerCase();
+  const rec = () => ({ w: 0, h: 0, l: 0 });
+  const total = { vs: rec(), with: rec() };
+  const years = new Map();
+  const games = [];
+  if (!key) return { total, years: [], games };
+  [...rounds].sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1)).forEach(r => {
+    roundStandingsGames(r).forEach(({ label, ps }) => {
+      const me = ps[0];
+      const q = ps.find((p, i) => i && p.key === key);
+      if (!q) return;
+      const together = q.side === me.side;
+      const res = together
+        ? (me.rank !== 1 ? 'l' : ps.some(o => o.side !== me.side && o.rank === 1) ? 'h' : 'w')
+        : (me.rank < q.rank ? 'w' : me.rank > q.rank ? 'l' : 'h');
+      const year = r.date.slice(0, 4);
+      if (!years.has(year)) years.set(year, { year, vs: rec(), with: rec() });
+      const kind = together ? 'with' : 'vs';
+      years.get(year)[kind][res]++;
+      total[kind][res]++;
+      games.push({ id: r.id, date: r.date, course: r.course, label, together, res });
+    });
+  });
+  return { total, years: [...years.values()], games };
 }
 
 function yearStandings(rounds, year) {
@@ -588,6 +622,8 @@ if (typeof module !== 'undefined' && module.exports) {
     formatHalf,
     roundStandingsList,
     yearStandings,
+    roundStandingsGames,
+    friendRecord,
     standingsYears
   };
 }
