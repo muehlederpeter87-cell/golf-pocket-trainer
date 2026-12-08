@@ -16,9 +16,10 @@ function computePracticeDiscipline() {
   return { days: days.length, target, pct: Math.min(100, Math.round((days.length / target) * 100)) };
 }
 
-// Pro Woche (älteste zuerst): Trainingstage mit einem Drill dieses Bereichs
+// Pro Woche (älteste zuerst): Trainingstage mit einem Drill dieses Bereichs.
+// Seit v4.83.0 nach Rubrik (topic): auch Drills für zu Hause zählen für ihren Bereich.
 function areaTrainingWeeks(area) {
-  const ids = new Set(TRAINING_DRILLS.filter(d => area.disciplines.includes(d.discipline)).map(d => d.id));
+  const ids = new Set(TRAINING_DRILLS.filter(d => d.topic === area.key).map(d => d.id));
   const thisWeek = weekKeyOf(localDateKey());
   const weeks = [];
   for (let i = PERF_AREA_WEEKS - 1; i >= 0; i--) {
@@ -71,6 +72,12 @@ function perfAreaHtml(area, agg, rounds) {
   </button>`;
 }
 
+function openDrillsForArea(key) {
+  currentDrillPlace = 'any';
+  currentTrainingFilter = key;
+  switchMainTab('drills');
+}
+
 function renderPerformanceOverview() {
   const root = document.getElementById('perfOverview');
   if (!root) return;
@@ -80,5 +87,9 @@ function renderPerformanceOverview() {
     ${perfDisciplineHtml()}
     <div class="perf-section"><span>Bereiche</span><span>${recent.length ? `Fortschritt · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}` : 'Fortschritt'}</span></div>
     ${PERF_AREAS.map(a => perfAreaHtml(a, agg, recent.length)).join('')}
+    <div class="perf-drill-links" role="group" aria-label="Passende Drills">
+      <span>Passende Drills:</span>
+      ${PERF_AREAS.map(a => `<button type="button" class="md-filter-chip" onclick="openDrillsForArea('${a.key}')">${a.label} <span class="drill-chip-count">${TRAINING_DRILLS.filter(d => d.topic === a.key).length}</span></button>`).join('')}
+    </div>
     <p class="sc-hint" style="margin: 0;">100 % = Scratch-Niveau (HCP 0), 0 % = HCP 54. Die Striche zeigen, in welchen der letzten ${PERF_AREA_WEEKS} Wochen du den Bereich mit Drills trainiert hast. Tipp auf einen Bereich öffnet die Detail-Analyse.</p>`;
 }

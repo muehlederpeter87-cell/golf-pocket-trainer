@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.82.0';
+const APP_VERSION = 'v4.83.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -21,7 +21,7 @@ let currentMainTab = 'stats';
 let currentClubId = 'driver';
 let currentVariantIdx = 0;
 let currentRightStageView = 'top';
-let currentTrainingFilter = 'driver';
+let currentTrainingFilter = 'all';
 let currentRulesFilter = 'all';
 let currentScratchFilter = 'all';
 let currentScratchPwMax = 115;

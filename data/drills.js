@@ -2,13 +2,34 @@
    Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar. */
 
 /* ========================================================================
-   TRAINING & DRILLS (RANGE + WARM-UP + WINTER INDOOR + FITNESS)
+   TRAINING & DRILLS (RUBRIKEN NACH THEMA, ORT GETRENNT)
    ======================================================================== */
+/* Rubriken (v4.83.0): Thema wie unter Performance – Abschlag, Annäherung, Kurzspiel, Putten – plus
+   Grundlagen, Platz & Kopf und Fitness. „discipline“ bleibt die interne Einteilung für Tagestraining und
+   Challenges (z. B. 'indoor' = Drill für zu Hause), „topic“ ist die Rubrik, die die App anzeigt. */
+const DRILL_TOPICS = [
+  { key: 'tee', label: 'Abschlag', icon: 'sports_golf', heading: 'Abschlag: Driver-Drills für Richtung und Länge' },
+  { key: 'approach', label: 'Annäherung', icon: 'golf_course', heading: 'Annäherung: Eisen-Drills, Treffmoment und Draw & Fade' },
+  { key: 'short', label: 'Kurzspiel', icon: 'flag', heading: 'Kurzspiel: Chippen, Pitchen und Bunker' },
+  { key: 'putting', label: 'Putten', icon: 'adjust', heading: 'Putten: Startlinie und Tempo' },
+  { key: 'basics', label: 'Grundlagen', icon: 'foundation', heading: 'Grundlagen: Setup, Griff und Schwungablauf' },
+  { key: 'course', label: 'Platz & Kopf', icon: 'psychology', heading: 'Platz & Kopf: Drucktraining, Routine und Entscheidungen' },
+  { key: 'fitness', label: 'Fitness', icon: 'fitness_center', heading: 'Fitness: Beweglichkeit, Kraft und Stabilität' }
+];
+// Orte (wie im Tagestraining): ein Drill kann an mehreren Orten gehen
+const DRILL_PLACES = [
+  { key: 'any', label: 'Überall', icon: 'public' },
+  { key: 'range', label: 'Range', icon: 'sports_golf' },
+  { key: 'green', label: 'Übungsgrün', icon: 'flag' },
+  { key: 'home', label: 'Zuhause', icon: 'home' }
+];
+
 const TRAINING_DRILLS = [
   {
     id: 'drill-driver-headcover',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Headcover-Gate gegen den Slice',
     durationBalls: '15 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, hohes Tee, 1 Schlägerhaube (Headcover)',
@@ -26,7 +47,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-step',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Step-Drill für Sequenz & Aufwärtswinkel',
     durationBalls: '12 Bälle · ca. 8 Min.',
     setupMaterial: 'Driver, mittelhohes Tee',
@@ -44,7 +66,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-iron-towel',
     discipline: 'irons',
-    disciplineLabel: 'Eisenschläge',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Handtuch-Drill für sauberen Ball-Boden-Kontakt',
     durationBalls: '20 Bälle · ca. 12 Min.',
     setupMaterial: 'Eisen 7, flach gefaltetes Golfhandtuch',
@@ -62,7 +85,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-iron-line',
     discipline: 'irons',
-    disciplineLabel: 'Eisenschläge',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Rasenlinie-Drill (Low-Point-Kontrolle)',
     durationBalls: '15 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 8/9, Kreidespray oder Alignment-Stick auf Rasen',
@@ -80,7 +104,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-wedge-towel',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Landehandtuch-Challenge (30 / 45 / 60 m)',
     durationBalls: '18 Bälle · ca. 15 Min.',
     places: ['range'],
@@ -99,7 +124,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-wedge-onehand',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Rechts-Hand-Only Bounce-Drill',
     durationBalls: '12 Bälle · ca. 8 Min.',
     setupMaterial: 'Sand Wedge (56°)',
@@ -117,6 +143,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-putt-gate',
     discipline: 'putting',
+    topic: 'putting',
     disciplineLabel: 'Putten',
     title: 'Tee-Tor (Startlinien-Drill aus 1,5 m)',
     durationBalls: '20 Putts · ca. 10 Min.',
@@ -135,6 +162,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-putt-ladder',
     discipline: 'putting',
+    topic: 'putting',
     disciplineLabel: 'Putten',
     title: 'Leiter-Drill für perfekte Längenkontrolle',
     durationBalls: '15 Putts · ca. 12 Min.',
@@ -153,7 +181,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-basics-rails',
     discipline: 'basics',
-    disciplineLabel: 'Setup & Griff',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Eisenbahnschienen-Setup mit 2 Alignment-Sticks',
     durationBalls: '15 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 7, 2 Alignment-Sticks (oder 2 Schläger)',
@@ -171,7 +200,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-basics-gripcheck',
     discipline: 'basics',
-    disciplineLabel: 'Setup & Griff',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: '2-Knöchel- & 4/10-Griffdruck-Check',
     durationBalls: '10 Bälle · ca. 7 Min.',
     setupMaterial: 'Eisen 8',
@@ -189,7 +219,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-shaping-9window',
     discipline: 'shaping',
-    disciplineLabel: 'Draw & Fade',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung · Draw & Fade',
     title: 'Wechsel-Challenge: Draw & Fade im Wechsel',
     durationBalls: '16 Bälle · ca. 12 Min.',
     setupMaterial: 'Eisen 6 oder Holz 3, 1 Zielmarkierung',
@@ -207,7 +238,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-shaping-startline',
     discipline: 'shaping',
-    disciplineLabel: 'Draw & Fade',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung · Draw & Fade',
     title: 'Zielkorridor-Startlinien-Test',
     durationBalls: '12 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 7, Alignment-Stick 3 m vor dem Ball',
@@ -225,7 +257,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-warmup-par4',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: 'Par-4 Simulation (Druck-Test vor Tee 1)',
     durationBalls: '6 Bälle · ca. 6 Min.',
     setupMaterial: 'Driver, Eisen 7, Pitching Wedge',
@@ -243,7 +276,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-warmup-1ball',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: '1-Ball-Fokus-Challenge (Kein zweiter Versuch)',
     durationBalls: '9 Bälle · ca. 9 Min.',
     setupMaterial: '9 verschiedene Schläger aus dem Bag',
@@ -261,7 +295,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-ruler',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
     title: 'Wohnzimmer-Lineal & Trinkglas Putting-Drill',
     durationBalls: '20 Putts · ca. 10 Min.',
     setupMaterial: 'Putter, 1 m Metall-Lineal (oder Holzleiste), 1 liegendes Trinkglas',
@@ -279,7 +314,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-mirror',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Ganzkörperspiegel-Setup & Griff-Check (Ohne Schwung)',
     durationBalls: 'Ohne Ball · ca. 8 Min.',
     setupMaterial: 'Eisen 7 oder Wedge, Ganzkörperspiegel (oder Terrassentür)',
@@ -297,7 +333,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-wallhip',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Hüftrotations- & Schwungsequenz-Drill an der Wand',
     durationBalls: '15 Wiederholungen · ca. 7 Min.',
     setupMaterial: 'Kein Schläger nötig (100 % deckensicher), freie Zimmerwand',
@@ -315,7 +352,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-cushion',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Sofakissen-Chipping mit Schaumstoffbällen',
     durationBalls: '15 Schaumstoffbälle · ca. 10 Min.',
     setupMaterial: 'Pitching Wedge / Sand Wedge, Schaumstoff- oder Tischtennisbälle, Sofakissen',
@@ -333,7 +371,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-teeheight',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Treffpunkt-Check: Mitte der Schlagfläche',
     durationBalls: '12 Bälle · ca. 8 Min.',
     setupMaterial: 'Driver, Tees, Fußspray oder Trockenshampoo für die Schlagfläche',
@@ -351,7 +390,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-fairway',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Fairway-Korridor: 10 Drives zwischen zwei Zielen',
     durationBalls: '10 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, zwei Zielpunkte auf der Range (Fahnen oder Schilder)',
@@ -369,7 +409,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-tempo',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Tempo-Leiter: 70 % – 85 % – 100 %',
     durationBalls: '12 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, Tees',
@@ -387,7 +428,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-speedsets',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Speed-Sätze: Schnell schwingen, dann schnell treffen',
     durationBalls: '10 Schwünge + 6 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, Tees – nur nach dem Aufwärmen',
@@ -405,7 +447,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-driver-launch',
     discipline: 'driver',
-    disciplineLabel: 'Driver',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Aufwärts treffen: Abschlagwinkel für mehr Carry',
     durationBalls: '12 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, hohe Tees, ein zweites Tee als Markierung',
@@ -423,7 +466,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-iron-compression',
     discipline: 'irons',
-    disciplineLabel: 'Eisenschläge',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: '9-bis-3-Uhr-Kompressions-Drill',
     durationBalls: '15 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 7 oder 8',
@@ -441,7 +485,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-iron-carryladder',
     discipline: 'irons',
-    disciplineLabel: 'Eisenschläge',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Carry-Leiter mit 3 Eisen',
     durationBalls: '15 Bälle · ca. 12 Min.',
     setupMaterial: '3 Eisen (z. B. 9, 7 und 5), Range mit Distanzschildern',
@@ -459,7 +504,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-iron-gate',
     discipline: 'irons',
-    disciplineLabel: 'Eisenschläge',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Tee-Tor für die Schlagfläche',
     durationBalls: '15 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 7, 2 Tees',
@@ -477,7 +523,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-wedge-clock',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['range'],
     title: 'Uhr-System: 7:30 – 9:00 – 10:30',
     durationBalls: '18 Bälle · ca. 15 Min.',
@@ -496,7 +543,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-chip-ladder',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Chip-Leiter mit 3 Schlägern',
     durationBalls: '15 Bälle · ca. 10 Min.',
@@ -515,7 +563,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-chip-updown',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Up-and-Down-Challenge (9 Lagen)',
     durationBalls: '9 Bälle · ca. 15 Min.',
@@ -534,7 +583,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-bunker-line',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Linie im Sand: Bunker-Kontakt',
     durationBalls: '15 Bälle · ca. 10 Min.',
@@ -553,7 +603,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-bunker-setup',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Bunker-Grundlage: Setup & offene Schlagfläche',
     durationBalls: '12 Bälle · ca. 10 Min.',
@@ -572,7 +623,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-bunker-distance',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Längenkontrolle im Bunker: 3 Ziele',
     durationBalls: '15 Bälle · ca. 12 Min.',
@@ -591,7 +643,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-bunker-lies',
     discipline: 'wedges',
-    disciplineLabel: 'Wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     places: ['green'],
     title: 'Schwierige Lagen: Spiegelei & Hanglage',
     durationBalls: '12 Bälle · ca. 10 Min.',
@@ -610,6 +663,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-putt-clock',
     discipline: 'putting',
+    topic: 'putting',
     disciplineLabel: 'Putten',
     title: 'Uhr-Drill: 4 Putts rund ums Loch',
     durationBalls: '12+ Putts · ca. 8 Min.',
@@ -628,6 +682,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-putt-lagzone',
     discipline: 'putting',
+    topic: 'putting',
     disciplineLabel: 'Putten',
     title: 'Lag-Zone: lange Putts in den 1-m-Kreis',
     durationBalls: '15 Putts · ca. 12 Min.',
@@ -646,6 +701,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-putt-pressure',
     discipline: 'putting',
+    topic: 'putting',
     disciplineLabel: 'Putten',
     title: 'Druck-Putts: 10 in Folge aus 1,2 m',
     durationBalls: '10+ Putts · ca. 8 Min.',
@@ -664,7 +720,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-basics-ballpos',
     discipline: 'basics',
-    disciplineLabel: 'Setup & Griff',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Ballpositions-Leiter mit Alignment-Stick',
     durationBalls: '12 Bälle · ca. 8 Min.',
     setupMaterial: '2 Alignment-Sticks, Wedge, Eisen 7, Driver',
@@ -682,7 +739,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-basics-finish',
     discipline: 'basics',
-    disciplineLabel: 'Setup & Griff',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Balance-Finish: 3 Sekunden halten',
     durationBalls: '10 Bälle · ca. 7 Min.',
     setupMaterial: 'Eisen 7',
@@ -700,7 +758,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-shaping-height',
     discipline: 'shaping',
-    disciplineLabel: 'Draw & Fade',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung · Draw & Fade',
     title: 'Flughöhe steuern: hoch – mittel – flach',
     durationBalls: '12 Bälle · ca. 10 Min.',
     setupMaterial: 'Eisen 7',
@@ -718,7 +777,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-warmup-random',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: 'Random-Training: jeder Ball ein anderer Schläger',
     durationBalls: '14 Bälle · ca. 12 Min.',
     setupMaterial: '4–5 verschiedene Schläger (Driver, Eisen, Wedge)',
@@ -736,7 +796,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-warmup-routine',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: '20-Sekunden-Pre-Shot-Routine',
     durationBalls: '10 Bälle · ca. 8 Min.',
     setupMaterial: 'Beliebiger Schläger, Handy mit Stoppuhr',
@@ -754,7 +815,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-mental-boxes',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: 'Denk-Box & Spiel-Box: Entscheiden, dann vertrauen',
     durationBalls: '10 Bälle · ca. 10 Min.',
     setupMaterial: 'Beliebiger Schläger, ein zweiter Schläger oder Alignment-Stick als Linie am Boden',
@@ -772,7 +834,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-mental-reset',
     discipline: 'warmup',
-    disciplineLabel: 'Warm-up & Platz',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: 'Fehlschlag-Reset: Abhaken in 3 Schritten',
     durationBalls: '12 Bälle · ca. 10 Min.',
     setupMaterial: 'Driver, Eisen 7 und Wedge',
@@ -790,7 +853,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-towelarms',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Handtuch unter den Achseln (Arm-Körper-Verbindung)',
     durationBalls: 'Ohne Ball · ca. 6 Min.',
     setupMaterial: 'Handtuch, kurzes Eisen oder Wedge – vorher Platz zur Decke prüfen!',
@@ -808,7 +872,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-slowmo',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Zeitlupen-Schwung mit Pause am Top',
     durationBalls: '15 Wiederholungen · ca. 7 Min.',
     setupMaterial: 'Spiegel, kurzer Schläger oder ohne Schläger',
@@ -826,7 +891,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-putt-gate',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
     title: 'Buch-Tor: Startlinie aus 1,5 m',
     durationBalls: '20 Putts · ca. 10 Min.',
     setupMaterial: 'Putter, 2 Bücher (oder Tees in einem Teppich), 1 Ziel (Glas oder Münze)',
@@ -844,7 +910,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-putt-ladder',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
     title: 'Teppich-Tempo-Leiter: 1 – 2 – 3 m',
     durationBalls: '15 Putts · ca. 10 Min.',
     setupMaterial: 'Putter, 3 Bälle, 4 Münzen oder Tees als Markierungen',
@@ -862,7 +929,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-putt-rhythm',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
     title: 'Putt-Rhythmus im Takt (Metronom)',
     durationBalls: '20 Putts · ca. 8 Min.',
     setupMaterial: 'Putter, Ball, Metronom-App (ca. 75 Schläge pro Minute)',
@@ -880,7 +948,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-putt-onehand',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
     title: 'Einhändig putten (rechte Hand)',
     durationBalls: '20 Putts · ca. 8 Min.',
     setupMaterial: 'Putter, Ball, Ziel auf 1 m (Glas oder Münze)',
@@ -898,7 +967,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-pump',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Pump-Drill in Zeitlupe (ohne Ball)',
     durationBalls: '15 Wiederholungen · ca. 7 Min.',
     setupMaterial: 'Kurzes Eisen oder Wedge, Spiegel – vorher Platz zur Decke prüfen!',
@@ -916,7 +986,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-metronome',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Schwungrhythmus 3:1 mit Metronom',
     durationBalls: '20 Schwünge · ca. 8 Min.',
     setupMaterial: 'Kurzes Eisen oder umgedrehter Schläger, Metronom-App – vorher Platz zur Decke prüfen!',
@@ -934,7 +1005,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-speed',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Speed-Schwünge: Der „Whoosh“-Drill',
     durationBalls: '3 × 5 Schwünge · ca. 6 Min.',
     setupMaterial: 'Umgedrehter Driver oder Alignment-Stick – nur mit viel Platz (Garten, Terrasse oder hoher Raum)!',
@@ -952,7 +1024,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-release',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
     title: 'Release-Schwünge: Tempo im richtigen Moment',
     durationBalls: '2 × 10 Schwünge · ca. 6 Min.',
     setupMaterial: 'Kurzes Eisen, genug Platz (Garten, Terrasse oder hoher Raum) – ohne Ball',
@@ -970,7 +1043,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-rotation',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Mobilität: Mehr Drehung aus Brustwirbelsäule & Hüfte',
     durationBalls: '3 Übungen · ca. 8 Min.',
     setupMaterial: 'Etwas Platz auf dem Boden, ein Schläger',
@@ -988,7 +1062,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-bunker-setup',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Bunker-Setup & Schwungform im Wohnzimmer',
     durationBalls: '15 Wiederholungen · ca. 8 Min.',
     setupMaterial: 'Sand Wedge, Spiegel – ohne Ball, vorher Platz zur Decke prüfen',
@@ -1006,7 +1081,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-impact',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Treffmoment am Kissen (Impact-Bag)',
     durationBalls: '15 Wiederholungen · ca. 7 Min.',
     setupMaterial: 'Kurzes Eisen, Impact-Bag oder fest gestopfte Sporttasche bzw. 2 Sofakissen',
@@ -1024,7 +1100,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-chip-basket',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Chippen in den Wäschekorb',
     durationBalls: '20 Schaumstoffbälle · ca. 10 Min.',
     setupMaterial: 'Wedge, Schaumstoff- oder Übungsbälle, Wäschekorb, Chipping-Matte oder dicker Teppich',
@@ -1042,7 +1119,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-chip-towels',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
     title: 'Landezonen aus Handtüchern',
     durationBalls: '15 Schaumstoffbälle · ca. 8 Min.',
     setupMaterial: 'Wedge, Schaumstoffbälle, 3 kleine Handtücher, Chipping-Matte oder dicker Teppich',
@@ -1060,7 +1138,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-visualize',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
     title: 'Platz im Kopf: 9 Löcher visualisieren',
     durationBalls: 'Ohne Ball · ca. 10 Min.',
     setupMaterial: 'Ein Schläger, Liste der ersten 9 Löcher deines Heimatplatzes',
@@ -1078,7 +1157,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-grip',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Griff Schritt für Schritt aufbauen',
     durationBalls: '10 Griffe · ca. 8 Min.',
     setupMaterial: 'Eisen 7 (oder ein anderer Schläger), Spiegel oder Handy-Kamera zur Kontrolle',
@@ -1099,7 +1179,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-halfswing',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Halbschwung 9–3 Uhr von der Matte (Schaumstoffbälle)',
     durationBalls: '20 Schaumstoffbälle · ca. 10 Min.',
     setupMaterial: 'Eisen 9 oder Pitching Wedge, Schlagmatte oder Teppichrest, Schaumstoff- oder Lochbälle, Ziel (Sofa, Netz oder Decke an der Wand) – vorher Platz zur Decke prüfen!',
@@ -1120,7 +1201,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-lowpoint',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
     title: 'Handtuch-Drill auf der Matte: Tiefpunkt vor dem Ball',
     durationBalls: '15 Schaumstoffbälle · ca. 8 Min.',
     setupMaterial: 'Eisen 9 oder Wedge, Schlagmatte oder Teppichrest, Golfhandtuch, Schaumstoffbälle (oder ein Gummi-Tee als Ball-Ersatz) – vorher Platz zur Decke prüfen!',
@@ -1140,7 +1222,8 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-indoor-alignment',
     discipline: 'indoor',
-    disciplineLabel: 'Winter & Indoor',
+    topic: 'basics',
+    disciplineLabel: 'Grundlagen',
     title: 'Ausrichtung & Ballposition mit 2 Sticks',
     durationBalls: '12 Setups · ca. 8 Min.',
     setupMaterial: 'Wedge, Eisen 7, Driver, 2 Alignment-Sticks (oder 2 Schläger), 1 Golfball, Spiegel oder Handy-Kamera',
@@ -1161,6 +1244,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-shoulder-er',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Schulter-Außenrotation',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
@@ -1180,6 +1264,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-trapez-rotation',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Trapez-Rotation',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
@@ -1199,6 +1284,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-schulterzug',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Schulterzug',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
@@ -1218,6 +1304,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-vorbeuge',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Vorbeuge für die Rückseite der Beine',
     durationBalls: '3 × 30 s · ca. 4 Min.',
@@ -1237,6 +1324,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-hip-mobility',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Hüfte mobilisieren',
     durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
@@ -1256,6 +1344,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-bws-mobility',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Beweglichkeit',
     title: 'Brustwirbelsäule mobilisieren',
     durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
@@ -1275,6 +1364,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-stork-turns',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Kraft',
     title: 'Stork-Turns: Drehen auf einem Bein',
     durationBalls: '2 × 8 Wdh. je Bein · ca. 5 Min.',
@@ -1294,6 +1384,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-pallof',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Kraft',
     title: 'Pallof-Rotation mit Band',
     durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
@@ -1313,6 +1404,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-stepup-rotation',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Kraft',
     title: 'Step-Up mit Rotation',
     durationBalls: '2 × 8 Wdh. je Bein · ca. 6 Min.',
@@ -1332,6 +1424,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-resisted-rotation',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Kraft',
     title: 'Rotation gegen Widerstand',
     durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
@@ -1351,6 +1444,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-lastheben',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Stabilität',
     title: 'Lastheben mit geradem Rücken',
     durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
@@ -1370,6 +1464,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-rudern',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Stabilität',
     title: 'Vorgebeugtes Rudern',
     durationBalls: '3 × 10 Wdh. · ca. 6 Min.',
@@ -1389,6 +1484,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-rdl',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Stabilität',
     title: 'Rumänisches Kreuzheben',
     durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
@@ -1408,6 +1504,7 @@ const TRAINING_DRILLS = [
   {
     id: 'drill-fit-liegestuetz',
     discipline: 'fitness',
+    topic: 'fitness',
     disciplineLabel: 'Fitness · Stabilität',
     title: 'Liegestütz',
     durationBalls: '3 × 8–12 Wdh. · ca. 5 Min.',

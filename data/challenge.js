@@ -456,7 +456,7 @@ const CHALLENGE_FOCUS = [
   { key: 'longgame', icon: '🏌️', label: 'Langes Spiel', checkin: ['driver', 'irons'] },
   { key: 'shortgame', icon: '⛳', label: 'Kurzspiel', checkin: ['shortgame'] },
   { key: 'putting', icon: '🟢', label: 'Putten', checkin: ['putting'] },
-  { key: 'basics', icon: '🧱', label: 'Setup & Griff', checkin: ['basics'] },
+  { key: 'basics', icon: '🧱', label: 'Grundlagen', checkin: ['basics'] },
   { key: 'shaping', icon: '↪️', label: 'Draw & Fade', checkin: ['shaping'] },
   { key: 'course', icon: '🧠', label: 'Platz & Kopf', checkin: ['course'] },
   // Länge & Speed: feste Drill-Auswahl statt aller Driver-Drills

@@ -39,7 +39,8 @@ function replayRightStagePulse() {
 }
 
 function jumpToDrillsForCurrentClub() {
-  currentTrainingFilter = currentClubId;
+  currentTrainingFilter = DRILL_FILTER_ALIASES[currentClubId] || currentClubId;
+  currentDrillPlace = 'any';
   switchMainTab('drills');
 }
 
