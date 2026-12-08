@@ -16,6 +16,12 @@ const CAL_WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donners
 const CAL_MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const CAL_ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CAL_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+// Trainingsplan eines Termins (v4.82.0): dieselben Schlüssel wie der Check-in (js/checkin.js)
+const CAL_PLAN_FOCUS = ['driver', 'irons', 'shortgame', 'putting', 'basics', 'shaping', 'course', 'mix'];
+const CAL_PLAN_PLACES = ['both', 'range', 'green', 'home'];
+const CAL_PLAN_MINUTES = [15, 30, 45, 60, 90];
+// Performance-Bereich → Fokus im Trainingsplan
+const CAL_AREA_FOCUS = { tee: 'driver', approach: 'irons', short: 'shortgame', putting: 'putting' };
 
 /* ---------- Reine Funktionen (ohne DOM, getestet) ---------- */
 
@@ -85,10 +91,60 @@ function sanitizePlannedEvents(raw) {
       place: calCleanText(e.place, 60),
       note: calCleanText(e.note, 200),
       done: e.done === true,
-      series: typeof e.series === 'string' && /^s[a-z0-9]{1,30}$/.test(e.series) ? e.series : ''
+      series: typeof e.series === 'string' && /^s[a-z0-9]{1,30}$/.test(e.series) ? e.series : '',
+      plan: e.type === 'training' ? calSanitizePlan(e.plan) : null
     });
   });
   return calSortEvents(out).slice(-CAL_MAX_EVENTS);
+}
+
+function calSanitizePlan(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const f = [...new Set(Array.isArray(raw.f) ? raw.f.filter(k => CAL_PLAN_FOCUS.includes(k)) : [])].slice(0, 2);
+  if (!f.length) return null;
+  return {
+    f: f.includes('mix') ? ['mix'] : f,
+    p: CAL_PLAN_PLACES.includes(raw.p) ? raw.p : 'both',
+    m: CAL_PLAN_MINUTES.includes(raw.m) ? raw.m : 60
+  };
+}
+
+/* Trainingsvorschlag aus der aktuellen Performance.
+   areas: [{ key: 'tee'|'approach'|'short'|'putting', level: HCP-Niveau aus den Runden oder null,
+             sg: Strokes Gained pro 18 Loch oder null, weeks: Trainingstage je Woche (älteste zuerst) }]
+   hcp: eigener Handicap-Index oder null.
+   Schwäche: Strokes Gained, sonst Abstand des Bereichs-Niveaus zum eigenen Handicap (4 HCP ≈ 1 Schlag).
+   Dazu ein Aufschlag für Bereiche, die in den letzten 3 Wochen kaum trainiert wurden. */
+function calSuggestTraining(areas, hcp) {
+  const withLevel = areas.filter(a => typeof a.level === 'number');
+  const allSg = areas.length > 0 && areas.every(a => typeof a.sg === 'number');
+  const ref = typeof hcp === 'number' ? hcp
+    : withLevel.length ? withLevel.reduce((x, a) => x + a.level, 0) / withLevel.length : null;
+  const basis = allSg ? 'sg' : withLevel.length ? 'rounds' : 'training';
+  const scored = areas.map((a, i) => {
+    const recent = (a.weeks || []).slice(-3).reduce((x, n) => x + n, 0);
+    const neglect = recent === 0 ? 0.6 : recent === 1 ? 0.3 : 0;
+    let weak = 0;
+    if (basis === 'sg') weak = -a.sg;
+    else if (basis === 'rounds' && typeof a.level === 'number') weak = (a.level - ref) / 4;
+    const total = (a.weeks || []).reduce((x, n) => x + n, 0);
+    // Gleichstand: weniger trainierter Bereich zuerst, dann feste Reihenfolge
+    return { key: a.key, weak: Math.round(weak * 100) / 100, neglect, recent, total, priority: weak + neglect, i };
+  }).sort((a, b) => b.priority - a.priority || a.total - b.total || a.i - b.i);
+  const primary = scored[0] || null;
+  const second = scored[1];
+  const secondary = primary && second && second.priority > 0.25 && second.priority >= primary.priority * 0.4 ? second : null;
+  const keys = [primary, secondary].filter(Boolean).map(x => x.key);
+  const focus = keys.map(k => CAL_AREA_FOCUS[k]).filter(Boolean);
+  const greenOnly = keys.length && keys.every(k => k === 'short' || k === 'putting');
+  const rangeOnly = keys.length && keys.every(k => k === 'tee' || k === 'approach');
+  return {
+    basis,
+    ranked: scored,
+    primary,
+    secondary,
+    plan: focus.length ? { f: focus, p: greenOnly ? 'green' : rangeOnly ? 'range' : 'both', m: 60 } : { f: ['mix'], p: 'both', m: 60 }
+  };
 }
 
 function calSortEvents(list) {
@@ -141,7 +197,7 @@ function calIcsText(items, stamp) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
+  module.exports = { calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
 }
 
 /* ---------- App-Teil ---------- */
@@ -277,7 +333,8 @@ function calendarSelectDay(iso) {
 function openCalendarForm(type, date) {
   const t = CAL_TYPES[type] ? type : 'training';
   const d = isValidIsoDate(date) ? date : (calendarUi.sel || localDateKey());
-  calendarUi.form = { id: null, type: t, date: d, time: '', title: '', place: '', note: '', repeat: 0 };
+  calendarUi.form = { id: null, type: t, date: d, time: '', title: '', place: '', note: '', repeat: 0, plan: null, planOff: false };
+  if (t === 'training') calendarUi.form.plan = calTrainingSuggestion().res.plan;
   calendarUi.sel = d;
   calendarUi.month = d.slice(0, 7);
   renderCalendarView();
@@ -287,7 +344,7 @@ function openCalendarForm(type, date) {
 function editCalendarEvent(id) {
   const ev = plannedEvents.find(e => e.id === id);
   if (!ev) return;
-  calendarUi.form = { id: ev.id, type: ev.type, date: ev.date, time: ev.time, title: ev.title === CAL_TYPES[ev.type].defTitle ? '' : ev.title, place: ev.place, note: ev.note, repeat: 0 };
+  calendarUi.form = { id: ev.id, type: ev.type, date: ev.date, time: ev.time, title: ev.title === CAL_TYPES[ev.type].defTitle ? '' : ev.title, place: ev.place, note: ev.note, repeat: 0, plan: ev.plan ? { ...ev.plan, f: ev.plan.f.slice() } : null, planOff: ev.type === 'training' && !ev.plan };
   renderCalendarView();
   calFocusForm();
 }
@@ -305,7 +362,12 @@ function closeCalendarForm() {
 function setCalendarFormField(field, value) {
   const f = calendarUi.form;
   if (!f) return;
-  if (field === 'type') { f.type = CAL_TYPES[value] ? value : 'training'; renderCalendarView(); return; }
+  if (field === 'type') {
+    f.type = CAL_TYPES[value] ? value : 'training';
+    if (f.type === 'training' && !f.plan && !f.planOff) f.plan = calTrainingSuggestion().res.plan;
+    renderCalendarView();
+    return;
+  }
   if (field === 'repeat') { f.repeat = CAL_REPEAT_WEEKS.includes(Number(value)) ? Number(value) : 0; renderCalendarView(); return; }
   if (field === 'place' || field === 'title' || field === 'note' || field === 'time' || field === 'date') f[field] = String(value || '');
 }
@@ -322,8 +384,16 @@ function saveCalendarForm() {
     title: calCleanText(f.title, 60) || CAL_TYPES[f.type].defTitle,
     place: calCleanText(f.place, 60),
     note: calCleanText(f.note, 200),
-    done: false
+    done: false,
+    plan: null
   };
+  if (f.type === 'training' && f.plan && !f.planOff) {
+    base.plan = calSanitizePlan(f.plan);
+    if (base.plan) {
+      if (!calCleanText(f.title, 60)) base.title = `Training: ${checkinFocusLabel(base.plan.f)}`.slice(0, 60);
+      if (!base.place) base.place = (CHECKIN_PLACES.find(x => x.key === base.plan.p) || CHECKIN_PLACES[0]).label;
+    }
+  }
   if (f.id) {
     const ev = plannedEvents.find(e => e.id === f.id);
     if (!ev) { closeCalendarForm(); return; }
@@ -384,6 +454,141 @@ function openCalendarRound(id) {
   setRoundsMode('detail', id);
 }
 
+/* ---------- Trainingsvorschlag aus der Performance (v4.82.0) ---------- */
+
+// Bereiche wie unter Performance → Übersicht: Niveau aus den letzten Runden, Strokes Gained, Training je Woche
+function calPerformanceAreas() {
+  const recent = finishedRounds().slice(0, PERF_ROUNDS);
+  const agg = computeRoundsAggregate(recent);
+  const sgAgg = computeRoundsAggregate(finishedRounds().slice(0, SG_ROUNDS));
+  const sgKey = { tee: 'ott', approach: 'app', short: 'arg', putting: 'putt' };
+  return PERF_AREAS.map(a => {
+    const value = recent.length ? perfAreaValue(a, agg) : null;
+    const level = typeof value === 'number' && Number.isFinite(value) ? hcpLevelForMetric(a.metric, value) : null;
+    return {
+      key: a.key,
+      label: a.label,
+      level,
+      valueTxt: level === null ? '' : `${formatMetric(a.metric, value)} ${ROUND_METRICS[a.metric].label}`,
+      sg: sgAgg.sg18 ? sgAgg.sg18[sgKey[a.key]] : null,
+      weeks: areaTrainingWeeks(a)
+    };
+  });
+}
+
+function calTrainingSuggestion() {
+  const areas = calPerformanceAreas();
+  const hcp = typeof userHcp === 'number' ? userHcp : null;
+  return { areas, hcp, res: calSuggestTraining(areas, hcp), rounds: Math.min(PERF_ROUNDS, finishedRounds().length) };
+}
+
+// Begründung je vorgeschlagenem Bereich
+function calSuggestionReason(entry, area, basis, hcp) {
+  const parts = [];
+  if (basis === 'sg' && typeof area.sg === 'number') {
+    parts.push(area.sg < 0 ? `du verlierst hier ${formatDec(-area.sg, 1)} Schläge pro Runde (Strokes Gained)` : `Strokes Gained ${formatSigned(area.sg)} pro Runde`);
+  } else if (basis === 'rounds' && area.level !== null) {
+    const ref = hcp !== null ? `dein HCP ${formatHcp(hcp)}` : 'dein Schnitt über alle Bereiche';
+    parts.push(`${area.valueTxt} ≈ Niveau HCP ${formatHcp(area.level)}${entry.weak > 0.2 ? ` – schwächer als ${ref}` : ''}`);
+  }
+  if (entry.recent === 0) parts.push(entry.total ? 'seit 3 Wochen nicht trainiert' : 'in den letzten 8 Wochen nicht trainiert');
+  else if (entry.recent === 1) parts.push('in 3 Wochen nur 1× trainiert');
+  if (!parts.length) parts.push(basis === 'training' ? 'kam zuletzt am wenigsten dran' : 'dein nächster Hebel');
+  return parts.join(' · ');
+}
+
+function setCalendarPlan(field, value) {
+  const f = calendarUi.form;
+  if (!f || f.type !== 'training') return;
+  if (field === 'off') { f.planOff = true; renderCalendarView(); return; }
+  if (field === 'suggest') { f.planOff = false; f.plan = calTrainingSuggestion().res.plan; renderCalendarView(); return; }
+  if (!f.plan) f.plan = { f: ['mix'], p: 'both', m: 60 };
+  if (field === 'focus') {
+    let list = f.plan.f.slice();
+    if (value === 'mix') list = ['mix'];
+    else {
+      list = list.filter(k => k !== 'mix');
+      if (list.includes(value)) list = list.filter(k => k !== value);
+      else { list.push(value); if (list.length > 2) list.shift(); }
+      if (!list.length) list = ['mix'];
+    }
+    f.plan.f = list;
+  } else if (field === 'place' && CAL_PLAN_PLACES.includes(value)) f.plan.p = value;
+  else if (field === 'minutes' && CAL_PLAN_MINUTES.includes(Number(value))) f.plan.m = Number(value);
+  renderCalendarView();
+}
+
+// Übungen des Plans (ohne Warm-up und Wiederholungen) für Vorschau und Terminkarte
+function calPlanDrills(plan) {
+  const built = buildTrainingPlan(plan.f, plan.p, plan.m, 0);
+  return built.blocks.filter(b => b.type === 'drill' && !b.repeat)
+    .map(b => { const d = TRAINING_DRILLS.find(x => x.id === b.id); return d ? { title: d.title, min: b.min } : null; })
+    .filter(Boolean);
+}
+
+function calPlanSummary(plan) {
+  const place = CHECKIN_PLACES.find(x => x.key === plan.p) || CHECKIN_PLACES[0];
+  return `${checkinFocusLabel(plan.f)} · ${place.label} · ${plan.m} Min.`;
+}
+
+function calSuggestionHtml(f) {
+  const { areas, hcp, res, rounds } = calTrainingSuggestion();
+  const byKey = Object.fromEntries(areas.map(a => [a.key, a]));
+  const basisTxt = res.basis === 'sg' ? `die Strokes Gained deiner getrackten Schläge und dein Training der letzten Wochen`
+    : res.basis === 'rounds' ? `${rounds === 1 ? 'deine letzte Runde' : `deine letzten ${rounds} Runden`} und dein Training der letzten Wochen`
+    : 'dein Training der letzten Wochen (noch keine Rundenwerte)';
+  const picks = [res.primary, res.secondary].filter(Boolean);
+  const sugFocus = new Set(res.plan.f);
+  if (f.planOff) {
+    return `<div class="cal-sug off">
+      <span class="cal-sug-kicker"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>Vorschlag: ${escRound(checkinFocusLabel(res.plan.f))}</span>
+      <button type="button" class="md-text-btn" onclick="setCalendarPlan('suggest')">Trainingsplan wieder anhängen</button>
+    </div>`;
+  }
+  const plan = f.plan || res.plan;
+  const drills = calPlanDrills(plan);
+  const isSuggested = plan.f.join() === res.plan.f.join();
+  return `<div class="cal-sug">
+    <span class="cal-sug-kicker"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>Vorschlag aus deiner Performance</span>
+    <strong class="cal-sug-title">${escRound(checkinFocusLabel(res.plan.f))}</strong>
+    <ul class="cal-sug-why">
+      ${picks.map(p => `<li><b>${escRound(byKey[p.key].label)}:</b> ${escRound(calSuggestionReason(p, byKey[p.key], res.basis, hcp))}</li>`).join('')}
+    </ul>
+    <span class="cal-sug-basis">Basis: ${basisTxt}.</span>
+    <div class="cal-field"><span>Fokus${isSuggested ? '' : ' · angepasst'}</span>
+      <div class="sc-chips cal-sug-chips">${CHECKIN_FOCUS.map(x => `<button type="button" class="sc-chip ${plan.f.includes(x.key) ? 'on' : ''}" aria-pressed="${plan.f.includes(x.key)}" onclick="setCalendarPlan('focus', '${x.key}')">${x.icon} ${x.label}${sugFocus.has(x.key) ? ' ★' : ''}</button>`).join('')}</div>
+    </div>
+    <div class="cal-field"><span>Wo trainierst du?</span>
+      <div class="sc-chips cal-sug-chips">${CHECKIN_PLACES.map(x => `<button type="button" class="sc-chip ${plan.p === x.key ? 'on' : ''}" aria-pressed="${plan.p === x.key}" onclick="setCalendarPlan('place', '${x.key}')">${x.icon} ${x.label}</button>`).join('')}</div>
+    </div>
+    <div class="cal-field"><span>Dauer</span>
+      <div class="sc-chips">${CAL_PLAN_MINUTES.map(m => `<button type="button" class="sc-chip ${plan.m === m ? 'on' : ''}" aria-pressed="${plan.m === m}" onclick="setCalendarPlan('minutes', ${m})">${m} Min.</button>`).join('')}</div>
+    </div>
+    ${drills.length ? `<div class="cal-sug-plan"><span>Dein Plan (plus Warm-up):</span><ol>${drills.map(d => `<li>${escRound(d.title)} <small>${d.min} Min.</small></li>`).join('')}</ol></div>` : ''}
+    <div class="cal-sug-foot">
+      <span class="sc-hint">Am Trainingstag startest du den Plan mit einem Tipp.</span>
+      <button type="button" class="md-text-btn md-text-btn-quiet" onclick="setCalendarPlan('off')">Ohne Plan</button>
+    </div>
+  </div>`;
+}
+
+// Geplantes Training heute: Tagestraining mit Fokus, Ort und Dauer des Termins öffnen
+function startPlannedTraining(id) {
+  const ev = plannedEvents.find(e => e.id === id);
+  if (ev && ev.plan) {
+    checkinUi.focus = ev.plan.f.slice();
+    checkinUi.place = ev.plan.p;
+    checkinUi.minutes = ev.plan.m;
+    checkinUi.touched = true;
+    const entry = dailyCheckins[localDateKey()];
+    const same = entry && Array.isArray(entry.focusKeys) && entry.focusKeys.join() === ev.plan.f.join() && entry.place === ev.plan.p && entry.minutes === ev.plan.m;
+    checkinUi.editing = !!(entry && Array.isArray(entry.focusKeys) && !same);
+  }
+  switchMainTab('stats');
+  const card = document.getElementById('dailyCheckinCard');
+  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+
 /* ---------- Export in den Handy-Kalender (.ics) ---------- */
 
 function calIcsStamp() {
@@ -391,7 +596,8 @@ function calIcsStamp() {
 }
 
 function calEventIcsItem(ev) {
-  return { uid: ev.id, date: ev.date, time: ev.time, minutes: CAL_TYPES[ev.type].minutes, title: `⛳ ${ev.title}`, place: ev.place, note: ev.note };
+  const planNote = ev.plan ? `Plan: ${calPlanSummary(ev.plan)}\n${calPlanDrills(ev.plan).map((d, i) => `${i + 1}. ${d.title} (${d.min} Min.)`).join('\n')}` : '';
+  return { uid: ev.id, date: ev.date, time: ev.time, minutes: ev.plan ? ev.plan.m : CAL_TYPES[ev.type].minutes, title: `⛳ ${ev.title}`, place: ev.place, note: [ev.note, planNote].filter(Boolean).join('\n\n') };
 }
 
 function downloadIcs(items, fileName) {
@@ -456,10 +662,10 @@ function calItemHtml(it, date) {
   const meta = [t.label, ev.time ? `${ev.time} Uhr` : '', ev.series ? 'wöchentlich' : '', done ? (played && !ev.done ? 'gespielt ✓' : 'erledigt ✓') : ''].filter(Boolean).join(' · ');
   return `<div class="cal-item ${ev.type} ${done ? 'is-done' : ''}">
     <span class="cal-item-icon"><span class="material-symbols-rounded filled">${t.icon}</span></span>
-    <span class="cal-item-text"><span class="cal-item-meta">${meta}</span><strong>${escRound(ev.title)}</strong>${ev.place ? `<span class="cal-item-sub"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>${escRound(ev.place)}</span>` : ''}${ev.note ? `<span class="cal-item-note">${escRound(ev.note)}</span>` : ''}
+    <span class="cal-item-text"><span class="cal-item-meta">${meta}</span><strong>${escRound(ev.title)}</strong>${ev.place ? `<span class="cal-item-sub"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>${escRound(ev.place)}</span>` : ''}${ev.note ? `<span class="cal-item-note">${escRound(ev.note)}</span>` : ''}${ev.plan ? (() => { const dr = calPlanDrills(ev.plan); return `<span class="cal-item-plan"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span><span>${escRound(calPlanSummary(ev.plan))}${dr.length ? `<br><small>${dr.length} Übungen: ${escRound(dr.map(d => d.title).join(', '))}</small>` : ''}</span></span>`; })() : ''}
       <span class="cal-item-actions">
         ${canStart ? `<button type="button" class="cal-act primary" onclick="startRoundFromEvent('${ev.id}')"><span class="material-symbols-rounded">play_arrow</span>Runde starten</button>` : ''}
-        ${ev.type === 'training' && ev.date === today && !ev.done ? `<button type="button" class="cal-act primary" onclick="switchMainTab('stats')"><span class="material-symbols-rounded">play_arrow</span>Tagestraining</button>` : ''}
+        ${ev.type === 'training' && ev.date === today && !ev.done ? `<button type="button" class="cal-act primary" onclick="startPlannedTraining('${ev.id}')"><span class="material-symbols-rounded">play_arrow</span>${ev.plan ? 'Plan starten' : 'Tagestraining'}</button>` : ''}
         ${!played && ev.date <= today ? `<button type="button" class="cal-act" aria-pressed="${ev.done}" onclick="toggleCalendarEventDone('${ev.id}')"><span class="material-symbols-rounded">${ev.done ? 'undo' : 'check'}</span>${ev.done ? 'Offen' : 'Erledigt'}</button>` : ''}
         <button type="button" class="cal-act" onclick="editCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">edit</span>Ändern</button>
         ${ev.date >= today ? `<button type="button" class="cal-act" onclick="exportCalendarEvent('${ev.id}')" title="In den Handy-Kalender übernehmen"><span class="material-symbols-rounded">event_upcoming</span>Handy</button>` : ''}
@@ -490,11 +696,12 @@ function calFormHtml() {
     <div class="sc-chips" role="radiogroup" aria-label="Art">
       ${Object.entries(CAL_TYPES).map(([k, x]) => `<button type="button" role="radio" class="sc-chip ${k === f.type ? 'on' : ''}" aria-checked="${k === f.type}" onclick="setCalendarFormField('type', '${k}')"><span class="material-symbols-rounded">${x.icon}</span>${x.label}</button>`).join('')}
     </div>
+    ${f.type === 'training' ? calSuggestionHtml(f) : ''}
     <div class="cal-form-row">
       <label class="cal-field"><span>Datum</span><input class="sc-input" type="date" value="${f.date}" onchange="setCalendarFormField('date', this.value)" /></label>
       <label class="cal-field"><span>Uhrzeit (optional)</span><input class="sc-input" type="time" value="${f.time}" onchange="setCalendarFormField('time', this.value)" /></label>
     </div>
-    <label class="cal-field"><span>Titel</span><input class="sc-input" type="text" maxlength="60" placeholder="${t.defTitle}${f.type === 'tournament' ? ' (z. B. Clubmeisterschaft)' : f.type === 'training' ? ' (z. B. Kurzspiel, Pro-Stunde)' : ''}" value="${escRound(f.title)}" oninput="setCalendarFormField('title', this.value)" /></label>
+    <label class="cal-field"><span>Titel</span><input class="sc-input" type="text" maxlength="60" placeholder="${f.type === 'training' && f.plan && !f.planOff ? escRound(`Training: ${checkinFocusLabel(f.plan.f)}`) : t.defTitle}${f.type === 'training' && f.plan && !f.planOff ? '' : f.type === 'tournament' ? ' (z. B. Clubmeisterschaft)' : f.type === 'training' ? ' (z. B. Kurzspiel, Pro-Stunde)' : ''}" value="${escRound(f.title)}" oninput="setCalendarFormField('title', this.value)" /></label>
     <label class="cal-field"><span>${f.type === 'training' ? 'Ort' : 'Platz'}</span><input class="sc-input" type="text" maxlength="60" list="calPlaceList" placeholder="${placeHint}" value="${escRound(f.place)}" oninput="setCalendarFormField('place', this.value)" /></label>
     <datalist id="calPlaceList">${calPlaceSuggestions().map(n => `<option value="${escRound(n)}"></option>`).join('')}</datalist>
     <label class="cal-field"><span>Notiz</span><input class="sc-input" type="text" maxlength="200" placeholder="${f.type === 'tournament' ? 'z. B. Startzeit, Flight, Meldeschluss' : f.type === 'round' ? 'z. B. mit wem, Abschlagzeit' : 'z. B. Fokus der Einheit'}" value="${escRound(f.note)}" oninput="setCalendarFormField('note', this.value)" /></label>

@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.81.0',
+    version: 'v4.82.0',
     date: 'Aktuell',
-    title: 'Mein Profil',
+    title: 'Trainingsvorschlag im Kalender',
     latest: true,
+    notes: [
+      'Planst du im Kalender ein Training, schlägt die App vor, woran du arbeiten solltest – passend zu deiner aktuellen Performance.',
+      'Grundlage sind deine letzten 10 Runden (Fairways, Grüns in Regulation, Up & Down, Putts im Vergleich zu deinem Handicap), mit getrackten Schlägen deine Strokes Gained – und wie oft du jeden Bereich in den letzten Wochen trainiert hast.',
+      'Der Vorschlag nennt den Grund, z. B. „Up & Down 22 % ≈ Niveau HCP 30 – schwächer als dein HCP 18,4 · seit 3 Wochen nicht trainiert“, und zeigt die passenden Übungen.',
+      'Fokus, Ort und Dauer kannst du anpassen oder den Plan weglassen. Am Trainingstag startet „Plan starten“ dein Tagestraining genau mit diesen Einstellungen.',
+      'Der Plan steht auch in der Terminkarte und beim Export in den Handy-Kalender.'
+    ]
+  },
+  {
+    version: 'v4.81.0',
+    date: 'Vorherige Version',
+    title: 'Mein Profil',
+    latest: false,
     notes: [
       'Neu: dein eigenes Profil – oben rechts über den runden Knopf mit deinen Initialen oder im Menü ⋮ unter „Mein Profil“.',
       'Trag Name, Heimatclub, Heimatplatz, Handicap-Index und ein Ziel-Handicap ein. Die App begrüßt dich mit Namen und zeigt, wie weit es noch bis zu deinem Ziel ist.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.80.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kalender unter Plans',
     latest: false,
     notes: [
