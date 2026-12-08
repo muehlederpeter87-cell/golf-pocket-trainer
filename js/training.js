@@ -412,6 +412,7 @@ const DRILL_FILTERS = [
   { key: 'shaping', label: 'Draw & Fade', badge: 'Shot-Shaping · Flugkurven', heading: 'Draw & Fade: Flugkurven-Drills' },
   { key: 'warmup', label: 'Warm-up & Platz', badge: 'Platz-Simulation · Drucktraining', heading: 'Warm-up & Platz-Simulation' },
   { key: 'indoor', label: 'Winter & Indoor', badge: 'Winter- & Wohnzimmer-Training', heading: 'Winter & Indoor: Wohnzimmer-Drills' },
+  { key: 'fitness', label: 'Fitness', badge: 'Golf-Fitness · Beweglichkeit, Kraft, Stabilität', heading: 'Fitness: Übungen für Golfer' },
   { key: 'all', label: `Alle Drills (${TRAINING_DRILLS.length})`, badge: `Gesamtübersicht · ${TRAINING_DRILLS.length} Übungen`, heading: 'Alle Trainings- & Indoor-Drills' }
 ];
 
@@ -537,7 +538,14 @@ function renderDrillsView() {
   const grid = document.getElementById('drillsGrid');
   if (!grid) return;
 
-  grid.innerHTML = filtered.map(d => {
+  // Fitness (v4.79.0): Hinweis zu Aufbau und Sicherheit über den Übungen
+  const fitnessNote = currentTrainingFilter === 'fitness' ? `
+    <article class="md-home-card fit-note">
+      <div class="md-chal-note"><span class="material-symbols-rounded">fitness_center</span><span><strong>2–3× pro Woche, ca. 30 Minuten:</strong> erst Beweglichkeit, dann Kraft, dann Stabilität. Alle Videos stammen vom Deutschen Golf Verband (Reihen „Golf&amp;Fitness“ und „Golf&amp;Gesundheit“) – schau sie dir vor der ersten Übung an.</span></div>
+      <div class="md-chal-note"><span class="material-symbols-rounded">health_and_safety</span><span>Langsam steigern und bei Schmerzen abbrechen. Hast du Beschwerden an Rücken, Schulter oder Gelenken, sprich vorher mit Arzt oder Physiotherapeut.</span></div>
+    </article>` : '';
+
+  grid.innerHTML = fitnessNote + filtered.map(d => {
     const isDone = hasRepOn('drill', d.id);
     const m = drillMastery(d.id);
     const gain = isDone ? 0 : drillGainIfLoggedToday(d.id);
