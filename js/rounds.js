@@ -1994,7 +1994,7 @@ function standingsTitle(y) {
   return y.year ? `Jahreswertung ${y.year}` : 'Gesamtwertung';
 }
 
-// withAll: Auswahl „Gesamt“ (alle Jahre) anbieten – auf der Seite Performance → Wertung
+// Tabelle auf der Seite Performance → Wertung; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
 function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
   if (!years.length) return '';
@@ -2019,7 +2019,7 @@ function yearStandingsHtml(done, withAll) {
       </table></div>
       ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
       <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes entschiedene oder beendete Spiel einer abgeschlossenen Runde zählt einzeln: Matchplay, Vierball &amp; Co. nach dem Ergebnis, Skins und 4-2-0 nach Punkten. Runden ohne Spiel zählen nach der Einzelwertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner. Die Bilanz gegen einzelne Golffreunde findest du unter Golffreunde (Menü ⋮).</p>
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes entschiedene oder beendete Spiel einer abgeschlossenen Runde zählt einzeln: Matchplay, Vierball &amp; Co. nach dem Ergebnis, Skins und 4-2-0 nach Punkten. Runden ohne Spiel zählen nach der Einzelwertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
@@ -2071,7 +2071,15 @@ function openFriendRecord(id) {
 // Activity → Runden: alle gespielten Runden nach Jahr, Import
 function renderRoundLogHtml() {
   const done = playedRounds();
-  const list = done.length ? `${yearStandingsHtml(done)}
+  const hasStandings = done.length && standingsYears(done).length;
+  const list = done.length ? `${hasStandings ? `<button type="button" class="md-home-card md-standings-link" onclick="switchMainTab('standings')">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Wertung</span>
+        <span class="md-today-title">Jahres- und Gesamttabelle findest du unter Performance → Wertung</span>
+      </span>
+      <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
+    </button>` : ''}
     <div class="md-home-section">Gespielte Runden (${done.length})</div>
     <div class="md-home-stack">
       ${roundsByYearHtml(done)}
