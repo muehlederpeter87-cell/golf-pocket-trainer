@@ -3740,3 +3740,5 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .perf-drill-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
 .perf-drill-links > span { font-weight: 700; margin-right: 0.15rem; }
 .sc-dot.team { color: var(--md-sys-color-on-tertiary-container); background-color: var(--md-sys-color-tertiary-container); }
+.sc-table td.sc-good { color: var(--sc-good); font-weight: 800; }
+.sc-table td.sc-bad { color: var(--sc-bad); font-weight: 800; }

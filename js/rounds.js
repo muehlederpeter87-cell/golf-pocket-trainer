@@ -321,7 +321,7 @@ function syncRoundCreditForDay(day, keepManual) {
 function roundsTabForMode(mode) {
   if (mode === 'play' || mode === 'new') return 'rounds';
   if (mode === 'metric') return 'roundstats';
-  if (mode === 'detail') return currentMainTab === 'roundstats' ? 'roundstats' : 'roundlog';
+  if (mode === 'detail') return currentMainTab === 'roundstats' || currentMainTab === 'standings' ? currentMainTab : 'roundlog';
   return ROUND_TABS.includes(currentMainTab) ? null : 'rounds';
 }
 
@@ -696,6 +696,7 @@ function renderRoundsView() {
   else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
   else if (tab === 'roundlog') root.innerHTML = renderRoundLogHtml();
   else if (tab === 'roundstats') root.innerHTML = renderRoundStatsHtml();
+  else if (tab === 'standings') root.innerHTML = renderStandingsPageHtml();
   else root.innerHTML = renderRoundsStartHtml(active);
   syncGpsWatch();
 }
@@ -1571,7 +1572,7 @@ function renderRoundDetailHtml(r) {
 
 function roundDetailButtonsHtml(r) {
   return `  <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : 'Alle Runden'}</span></button>
+    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Wertung' : 'Alle Runden'}</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareRoundImage('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
@@ -1951,7 +1952,7 @@ function setStandingsYear(y) {
 function yearStandingsText(y) {
   const medal = ['🥇', '🥈', '🥉'];
   const me = typeof myShareName === 'function' ? myShareName() : 'Ich';
-  const lines = [`🏆 Jahreswertung ${y.year} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
+  const lines = [`🏆 ${standingsTitle(y)}${y.span ? ` (${y.span})` : ''} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
   y.rows.forEach(x => {
     const pts = formatHalf(x.pts) || '0';
     lines.push(`${x.rank <= 3 && x.pts ? medal[x.rank - 1] : `${x.rank}.`} ${x.me ? me : x.name} – ${pts} ${pts === '1' ? 'Punkt' : 'Punkte'} (${x.rounds} ${x.rounds === 1 ? 'Spiel' : 'Spiele'}, ${x.w}–${x.h}–${x.l})`);
@@ -1964,8 +1965,8 @@ function yearStandingsText(y) {
 }
 
 async function shareYearText(year) {
-  const y = yearStandings(playedRounds(), String(year));
-  if (!y.rounds) { showToast('Für dieses Jahr gibt es noch keine Wertung.'); return; }
+  const y = standingsFor(playedRounds(), year);
+  if (!y.rounds) { showToast('Dafür gibt es noch keine Wertung.'); return; }
   const text = yearStandingsText(y);
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
@@ -1980,17 +1981,32 @@ async function shareYearText(year) {
   }
 }
 
-function yearStandingsHtml(done) {
+// Wertung für ein Jahr oder 'all' = Gesamtwertung über alle Jahre (v4.89.0)
+function standingsFor(done, year) {
+  if (year !== 'all') return yearStandings(done, String(year));
+  const y = yearStandings(done, '');
+  const years = standingsYears(done);
+  y.span = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : (years[0] || '');
+  return y;
+}
+
+function standingsTitle(y) {
+  return y.year ? `Jahreswertung ${y.year}` : 'Gesamtwertung';
+}
+
+// withAll: Auswahl „Gesamt“ (alle Jahre) anbieten – auf der Seite Performance → Wertung
+function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
   if (!years.length) return '';
-  const year = years.includes(roundsUi.year) ? roundsUi.year : years[0];
-  const y = yearStandings(done, year);
+  const opts = withAll && years.length > 1 ? [...years, 'all'] : years;
+  const year = opts.includes(roundsUi.year) ? roundsUi.year : years[0];
+  const y = standingsFor(done, year);
   const rec = (d) => `${d.w}–${d.h}–${d.l}`;
   const medal = ['🥇', '🥈', '🥉'];
-  return `<div class="md-home-section">Jahreswertung</div>
+  return `<div class="md-home-section">${withAll ? 'Tabelle' : 'Jahreswertung'}</div>
     <article class="md-home-card">
-      ${years.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start;">${years.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v}</button>`).join('')}</div>` : ''}
-      <div class="md-today-label">${year} · ${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}</div>
+      ${opts.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start; flex-wrap: wrap;">${opts.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v === 'all' ? 'Gesamt' : v}</button>`).join('')}</div>` : ''}
+      <div class="md-today-label">${year === 'all' ? `Gesamt ${y.span}` : year} · ${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}</div>
       <div class="sc-table-wrap"><table class="sc-table sc-lb">
         <tr><th>#</th><th style="text-align: left;">Spieler</th><th>Spiele</th><th title="Siege – geteilt – Niederlagen">S–U–N</th><th>Punkte</th></tr>
         ${y.rows.map(x => `<tr${x.me ? ' class="me"' : ''}>
@@ -2009,6 +2025,47 @@ function yearStandingsHtml(done) {
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
       </div>
     </article>`;
+}
+
+// Performance → Wertung (v4.89.0): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
+function renderStandingsPageHtml() {
+  const done = playedRounds();
+  const table = yearStandingsHtml(done, true);
+  if (!table) {
+    return `<article class="md-home-card">
+      <div class="md-home-row">
+        <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
+        <span class="md-today-text">
+          <span class="md-today-label">Wertung</span>
+          <span class="md-today-title">Noch keine gewertete Runde mit Mitspielern.</span>
+        </span>
+      </div>
+      <p class="sc-hint" style="margin: 0;">Spiel eine Runde mit Mitspielern – mit Spielform (Matchplay, Vierball, Skins, 4-2-0 …) oder einfach im Zählspiel. Jedes Spiel einer abgeschlossenen Runde kommt hier in die Tabelle.</p>
+      <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+    </article>`;
+  }
+  const friends = typeof sortedFriends === 'function' ? sortedFriends() : [];
+  const recs = friends.map(f => ({ f, fr: friendRecord(done, f.n) })).filter(x => x.fr.games.length);
+  const rec = (x) => `${x.w}–${x.h}–${x.l}`;
+  const sum = (x) => x.w + x.h + x.l;
+  const friendsHtml = recs.length ? `<div class="md-home-section">Bilanz mit deinen Golffreunden</div>
+    <article class="md-home-card">
+      <div class="sc-table-wrap"><table class="sc-table sc-lb">
+        <tr><th style="text-align: left;">Golffreund</th><th title="Du gegen ihn bzw. sie, alle Jahre: Siege – geteilt – Niederlagen">Duell</th><th title="Im selben Team, alle Jahre">Im Team</th></tr>
+        ${recs.map(({ f, fr }) => `<tr onclick="openFriendRecord('${f.id}')" style="cursor: pointer;">
+          <td style="text-align: left; overflow-wrap: anywhere;"><b>${escRound(f.n)}</b></td>
+          <td class="${fr.total.vs.w > fr.total.vs.l ? 'sc-good' : fr.total.vs.l > fr.total.vs.w ? 'sc-bad' : ''}">${sum(fr.total.vs) ? rec(fr.total.vs) : '–'}</td>
+          <td>${sum(fr.total.with) ? rec(fr.total.with) : '–'}</td>
+        </tr>`).join('')}
+      </table></div>
+      <p class="sc-hint" style="margin: 0;">Alle Jahre zusammen, aus deiner Sicht. Tipp auf einen Namen zeigt die Bilanz je Jahr und eure gemeinsamen Spiele.</p>
+    </article>` : '';
+  return `${table}${friendsHtml}`;
+}
+
+function openFriendRecord(id) {
+  if (typeof friendOpenId !== 'undefined') friendOpenId = id;
+  switchMainTab('friends');
 }
 
 // Activity → Runden: alle gespielten Runden nach Jahr, Import

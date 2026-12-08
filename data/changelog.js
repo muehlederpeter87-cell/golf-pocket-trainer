@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.88.0',
+    version: 'v4.89.0',
     date: 'Aktuell',
-    title: 'Jahreswertung teilen und Bilanz mit deinen Golffreunden',
+    title: 'Neue Rubrik: Performance → Wertung',
     latest: true,
+    notes: [
+      'Unter Performance gibt es jetzt die Rubrik „Wertung“ mit der Tabelle aller gewerteten Spiele – je Jahr oder als Gesamtwertung über alle Jahre.',
+      'Darunter steht deine Bilanz mit jedem Golffreund über alle Jahre (Duell und im Team). Ein Tipp öffnet die Details auf der Freundesseite.',
+      'Auch die Gesamtwertung lässt sich als Bild oder Text teilen.'
+    ]
+  },
+  {
+    version: 'v4.88.0',
+    date: 'Vorherige Version',
+    title: 'Jahreswertung teilen und Bilanz mit deinen Golffreunden',
+    latest: false,
     notes: [
       'Jahreswertung teilen: als Bild (Tabelle mit Medaillen und deinen Duellen) oder als Text, z. B. für die WhatsApp-Gruppe.',
       'Golffreunde: Unter jedem Namen steht eure Bilanz im aktuellen Jahr – im Duell gegeneinander und im Team zusammen (Siege–geteilt–Niederlagen).',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.87.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
     latest: false,
     notes: [
