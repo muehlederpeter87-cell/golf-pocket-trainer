@@ -9,7 +9,7 @@
 
 const gmLib = (typeof module !== 'undefined' && module.exports)
   ? require('./round-stats.js')
-  : { strokesReceived, playerCourseHcp, holeStableford, TEAM_BALL_MODES };
+  : { strokesReceived, playerCourseHcp, holeStableford, TEAM_BALL_MODES, roundLeaderboard };
 
 const GAME_MODES = [
   { k: 'stroke', label: 'Zählspiel', short: 'Zählspiel', icon: 'scoreboard', desc: 'Jeder spielt seinen Ball. Gewertet wird nach Brutto bzw. Stableford-Punkten.' },
@@ -357,6 +357,71 @@ function gameResult(r, names) {
   };
 }
 
+/* Jahreswertung (v4.84.0): Wer hat eine Runde gewonnen? Sieg = 1 Punkt, geteilt = ½.
+   Lochspiel-Formen nach dem Spielergebnis, Skins nach gewonnenen Skins, Zählspiel nach der Wertung
+   (alle mit gleich vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
+function roundStandings(r) {
+  const pl = r.pl || [];
+  if (r.status !== 'done' || !pl.length) return null;
+  const names = ['Ich', ...pl.map(p => p.n)];
+  const n = names.length;
+  let side, rank;
+  if (r.fmt && r.fmt.k !== 'stroke') {
+    const g = gameResult(r, names);
+    if (!g || g.issue || g.winner === null || g.winner === undefined) return null;
+    if (g.kind === 'skins') {
+      side = names.map((_, i) => i);
+      rank = g.tally.map(v => 1 + g.tally.filter(o => o > v).length);
+    } else {
+      side = names.map((_, i) => g.sides.findIndex(sd => sd.idx.includes(i)));
+      rank = side.map(sd => (g.winner === -1 || sd === g.winner ? 1 : 2));
+    }
+  } else {
+    const lb = gmLib.roundLeaderboard(r);
+    const most = Math.max(...lb.rows.map(x => x.played));
+    if (most < 9 || lb.rows.some(x => x.played !== most)) return null;
+    side = names.map((_, i) => i);
+    rank = Array(n).fill(null);
+    lb.rows.forEach(x => { rank[x.me ? 0 : x.idx + 1] = x.rank; });
+  }
+  return names.map((name, i) => ({ key: i ? name.toLowerCase() : '', name, side: side[i], rank: rank[i] }));
+}
+
+function yearStandings(rounds, year) {
+  const table = new Map();
+  const duels = new Map();
+  let count = 0;
+  rounds.filter(r => r.date.startsWith(year)).forEach(r => {
+    const ps = roundStandings(r);
+    if (!ps) return;
+    count++;
+    ps.forEach(p => {
+      const res = p.rank !== 1 ? 'l' : ps.some(q => q.side !== p.side && q.rank === 1) ? 'h' : 'w';
+      const row = table.get(p.key) || { key: p.key, name: p.name, me: !p.key, rounds: 0, w: 0, h: 0, l: 0 };
+      row[res]++;
+      row.rounds++;
+      table.set(p.key, row);
+    });
+    const me = ps[0];
+    ps.slice(1).forEach(q => {
+      if (q.side === me.side) return;
+      const d = duels.get(q.key) || { name: q.name, w: 0, h: 0, l: 0 };
+      d[me.rank < q.rank ? 'w' : me.rank > q.rank ? 'l' : 'h']++;
+      duels.set(q.key, d);
+    });
+  });
+  const rows = [...table.values()].map(x => ({ ...x, pts: x.w + x.h / 2 }));
+  rows.sort((a, b) => b.pts - a.pts || b.pts / b.rounds - a.pts / a.rounds || (a.me ? -1 : b.me ? 1 : a.name.localeCompare(b.name)));
+  rows.forEach((x, i) => { x.rank = i && x.pts === rows[i - 1].pts && x.pts / x.rounds === rows[i - 1].pts / rows[i - 1].rounds ? rows[i - 1].rank : i + 1; });
+  const duelRows = [...duels.values()].sort((a, b) => b.w + b.h + b.l - (a.w + a.h + a.l) || a.name.localeCompare(b.name));
+  return { year, rounds: count, rows, duels: duelRows };
+}
+
+// Jahre mit mindestens einer gewerteten Runde, neuestes zuerst
+function standingsYears(rounds) {
+  return [...new Set(rounds.filter(r => roundStandings(r)).map(r => r.date.slice(0, 4)))].sort().reverse();
+}
+
 function formatGamePar(n) {
   return n === 0 ? '±0' : n > 0 ? `+${n}` : `−${-n}`;
 }
@@ -378,6 +443,9 @@ if (typeof module !== 'undefined' && module.exports) {
     matchStatusText,
     skinsResult,
     gameResult,
-    formatHalf
+    formatHalf,
+    roundStandings,
+    yearStandings,
+    standingsYears
   };
 }

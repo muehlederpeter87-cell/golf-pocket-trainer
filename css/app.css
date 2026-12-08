@@ -2269,6 +2269,8 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-game-hole.b { background-color: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary); }
 .sc-game-hole.a small, .sc-game-hole.b small { color: inherit; opacity: 0.8; }
 .sc-game-hole.after { opacity: 0.4; }
+.sc-duel.up b { color: var(--sc-good); }
+.sc-duel.down b { color: var(--sc-bad); }
 .sc-game-strip.points .sc-game-hole { font-size: 0.64rem; letter-spacing: -0.03em; white-space: nowrap; }
 .sc-game-hole.cur { box-shadow: 0 0 0 2px var(--md-sys-color-primary); }
 .friend-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.25rem 0.5rem 0.75rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); }

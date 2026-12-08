@@ -187,3 +187,30 @@ test('Falsche Spielerzahl meldet ein Problem statt zu rechnen', () => {
   assert.match(G.gameResult(r).issue, /genau einen/);
   assert.equal(G.gameResult({ ...r, fmt: null }), null);
 });
+
+test('Jahreswertung: Siege, Teilungen, Duelle und Zählspiel nach Wertung', () => {
+  const match = (date, me, an) => ({ ...round({ me, hi: 10, pl: [{ n: 'Anna', hi: 10, s: an }], fmt: { k: 'match', t: [0, 0] } }), date });
+  const rounds = [
+    match('2026-05-01', fill(4), [5, ...fill(4, 17)]),            // ich gewinne 1 auf
+    match('2026-06-01', fill(4), fill(4)),                         // geteilt
+    { ...round({ me: fill(5), hi: 10, pl: [{ n: 'Anna', hi: 10, s: fill(4) }, { n: 'Ben', hi: 10, s: fill(6) }] }), date: '2026-07-01' },
+    { ...round({ me: fill(4), hi: 10, pl: [{ n: 'Ben', hi: 10, s: fill(5) }, { n: 'Carl', hi: 10, s: fill(5) }, { n: 'anna', hi: 10, s: fill(6) }], fmt: { k: 'fourball', t: [0, 1, 1, 0] } }), date: '2026-08-01' },
+    match('2025-05-01', fill(5), fill(4)),
+    { ...round({ me: fill(4), status: 'active', pl: [{ n: 'Anna', hi: 10, s: fill(4) }] }), date: '2026-09-01' },
+    { ...round({ me: fill(4), pl: [{ n: 'Anna', hi: 10, s: [4] }] }), date: '2026-09-02' }  // unvollständig
+  ];
+  const y = G.yearStandings(rounds, '2026');
+  assert.equal(y.rounds, 4);
+  const by = Object.fromEntries(y.rows.map(x => [x.key, x]));
+  assert.deepEqual([by[''].w, by[''].h, by[''].l, by[''].pts], [2, 1, 1, 2.5]);
+  assert.deepEqual([by.anna.w, by.anna.h, by.anna.l, by.anna.pts], [2, 1, 1, 2.5]);
+  assert.equal(by.anna.rounds, 4);
+  assert.deepEqual([by.ben.w, by.ben.l, by.carl.l], [0, 2, 1]);
+  assert.equal(y.rows[0].rank, 1);
+  assert.equal(y.rows[1].rank, 1);
+  const anna = y.duels.find(d => d.name === 'Anna');
+  // im Vierball war anna meine Partnerin – das zählt nicht als Duell
+  assert.deepEqual([anna.w, anna.h, anna.l], [1, 1, 1]);
+  assert.deepEqual(y.duels.map(d => d.name), ['Anna', 'Ben', 'Carl']);
+  assert.deepEqual(G.standingsYears(rounds), ['2026', '2025']);
+});

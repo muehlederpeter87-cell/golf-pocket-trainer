@@ -1644,10 +1644,43 @@ function renderRoundStatsHtml() {
     </article>`;
 }
 
+// Jahreswertung (v4.84.0): alle Runden mit Mitspielern eines Jahres – Sieg 1 Punkt, geteilt ½
+function setStandingsYear(y) {
+  roundsUi.year = y;
+  renderRoundsView();
+}
+
+function yearStandingsHtml(done) {
+  const years = standingsYears(done);
+  if (!years.length) return '';
+  const year = years.includes(roundsUi.year) ? roundsUi.year : years[0];
+  const y = yearStandings(done, year);
+  const rec = (d) => `${d.w}–${d.h}–${d.l}`;
+  const medal = ['🥇', '🥈', '🥉'];
+  return `<div class="md-home-section">Jahreswertung</div>
+    <article class="md-home-card">
+      ${years.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start;">${years.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v}</button>`).join('')}</div>` : ''}
+      <div class="md-today-label">${year} · ${y.rounds} ${y.rounds === 1 ? 'gewertete Runde' : 'gewertete Runden'}</div>
+      <div class="sc-table-wrap"><table class="sc-table sc-lb">
+        <tr><th>#</th><th style="text-align: left;">Spieler</th><th>Runden</th><th title="Siege – geteilt – Niederlagen">S–U–N</th><th>Punkte</th></tr>
+        ${y.rows.map(x => `<tr${x.me ? ' class="me"' : ''}>
+          <td>${x.rank <= 3 && x.pts ? medal[x.rank - 1] : x.rank}</td>
+          <td style="text-align: left; overflow-wrap: anywhere;">${x.me ? '<b>Ich</b>' : escRound(x.name)}</td>
+          <td>${x.rounds}</td>
+          <td>${rec(x)}</td>
+          <td><b>${formatHalf(x.pts) || '0'}</b></td>
+        </tr>`).join('')}
+      </table></div>
+      ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
+      <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Gewertet werden abgeschlossene Runden mit Mitspielern: Matchplay, Vierball &amp; Co. nach dem Spielergebnis, Skins nach gewonnenen Skins, Zählspiel nach der Wertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
+    </article>`;
+}
+
 // Activity → Runden: alle gespielten Runden nach Jahr, Import
 function renderRoundLogHtml() {
   const done = finishedRounds();
-  const list = done.length ? `
+  const list = done.length ? `${yearStandingsHtml(done)}
     <div class="md-home-section">Gespielte Runden (${done.length})</div>
     <div class="md-home-stack">
       ${roundsByYearHtml(done)}
