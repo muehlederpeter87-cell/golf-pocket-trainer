@@ -88,6 +88,58 @@ function friendRoundInfo(name) {
   return { count: rounds.length, last: rounds[0] ? rounds[0].date : null };
 }
 
+// Bilanz je Golffreund (v4.88.0): aufgeklappter Freund
+let friendOpenId = null;
+
+function toggleFriendRecord(id) {
+  friendOpenId = friendOpenId === id ? null : id;
+  renderFriendsView();
+}
+
+const FRIEND_RES = { w: 'Sieg', h: 'Geteilt', l: 'Niederlage' };
+
+function friendRecTxt(x) {
+  return `${x.w}–${x.h}–${x.l}`;
+}
+
+// Kurzzeile unter dem Namen: Bilanz im laufenden (bzw. letzten) Jahr
+function friendRecordLine(fr) {
+  const y = fr.years[0];
+  if (!y) return '';
+  const parts = [];
+  if (y.vs.w + y.vs.h + y.vs.l) parts.push(`Duell ${friendRecTxt(y.vs)}`);
+  if (y.with.w + y.with.h + y.with.l) parts.push(`im Team ${friendRecTxt(y.with)}`);
+  return `${y.year}: ${parts.join(' · ')}`;
+}
+
+function friendRecordDetailHtml(f, fr) {
+  if (!fr.games.length) return `<div class="friend-rec"><p class="sc-hint" style="margin: 0;">Noch kein gewertetes Spiel mit ${escRound(f.n)}. Es zählen abgeschlossene Runden mit Spielform oder einer vollständigen Einzelwertung.</p></div>`;
+  const sum = (x) => x.w + x.h + x.l;
+  const cell = (x) => sum(x) ? `<b>${friendRecTxt(x)}</b>` : '–';
+  const rows = [...fr.years, ...(fr.years.length > 1 ? [{ year: 'Gesamt', vs: fr.total.vs, with: fr.total.with }] : [])];
+  const shown = fr.games.slice(0, 12);
+  return `<div class="friend-rec">
+    <div class="sc-table-wrap"><table class="sc-table sc-lb">
+      <tr><th style="text-align: left;">Jahr</th><th title="Du gegen ${escRound(f.n)}: Siege – geteilt – Niederlagen">Gegeneinander</th><th title="Im selben Team">Zusammen</th></tr>
+      ${rows.map(y => `<tr${y.year === 'Gesamt' ? ' class="me"' : ''}><td style="text-align: left;">${y.year}</td><td>${cell(y.vs)}</td><td>${cell(y.with)}</td></tr>`).join('')}
+    </table></div>
+    <div class="md-today-label">Gemeinsame Spiele${fr.games.length > shown.length ? ` (letzte ${shown.length} von ${fr.games.length})` : ''}</div>
+    <div class="friend-games">
+      ${shown.map(g => `<button type="button" class="friend-game" onclick="openFriendGameRound('${g.id}')">
+        <span class="friend-game-res ${g.res}">${g.res === 'w' ? 'S' : g.res === 'h' ? 'U' : 'N'}</span>
+        <span class="friend-game-txt"><strong>${escRound(g.course || 'Runde')}</strong><span>${formatRoundDate(g.date)} · ${escRound(g.label)}${g.together ? ' · zusammen' : ''} · ${FRIEND_RES[g.res]}</span></span>
+        <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
+      </button>`).join('')}
+    </div>
+    <p class="sc-hint" style="margin: 0;">S–U–N aus deiner Sicht: Sieg, geteilt, Niederlage. Jedes Spiel einer Runde zählt einzeln, wie in der Jahreswertung.</p>
+  </div>`;
+}
+
+function openFriendGameRound(id) {
+  if (typeof switchMainTab === 'function') switchMainTab('roundlog');
+  setRoundsMode('detail', id);
+}
+
 function renderFriendsView() {
   const root = document.getElementById('friendsRoot');
   if (!root) return;
@@ -102,15 +154,18 @@ function renderFriendsView() {
         <span class="md-today-title">${list.length ? 'Deine festen Mitspieler' : 'Leg deine Golffreunde an'}</span>
       </span>
     </div>
-    <p class="sc-hint" style="margin: 0;">Beim Start einer Runde wählst du sie mit einem Tipp aus – mit ihrem Handicap-Index rechnet die App Spielvorgabe und Stableford.</p>
+    <p class="sc-hint" style="margin: 0;">Beim Start einer Runde wählst du sie mit einem Tipp aus – mit ihrem Handicap-Index rechnet die App Spielvorgabe und Stableford. Tipp auf einen Namen zeigt eure Bilanz.</p>
     ${list.length ? `<div class="md-home-stack" style="gap: 0.4rem;">
       ${list.map(f => {
         const info = friendRoundInfo(f.n);
-        return `<div class="friend-row">
-          <div class="friend-who"><strong>${escRound(f.n)}</strong><span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span></div>
+        const fr = friendRecord(typeof playedRounds === 'function' ? playedRounds() : finishedRounds(), f.n);
+        const recLine = friendRecordLine(fr);
+        const open = friendOpenId === f.id;
+        return `<div class="friend-item${open ? ' open' : ''}"><div class="friend-row">
+          <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}</strong><span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
           <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)" />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
-        </div>`;
+        </div>${open ? friendRecordDetailHtml(f, fr) : ''}</div>`;
       }).join('')}
     </div>` : ''}
   </article>

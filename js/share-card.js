@@ -295,24 +295,23 @@ function roundShareFileName(r) {
   return `${name || 'runde'}-${r.date}.png`;
 }
 
-async function shareRoundImage(id) {
-  const r = scoredRounds.find(x => x.id === id);
-  if (!r) return;
+async function shareFontsReady() {
   try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`800 64px Archivo`), new Promise(res => setTimeout(res, 1500))]); } catch (e) {}
-  const canvas = drawRoundShareCard(document.createElement('canvas'), r);
+}
+
+// Canvas als PNG teilen – oder herunterladen, wenn das Gerät keine Dateien teilen kann
+async function shareCanvasPng(canvas, fileName, title) {
   const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
   if (!blob) { showToast('Bild konnte nicht erstellt werden.'); return; }
-  const fileName = roundShareFileName(r);
   try {
     const file = new File([blob], fileName, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: `${r.course} · ${formatRoundDate(r.date)}` });
+      await navigator.share({ files: [file], title });
       return;
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
   }
-  // Kein Teilen von Dateien möglich (z. B. am Computer): Bild herunterladen
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -322,4 +321,121 @@ async function shareRoundImage(id) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast('Bild gespeichert – du findest es bei deinen Downloads.', 3000);
+}
+
+async function shareRoundImage(id) {
+  const r = scoredRounds.find(x => x.id === id);
+  if (!r) return;
+  await shareFontsReady();
+  await shareCanvasPng(drawRoundShareCard(document.createElement('canvas'), r), roundShareFileName(r), `${r.course} · ${formatRoundDate(r.date)}`);
+}
+
+/* --- Jahreswertung als Bild (v4.88.0) --- */
+const YEAR_CARD_MAX_ROWS = 16;
+const YEAR_CARD_MAX_DUELS = 12;
+
+function yearShareLayout(y) {
+  const rows = Math.min(y.rows.length, YEAR_CARD_MAX_ROWS);
+  const duels = Math.min(y.duels.length, YEAR_CARD_MAX_DUELS);
+  const tableH = 70 + rows * 76;
+  const duelsH = duels ? 90 + Math.ceil(duels / 3) * 136 : 0;
+  return { rows, duels, tableH, duelsH, h: 340 + 70 + tableH + duelsH + 170 };
+}
+
+function drawYearShareCard(canvas, y) {
+  const { w, pad, c } = SHARE_CARD;
+  const L = yearShareLayout(y);
+  canvas.width = w;
+  canvas.height = L.h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, 0, w, L.h);
+
+  // Kopf
+  ctx.fillStyle = c.head;
+  ctx.fillRect(0, 0, w, 300);
+  ctx.fillStyle = c.accent;
+  ctx.fillRect(0, 300, w, 8);
+  scText(ctx, 'GOLF POCKET TRAINER', pad, 92, 26, 800, c.accent);
+  scText(ctx, `Jahreswertung ${y.year}`, pad, 180, 72, 800, '#FFFFFF');
+  const today = new Date();
+  const stand = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
+  const meta = `${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}${String(today.getFullYear()) === String(y.year) ? `  ·  Stand ${stand}` : ''}`;
+  scText(ctx, meta, pad, 240, 30, 500, c.headSub);
+
+  // Tabelle
+  let yy = 340;
+  const tw = w - pad * 2;
+  const col = { rank: pad + 50, name: pad + 110, games: w - pad - 400, rec: w - pad - 220, pts: w - pad - 36 };
+  scText(ctx, 'Spieler', col.name, yy + 40, 26, 700, c.sub);
+  scText(ctx, 'Spiele', col.games, yy + 40, 26, 700, c.sub, 'center');
+  scText(ctx, 'S–U–N', col.rec, yy + 40, 26, 700, c.sub, 'center');
+  scText(ctx, 'Punkte', col.pts, yy + 40, 26, 700, c.sub, 'right');
+  yy += 70;
+  scRoundRect(ctx, pad, yy, tw, L.rows * 76, 26, c.tile);
+  const medals = [c.accent, '#A7ADB4', '#B8794A'];
+  y.rows.slice(0, L.rows).forEach((x, k) => {
+    const top = yy + k * 76;
+    const ry = top + 50;
+    if (x.me) {
+      ctx.save();
+      scRoundPath(ctx, pad, yy, tw, L.rows * 76, 26);
+      ctx.clip();
+      ctx.fillStyle = c.me;
+      ctx.fillRect(pad, top, tw, 76);
+      ctx.restore();
+    }
+    if (k) { ctx.fillStyle = c.line; ctx.fillRect(pad + 24, top, tw - 48, 2); }
+    if (x.rank <= 3 && x.pts) {
+      ctx.beginPath();
+      ctx.arc(col.rank, top + 38, 24, 0, Math.PI * 2);
+      ctx.fillStyle = medals[x.rank - 1];
+      ctx.fill();
+      scText(ctx, x.rank, col.rank, ry - 1, 28, 800, '#FFFFFF', 'center');
+    } else {
+      scText(ctx, x.rank, col.rank, ry, 30, 800, c.sub, 'center');
+    }
+    ctx.font = `${x.me ? 800 : 700} 34px ${SHARE_CARD.font}`;
+    scText(ctx, scFit(ctx, x.me ? myShareName() : x.name, col.games - col.name - 70), col.name, ry, 34, x.me ? 800 : 700, c.ink);
+    scText(ctx, x.rounds, col.games, ry, 32, 600, c.sub, 'center');
+    scText(ctx, `${x.w}–${x.h}–${x.l}`, col.rec, ry, 32, 600, c.sub, 'center');
+    scText(ctx, formatHalf(x.pts) || '0', col.pts, ry, 38, 800, k === 0 && x.pts ? c.good : c.ink, 'right');
+  });
+  yy += L.rows * 76;
+  if (y.rows.length > L.rows) {
+    scText(ctx, `+ ${y.rows.length - L.rows} weitere`, pad + 24, yy + 40, 26, 600, c.sub);
+  }
+
+  // Duelle
+  if (L.duels) {
+    yy += 40;
+    scText(ctx, `${myShareName() === 'Ich' ? 'Meine Duelle' : `Duelle von ${myShareName()}`} (S–U–N)`, pad, yy + 40, 32, 800, c.ink);
+    yy += 70;
+    const gap = 18;
+    const bw = (tw - gap * 2) / 3;
+    y.duels.slice(0, L.duels).forEach((d, k) => {
+      const bx = pad + (k % 3) * (bw + gap);
+      const by = yy + Math.floor(k / 3) * 136;
+      scRoundRect(ctx, bx, by, bw, 118, 22, c.tile);
+      const tone = d.w > d.l ? c.good : d.l > d.w ? c.bad : c.sub;
+      ctx.fillStyle = tone;
+      ctx.fillRect(bx, by + 20, 6, 78);
+      ctx.font = `700 28px ${SHARE_CARD.font}`;
+      scText(ctx, scFit(ctx, d.name, bw - 48), bx + 26, by + 46, 28, 700, c.sub);
+      scText(ctx, `${d.w}–${d.h}–${d.l}`, bx + 26, by + 96, 42, 800, tone);
+    });
+    yy += Math.ceil(L.duels / 3) * 136;
+  }
+
+  // Fuß
+  scText(ctx, 'Sieg = 1 Punkt, geteilt = ½ · jedes Spiel zählt einzeln', w / 2, L.h - 100, 26, 600, c.sub, 'center');
+  scText(ctx, 'Gescort mit Golf Pocket Trainer', w / 2, L.h - 50, 26, 600, c.sub, 'center');
+  return canvas;
+}
+
+async function shareYearImage(year) {
+  const y = yearStandings(playedRounds(), String(year));
+  if (!y.rounds) { showToast('Für dieses Jahr gibt es noch keine Wertung.'); return; }
+  await shareFontsReady();
+  await shareCanvasPng(drawYearShareCard(document.createElement('canvas'), y), `jahreswertung-${y.year}.png`, `Jahreswertung ${y.year}`);
 }

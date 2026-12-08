@@ -328,3 +328,24 @@ test('Team-Ball-Löcher: nur Team-Score, zählen als gespielt', () => {
   assert.equal(RS.roundPlayedHoles(r), 6);
   assert.equal(RS.roundCreditHoles(r), null);
 });
+
+test('friendRecord: Bilanz gegen und mit einem Mitspieler, je Jahr', () => {
+  const PARS = Array(18).fill(4);
+  const mk = (id, date, k, t, ben) => ({ id, date, course: 'GC', holes: 18, status: 'done', cur: 17,
+    h: PARS.map(par => ({ par, s: 4, p: 2, fw: null, pen: 0 })),
+    pl: [{ n: 'Ben', hi: null, s: PARS.map(() => ben) }, { n: 'Anna', hi: null, s: PARS.map(() => 5) }, { n: 'Carl', hi: null, s: PARS.map(() => 6) }],
+    games: [{ id: 'g1', k, t, gross: true, from: 0, end: null }] });
+  const rounds = [
+    mk('a', '2026-05-01', 'match', [0, 1, 0, 0], 5),          // ich gegen Ben, ich gewinne
+    mk('b', '2026-06-01', 'fourball', [0, 0, 1, 1], 5),       // Ben ist mein Partner, wir gewinnen
+    mk('c', '2025-06-01', 'match', [0, 1, 0, 0], 3)           // Ben gewinnt
+  ];
+  const fr = G.friendRecord(rounds, ' ben ');
+  assert.deepEqual(fr.total.vs, { w: 1, h: 0, l: 1 });
+  assert.deepEqual(fr.total.with, { w: 1, h: 0, l: 0 });
+  assert.deepEqual(fr.years.map(y => y.year), ['2026', '2025']);
+  assert.deepEqual(fr.years[0].vs, { w: 1, h: 0, l: 0 });
+  assert.deepEqual(fr.games.map(g => [g.id, g.together, g.res]), [['b', true, 'w'], ['a', false, 'w'], ['c', false, 'l']]);
+  assert.equal(fr.games[0].label, 'Vierball-Bestball');
+  assert.equal(G.friendRecord(rounds, 'Zoe').games.length, 0);
+});

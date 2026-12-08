@@ -23,9 +23,9 @@ js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Agg
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
-js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index)
+js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Bilanz je Freund)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap)
-js/share-card.js      Ergebnis als Bild teilen (Scorekarten-Grafik)
+js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
                       Schlag messen, Schläge tracken, automatischer Lochwechsel
 js/shots.js           Getrackte Schläge: Strokes Gained nach Bereichen, Streuung je Schläger
