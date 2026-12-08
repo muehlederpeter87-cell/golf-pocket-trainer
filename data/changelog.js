@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.84.0',
+    version: 'v4.84.1',
     date: 'Aktuell',
-    title: 'Spielformen und Jahreswertung',
+    title: 'Matchplay: Scorekarte über alle 18 Löcher',
     latest: true,
+    notes: [
+      'Ist ein Match vorzeitig entschieden (z. B. „3 & 2“), scort ihr einfach bis Loch 18 weiter – die App sagt das jetzt direkt beim Spielstand.',
+      'Score, Stableford, Differential und Statistik zählen über alle Löcher. Das Matchergebnis bleibt beim Stand der Entscheidung; die Löcher danach sind in der Ergebniskarte blass markiert.'
+    ]
+  },
+  {
+    version: 'v4.84.0',
+    date: 'Vorherige Version',
+    title: 'Spielformen und Jahreswertung',
+    latest: false,
     notes: [
       'Beim Anlegen einer Runde wählst du jetzt die Spielform: Zählspiel, Matchplay, Vierball-Bestball, Bestball-Aggregat, Vierer (Foursome), Greensome, Texas Scramble oder Skins.',
       'Teams teilst du mit einem Tipp ein (Team A / Team B). Die App prüft, ob die Spielerzahl passt, z. B. Matchplay zu zweit und Bestball-Aggregat 2 gegen 2.',
@@ -20,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.83.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Drills neu sortiert: nach Thema und Ort',
     latest: false,
     notes: [

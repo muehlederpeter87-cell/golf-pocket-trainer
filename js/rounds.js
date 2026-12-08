@@ -1000,7 +1000,12 @@ function gameLineHtml(r) {
   const g = roundGame(r);
   if (!g || g.issue) return '';
   const strokes = g.holeStrokes(r.cur);
-  return `<div class="sc-game-line"><span class="material-symbols-rounded" aria-hidden="true">${g.icon}</span><span><b>${escRound(g.headline)}</b>${strokes.length ? `<small>Vorgabe hier: ${strokes.map(x => `${escRound(x.name)} ${x.rec > 0 ? `+${x.rec}` : x.rec}`).join(' · ')}</small>` : ''}</span></div>`;
+  // Match vorzeitig entschieden: die Scorekarte läuft trotzdem über alle Löcher weiter
+  const decided = g.kind === 'match' && g.status.closedEarly && r.cur > g.status.closedAt;
+  const more = decided
+    ? `<small>Match entschieden – scort bis Loch ${r.holes} weiter. ${g.teamBall ? 'Euer Team-Score' : 'Euer Score, Stableford und die Statistik'} zählen über alle Löcher.</small>`
+    : strokes.length ? `<small>Vorgabe hier: ${strokes.map(x => `${escRound(x.name)} ${x.rec > 0 ? `+${x.rec}` : x.rec}`).join(' · ')}</small>` : '';
+  return `<div class="sc-game-line"><span class="material-symbols-rounded" aria-hidden="true">${g.icon}</span><span><b>${escRound(g.headline)}</b>${more}</span></div>`;
 }
 
 function gameCardHtml(r, live) {
@@ -1022,7 +1027,7 @@ function gameCardHtml(r, live) {
     <div class="sc-game-head"><span class="material-symbols-rounded filled" aria-hidden="true">${g.icon}</span><strong>${escRound(g.headline)}</strong></div>
     ${sides}${skins}
     ${strip}
-    <p class="sc-hint" style="margin: 0;">${escRound(g.note)} · ${legend}</p>
+    <p class="sc-hint" style="margin: 0;">${escRound(g.note)} · ${legend}${g.kind === 'match' && g.status.closedEarly ? ` · Nach Loch ${g.status.closedAt + 1} entschieden – die restlichen Löcher (blass) zählen nicht fürs Match, aber für Score und Statistik.` : ''}</p>
   </article>`;
 }
 
