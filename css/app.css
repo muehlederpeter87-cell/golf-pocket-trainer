@@ -3541,3 +3541,94 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .disp-facts b { display: block; font-family: var(--gpt-font-display); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .disp-facts span { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-chip small { font-size: 0.68rem; opacity: 0.75; }
+
+/* Plans → Kalender (v4.79.0) */
+:root, [data-theme="light"] { --cal-chal: var(--md-sys-color-primary); --cal-training: #2F6FED; --cal-round: #D97706; --cal-tournament: #C2410C; --cal-played: #7C3AED; }
+[data-theme="dark"] { --cal-chal: #7BD99A; --cal-training: #9DB8FF; --cal-round: #FBBF24; --cal-tournament: #FB923C; --cal-played: #C4B5FD; }
+.cal-card { gap: 0.6rem; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.cal-title { display: flex; align-items: center; gap: 0.5rem; font-family: var(--gpt-font-display); font-size: 1.08rem; }
+.cal-today-btn { min-height: 32px; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-primary); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.2rem; }
+.cal-wd { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); padding-bottom: 0.15rem; }
+.cal-day { position: relative; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.2rem; padding: 0.35rem 0 0.3rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; }
+@media (hover: hover) { .cal-day:hover { background-color: var(--md-state-hover, var(--md-sys-color-surface-container)); } }
+.cal-day:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 1px; }
+.cal-num { width: 1.75rem; height: 1.75rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-day.out { opacity: 0.38; }
+.cal-day.past .cal-num { color: var(--md-sys-color-on-surface-variant); }
+.cal-day.act .cal-num { box-shadow: inset 0 -2px 0 var(--cal-chal); }
+.cal-day.today .cal-num { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: none; }
+.cal-day.sel { background-color: var(--md-sys-color-secondary-container); }
+.cal-day.sel .cal-num { font-weight: 800; }
+.cal-dots { display: flex; gap: 3px; min-height: 6px; }
+.cal-dot { display: inline-block; flex-shrink: 0; width: 6px; height: 6px; border-radius: 999px; background-color: var(--cal-chal); }
+.cal-dot.training { background-color: var(--cal-training); }
+.cal-dot.round { background-color: var(--cal-round); }
+.cal-dot.tournament { background-color: var(--cal-tournament); border-radius: 1px; transform: rotate(45deg) scale(0.9); }
+.cal-dot.played { background-color: var(--cal-played); }
+.cal-dot.done:not(.played) { background-color: transparent; box-shadow: inset 0 0 0 1.5px var(--cal-chal); }
+.cal-dot.training.done { box-shadow: inset 0 0 0 1.5px var(--cal-training); }
+.cal-dot.round.done { box-shadow: inset 0 0 0 1.5px var(--cal-round); }
+.cal-dot.tournament.done { box-shadow: inset 0 0 0 1.5px var(--cal-tournament); }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); padding-top: 0.2rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 0.3rem; padding-top: 0.35rem; }
+.cal-act-mark { display: inline-block; width: 10px; height: 2px; background-color: var(--cal-chal); }
+.cal-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.cal-quick-btn { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.4rem; border-radius: 1rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: var(--gpt-card-bg); color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; }
+.cal-quick-btn > span:last-child { display: flex; flex-direction: column; line-height: 1.15; }
+.cal-quick-btn small { font-size: 0.68rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.cal-quick-btn .material-symbols-rounded { font-size: 22px; }
+.cal-quick-btn.training .material-symbols-rounded { color: var(--cal-training); }
+.cal-quick-btn.round .material-symbols-rounded { color: var(--cal-round); }
+.cal-quick-btn.tournament .material-symbols-rounded { color: var(--cal-tournament); }
+.cal-quick-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cal-agenda { gap: 0.5rem; }
+.cal-item { --cal-c: var(--cal-chal); display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; padding: 0.75rem 0.8rem; border: 1px solid var(--gpt-card-border); border-left: 4px solid var(--cal-c); border-radius: 1rem; background-color: var(--gpt-card-bg); box-shadow: var(--gpt-card-shadow); color: var(--md-sys-color-on-surface); font: inherit; text-align: left; }
+button.cal-item { cursor: pointer; }
+button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cal-item.training { --cal-c: var(--cal-training); }
+.cal-item.round { --cal-c: var(--cal-round); }
+.cal-item.tournament { --cal-c: var(--cal-tournament); }
+.cal-item.played { --cal-c: var(--cal-played); }
+.cal-item.act { --cal-c: var(--md-sys-color-outline); }
+.cal-item.is-done strong { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.7; }
+.cal-item-icon { flex-shrink: 0; width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background-color: color-mix(in srgb, var(--cal-c) 16%, transparent); color: var(--cal-c); }
+.cal-item-icon .material-symbols-rounded { font-size: 20px; }
+.cal-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+.cal-item-text strong { font-size: 0.94rem; line-height: 1.3; }
+.cal-item-meta { font-size: 0.72rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.cal-item-sub { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+.cal-item-sub .material-symbols-rounded { font-size: 15px; }
+.cal-item-note { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); font-style: italic; }
+.cal-item-chev { align-self: center; color: var(--md-sys-color-on-surface-variant); }
+.cal-item-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+.cal-act { min-height: 36px; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.cal-act .material-symbols-rounded { font-size: 17px; }
+.cal-act.icon { padding: 0 0.5rem; color: var(--md-sys-color-on-surface-variant); }
+.cal-act.primary { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; }
+.cal-act:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cal-empty { margin: 0; padding: 0 0.2rem; }
+.cal-form { gap: 0.75rem; border: 1px solid var(--md-sys-color-primary); }
+.cal-form-head { display: flex; align-items: center; justify-content: space-between; font-size: 1rem; }
+.cal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.cal-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.cal-field > span { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.cal-form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.cal-upcoming { gap: 0.15rem; padding: 0.5rem; }
+.cal-up-row { display: grid; grid-template-columns: 3rem auto 1fr auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 52px; padding: 0.4rem 0.5rem; border: 0; border-radius: 0.8rem; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .cal-up-row:hover { background-color: var(--md-state-hover, var(--md-sys-color-surface-container)); } }
+.cal-up-row:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.cal-up-date { display: flex; flex-direction: column; align-items: center; font-size: 0.86rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cal-up-date small { font-size: 0.66rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); text-transform: uppercase; }
+.cal-up-date.today { color: var(--md-sys-color-primary); }
+.cal-up-text { min-width: 0; display: flex; flex-direction: column; }
+.cal-up-text strong { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-up-text span { font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-up-rel { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.cal-export { align-self: center; margin-top: 0.3rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.cal-export .material-symbols-rounded { font-size: 18px; }
+.md-today-icon.cal-today-icon.training { background-color: color-mix(in srgb, var(--cal-training) 16%, transparent); color: var(--cal-training); }
+.md-today-icon.cal-today-icon.round { background-color: color-mix(in srgb, var(--cal-round) 16%, transparent); color: var(--cal-round); }
+.md-today-icon.cal-today-icon.tournament { background-color: color-mix(in srgb, var(--cal-tournament) 16%, transparent); color: var(--cal-tournament); }
+@media (max-width: 380px) { .cal-quick-btn { flex-direction: column; text-align: center; gap: 0.15rem; } .cal-quick-btn > span:last-child { align-items: center; } .cal-form-row { grid-template-columns: 1fr; } }

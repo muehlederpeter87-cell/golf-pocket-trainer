@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.78.0',
+    version: 'v4.79.0',
     date: 'Aktuell',
-    title: 'Schlägerempfehlung mit deinen echten Weiten und Hindernissen',
+    title: 'Kalender unter Plans',
     latest: true,
+    notes: [
+      'Neu unter Plans: der Kalender. In der Monatsansicht siehst du alle Einheiten deiner laufenden Challenge, deine gespielten Runden und die Tage, an denen du trainiert hast.',
+      'Plane Trainings, Runden und Turniere mit Datum, Uhrzeit, Ort bzw. Platz und Notiz. Trainings lassen sich für 4, 8 oder 12 Wochen jede Woche wiederholen.',
+      'Tipp auf einen Tag zeigt, was ansteht: Challenge-Einheit öffnen, geplante Runde mit dem Platz direkt starten, Termin abhaken, ändern oder löschen. Ist an dem Tag eine Runde gespielt, gilt der Termin als erledigt.',
+      '„Demnächst“ listet die nächsten Termine. Mit „Handy“ bzw. „Alle kommenden in den Handy-Kalender“ übernimmst du Termine als Kalenderdatei in deinen normalen Kalender.',
+      'Unter Plans → Heute erscheint dein nächster geplanter Termin der kommenden 7 Tage. Die Termine sind im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.78.0',
+    date: 'Vorherige Version',
+    title: 'Schlägerempfehlung mit deinen echten Weiten und Hindernissen',
+    latest: false,
     notes: [
       'Die Schlägerempfehlung in der GPS-Box nimmt jetzt deine gemessenen Weiten: Hast du einen Schläger mindestens 3× gemessen oder getrackt, rechnet sie mit deinem Schnitt („Eisen 7 · Ø 133 m, 4× gemessen“), sonst mit den Weiten aus „Mein Bag“.',
       'Hast du Grünanfang und -ende eingemessen, sagt die App, ob der Schläger zwischen beiden landet.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.77.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Gesamtschläge auf der Scorekarte',
     latest: false,
     notes: [

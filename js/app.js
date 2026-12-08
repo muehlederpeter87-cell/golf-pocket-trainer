@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.78.0';
+const APP_VERSION = 'v4.79.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -164,6 +164,7 @@ function applyStateSnapshot(snap) {
   bagIsDefault = data.bagDefault === true || (data.bagDefault !== false && !myBag.length);
   if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
   golfFriends = sanitizeFriends(data.friends);
+  plannedEvents = sanitizePlannedEvents(data.plans);
 
   activityLog = Array.isArray(data.activityLog)
     ? data.activityLog
@@ -273,6 +274,7 @@ function buildStateSnapshot() {
     bag: myBag,
     bagDefault: bagIsDefault,
     friends: golfFriends,
+    plans: plannedEvents,
     activityLog: activityLog.slice(0, 300),
     dailyCheckins
   };
@@ -311,6 +313,7 @@ function loadPersistedState() {
     bag: readStoredJSON('gpg_bag', [], Array.isArray),
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
     friends: readStoredJSON('gpg_friends', [], Array.isArray),
+    plans: readStoredJSON('gpg_plans', [], Array.isArray),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
     dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
   });
@@ -350,6 +353,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_bag', JSON.stringify(snap.bag));
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
     localStorage.setItem('gpg_friends', JSON.stringify(snap.friends));
+    localStorage.setItem('gpg_plans', JSON.stringify(snap.plans));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
     // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
@@ -740,7 +744,7 @@ function openStatsTool() {
 // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
 // v4.73.0: Plans · Drills · Activity · Performance · Play
 const NAV_GROUPS = {
-  plans: [['stats', 'Heute'], ['challenge', 'Challenges']],
+  plans: [['stats', 'Heute'], ['calendar', 'Kalender'], ['challenge', 'Challenges']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
   performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['progress', 'Level']],
@@ -848,6 +852,7 @@ function switchMainTab(tabKey) {
     scratch: 'tabScratch',
     video: 'tabVideo',
     challenge: 'tabChallenge',
+    calendar: 'tabCalendar',
     stats: 'tabStats',
     progress: 'tabProgress',
     performance: 'tabPerformance',
@@ -874,6 +879,7 @@ function switchMainTab(tabKey) {
   if (tabKey === 'scratch') renderScratchView();
   if (tabKey === 'video') renderVideoSwingTool();
   if (tabKey === 'challenge') renderChallenge40View();
+  if (tabKey === 'calendar') renderCalendarView();
   if (['stats', 'progress', 'performance', 'activity'].includes(tabKey)) renderStatsView();
   if (tabKey === 'performance') renderPerformanceOverview();
   if (ROUND_TABS.includes(tabKey)) renderRoundsView();
