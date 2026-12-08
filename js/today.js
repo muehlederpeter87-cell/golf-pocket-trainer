@@ -738,32 +738,31 @@ function renderStatsView() {
     days14.push({ iso, label, count });
   }
 
+  // v4.90.1: 14 gleich breite Spalten mit Wochentag und Datum, heute hervorgehoben
+  const chartDays = days14.filter(d => d.count > 0).length;
   const badge14 = document.getElementById('stats14DaySumBadge');
-  if (badge14) badge14.textContent = `${sum14} in 14 Tagen`;
+  if (badge14) badge14.textContent = chartDays ? `${chartDays} von 14 Tagen aktiv` : 'noch nichts';
 
   const chartEl = document.getElementById('stats14DayChartSvg');
   if (chartEl) {
     const maxVal = Math.max(3, ...days14.map(x => x.count));
-    const bars = days14.map((d, idx) => {
-      const x = 18 + idx * 32;
-      const barH = d.count > 0 ? Math.max(3, Math.round((d.count / maxVal) * 96)) : 2;
-      const y = 122 - barH;
-      const fill = d.count > 0 ? 'var(--svg-turf-stroke)' : 'var(--svg-line-dashed)';
-      return `
-        <g>
-          <rect x="${x}" y="${y}" width="20" height="${barH}" rx="5" fill="${fill}" opacity="${d.count > 0 ? '0.92' : '0.45'}" />
-          ${d.count > 0 ? `<text x="${x + 10}" y="${y - 5}" text-anchor="middle" fill="var(--svg-text-main)" font-size="9.5" font-weight="800">${d.count}</text>` : ''}
-          <text x="${x + 10}" y="138" text-anchor="middle" fill="var(--svg-text-sub)" font-size="8.2" font-weight="600">${idx % 2 === 0 || idx === 13 ? d.label : ''}</text>
-        </g>
-      `;
+    const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const cols = days14.map((d, idx) => {
+      const date = new Date(`${d.iso}T12:00:00`);
+      const wd = WD[date.getDay()];
+      const today = idx === 13;
+      const pct = d.count ? Math.max(8, Math.round((d.count / maxVal) * 100)) : 0;
+      const title = `${wd}., ${d.label}.: ${d.count ? `${d.count} ${d.count === 1 ? 'Eintrag' : 'Einträge'}` : 'keine Aktivität'}`;
+      return `<div class="act14-col${today ? ' today' : ''}${d.count ? '' : ' empty'}${date.getDay() === 1 && idx ? ' week' : ''}" title="${title}" aria-label="${title}">
+        <span class="act14-n">${d.count || ''}</span>
+        <span class="act14-track"><i style="height: ${pct}%;"></i></span>
+        <span class="act14-wd">${wd.charAt(0)}</span>
+        <span class="act14-day">${date.getDate()}.</span>
+      </div>`;
     }).join('');
-
-    chartEl.innerHTML = `
-      <svg viewBox="0 0 480 152" role="img" aria-label="14-Tage Aktivitätsverlauf">
-        <line x1="14" y1="122" x2="466" y2="122" stroke="var(--svg-line-muted)" stroke-width="1.3" />
-        ${bars}
-      </svg>
-    `;
+    chartEl.classList.remove('md-svg-grid');
+    chartEl.innerHTML = `<div class="act14" role="img" aria-label="Aktivität der letzten 14 Tage: ${sum14} Einträge an ${chartDays} Tagen">${cols}</div>
+      <div class="act14-foot">${sum14} ${sum14 === 1 ? 'Eintrag' : 'Einträge'} · Ø ${chartDays ? formatDec(sum14 / chartDays) : '0'} pro aktivem Tag</div>`;
   }
 
   // 2. Module Progress Breakdown

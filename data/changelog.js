@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.90.0',
+    version: 'v4.90.1',
     date: 'Aktuell',
-    title: 'Weniger Text auf allen Seiten',
+    title: 'Neues Diagramm „Letzte 14 Tage“',
     latest: true,
+    notes: [
+      'Activity → Verlauf: Das Balkendiagramm hat 14 gleich breite Spalten mit Wochentag und Datum unter jedem Tag. Auch Tage ohne Aktivität sind als leere Spalte sichtbar, heute ist umrandet, eine Linie trennt die Wochen.',
+      'Oben steht, an wie vielen der 14 Tage du aktiv warst, darunter die Summe und der Schnitt pro aktivem Tag.'
+    ]
+  },
+  {
+    version: 'v4.90.0',
+    date: 'Vorherige Version',
+    title: 'Weniger Text auf allen Seiten',
+    latest: false,
     notes: [
       'Alle Seiten durchgesehen: Erklär- und Hinweistexte sind gekürzt oder weggelassen, wo die Bedienung selbsterklärend ist – Heute, Kalender, Challenges, Warm-up, Video, Runde, Statistik, Rangliste, Plätze, Profil, Bag und Golffreunde.',
       'Die wiederholten Hinweise „bleibt nur auf deinem Gerät“ stehen nur noch kurz unter Runden und im Profil.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.89.4',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Play aufgeräumt – weniger Erklärtext',
     latest: false,
     notes: [

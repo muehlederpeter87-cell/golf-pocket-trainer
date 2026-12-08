@@ -3743,3 +3743,16 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .sc-table td.sc-good { color: var(--sc-good); font-weight: 800; }
 .sc-table td.sc-bad { color: var(--sc-bad); font-weight: 800; }
 .md-standings-link { flex-direction: row; align-items: center; gap: 0.75rem; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+/* Activity · Letzte 14 Tage (v4.90.1) */
+.act14 { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 0.2rem; align-items: end; }
+.act14-col { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; position: relative; }
+.act14-col.week::before { content: ''; position: absolute; left: -0.15rem; top: 1rem; bottom: 2rem; border-left: 1px dashed var(--md-sys-color-outline-variant); }
+.act14-n { font-size: 0.68rem; font-weight: 800; height: 0.9rem; line-height: 0.9rem; color: var(--md-sys-color-on-surface); }
+.act14-track { display: flex; align-items: flex-end; width: 100%; max-width: 1.4rem; height: 5.5rem; border-radius: 0.45rem; background-color: var(--md-sys-color-surface-container-high); overflow: hidden; }
+.act14-track i { display: block; width: 100%; border-radius: 0.45rem; background-color: var(--md-sys-color-primary); opacity: 0.75; }
+.act14-col.today .act14-track i { opacity: 1; }
+.act14-col.today .act14-track { outline: 2px solid var(--md-sys-color-primary); outline-offset: 1px; }
+.act14-wd { font-size: 0.66rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.act14-day { font-size: 0.6rem; color: var(--md-sys-color-on-surface-variant); opacity: 0.8; }
+.act14-col.today .act14-wd { color: var(--md-sys-color-primary); font-weight: 800; }
+.act14-foot { margin-top: 0.4rem; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
