@@ -71,3 +71,66 @@ test('.ics-Export', () => {
   const long = C.calIcsFold(`SUMMARY:${'a'.repeat(100)}`);
   assert.ok(long.split('\r\n').every(l => l.length <= 74));
 });
+
+test('Trainingsplan eines Termins bereinigen', () => {
+  assert.equal(C.calSanitizePlan(null), null);
+  assert.equal(C.calSanitizePlan({ f: ['quatsch'] }), null);
+  assert.deepEqual(C.calSanitizePlan({ f: ['shortgame', 'putting', 'driver'], p: 'green', m: 45 }), { f: ['shortgame', 'putting'], p: 'green', m: 45 });
+  assert.deepEqual(C.calSanitizePlan({ f: ['mix', 'driver'], p: 'mond', m: 7 }), { f: ['mix'], p: 'both', m: 60 });
+  const ev = C.sanitizePlannedEvents([{ id: 'e1', date: '2026-12-10', type: 'round', plan: { f: ['driver'] } }, { id: 'e2', date: '2026-12-10', type: 'training', plan: { f: ['driver'], p: 'range', m: 30 } }]);
+  assert.equal(ev[0].plan, null); // nur Trainings haben einen Plan
+  assert.deepEqual(ev[1].plan, { f: ['driver'], p: 'range', m: 30 });
+});
+
+const W0 = [0, 0, 0, 0, 0, 0, 0, 0];
+const W3 = [0, 0, 0, 0, 0, 1, 1, 1];
+
+test('Vorschlag aus den Runden: schwächster Bereich zuerst', () => {
+  const s = C.calSuggestTraining([
+    { key: 'tee', level: 20, sg: null, weeks: W3 },
+    { key: 'approach', level: 21, sg: null, weeks: W3 },
+    { key: 'short', level: 30, sg: null, weeks: W3 },
+    { key: 'putting', level: 19, sg: null, weeks: W3 }
+  ], 18.4);
+  assert.equal(s.basis, 'rounds');
+  assert.equal(s.primary.key, 'short');
+  assert.equal(s.secondary, null); // Rest liegt nah am Handicap
+  assert.deepEqual(s.plan, { f: ['shortgame'], p: 'green', m: 60 });
+});
+
+test('Vorschlag: lange nicht trainierter Bereich kommt dazu', () => {
+  const s = C.calSuggestTraining([
+    { key: 'tee', level: 26, sg: null, weeks: W0 },
+    { key: 'approach', level: 21, sg: null, weeks: W3 },
+    { key: 'short', level: 30, sg: null, weeks: W3 },
+    { key: 'putting', level: 19, sg: null, weeks: W3 }
+  ], 18.4);
+  assert.deepEqual(s.ranked.slice(0, 2).map(x => x.key), ['short', 'tee']);
+  assert.equal(s.secondary.key, 'tee');
+  assert.deepEqual(s.plan, { f: ['shortgame', 'driver'], p: 'both', m: 60 });
+});
+
+test('Vorschlag mit Strokes Gained', () => {
+  const s = C.calSuggestTraining([
+    { key: 'tee', level: 30, sg: -1.0, weeks: W3 },
+    { key: 'approach', level: 20, sg: -4.5, weeks: W3 },
+    { key: 'short', level: 20, sg: -1.2, weeks: W3 },
+    { key: 'putting', level: 20, sg: -3.0, weeks: W3 }
+  ], 18);
+  assert.equal(s.basis, 'sg');
+  assert.equal(s.primary.key, 'approach');
+  assert.equal(s.secondary.key, 'putting');
+  assert.deepEqual(s.plan.f, ['irons', 'putting']);
+});
+
+test('Vorschlag ohne Runden: nach Training', () => {
+  const s = C.calSuggestTraining([
+    { key: 'tee', level: null, sg: null, weeks: [1, 1, 1, 1, 1, 1, 1, 1] },
+    { key: 'approach', level: null, sg: null, weeks: W3 },
+    { key: 'short', level: null, sg: null, weeks: [0, 0, 0, 0, 1, 0, 0, 0] },
+    { key: 'putting', level: null, sg: null, weeks: W3 }
+  ], null);
+  assert.equal(s.basis, 'training');
+  assert.equal(s.primary.key, 'short');
+  assert.deepEqual(s.plan.f[0], 'shortgame');
+});

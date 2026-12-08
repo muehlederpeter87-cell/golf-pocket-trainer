@@ -61,6 +61,7 @@ function setUserHcpNone() {
 let hcpEditorOpen = false;
 
 function refreshHcpViews() {
+  renderProfileHeader();
   if (currentMainTab === 'challenge') renderChallenge40View();
   renderTodayShortcuts();
   if (currentMainTab === 'rounds') renderRoundsView();

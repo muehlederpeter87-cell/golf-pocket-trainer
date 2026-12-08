@@ -3633,3 +3633,51 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .md-today-icon.cal-today-icon.round { background-color: color-mix(in srgb, var(--cal-round) 16%, transparent); color: var(--cal-round); }
 .md-today-icon.cal-today-icon.tournament { background-color: color-mix(in srgb, var(--cal-tournament) 16%, transparent); color: var(--cal-tournament); }
 @media (max-width: 380px) { .cal-quick-btn { flex-direction: column; text-align: center; gap: 0.15rem; } .cal-quick-btn > span:last-child { align-items: center; } .cal-form-row { grid-template-columns: 1fr; } }
+
+/* Mein Profil (v4.81.0) */
+.pf-head-btn { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.pf-head-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.pf-avatar { --pf-col: #146C38; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 999px; background-color: var(--pf-col); color: #FFFFFF; font-family: var(--gpt-font-display, inherit); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.02em; }
+.pf-avatar .material-symbols-rounded { font-size: 20px; }
+.pf-avatar.lg { width: 4rem; height: 4rem; font-size: 1.5rem; }
+.pf-avatar.lg .material-symbols-rounded { font-size: 34px; }
+.pf-hero { gap: 0.85rem; }
+.pf-hero-top { display: flex; align-items: center; gap: 0.9rem; }
+.pf-hero-text { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.pf-hero-text > strong { font-family: var(--gpt-font-display, inherit); font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
+.pf-hero-text > span { font-size: 0.82rem; color: var(--md-sys-color-on-surface-variant); }
+.pf-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
+.pf-tag { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 24px; padding: 0 0.55rem; border-radius: 999px; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 0.72rem; font-weight: 700; }
+.pf-tag i { width: 0.65rem; height: 0.65rem; border-radius: 50%; border: 1px solid var(--md-sys-color-outline); }
+.pf-goal { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.75rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); font-size: 0.8rem; font-weight: 600; }
+.pf-goal .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.pf-goal.reached { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; text-align: center; }
+.pf-stats > div { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.55rem 0.2rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); min-width: 0; }
+.pf-stats b { font-family: var(--gpt-font-display, inherit); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pf-stats span { font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-since { font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant); text-align: center; }
+.pf-form { gap: 0.75rem; }
+.pf-colors { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pf-color { --pf-col: #146C38; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 3px solid transparent; background-color: var(--pf-col); background-clip: padding-box; color: #FFFFFF; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.pf-color.on { border-color: var(--md-sys-color-on-surface); }
+.pf-color:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+/* Kalender: Trainingsvorschlag aus der Performance (v4.82.0) */
+.cal-sug { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; border-radius: 1rem; background: linear-gradient(155deg, var(--md-sys-color-primary-container) 0%, var(--md-sys-color-surface-container) 80%); }
+.cal-sug.off { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--md-sys-color-surface-container); }
+.cal-sug-kicker { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 800; color: var(--md-sys-color-primary); }
+[data-theme="dark"] .cal-sug-kicker { color: var(--gpt-accent); }
+.cal-sug-kicker .material-symbols-rounded { font-size: 17px; }
+.cal-sug-title { font-family: var(--gpt-font-display, inherit); font-size: 1.2rem; line-height: 1.15; }
+.cal-sug-why { margin: 0; padding-left: 1.05rem; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.82rem; line-height: 1.4; }
+.cal-sug-basis { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
+.cal-sug-chips .sc-chip { flex: 0 1 auto; padding: 0 0.65rem; }
+.cal-sug-plan { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.75rem; border-radius: 0.8rem; background-color: var(--gpt-card-bg); font-size: 0.8rem; }
+.cal-sug-plan > span { font-weight: 700; color: var(--md-sys-color-on-surface-variant); font-size: 0.74rem; }
+.cal-sug-plan ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.cal-sug-plan small { color: var(--md-sys-color-on-surface-variant); }
+.cal-sug-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.cal-item-plan { display: flex; align-items: flex-start; gap: 0.3rem; margin-top: 0.15rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface); }
+.cal-item-plan .material-symbols-rounded { font-size: 16px; color: var(--cal-training); margin-top: 1px; }
+.cal-item-plan small { color: var(--md-sys-color-on-surface-variant); }

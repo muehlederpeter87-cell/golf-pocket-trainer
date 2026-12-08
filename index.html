@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.80.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.80.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.82.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.82.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -39,11 +39,12 @@
           <div style="display: flex; align-items: center; gap: 0.4rem;">
             <h1 class="md-brand-title">Golf Pocket Trainer</h1>
           </div>
-          <p class="md-brand-sub">Dein Trainings- &amp; Platzbegleiter</p>
+          <p id="brandSub" class="md-brand-sub">Dein Trainings- &amp; Platzbegleiter</p>
         </div>
       </div>
 
       <div class="md-top-actions">
+        <button type="button" id="profileBtn" onclick="openProfile()" class="pf-head-btn" aria-label="Mein Profil" title="Mein Profil"></button>
         <button type="button" id="toolsMenuBtn" onclick="toggleToolsDropdown(event)" class="md-icon-btn" aria-expanded="false" aria-controls="toolsDropdown" aria-label="Menü &amp; weitere Tools" title="Menü &amp; weitere Tools">
           <span class="material-symbols-rounded">more_vert</span>
         </button>
@@ -72,6 +73,13 @@
 
           <div class="md-menu-divider"></div>
           <div class="md-menu-heading" role="presentation">Werkzeuge</div>
+          <button type="button" onclick="openProfile()" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">account_circle</span>
+              <span>Mein Profil</span>
+            </span>
+            <span id="dropdownProfileBadge" class="md-menu-badge font-mono">Neu</span>
+          </button>
           <button type="button" onclick="openMenuPage('bag')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">backpack</span>
@@ -133,7 +141,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.80.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.82.0</span>
           </button>
         </div>
       </div>
@@ -840,9 +848,11 @@
       <article id="todayLiveRoundCard" class="md-home-card md-chal-promo hidden" role="button" tabindex="0" onclick="openRoundsPage('play')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoundsPage('play');}"></article>
       <!-- Golf-Form (Kreis) + Level-Abzeichen + Kennzahlen -->
       <div id="todayFormHero" class="md-form-hero" role="button" tabindex="0" onclick="switchMainTab('progress')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('progress');}"></div>
+      <!-- Hinweis: Profil anlegen (v4.81.0) -->
+      <article id="todayProfileCard" class="md-home-card hidden" role="button" tabindex="0" onclick="openProfile()" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openProfile();}"></article>
       <div class="md-home-section">Heute trainieren</div>
       <div id="todayTrainStack" class="md-home-stack">
-        <!-- Nächster geplanter Termin aus dem Kalender (v4.80.0) -->
+        <!-- Nächster geplanter Termin aus dem Kalender (v4.82.0) -->
         <article id="todayPlanCard" class="md-home-card hidden" role="button" tabindex="0"></article>
         <!-- Tagestraining: Check-in -> individueller Trainingsplan -->
         <article id="dailyCheckinCard" class="md-checkin-card"></article>
@@ -921,7 +931,12 @@
     </section>
 
     <!-- GOLFFREUNDE (v4.76.0): feste Mitspieler -->
-    <!-- PLANS · KALENDER (v4.80.0): Challenge-Einheiten, geplante Trainings, Runden und Turniere -->
+    <!-- MEIN PROFIL (v4.81.0): lokales Profil auf dem Gerät -->
+    <section id="tabProfile" class="hidden" role="tabpanel" aria-label="Mein Profil" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="profileRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+    </section>
+
+    <!-- PLANS · KALENDER (v4.82.0): Challenge-Einheiten, geplante Trainings, Runden und Turniere -->
     <section id="tabCalendar" class="hidden" role="tabpanel" aria-label="Plans · Kalender" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="calendarRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
@@ -1038,7 +1053,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.80.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.82.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1184,7 +1199,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.80.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.82.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>
@@ -1223,6 +1238,7 @@
   <script src="js/courses.js"></script>
   <script src="js/bag.js"></script>
   <script src="js/friends.js"></script>
+  <script src="js/profile.js"></script>
   <script src="js/share-card.js"></script>
   <script src="js/gps.js"></script>
   <script src="js/hcp.js"></script>

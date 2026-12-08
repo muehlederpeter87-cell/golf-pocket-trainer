@@ -309,7 +309,7 @@ function setRoundsMode(mode, id) {
 function openNewRoundForm() {
   if (activeScoredRound()) { setRoundsMode('play'); return; }
   const last = finishedRounds()[0];
-  roundsUi.form = { date: localDateKey(), course: last ? last.course : '', holes: last ? last.holes : 18, tee: 'gelb', gender: 'm', hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '', pl: [] };
+  roundsUi.form = { date: localDateKey(), course: last ? last.course : userProfile.home, holes: last ? last.holes : 18, tee: userProfile.tee, gender: userProfile.g, hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '', pl: [] };
   setRoundsMode('new');
 }
 
@@ -563,7 +563,7 @@ function roundShareText(r) {
 function partnerShareLines(r) {
   if (!r.pl || !r.pl.length) return [];
   const lb = roundLeaderboard(r);
-  return ['', 'Wertung:', ...lb.rows.map(x => `${x.rank ?? '–'}. ${x.me ? 'Ich' : x.name}: ${x.played ? `${x.strokes} (${formatToPar(x.toPar)})` : '–'}${x.stb !== null ? ` · ${x.stb} Stableford` : ''}`)];
+  return ['', 'Wertung:', ...lb.rows.map(x => `${x.rank ?? '–'}. ${x.me ? myShareName() : x.name}: ${x.played ? `${x.strokes} (${formatToPar(x.toPar)})` : '–'}${x.stb !== null ? ` · ${x.stb} Stableford` : ''}`)];
 }
 
 async function shareScoredRound(id) {

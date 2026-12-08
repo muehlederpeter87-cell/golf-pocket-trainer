@@ -3,10 +3,36 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.80.0',
+    version: 'v4.82.0',
     date: 'Aktuell',
-    title: 'Kalender unter Plans',
+    title: 'Trainingsvorschlag im Kalender',
     latest: true,
+    notes: [
+      'Planst du im Kalender ein Training, schlägt die App vor, woran du arbeiten solltest – passend zu deiner aktuellen Performance.',
+      'Grundlage sind deine letzten 10 Runden (Fairways, Grüns in Regulation, Up & Down, Putts im Vergleich zu deinem Handicap), mit getrackten Schlägen deine Strokes Gained – und wie oft du jeden Bereich in den letzten Wochen trainiert hast.',
+      'Der Vorschlag nennt den Grund, z. B. „Up & Down 22 % ≈ Niveau HCP 30 – schwächer als dein HCP 18,4 · seit 3 Wochen nicht trainiert“, und zeigt die passenden Übungen.',
+      'Fokus, Ort und Dauer kannst du anpassen oder den Plan weglassen. Am Trainingstag startet „Plan starten“ dein Tagestraining genau mit diesen Einstellungen.',
+      'Der Plan steht auch in der Terminkarte und beim Export in den Handy-Kalender.'
+    ]
+  },
+  {
+    version: 'v4.81.0',
+    date: 'Vorherige Version',
+    title: 'Mein Profil',
+    latest: false,
+    notes: [
+      'Neu: dein eigenes Profil – oben rechts über den runden Knopf mit deinen Initialen oder im Menü ⋮ unter „Mein Profil“.',
+      'Trag Name, Heimatclub, Heimatplatz, Handicap-Index und ein Ziel-Handicap ein. Die App begrüßt dich mit Namen und zeigt, wie weit es noch bis zu deinem Ziel ist.',
+      'Abschlag (Weiß, Gelb, Blau, Rot), Wertung (Herren/Damen) und Spielhand gehören auch dazu. Neue Runden starten mit deinem Heimatplatz, Abschlag und deiner Wertung.',
+      'Auf der Profilseite siehst du deine Runden, Trainingstage, die beste 18-Loch-Runde und dein Level. Beim Teilen einer Runde steht dein Vorname statt „Ich“.',
+      'Das Profil bleibt nur auf deinem Gerät und ist im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.80.0',
+    date: 'Ältere Version',
+    title: 'Kalender unter Plans',
+    latest: false,
     notes: [
       'Neu unter Plans: der Kalender. In der Monatsansicht siehst du alle Einheiten deiner laufenden Challenge, deine gespielten Runden und die Tage, an denen du trainiert hast.',
       'Plane Trainings, Runden und Turniere mit Datum, Uhrzeit, Ort bzw. Platz und Notiz. Trainings lassen sich für 4, 8 oder 12 Wochen jede Woche wiederholen.',
@@ -17,7 +43,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.79.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Drill-Rubrik: Fitness für Golfer',
     latest: false,
     notes: [

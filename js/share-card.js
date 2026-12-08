@@ -127,7 +127,7 @@ function drawRoundShareCard(canvas, r) {
 
   // Scorekarte
   y += 190;
-  const players = [{ name: lb ? 'Ich' : 'Score', s: r.h.map(x => x.s), me: true }, ...(r.pl || []).map(p => ({ name: p.n, s: p.s }))];
+  const players = [{ name: lb ? myShareName() : 'Score', s: r.h.map(x => x.s), me: true }, ...(r.pl || []).map(p => ({ name: p.n, s: p.s }))];
   const labelW = 150;
   // Bei 18 Loch: 9 Löcher + Out/In + Gesamt (nur im zweiten Block); beide Blöcke gleich breit, damit die Spalten fluchten
   const cols = r.holes === 18 ? 11 : 10;
@@ -200,7 +200,7 @@ function drawRoundShareCard(canvas, r) {
       }
       scText(ctx, x.rank ?? '–', pad + 40, ry, 30, 800, k === 0 ? c.accent : c.sub, 'center');
       ctx.font = `700 30px ${SHARE_CARD.font}`;
-      scText(ctx, scFit(ctx, x.me ? 'Ich' : x.name, 420), pad + 90, ry, 30, 700, c.ink);
+      scText(ctx, scFit(ctx, x.me ? myShareName() : x.name, 420), pad + 90, ry, 30, 700, c.ink);
       scText(ctx, x.played ? `${x.strokes} (${formatToPar(x.toPar)})` : '–', w - pad - (x.stb !== null ? 220 : 30), ry, 30, 600, c.sub, 'right');
       if (x.stb !== null) scText(ctx, `${x.stb} Pkt`, w - pad - 30, ry, 30, 800, c.good, 'right');
     });
