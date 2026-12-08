@@ -1485,6 +1485,7 @@ button {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.15rem;
 }
+.md-drills-grid .fit-note { grid-column: 1 / -1; }
 
 @media (min-width: 960px) {
   .md-drills-grid {

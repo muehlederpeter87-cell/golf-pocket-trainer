@@ -2,7 +2,7 @@
    Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar. */
 
 /* ========================================================================
-   18 TRAINING & DRILLS (RANGE + WARM-UP + WINTER INDOOR)
+   TRAINING & DRILLS (RANGE + WARM-UP + WINTER INDOOR + FITNESS)
    ======================================================================== */
 const TRAINING_DRILLS = [
   {
@@ -1156,6 +1156,273 @@ const TRAINING_DRILLS = [
     videoTitle: 'Die richtige Ballposition',
     videoChannel: 'GOLFSTUN.DE',
     videoDuration: '02:11'
+  },
+  /* ===== FITNESS FÜR GOLFER (v4.79.0) – Videos: Deutscher Golf Verband, Reihe „Golf&Fitness“ und „Golf&Gesundheit“ ===== */
+  {
+    id: 'drill-fit-shoulder-er',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Schulter-Außenrotation',
+    durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
+    setupMaterial: 'Gymnastikmatte, ggf. ein Golfschläger',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Oberarm seitlich auf Schulterhöhe, Ellbogen 90° gebeugt. Unterarm langsam nach hinten-oben drehen, bis du eine deutliche, aber angenehme Dehnung vorne in der Schulter spürst.',
+      'Position ruhig halten und weiteratmen, nicht wippen. Dann die andere Seite.'
+    ],
+    successGoal: 'Beide Schultern drehen gleich weit nach außen – wichtig für eine freie Ausholbewegung ohne Ausweichen.',
+    videoId: 'JpnT-1vmXq0',
+    videoTitle: 'Golf&Fitness: Übung 1.1 Schulter Außenrotation (Muskel-Längen-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '03:17'
+  },
+  {
+    id: 'drill-fit-trapez-rotation',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Trapez-Rotation',
+    durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
+    setupMaterial: 'Gymnastikmatte oder Stuhl',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Aufrecht sitzen oder stehen, Schultern tief. Kopf zur Seite neigen und leicht drehen, bis du die Dehnung im oberen Nacken- und Schulterbereich (Trapezmuskel) spürst.',
+      'Ruhig atmen, die Schulter der gedehnten Seite aktiv nach unten ziehen. Dann die Seite wechseln.'
+    ],
+    successGoal: 'Lockerer Nacken- und Schulterbereich – der Kopf bleibt im Schwung ruhig, ohne dass die Schultern hochziehen.',
+    videoId: 'jRIyCAgNNcM',
+    videoTitle: 'Golf&Fitness: Übung 1.2 Trapez Rotation (Muskel-Längen-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '03:11'
+  },
+  {
+    id: 'drill-fit-schulterzug',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Schulterzug',
+    durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
+    setupMaterial: 'Gymnastikmatte',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Einen Arm gestreckt vor dem Körper zur Gegenseite führen und mit der anderen Hand am Oberarm sanft heranziehen – die Dehnung sitzt hinten in der Schulter.',
+      'Schulter bleibt unten, Oberkörper dreht nicht mit. 30 Sekunden halten, dann die andere Seite.'
+    ],
+    successGoal: 'Der Arm lässt sich ohne Ziehen quer vor die Brust führen – entspricht der Armposition im Rückschwung.',
+    videoId: 'm5fch6Zv2Sk',
+    videoTitle: 'Golf&Fitness: Übung 1.3 Schulterzug (Muskel-Längen-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '03:01'
+  },
+  {
+    id: 'drill-fit-vorbeuge',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Vorbeuge für die Rückseite der Beine',
+    durationBalls: '3 × 30 s · ca. 4 Min.',
+    setupMaterial: 'Gymnastikmatte',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Mit langem, geradem Rücken aus der Hüfte nach vorne beugen – wie in die Ansprechhaltung, nur tiefer. Knie leicht gebeugt.',
+      'Dehnung an der Rückseite der Oberschenkel halten, nicht wippen und den Rücken nicht rund machen.'
+    ],
+    successGoal: 'Du kommst mit geradem Rücken in eine tiefe Vorbeuge – so hältst du den Winkel der Ansprechhaltung bis in den Treffmoment.',
+    videoId: 'jlqx_AuqZJU',
+    videoTitle: 'Golf&Fitness: Übung 1.4 Vorbeuge (Muskel-Längen-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '03:04'
+  },
+  {
+    id: 'drill-fit-hip-mobility',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Hüfte mobilisieren',
+    durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
+    setupMaterial: 'Gymnastikmatte',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Langsam und kontrolliert durch den ganzen Bewegungsumfang der Hüfte gehen – ohne Schwung und ohne Schmerz.',
+      'Mit jeder Wiederholung ein kleines Stück weiter, dann die Seite wechseln.'
+    ],
+    successGoal: 'Beide Hüften drehen frei – Grundlage für eine volle Drehung im Rückschwung und ein Durchdrehen ins Finish.',
+    videoId: 'q30ovzBp-Qc',
+    videoTitle: 'Golf&Gesundheit: Mobilitätsübung für das Hüftgelenk',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '00:54'
+  },
+  {
+    id: 'drill-fit-bws-mobility',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Beweglichkeit',
+    title: 'Brustwirbelsäule mobilisieren',
+    durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
+    setupMaterial: 'Gymnastikmatte',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Die Drehung kommt aus dem oberen Rücken, nicht aus dem Becken oder der Lendenwirbelsäule – das Becken bleibt ruhig.',
+      'Langsam drehen, am Ende kurz ausatmen und ein Stück weiter gehen. Dann die andere Seite.'
+    ],
+    successGoal: 'Mehr Schulterdrehung bei ruhigem Becken – mehr Weite ohne Belastung für den unteren Rücken.',
+    videoId: 'YtA6z48C0zM',
+    videoTitle: 'Golf&Gesundheit: Mobilitätsübung für die Brustwirbelsäule',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '01:06'
+  },
+  {
+    id: 'drill-fit-stork-turns',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Kraft',
+    title: 'Stork-Turns: Drehen auf einem Bein',
+    durationBalls: '2 × 8 Wdh. je Bein · ca. 5 Min.',
+    setupMaterial: 'Golfschläger oder Stab',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'In Golfhaltung auf ein Bein stellen (wie ein Storch), Schläger vor der Brust verschränkt halten.',
+      'Oberkörper kontrolliert zurück und nach vorne drehen, ohne das Gleichgewicht zu verlieren. Das Standknie bleibt stabil über dem Fuß.'
+    ],
+    successGoal: '8 Drehungen je Bein ohne Absetzen – mehr Stabilität im Stand und ein ruhigerer Schwung.',
+    videoId: '5S9r5IsMsQI',
+    videoTitle: 'Golf&Fitness: Übung 2.1 Stork-Turns (Spezial-Kraft-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:46'
+  },
+  {
+    id: 'drill-fit-pallof',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Kraft',
+    title: 'Pallof-Rotation mit Band',
+    durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
+    setupMaterial: 'Widerstandsband (Theraband), Befestigung auf Brusthöhe (z. B. Türanker)',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Seitlich zur Befestigung stehen, Band mit beiden Händen vor der Brust. Das Band zieht dich in die Drehung – der Rumpf hält dagegen.',
+      'Arme kontrolliert nach vorne strecken und zurückführen bzw. gegen den Zug drehen, wie im Video gezeigt. Becken und Schultern bleiben stabil.'
+    ],
+    successGoal: 'Alle Wiederholungen ohne Ausweichen im Rumpf – ein stabiler Rumpf überträgt mehr Kraft in den Schläger.',
+    videoId: 'F_YRhzLWIas',
+    videoTitle: 'Golf&Fitness: Übung 2.2 Pallof-Rotation (Spezial-Kraft-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:17'
+  },
+  {
+    id: 'drill-fit-stepup-rotation',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Kraft',
+    title: 'Step-Up mit Rotation',
+    durationBalls: '2 × 8 Wdh. je Bein · ca. 6 Min.',
+    setupMaterial: 'Stabile Stufe, Bank oder Treppe; optional Gewicht oder Medizinball',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Mit einem Fuß auf die Stufe steigen und dabei den Oberkörper zur Seite des vorderen Beins drehen.',
+      'Kontrolliert wieder absteigen. Das Knie zeigt in Richtung Fußspitze, der Rücken bleibt lang.'
+    ],
+    successGoal: 'Saubere Wiederholungen ohne Wackeln im Knie – Beinkraft und Rotation arbeiten zusammen wie im Abschwung.',
+    videoId: 'ImsZk4W_PXQ',
+    videoTitle: 'Golf&Fitness: Übung 2.3 Step-Up-Rotation (Spezial-Kraft-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:26'
+  },
+  {
+    id: 'drill-fit-resisted-rotation',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Kraft',
+    title: 'Rotation gegen Widerstand',
+    durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
+    setupMaterial: 'Widerstandsband (Theraband), Befestigung auf Hüft- bis Brusthöhe',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'In Golfhaltung seitlich zur Befestigung stehen und das Band mit beiden Händen greifen.',
+      'Gegen den Widerstand aus Beinen und Hüfte in die Rotation drehen – wie in den Durchschwung – und kontrolliert zurück.'
+    ],
+    successGoal: 'Die Bewegung startet aus Beinen und Hüfte, die Arme folgen – mehr Tempo im Abschwung.',
+    videoId: 'g3Z1Vr3TuaU',
+    videoTitle: 'Golf&Fitness: Übung 2.4 Resisted-Rotation (Spezial-Kraft-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:40'
+  },
+  {
+    id: 'drill-fit-lastheben',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Lastheben mit geradem Rücken',
+    durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
+    setupMaterial: 'Kurzhantel, Kettlebell oder gefüllte Wasserflasche',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Gewicht zwischen den Füßen. Aus der Hüfte nach hinten beugen, Knie gebeugt, Rücken gerade und Rumpf fest.',
+      'Mit Kraft aus Beinen und Gesäß aufrichten, das Gewicht bleibt nah am Körper. Kontrolliert absetzen.'
+    ],
+    successGoal: 'Jede Wiederholung mit geradem Rücken – die Grundlage, um Kraft aus dem Boden in den Schwung zu bringen.',
+    videoId: 'S4FoofFvbhc',
+    videoTitle: 'Golf&Fitness: Übung 3.1 Lastheben (Stabilitäts-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:40'
+  },
+  {
+    id: 'drill-fit-rudern',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Vorgebeugtes Rudern',
+    durationBalls: '3 × 10 Wdh. · ca. 6 Min.',
+    setupMaterial: 'Kurzhanteln oder Widerstandsband',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Mit geradem Rücken aus der Hüfte nach vorne neigen – ähnlich der Ansprechhaltung.',
+      'Gewichte zum Bauch ziehen, Schulterblätter zusammen und nach unten führen, kontrolliert ablassen. Der Rücken bleibt die ganze Zeit gerade.'
+    ],
+    successGoal: 'Du hältst die vorgebeugte Haltung über alle Wiederholungen – der Rücken hält auch über 18 Loch.',
+    videoId: 'WqVPggEVZ5E',
+    videoTitle: 'Golf&Fitness: Übung 3.2 Vorgebeugtes Rudern (Stabilitäts-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:31'
+  },
+  {
+    id: 'drill-fit-rdl',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Rumänisches Kreuzheben',
+    durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
+    setupMaterial: 'Kurzhanteln, Kettlebell oder Langhantel',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Aufrecht stehen, Gewicht vor den Oberschenkeln. Knie leicht gebeugt lassen und das Gesäß nach hinten schieben – das Gewicht gleitet an den Beinen entlang nach unten.',
+      'Wenn die Rückseite der Oberschenkel spannt, mit Kraft aus dem Gesäß wieder aufrichten. Rücken bleibt gerade.'
+    ],
+    successGoal: 'Saubere Hüftbeuge ohne runden Rücken – stärkt die Muskeln, die dich in der Ansprechhaltung halten.',
+    videoId: 'nYtJHx5GCss',
+    videoTitle: 'Golf&Fitness: Übung 3.3 Rumänisches Kreuzheben (Stabilitäts-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:20'
+  },
+  {
+    id: 'drill-fit-liegestuetz',
+    discipline: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Liegestütz',
+    durationBalls: '3 × 8–12 Wdh. · ca. 5 Min.',
+    setupMaterial: 'Gymnastikmatte',
+    places: ['home'],
+    steps: [
+      'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
+      'Hände etwas breiter als schulterbreit, Körper bildet eine gerade Linie von Kopf bis Ferse, Bauch und Gesäß fest.',
+      'Kontrolliert absenken und wieder hochdrücken. Zu schwer? Auf den Knien oder mit den Händen auf einer Bank beginnen.'
+    ],
+    successGoal: 'Alle Wiederholungen mit gerader Körperlinie – Rumpfspannung und Kraft für Brust, Schultern und Arme.',
+    videoId: 'vjXXP8zsABI',
+    videoTitle: 'Golf&Fitness: Übung 3.4 Liegestütz (Stabilitäts-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: '02:24'
   }
 ];
 
@@ -1210,7 +1477,12 @@ const GOLF_GEAR = {
   metronome: { group: 'aid', label: 'Metronom-App' },
   wall: { group: 'aid', label: 'Freie Zimmerwand' },
   notes: { group: 'aid', label: 'Lochplan deines Heimatplatzes + Stift' },
-  scorecard: { group: 'aid', label: 'Notizblock oder Scorekarte' }
+  scorecard: { group: 'aid', label: 'Notizblock oder Scorekarte' },
+  fitmat: { group: 'aid', label: 'Gymnastikmatte' },
+  band: { group: 'aid', label: 'Widerstandsband (Theraband) mit Türanker' },
+  weight: { group: 'aid', label: 'Kurzhantel, Kettlebell oder Wasserflasche' },
+  step: { group: 'aid', label: 'Stabile Stufe, Bank oder Treppe' },
+  chair: { group: 'aid', label: 'Stuhl' }
 };
 
 // Material je Drill (Schlüssel aus GOLF_GEAR)
@@ -1277,5 +1549,19 @@ const DRILL_GEAR = {
   'drill-indoor-grip': ['iron7', 'mirror'],
   'drill-indoor-halfswing': ['iron9', 'foamballs', 'mat', 'target'],
   'drill-indoor-lowpoint': ['iron9', 'foamballs', 'mat', 'towel'],
-  'drill-indoor-alignment': ['wedge', 'iron7', 'driver', 'sticks', 'balls', 'phone']
+  'drill-indoor-alignment': ['wedge', 'iron7', 'driver', 'sticks', 'balls', 'phone'],
+  'drill-fit-shoulder-er': ['fitmat'],
+  'drill-fit-trapez-rotation': ['fitmat', 'chair'],
+  'drill-fit-schulterzug': ['fitmat'],
+  'drill-fit-vorbeuge': ['fitmat'],
+  'drill-fit-hip-mobility': ['fitmat'],
+  'drill-fit-bws-mobility': ['fitmat'],
+  'drill-fit-stork-turns': ['anyclub'],
+  'drill-fit-pallof': ['band'],
+  'drill-fit-stepup-rotation': ['step', 'weight'],
+  'drill-fit-resisted-rotation': ['band'],
+  'drill-fit-lastheben': ['weight'],
+  'drill-fit-rudern': ['weight'],
+  'drill-fit-rdl': ['weight'],
+  'drill-fit-liegestuetz': ['fitmat']
 };

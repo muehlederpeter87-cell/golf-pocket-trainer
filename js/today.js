@@ -800,7 +800,8 @@ function renderStatsView() {
     { key: 'putting', label: 'Putten & Grün' },
     { key: 'basics', label: 'Setup & Griff' },
     { key: 'shaping', label: 'Draw & Fade' },
-    { key: 'indoor', label: 'Winter & Indoor' }
+    { key: 'indoor', label: 'Winter & Indoor' },
+    { key: 'fitness', label: 'Fitness' }
   ];
 
   const discEl = document.getElementById('statsDisciplineBreakdown');
