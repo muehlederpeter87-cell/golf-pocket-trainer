@@ -308,6 +308,7 @@ function setRoundsMode(mode, id) {
   if (tab && tab !== currentMainTab) switchMainTab(tab);
   roundsUi.form = form;
   roundsUi.plAdd = false;
+  roundsUi.fmtEdit = null;
   roundsUi.mode = mode;
   roundsUi.id = id || null;
   renderRoundsView();
@@ -911,8 +912,9 @@ function formTeams(f) {
 function setFormGame(k) {
   const f = roundsUi.form;
   if (!f) return;
+  const t = keptTeams(k, formTeams(f));
   f.k = k;
-  f.t = null;
+  f.t = t;
   renderRoundsView();
 }
 
@@ -932,35 +934,118 @@ function setFormGross(v) {
   renderRoundsView();
 }
 
-function newRoundGameHtml() {
-  const f = roundsUi.form;
-  const k = f.k || 'stroke';
-  const named = f.pl.filter(p => p.n.trim());
-  const n = 1 + named.length;
-  const t = formTeams(f);
+// Auswahl von Spielform, Teams und Netto/Brutto – für das Formular und für eine laufende oder fertige Runde.
+// act liefert die onclick-Aufrufe: act.game(k), act.team(i), act.gross(v)
+function gameEditorHtml({ k, t, gross, names, canNet, act }) {
+  const n = names.length;
   const issue = gameSetupIssue(k, t, n);
   const info = gameModeInfo(k);
-  const names = ['Ich', ...named.map(p => p.n.trim())];
-  const canNet = f.holes === 18 && !!presetFor(f.course);
   const teams = GAME_TEAM_MODES.includes(k) && n >= 3
     ? `<div class="sc-game-teams">${[0, 1].map(team => `<div class="sc-game-team t${team}"><b>${GAME_TEAM_NAMES[team]}</b><span>${names.filter((_, i) => t[i] === team).map(escRound).join(' & ') || '–'}</span></div>`).join('')}</div>
       <div class="sc-chips" role="group" aria-label="Teams einteilen" style="justify-content: flex-start; flex-wrap: wrap;">
-        ${names.slice(1).map((nm, j) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormTeam(${j + 1})"><span class="material-symbols-rounded">swap_horiz</span>${escRound(nm)} → ${t[j + 1] ? 'Team A' : 'Team B'}</button>`).join('')}
+        ${names.slice(1).map((nm, j) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="${act.team(j + 1)}"><span class="material-symbols-rounded">swap_horiz</span>${escRound(nm)} → ${t[j + 1] ? 'Team A' : 'Team B'}</button>`).join('')}
       </div>`
     : '';
   return `<div class="sc-field">Spielform
       <div class="sc-chips sc-game-chips" role="group" aria-label="Spielform wählen">
-        ${GAME_MODES.map(m => `<button type="button" class="sc-chip ${k === m.k ? 'on' : ''} ${gameSetupIssue(m.k, defaultGameTeams(n), n) ? 'dim' : ''}" aria-pressed="${k === m.k}" onclick="setFormGame('${m.k}')"><span class="material-symbols-rounded">${m.icon}</span>${m.short}</button>`).join('')}
+        ${GAME_MODES.map(m => `<button type="button" class="sc-chip ${k === m.k ? 'on' : ''} ${gameSetupIssue(m.k, defaultGameTeams(n), n) ? 'dim' : ''}" aria-pressed="${k === m.k}" onclick="${act.game(m.k)}"><span class="material-symbols-rounded">${m.icon}</span>${m.short}</button>`).join('')}
       </div>
       <p class="sc-hint" style="margin: 0;">${info.desc}</p>
       ${issue ? `<p class="sc-hint sc-game-issue" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${issue}</p>` : ''}
       ${teams}
       ${k !== 'stroke' ? `<div class="sc-chips" role="group" aria-label="Mit oder ohne Vorgabe" style="justify-content: flex-start;">
-        <button type="button" class="sc-chip ${!f.gross ? 'on' : ''}" aria-pressed="${!f.gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setFormGross(false)">Netto (mit Vorgabe)</button>
-        <button type="button" class="sc-chip ${f.gross ? 'on' : ''}" aria-pressed="${!!f.gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setFormGross(true)">Brutto</button>
+        <button type="button" class="sc-chip ${!gross ? 'on' : ''}" aria-pressed="${!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(false)}">Netto (mit Vorgabe)</button>
+        <button type="button" class="sc-chip ${gross ? 'on' : ''}" aria-pressed="${!!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(true)}">Brutto</button>
       </div>
-      ${!f.gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS-Empfehlung – dafür braucht jeder Spieler einen Handicap-Index.' : 'Netto geht nur auf einem hinterlegten Platz über 18 Loch – sonst zählt brutto.'}</p>` : ''}` : ''}
+      ${!gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS-Empfehlung – dafür braucht jeder Spieler einen Handicap-Index.' : 'Netto geht nur auf einem hinterlegten Platz über 18 Loch – sonst zählt brutto.'}</p>` : ''}` : ''}
     </div>`;
+}
+
+function newRoundGameHtml() {
+  const f = roundsUi.form;
+  return gameEditorHtml({
+    k: f.k || 'stroke',
+    t: formTeams(f),
+    gross: !!f.gross,
+    names: ['Ich', ...f.pl.filter(p => p.n.trim()).map(p => p.n.trim())],
+    canNet: f.holes === 18 && !!presetFor(f.course),
+    act: { game: (k) => `setFormGame('${k}')`, team: (i) => `toggleFormTeam(${i})`, gross: (v) => `setFormGross(${v})` }
+  });
+}
+
+/* Spielform nach dem Start ändern (v4.86.0): Schläge bleiben, Spielstand und Wertungen rechnen sich neu */
+function openRoundGameEdit(id) {
+  roundsUi.fmtEdit = id;
+  renderRoundsView();
+  const el = document.getElementById('roundGameEdit');
+  if (el) el.scrollIntoView({ block: 'start' });
+}
+
+function closeRoundGameEdit() {
+  const id = roundsUi.fmtEdit;
+  roundsUi.fmtEdit = null;
+  renderRoundsView();
+  const r = scoredRounds.find(x => x.id === id);
+  const g = r ? roundGame(r) : null;
+  if (g && !g.issue) showToast(`${g.label}: ${g.headline}`, 2600);
+}
+
+function changeRoundGame(id, change) {
+  const r = scoredRounds.find(x => x.id === id);
+  if (!r) return;
+  const n = 1 + (r.pl || []).length;
+  const cur = r.fmt || { k: 'stroke', t: defaultGameTeams(n), gross: false };
+  const next = { ...cur, t: cur.t.slice(), ...change(cur) };
+  if (next.k === 'stroke') delete r.fmt;
+  else r.fmt = sanitizeGameFormat(next, n);
+  savePersistedState();
+  renderRoundsView();
+}
+
+// Beim Wechsel zwischen Team-Formen bleibt die Teamaufteilung, solange sie für die neue Form passt
+function keptTeams(k, t) {
+  return GAME_TEAM_MODES.includes(k) && !gameSetupIssue(k, t, t.length) ? t.slice() : defaultGameTeams(t.length);
+}
+
+function setRoundGame(id, k) {
+  changeRoundGame(id, (cur) => (cur.k === k ? {} : { k, t: keptTeams(k, cur.t) }));
+}
+
+function toggleRoundTeam(id, i) {
+  if (i < 1) return;
+  changeRoundGame(id, (cur) => { const t = cur.t.slice(); t[i] = t[i] ? 0 : 1; return { t }; });
+}
+
+function setRoundGross(id, v) {
+  changeRoundGame(id, () => ({ gross: !!v }));
+}
+
+function roundGameEditorHtml(r) {
+  const n = 1 + (r.pl || []).length;
+  const k = r.fmt ? r.fmt.k : 'stroke';
+  const id = r.id;
+  const anyScore = r.h.some(x => x.s !== null);
+  return `<div class="md-home-section" id="roundGameEdit">Spielform ändern</div>
+  <article class="md-home-card">
+    ${gameEditorHtml({
+      k,
+      t: r.fmt ? r.fmt.t : defaultGameTeams(n),
+      gross: !!(r.fmt && r.fmt.gross),
+      names: ['Ich', ...(r.pl || []).map(p => p.n)],
+      canNet: r.holes === 18 && !!r.tee && Array.isArray(r.si),
+      act: { game: (m) => `setRoundGame('${id}', '${m}')`, team: (i) => `toggleRoundTeam('${id}', ${i})`, gross: (v) => `setRoundGross('${id}', ${v})` }
+    })}
+    <p class="sc-hint" style="margin: 0;">${anyScore ? 'Alle eingetragenen Schläge bleiben erhalten – Spielstand, Ergebnis und Jahreswertung rechnen sich sofort neu. ' : ''}${isTeamBallMode(k) ? 'Beim Team-Ball gilt deine Zeile als Team-Score des Teams, die Zeilen deiner Partner werden ausgeblendet (bleiben aber gespeichert). Die Runde zählt dann nicht für deine persönliche Statistik.' : ''}</p>
+    <div class="md-home-btns"><button type="button" class="md-filled-btn" onclick="closeRoundGameEdit()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button></div>
+  </article>`;
+}
+
+// Spielform-Bereich einer Runde: Editor, Ergebniskarte oder (bei Zählspiel mit Mitspielern) der Einstieg zum Wählen
+function gameSectionHtml(r, live) {
+  if (roundsUi.fmtEdit === r.id) return roundGameEditorHtml(r);
+  const card = gameCardHtml(r, live);
+  if (card || !r.pl || !r.pl.length) return card;
+  return `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openRoundGameEdit('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">swords</span><span>Spielform wählen · jetzt Zählspiel</span></button></div>`;
 }
 
 function gameNames(r, forShare) {
@@ -987,8 +1072,8 @@ function teamBallLabel(r, player) {
   return side ? side.name : player ? r.pl[player - 1].n : 'Ich';
 }
 
-function dropRoundGame() {
-  const r = activeScoredRound();
+function dropRoundGame(id) {
+  const r = scoredRounds.find(x => x.id === id);
   if (!r) return;
   delete r.fmt;
   savePersistedState();
@@ -1014,7 +1099,7 @@ function gameCardHtml(r, live) {
   if (g.issue) {
     return `<div class="md-home-section">Spielform</div>
     <article class="md-home-card"><p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${escRound(g.label)}: ${escRound(g.issue)}</p>
-    ${live ? '<div class="md-home-btns"><button type="button" class="md-tonal-btn" onclick="dropRoundGame()">Als Zählspiel weiter</button></div>' : ''}</article>`;
+    <div class="md-home-btns" style="flex-wrap: wrap;"><button type="button" class="md-tonal-btn" onclick="openRoundGameEdit('${r.id}')">Spielform ändern</button><button type="button" class="md-text-btn" onclick="dropRoundGame('${r.id}')">${live ? 'Als Zählspiel weiter' : 'Als Zählspiel werten'}</button></div></article>`;
   }
   const cls = (h) => (!h || g.kind === 'team' ? '' : g.kind === 'skins' || g.kind === 'tally' ? (h.win === 0 ? 'a' : '') : h.win === 0 ? 'a' : h.win === 1 ? 'b' : 'h');
   const strip = `<div class="sc-game-strip ${g.kind}" aria-label="Ergebnis je Loch">${g.holes.map((h, i) => `<span class="sc-game-hole ${cls(h)} ${h && h.after ? 'after' : ''} ${live && i === r.cur ? 'cur' : ''}" title="Loch ${i + 1}${h && h.who ? `: ${escRound(h.who)}` : ''}"><small>${i + 1}</small>${h ? escRound(h.txt) : '·'}</span>`).join('')}</div>`;
@@ -1028,6 +1113,7 @@ function gameCardHtml(r, live) {
     ${sides}${skins}
     ${strip}
     <p class="sc-hint" style="margin: 0;">${escRound(g.note)} · ${legend}${g.kind === 'match' && g.status.closedEarly ? ` · Nach Loch ${g.status.closedAt + 1} entschieden – die restlichen Löcher (blass) zählen nicht fürs Match, aber für Score und Statistik.` : ''}</p>
+    <div class="md-home-btns" style="margin-top: 0;"><button type="button" class="md-text-btn" onclick="openRoundGameEdit('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Spielform ändern</span></button></div>
   </article>`;
 }
 
@@ -1205,7 +1291,7 @@ function renderRoundPlayHtml(r) {
     </div>
   </article>
 
-  ${gameCardHtml(r, true)}
+  ${gameSectionHtml(r, true)}
   ${r.pl && r.pl.length && !isTeamBallRound(r) ? `<div class="md-home-section">Wertung</div>${leaderboardHtml(r, true)}` : ''}
   <div class="md-home-section">Scorekarte</div>
   ${scorecardTableHtml(r, r.cur)}
@@ -1276,7 +1362,7 @@ function renderRoundDetailHtml(r) {
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
-  ${gameCardHtml(r, false)}
+  ${gameSectionHtml(r, false)}
   ${r.pl && r.pl.length && !isTeamBallRound(r) ? `<div class="md-home-section">Wertung</div>${leaderboardHtml(r, false)}` : ''}
   ${scorecardTableHtml(r, -1)}
   <div class="md-home-btns" style="flex-wrap: wrap;">

@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.85.0',
+    version: 'v4.86.0',
     date: 'Aktuell',
-    title: 'Neue Spielform 4-2-0 und Spielform im Ergebnisbild',
+    title: 'Spielform nachträglich ändern',
     latest: true,
+    notes: [
+      'Die Spielform lässt sich jetzt auch nach dem Start ändern – während der Runde und bei fertigen Runden im Rundendetail. Tipp auf „Spielform ändern“ in der Ergebniskarte, bei einer Zählspiel-Runde mit Mitspielern auf „Spielform wählen“.',
+      'Spielform, Teams und Netto/Brutto werden wie beim Start gewählt. Alle eingetragenen Schläge bleiben erhalten; Spielstand, Ergebnis, Bild, Jahreswertung und Statistik rechnen sich sofort neu.',
+      'Wechselst du zwischen Team-Formen (z. B. von Vierball zu Vierer), bleibt deine Teamaufteilung erhalten – auch beim Anlegen einer Runde.'
+    ]
+  },
+  {
+    version: 'v4.85.0',
+    date: 'Vorherige Version',
+    title: 'Neue Spielform 4-2-0 und Spielform im Ergebnisbild',
+    latest: false,
     notes: [
       'Neue Spielform für drei Spieler: 4-2-0. Auf jedem Loch gibt es 6 Punkte – 4 für den Besten, 2 für den Zweiten, 0 für den Letzten. Bei Gleichstand wird geteilt (3-3-0, 4-1-1, 2-2-2). Netto mit voller Vorgabe, bezogen auf den besten Spieler.',
       'Beim Scoren steht der Punktestand direkt beim Loch, die Ergebniskarte zeigt die Punkte je Loch. 4-2-0 zählt voll für deine Statistik und in der Jahreswertung.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.84.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Matchplay: Scorekarte über alle 18 Löcher',
     latest: false,
     notes: [
