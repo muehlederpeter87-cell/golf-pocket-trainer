@@ -3,10 +3,34 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.86.0',
+    version: 'v4.87.0',
     date: 'Aktuell',
-    title: 'Spielform nachträglich ändern',
+    title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
     latest: true,
+    notes: [
+      'Das Einzel-Scoring läuft jetzt immer mit: Jeder Spieler hat seine eigene Zeile, die Einzelwertung (Stableford bzw. Brutto) bleibt stehen. Die Spielform kommt als Spiel dazu.',
+      'Ein Spiel lässt sich beenden, z. B. wenn der Rückstand zu groß ist – es zählt der Stand beim Beenden. Danach startest du auf derselben Runde ein weiteres Spiel, ab einem beliebigen Loch. Beendete Spiele kannst du fortsetzen oder löschen.',
+      'Ausnahme Vierer, Greensome und Scramble: Auf diesen Löchern gibt es nur den Team-Score, kein Einzel-Scoring (keine Putts, Fairways usw.). Team-Löcher zählen nicht für deine persönliche Statistik; Löcher mit eigenem Score in derselben Runde schon. Reine Team-Runden erscheinen trotzdem in der Rundenliste, in der Jahreswertung und zählen für Serie und XP.',
+      'Jahreswertung: Jedes entschiedene oder beendete Spiel zählt einzeln. Runden ohne Spiel zählen wie bisher nach der Einzelwertung.',
+      'Rundendetail, Text und Bild zeigen alle Spiele der Runde mit ihrem Lochbereich. Bestehende Runden mit Spielform werden automatisch übernommen.'
+    ]
+  },
+  {
+    version: 'v4.86.1',
+    date: 'Vorherige Version',
+    title: 'Bestball-Aggregat: neue Zählweise mit Birdie-Bonus',
+    latest: false,
+    notes: [
+      'Pro Loch gibt es 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores. Bei Gleichstand bekommt niemand den Punkt (bisher je ½).',
+      'Neu: Jedes Brutto-Birdie bringt dem Team 1 Extrapunkt, jedes Eagle 2 (ein Albatros 3). Spielen beide im Team ein Birdie, zählen beide.',
+      'Bereits gespielte Bestball-Aggregat-Runden werden automatisch nach der neuen Zählweise berechnet – auch in der Jahreswertung.'
+    ]
+  },
+  {
+    version: 'v4.86.0',
+    date: 'Ältere Version',
+    title: 'Spielform nachträglich ändern',
+    latest: false,
     notes: [
       'Die Spielform lässt sich jetzt auch nach dem Start ändern – während der Runde und bei fertigen Runden im Rundendetail. Tipp auf „Spielform ändern“ in der Ergebniskarte, bei einer Zählspiel-Runde mit Mitspielern auf „Spielform wählen“.',
       'Spielform, Teams und Netto/Brutto werden wie beim Start gewählt. Alle eingetragenen Schläge bleiben erhalten; Spielstand, Ergebnis, Bild, Jahreswertung und Statistik rechnen sich sofort neu.',
@@ -15,7 +39,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.85.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Spielform 4-2-0 und Spielform im Ergebnisbild',
     latest: false,
     notes: [

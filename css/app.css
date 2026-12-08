@@ -2253,7 +2253,10 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-game-line > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .sc-game-line small { font-size: 0.72rem; opacity: 0.85; }
 .sc-game-head { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; }
-.sc-game-head .material-symbols-rounded { color: var(--md-sys-color-primary); }
+.sc-game-head .material-symbols-rounded { color: var(--md-sys-color-primary); flex-shrink: 0; }
+.sc-game-title { display: flex; flex-direction: column; min-width: 0; }
+.sc-game-title small { font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.sc-game-range { margin-left: auto; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-game-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
 .sc-game-team { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0.65rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); min-width: 0; }
 .sc-game-team b { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
@@ -3724,3 +3727,4 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .drill-perf-tip:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 .perf-drill-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
 .perf-drill-links > span { font-weight: 700; margin-right: 0.15rem; }
+.sc-dot.team { color: var(--md-sys-color-on-tertiary-container); background-color: var(--md-sys-color-tertiary-container); }

@@ -1,8 +1,11 @@
 /* Golf Pocket Trainer – Spielformen einer Runde (v4.84.0).
    Zählspiel, Matchplay, Vierball-Bestball, Bestball-Aggregat, Vierer (Foursome), Greensome,
    Texas Scramble und Skins. Spieler 0 bin ich (r.h[].s), 1–3 sind die Mitspieler (r.pl[].s).
-   r.fmt = { k: Spielform, t: Team je Spieler (0 = A, 1 = B), gross: true = ohne Vorgabe }.
-   Bei Team-Ball-Formen steht der Team-Score beim ersten Spieler des Teams.
+   Seit v4.87.0 läuft jede Spielform als zusätzliches Spiel neben dem Einzel-Scoring (Ausnahme
+   Team-Ball – Vierer, Greensome, Scramble: auf deren Löchern gibt es nur den Team-Score):
+   r.games = [{ id, k, t: Team je Spieler (0 = A, 1 = B), gross, from: Startloch, end: letztes Loch,
+   wenn vorzeitig beendet (sonst null), ts: Team-Scores [Team A, Team B] je Loch – nur bei Team-Ball }].
+   Ältere Runden mit r.fmt werden als ein Spiel ab Loch 1 gelesen.
    Vorgaben nach den WHS-Empfehlungen (Anhang C): Lochspiel 100 %, Vierball 90 % (Zählspiel 85 %),
    Vierer 50 % der Summe, Greensome 60/40 %, Scramble 35/15 % bzw. 25/20/15/10 %.
    Klassisches Skript (global), geladen nach js/round-stats.js. Getestet in tests/game-modes.test.js. */
@@ -15,10 +18,10 @@ const GAME_MODES = [
   { k: 'stroke', label: 'Zählspiel', short: 'Zählspiel', icon: 'scoreboard', desc: 'Jeder spielt seinen Ball. Gewertet wird nach Brutto bzw. Stableford-Punkten.' },
   { k: 'match', label: 'Matchplay', short: 'Matchplay', icon: 'swords', desc: 'Du gegen einen Mitspieler, Loch für Loch. Wer auf einem Loch (netto) weniger Schläge braucht, gewinnt es.' },
   { k: 'fourball', label: 'Vierball-Bestball', short: 'Vierball', icon: 'groups', desc: 'Jeder spielt seinen Ball, der bessere Score des Teams zählt. 2 gegen 2 im Lochspiel oder zu zweit als Team (Stableford).' },
-  { k: 'bba', label: 'Bestball-Aggregat', short: 'Bestball-Aggr.', icon: 'join_inner', desc: '2 gegen 2, pro Loch zwei Punkte: einer für den besten Ball, einer für die Summe beider Scores.' },
-  { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Ihr tragt nur den Team-Score ein.' },
-  { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Ein Team-Score pro Loch.' },
-  { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Ein Team-Score pro Loch.' },
+  { k: 'bba', label: 'Bestball-Aggregat', short: 'Bestball-Aggr.', icon: 'join_inner', desc: '2 gegen 2: pro Loch 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores (bei Gleichstand keiner). Dazu 1 Extrapunkt für jedes Birdie, 2 für jedes Eagle (brutto).' },
+  { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Auf diesen Löchern gibt es nur den Team-Score, kein Einzel-Scoring.' },
+  { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Nur Team-Score, kein Einzel-Scoring.' },
+  { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Nur Team-Score, kein Einzel-Scoring.' },
   { k: 'p420', label: '4-2-0', short: '4-2-0', icon: 'looks_3', desc: 'Zu dritt: Auf jedem Loch gibt es 6 Punkte – 4 für den Besten, 2 für den Zweiten, 0 für den Letzten. Bei Gleichstand wird geteilt (3-3-0, 4-1-1, 2-2-2).' },
   { k: 'skins', label: 'Skins', short: 'Skins', icon: 'paid', desc: 'Jedes Loch ist ein Skin wert. Wer es allein gewinnt, kassiert – bei Gleichstand wandert der Skin weiter.' }
 ];
@@ -59,6 +62,60 @@ function sanitizeGameFormat(raw, n) {
   const t = def.map((d, i) => (Array.isArray(raw.t) && (raw.t[i] === 0 || raw.t[i] === 1) ? raw.t[i] : d));
   t[0] = 0; // ich bin immer in Team A
   return { k: raw.k, t, gross: raw.gross === true };
+}
+
+const GAMES_MAX = 12;
+
+function validScore(v) {
+  return Number.isInteger(v) && v >= 1 && v <= 20 ? v : null;
+}
+
+// Spiele einer Runde (roh) – neue Liste r.games oder die alte Einzel-Spielform r.fmt
+function rawRoundGames(r) {
+  if (Array.isArray(r.games)) return r.games;
+  return r.fmt && typeof r.fmt === 'object' && r.fmt.k && r.fmt.k !== 'stroke' ? [{ ...r.fmt, id: 'g1', from: 0, end: null, legacy: true }] : [];
+}
+
+function sanitizeRoundGames(r, n, holes) {
+  const out = [];
+  rawRoundGames(r).forEach((g, i) => {
+    if (out.length >= GAMES_MAX || !g || typeof g !== 'object') return;
+    const f = sanitizeGameFormat(g, n);
+    if (!f) return;
+    const from = Number.isInteger(g.from) && g.from >= 0 && g.from < holes ? g.from : 0;
+    const end = Number.isInteger(g.end) && g.end >= from && g.end < holes ? g.end : null;
+    let id = typeof g.id === 'string' && /^g[0-9a-z]{1,16}$/.test(g.id) ? g.id : `g${i + 1}`;
+    if (out.some(o => o.id === id)) id = `g${i + 1}x${out.length}`;
+    const game = { id, ...f, from, end };
+    if (isTeamBallMode(f.k) || Array.isArray(g.ts)) {
+      // Früher stand der Team-Score in der Zeile des ersten Team-Spielers
+      const sides = gameSides(f.k, f.t, n);
+      const legacy = (j) => {
+        const p = sides[j] ? sides[j][0] : null;
+        if (p === null || p === undefined) return [];
+        if (p === 0) return Array.isArray(r.h) ? r.h.map(x => (x ? x.s : null)) : [];
+        const pl = Array.isArray(r.pl) ? r.pl[p - 1] : null;
+        return pl && Array.isArray(pl.s) ? pl.s : [];
+      };
+      game.ts = [0, 1].map(j => {
+        const src = Array.isArray(g.ts) && Array.isArray(g.ts[j]) ? g.ts[j] : g.legacy ? legacy(j) : [];
+        return Array.from({ length: holes }, (_, h) => validScore(src[h]));
+      });
+    }
+    out.push(game);
+  });
+  return out;
+}
+
+// Team-Ball-Spiel, das Loch i abdeckt (dort gibt es nur den Team-Score, kein Einzel-Scoring)
+function teamBallGameAt(r, i) {
+  const games = rawRoundGames(r).filter(g => isTeamBallMode(g.k) && i >= (g.from || 0) && (!Number.isInteger(g.end) || i <= g.end));
+  return games.length ? games[games.length - 1] : null;
+}
+
+// Ein Spiel läuft noch: nicht beendet und noch nicht entschieden
+function isGameRunning(g) {
+  return !!g && !g.issue && g.winner === null && !g.ended;
 }
 
 // Die Spieler (bzw. Teams) einer Spielform: Listen von Spieler-Indizes
@@ -166,9 +223,10 @@ function skinsResult(nets) {
   return { holes, won, open: carry };
 }
 
-/* Ergebnis der Spielform einer Runde. names: Anzeigenamen je Spieler (Index 0 = ich). */
-function gameResult(r, names) {
-  const fmt = r.fmt;
+/* Ergebnis eines Spiels der Runde. names: Anzeigenamen je Spieler (Index 0 = ich).
+   game: ein Eintrag aus r.games (ohne Angabe das erste Spiel der Runde). */
+function gameResult(r, names, game) {
+  const fmt = game || rawRoundGames(r)[0];
   if (!fmt || fmt.k === 'stroke') return null;
   const players = [{ s: r.h.map(x => x.s), hi: r.hi }, ...(r.pl || []).map(p => ({ s: p.s, hi: p.hi }))];
   const n = players.length;
@@ -176,7 +234,14 @@ function gameResult(r, names) {
   const info = gameModeInfo(fmt.k);
   const t = Array.from({ length: n }, (_, i) => (fmt.t && fmt.t[i] === 1 ? 1 : 0));
   const issue = gameSetupIssue(fmt.k, t, n);
-  if (issue) return { k: fmt.k, label: info.label, issue };
+  if (issue) return { id: fmt.id, k: fmt.k, label: info.label, issue, from: fmt.from || 0 };
+  const from = Number.isInteger(fmt.from) ? fmt.from : 0;
+  const ended = Number.isInteger(fmt.end);
+  const last = ended ? fmt.end : r.holes - 1;
+  const inRange = (i) => i >= from && i <= last;
+  const planned = r.holes - from;   // Löcher, über die das Spiel angesetzt war
+  const span = last - from + 1;     // Löcher, über die es tatsächlich lief
+  const overRange = (f) => r.h.map((_, i) => (inRange(i) ? f(i) : null));
 
   const sides = gameSides(fmt.k, t, n);
   const vs = sides.length > 1;
@@ -190,16 +255,21 @@ function gameResult(r, names) {
   const recPlayer = (p, i) => (net && hc.pp ? gmLib.strokesReceived(hc.pp[p], si(i)) : 0);
   const recSide = (sIdx, i) => (net && hc.sp ? gmLib.strokesReceived(hc.sp[sIdx], si(i)) : 0);
   const gross = (p, i) => { const v = players[p].s[i]; return v === null || v === undefined ? null : v; };
+  // Team-Ball: eigener Team-Score je Seite (ältere Daten: Zeile des ersten Team-Spielers)
+  const teamGross = (j, i) => {
+    if (Array.isArray(fmt.ts)) { const v = fmt.ts[j] ? fmt.ts[j][i] : null; return v === null || v === undefined ? null : v; }
+    return gross(sides[j][0], i);
+  };
   const moved = (i) => r.status !== 'active' || i < r.cur;
   // Loch fertig: alle haben einen Score – oder man ist schon weitergegangen und jede Seite hat einen
   const holeReady = (i) => {
-    const lists = teamBall ? sides.map(s => [s[0]]) : sides;
-    if (lists.every(s => s.every(p => gross(p, i) !== null))) return true;
-    return moved(i) && lists.every(s => s.some(p => gross(p, i) !== null));
+    if (teamBall) return sides.every((_, j) => teamGross(j, i) !== null);
+    if (sides.every(s => s.every(p => gross(p, i) !== null))) return true;
+    return moved(i) && sides.every(s => s.some(p => gross(p, i) !== null));
   };
   // Netto-Schläge der Spieler einer Seite auf Loch i (fehlende Scores = null)
   const sideNets = (sIdx, i) => (teamBall
-    ? [gross(sides[sIdx][0], i) === null ? null : gross(sides[sIdx][0], i) - recSide(sIdx, i)]
+    ? [teamGross(sIdx, i) === null ? null : teamGross(sIdx, i) - recSide(sIdx, i)]
     : sides[sIdx].map(p => (gross(p, i) === null ? null : gross(p, i) - recPlayer(p, i))));
   const bestNet = (arr) => { const v = arr.filter(x => x !== null); return v.length ? Math.min(...v) : null; };
 
@@ -209,7 +279,12 @@ function gameResult(r, names) {
     else players.forEach((_, p) => { if (hc.pp[p]) strokeList.push(`${nm(p)} ${hc.pp[p] > 0 ? '+' : ''}${hc.pp[p]}`); });
   }
   const base = {
+    id: fmt.id,
     k: fmt.k,
+    from,
+    last,
+    ended,
+    planned,
     label: info.label,
     icon: info.icon,
     net,
@@ -227,11 +302,10 @@ function gameResult(r, names) {
     }
   };
 
-  const holeIdx = r.h.map((_, i) => i);
 
   // Lochspiel zwischen zwei Seiten: Matchplay, Vierball, Vierer, Greensome, Scramble (2 gegen 2)
   if (vs && fmt.k !== 'bba' && fmt.k !== 'skins' && fmt.k !== 'p420') {
-    const results = holeIdx.map(i => {
+    const results = overRange(i => {
       if (!holeReady(i)) return null;
       const a = bestNet(sideNets(0, i)), b = bestNet(sideNets(1, i));
       if (a === null && b === null) return 0;
@@ -239,41 +313,55 @@ function gameResult(r, names) {
       if (b === null) return 1;
       return a < b ? 1 : a > b ? -1 : 0;
     });
-    const st = matchStatus(results, r.holes);
+    const st = matchStatus(results, planned);
     const [A, B] = base.sides.map(s => s.name);
+    let headline = matchStatusText(st, A, B);
+    let winner = st.over ? (st.up > 0 ? 0 : st.up < 0 ? 1 : -1) : null;
+    // Vorzeitig beendet (z. B. aufgegeben): es zählt der Stand beim Beenden
+    if (ended && !st.over) {
+      winner = st.up > 0 ? 0 : st.up < 0 ? 1 : -1;
+      headline = winner < 0
+        ? `Beendet nach Loch ${last + 1} – geteilt`
+        : `${gmVerb(winner ? B : A, 'gewinnt', 'gewinne', 'gewinnen')} ${Math.abs(st.up)} auf – beendet`;
+    }
     return {
       ...base,
       kind: 'match',
       status: st,
-      headline: matchStatusText(st, A, B),
+      headline,
       holes: results.map((res, i) => (res === null ? null : {
         win: res === 1 ? 0 : res === -1 ? 1 : -1,
         after: st.closedAt !== null && i > st.closedAt,
         txt: res === 0 ? '½' : res === 1 ? 'A' : 'B'
       })),
-      winner: st.over ? (st.up > 0 ? 0 : st.up < 0 ? 1 : -1) : null
+      winner
     };
   }
 
   if (fmt.k === 'bba') {
     const pts = [0, 0];
     let played = 0;
-    const holes = holeIdx.map(i => {
+    const holes = overRange(i => {
       if (!holeReady(i)) return null;
       played++;
       const nets = [sideNets(0, i), sideNets(1, i)];
       const best = nets.map(bestNet);
       const agg = nets.map(v => (v.some(x => x === null) ? Infinity : v.reduce((a, b) => a + b, 0)));
       const p = [0, 0];
-      const award = (a, b) => { if (a < b) p[0] += 1; else if (b < a) p[1] += 1; else { p[0] += 0.5; p[1] += 0.5; } };
+      // Gleichstand: niemand bekommt den Punkt
+      const award = (a, b) => { if (a < b) p[0] += 1; else if (b < a) p[1] += 1; };
       award(best[0] === null ? Infinity : best[0], best[1] === null ? Infinity : best[1]);
       award(agg[0], agg[1]);
+      // Bonus je Spieler für Brutto-Birdie (1), Eagle (2), Albatros (3)
+      const bonus = sides.map(s => s.reduce((a, pl) => { const g = gross(pl, i); return a + (g === null ? 0 : Math.max(0, r.h[i].par - g)); }, 0));
+      p[0] += bonus[0];
+      p[1] += bonus[1];
       pts[0] += p[0];
       pts[1] += p[1];
-      return { win: p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1, txt: `${formatHalf(p[0]) || '0'}:${formatHalf(p[1]) || '0'}`, pts: p };
+      return { win: p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1, txt: `${formatHalf(p[0]) || '0'}:${formatHalf(p[1]) || '0'}`, pts: p, bonus };
     });
     const [A, B] = base.sides.map(s => s.name);
-    const over = played === r.holes;
+    const over = ended || played === span;
     const leader = pts[0] > pts[1] ? 0 : pts[1] > pts[0] ? 1 : -1;
     const score = `${formatHalf(pts[0]) || '0'} : ${formatHalf(pts[1]) || '0'}`;
     return {
@@ -290,9 +378,10 @@ function gameResult(r, names) {
   }
 
   if (fmt.k === 'skins') {
-    const nets = holeIdx.map(i => (holeReady(i)
+    const nets = overRange(i => (holeReady(i)
       ? players.map((_, p) => (gross(p, i) === null ? Infinity : gross(p, i) - recPlayer(p, i)))
       : null));
+    const skinsOver = (played) => ended || played === span;
     const sk = skinsResult(nets);
     const tally = players.map(() => 0);
     sk.won.forEach(([p, v]) => { tally[p] += v; });
@@ -308,20 +397,20 @@ function gameResult(r, names) {
       played,
       headline: !played ? 'Noch kein Loch gespielt'
         : !top ? `Noch kein Skin vergeben – ${sk.open} im Topf`
-          : played === r.holes
+          : skinsOver(played)
             ? `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} teilen sich den Sieg` : gmVerb(nm(leaders[0]), 'gewinnt', 'gewinne', 'gewinnen')} mit ${top} Skin${top > 1 ? 's' : ''}`
             : `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} vorn` : gmVerb(nm(leaders[0]), 'führt', 'führe', 'führen')} mit ${top} Skin${top > 1 ? 's' : ''} nach ${played} Loch`,
       unit: 'Skins',
       table: order.map(p => ({ name: nm(p), value: tally[p] })),
       holes: sk.holes.map(h => (h === null ? null : h.w === null ? { win: -1, txt: '→' } : { win: h.w, txt: `${h.value}`, who: nm(h.w) })),
-      winner: played === r.holes ? (leaders.length === 1 ? leaders[0] : -1) : null
+      winner: skinsOver(played) ? (leaders.length === 1 ? leaders[0] : -1) : null
     };
   }
 
   if (fmt.k === 'p420') {
     const tally = players.map(() => 0);
     let played = 0;
-    const holes = holeIdx.map(i => {
+    const holes = overRange(i => {
       if (!holeReady(i)) return null;
       played++;
       const pts = points420(players.map((_, p) => (gross(p, i) === null ? Infinity : gross(p, i) - recPlayer(p, i))));
@@ -333,7 +422,7 @@ function gameResult(r, names) {
     const order = players.map((_, p) => p).sort((a, b) => tally[b] - tally[a] || a - b);
     const top = tally[order[0]];
     const leaders = order.filter(p => tally[p] === top);
-    const over = played === r.holes;
+    const over = ended || played === span;
     const stand = order.map(p => `${nm(p)} ${tally[p]}`).join(' · ');
     return {
       ...base,
@@ -354,7 +443,7 @@ function gameResult(r, names) {
   // Ein Team: Vierball (bester Ball, Stableford mit 85 %) oder Team-Ball im Zählspiel
   if (fmt.k === 'fourball') {
     let stb = 0, strokes = 0, par = 0, played = 0;
-    const holes = holeIdx.map(i => {
+    const holes = overRange(i => {
       const ready = sides[0].some(p => gross(p, i) !== null) && (moved(i) || sides[0].every(p => gross(p, i) !== null));
       if (!ready) return null;
       played++;
@@ -376,16 +465,16 @@ function gameResult(r, names) {
       played,
       total: net ? stb : strokes,
       headline: !played ? 'Noch kein Loch gespielt'
-        : net ? `Bester Ball: ${stb} Stableford-Punkte${played < r.holes ? ` nach ${played} Loch` : ''}`
-          : `Bester Ball: ${strokes} Schläge (${formatGamePar(strokes - par)})${played < r.holes ? ` nach ${played} Loch` : ''}`,
+        : net ? `Bester Ball: ${stb} Stableford-Punkte${played < span ? ` nach ${played} Loch` : ''}`
+          : `Bester Ball: ${strokes} Schläge (${formatGamePar(strokes - par)})${played < span ? ` nach ${played} Loch` : ''}`,
       holes,
       winner: null
     };
   }
 
   let strokes = 0, netStrokes = 0, par = 0, played = 0;
-  const holes = holeIdx.map(i => {
-    const g = gross(sides[0][0], i);
+  const holes = overRange(i => {
+    const g = teamGross(0, i);
     if (g === null) return null;
     played++;
     strokes += g;
@@ -394,7 +483,7 @@ function gameResult(r, names) {
     netStrokes += g - rec;
     return { win: 0, txt: String(g - rec) };
   });
-  const rest = played < r.holes ? ` nach ${played} Loch` : '';
+  const rest = played < span ? ` nach ${played} Loch` : '';
   return {
     ...base,
     kind: 'team',
@@ -407,43 +496,41 @@ function gameResult(r, names) {
   };
 }
 
-/* Jahreswertung (v4.84.0): Wer hat eine Runde gewonnen? Sieg = 1 Punkt, geteilt = ½.
-   Lochspiel-Formen nach dem Spielergebnis, Skins nach gewonnenen Skins, Zählspiel nach der Wertung
-   (alle mit gleich vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
-function roundStandings(r) {
+/* Jahreswertung (v4.84.0): Wer hat gewonnen? Sieg = 1 Punkt, geteilt = ½.
+   Jedes entschiedene Spiel der Runde zählt einzeln (Lochspiel-Formen nach dem Ergebnis, Skins und 4-2-0
+   nach Punkten). Gibt es kein gewertetes Spiel, zählt die Einzelwertung (Zählspiel, alle mit gleich
+   vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
+function roundStandingsList(r) {
   const pl = r.pl || [];
-  if (r.status !== 'done' || !pl.length) return null;
+  if (r.status !== 'done' || !pl.length) return [];
   const names = ['Ich', ...pl.map(p => p.n)];
   const n = names.length;
-  let side, rank;
-  if (r.fmt && r.fmt.k !== 'stroke') {
-    const g = gameResult(r, names);
-    if (!g || g.issue || g.winner === null || g.winner === undefined) return null;
+  const entry = (side, rank) => names.map((name, i) => ({ key: i ? name.toLowerCase() : '', name, side: side[i], rank: rank[i] }));
+  const list = [];
+  rawRoundGames(r).forEach(game => {
+    const g = gameResult(r, names, game);
+    if (!g || g.issue || g.winner === null || g.winner === undefined) return;
     if (g.kind === 'skins' || g.kind === 'tally') {
-      side = names.map((_, i) => i);
-      rank = g.tally.map(v => 1 + g.tally.filter(o => o > v).length);
+      list.push(entry(names.map((_, i) => i), g.tally.map(v => 1 + g.tally.filter(o => o > v).length)));
     } else {
-      side = names.map((_, i) => g.sides.findIndex(sd => sd.idx.includes(i)));
-      rank = side.map(sd => (g.winner === -1 || sd === g.winner ? 1 : 2));
+      const side = names.map((_, i) => g.sides.findIndex(sd => sd.idx.includes(i)));
+      list.push(entry(side, side.map(sd => (g.winner === -1 || sd === g.winner ? 1 : 2))));
     }
-  } else {
-    const lb = gmLib.roundLeaderboard(r);
-    const most = Math.max(...lb.rows.map(x => x.played));
-    if (most < 9 || lb.rows.some(x => x.played !== most)) return null;
-    side = names.map((_, i) => i);
-    rank = Array(n).fill(null);
-    lb.rows.forEach(x => { rank[x.me ? 0 : x.idx + 1] = x.rank; });
-  }
-  return names.map((name, i) => ({ key: i ? name.toLowerCase() : '', name, side: side[i], rank: rank[i] }));
+  });
+  if (list.length) return list;
+  const lb = gmLib.roundLeaderboard(r);
+  const most = Math.max(...lb.rows.map(x => x.played));
+  if (most < 9 || lb.rows.some(x => x.played !== most)) return [];
+  const rank = Array(n).fill(null);
+  lb.rows.forEach(x => { rank[x.me ? 0 : x.idx + 1] = x.rank; });
+  return [entry(names.map((_, i) => i), rank)];
 }
 
 function yearStandings(rounds, year) {
   const table = new Map();
   const duels = new Map();
   let count = 0;
-  rounds.filter(r => r.date.startsWith(year)).forEach(r => {
-    const ps = roundStandings(r);
-    if (!ps) return;
+  rounds.filter(r => r.date.startsWith(year)).flatMap(roundStandingsList).forEach(ps => {
     count++;
     ps.forEach(p => {
       const res = p.rank !== 1 ? 'l' : ps.some(q => q.side !== p.side && q.rank === 1) ? 'h' : 'w';
@@ -469,7 +556,7 @@ function yearStandings(rounds, year) {
 
 // Jahre mit mindestens einer gewerteten Runde, neuestes zuerst
 function standingsYears(rounds) {
-  return [...new Set(rounds.filter(r => roundStandings(r)).map(r => r.date.slice(0, 4)))].sort().reverse();
+  return [...new Set(rounds.filter(r => roundStandingsList(r).length).map(r => r.date.slice(0, 4)))].sort().reverse();
 }
 
 function formatGamePar(n) {
@@ -486,6 +573,10 @@ if (typeof module !== 'undefined' && module.exports) {
     defaultGameTeams,
     gameSetupIssue,
     sanitizeGameFormat,
+    sanitizeRoundGames,
+    rawRoundGames,
+    isGameRunning,
+    teamBallGameAt,
     gameSides,
     teamBallHandicap,
     gameHandicaps,
@@ -495,7 +586,7 @@ if (typeof module !== 'undefined' && module.exports) {
     points420,
     gameResult,
     formatHalf,
-    roundStandings,
+    roundStandingsList,
     yearStandings,
     standingsYears
   };
