@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.80.0';
+const APP_VERSION = 'v4.81.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -165,6 +165,7 @@ function applyStateSnapshot(snap) {
   if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
   golfFriends = sanitizeFriends(data.friends);
   plannedEvents = sanitizePlannedEvents(data.plans);
+  userProfile = sanitizeProfile(data.profile);
 
   activityLog = Array.isArray(data.activityLog)
     ? data.activityLog
@@ -275,6 +276,7 @@ function buildStateSnapshot() {
     bagDefault: bagIsDefault,
     friends: golfFriends,
     plans: plannedEvents,
+    profile: userProfile,
     activityLog: activityLog.slice(0, 300),
     dailyCheckins
   };
@@ -314,6 +316,7 @@ function loadPersistedState() {
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
     friends: readStoredJSON('gpg_friends', [], Array.isArray),
     plans: readStoredJSON('gpg_plans', [], Array.isArray),
+    profile: readStoredJSON('gpg_profile', null, isPlainObject),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
     dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
   });
@@ -354,6 +357,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
     localStorage.setItem('gpg_friends', JSON.stringify(snap.friends));
     localStorage.setItem('gpg_plans', JSON.stringify(snap.plans));
+    localStorage.setItem('gpg_profile', JSON.stringify(snap.profile));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
     // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
@@ -754,6 +758,7 @@ const NAV_GROUPS = {
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats'];
 // Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
 const MENU_PAGES = {
+  profile: 'Mein Profil',
   rules: 'Golfregeln',
   scratch: 'Weg zu Scratch · 8 Säulen',
   comparator: 'Schläger-Vergleich',
@@ -862,6 +867,7 @@ function switchMainTab(tabKey) {
     roundstats: 'tabRounds',
     bag: 'tabBag',
     friends: 'tabFriends',
+    profile: 'tabProfile',
     courses: 'tabCourses'
   };
 
@@ -886,6 +892,7 @@ function switchMainTab(tabKey) {
   if (tabKey === 'courses') renderCoursesView();
   if (tabKey === 'bag') renderBagView();
   if (tabKey === 'friends') renderFriendsView();
+  if (tabKey === 'profile') renderProfileView();
 }
 
 /* ========================================================================
@@ -1037,6 +1044,7 @@ window.addEventListener('DOMContentLoaded', () => {
   updateChecklistBadges();
   updateChallengeMenuBadge();
   updateStatsMenuBadge();
+  renderProfileHeader();
   mentalQuoteIdx = Math.floor(Math.random() * MENTAL_QUOTES.length);
   renderMentalQuote(false);
   renderClubView();

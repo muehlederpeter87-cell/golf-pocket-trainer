@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.80.0',
+    version: 'v4.81.0',
     date: 'Aktuell',
-    title: 'Kalender unter Plans',
+    title: 'Mein Profil',
     latest: true,
+    notes: [
+      'Neu: dein eigenes Profil – oben rechts über den runden Knopf mit deinen Initialen oder im Menü ⋮ unter „Mein Profil“.',
+      'Trag Name, Heimatclub, Heimatplatz, Handicap-Index und ein Ziel-Handicap ein. Die App begrüßt dich mit Namen und zeigt, wie weit es noch bis zu deinem Ziel ist.',
+      'Abschlag (Weiß, Gelb, Blau, Rot), Wertung (Herren/Damen) und Spielhand gehören auch dazu. Neue Runden starten mit deinem Heimatplatz, Abschlag und deiner Wertung.',
+      'Auf der Profilseite siehst du deine Runden, Trainingstage, die beste 18-Loch-Runde und dein Level. Beim Teilen einer Runde steht dein Vorname statt „Ich“.',
+      'Das Profil bleibt nur auf deinem Gerät und ist im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.80.0',
+    date: 'Vorherige Version',
+    title: 'Kalender unter Plans',
+    latest: false,
     notes: [
       'Neu unter Plans: der Kalender. In der Monatsansicht siehst du alle Einheiten deiner laufenden Challenge, deine gespielten Runden und die Tage, an denen du trainiert hast.',
       'Plane Trainings, Runden und Turniere mit Datum, Uhrzeit, Ort bzw. Platz und Notiz. Trainings lassen sich für 4, 8 oder 12 Wochen jede Woche wiederholen.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.79.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Drill-Rubrik: Fitness für Golfer',
     latest: false,
     notes: [

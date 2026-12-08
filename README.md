@@ -23,6 +23,7 @@ js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Sta
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index)
+js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap)
 js/share-card.js      Ergebnis als Bild teilen (Scorekarten-Grafik)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
                       Schlag messen, Schläge tracken, automatischer Lochwechsel
