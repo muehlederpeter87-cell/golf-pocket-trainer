@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.89.2',
+    version: 'v4.89.3',
     date: 'Aktuell',
-    title: 'Wertung heißt jetzt Rangliste',
+    title: 'Lochwechsel springt nach oben',
     latest: true,
+    notes: [
+      'Wechselst du beim Spielen das Loch – mit „Loch weiter/zurück“, über die Lochübersicht oder automatisch per GPS –, springt die Seite wieder nach oben zum neuen Loch. Kein Hochscrollen mehr.'
+    ]
+  },
+  {
+    version: 'v4.89.2',
+    date: 'Vorherige Version',
+    title: 'Wertung heißt jetzt Rangliste',
+    latest: false,
     notes: [
       'Die Rubrik unter Performance heißt jetzt „Rangliste“ statt „Wertung“.'
     ]
   },
   {
     version: 'v4.89.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Wertung nur noch unter Performance',
     latest: false,
     notes: [

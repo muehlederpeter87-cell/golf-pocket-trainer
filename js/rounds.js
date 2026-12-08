@@ -515,9 +515,12 @@ function editHole(field, value) {
 function goToHole(i) {
   const r = activeScoredRound();
   if (!r) return;
+  const prev = r.cur;
   r.cur = Math.max(0, Math.min(r.holes - 1, i));
   savePersistedState();
   renderRoundsView();
+  // v4.89.3: Beim Lochwechsel zurück nach oben – dort beginnt das neue Loch
+  if (r.cur !== prev) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function finishScoredRound() {
