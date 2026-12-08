@@ -14,33 +14,32 @@ const SHARE_CARD = {
 
 // Höhe der Grafik: hängt von Lochzahl, Mitspielern und Spielform ab
 function shareCardLayout(r) {
-  const game = shareCardGame(r);
-  const hidden = teamBallHiddenPartners(r);
-  // Beim Team-Ball nur eine Zeile pro Team (die Mitspieler, die nicht scoren, fallen weg)
-  const rowsOf = [0, ...(r.pl || []).map((_, i) => i + 1).filter(i => !hidden.has(i - 1))];
-  const players = rowsOf.length;
+  const players = 1 + (r.pl ? r.pl.length : 0);
+  const rowsOf = Array.from({ length: players }, (_, i) => i);
   const blocks = r.holes === 18 ? 2 : 1;
   const rowH = 62;
   const blockH = (2 + players) * rowH + 24;
-  const withLb = !!(r.pl && r.pl.length) && !isTeamBallRound(r);
-  const lbH = withLb ? 90 + (1 + r.pl.length) * 62 : 0;
-  const boxes = game && (!!game.table || game.sides.length > 1);
-  const gameTileH = game ? 100 + (boxes ? 140 : 0) + blocks * 78 + 20 : 0;
-  const gameH = game ? 86 + gameTileH : 0;
-  const h = 330 + 250 + 190 + blocks * blockH + (lbH ? 40 + lbH : 0) + gameH + 90;
-  return { players, rowsOf, blocks, rowH, blockH, lbH, withLb, game, boxes, gameTileH, h };
+  const withLb = !!(r.pl && r.pl.length);
+  const lbH = withLb ? 90 + players * 62 : 0;
+  // Alle Spiele der Runde, je ein Block (Ergebnis, Teams bzw. Stand, Löcher des Spiels in Reihen zu 9)
+  const games = roundGameResults(r, true).filter(g => !g.issue).map(g => {
+    const holes = g.holes.map((_, i) => i).filter(i => i >= g.from && i <= (g.ended ? g.last : r.holes - 1));
+    const boxes = !!g.table || g.sides.length > 1;
+    const tileH = 100 + (boxes ? 140 : 0) + Math.ceil(holes.length / 9) * 78 + 20;
+    return { g, holes, boxes, tileH, h: 86 + tileH };
+  });
+  const gamesH = games.reduce((a, x) => a + x.h, 0);
+  const h = 330 + 250 + 190 + blocks * blockH + (lbH ? 40 + lbH : 0) + gamesH + 90;
+  return { players, rowsOf, blocks, rowH, blockH, lbH, withLb, games, h };
 }
 
-// Ergebnis der Spielform fürs Bild (null = Zählspiel oder passt nicht mehr)
-function shareCardGame(r) {
-  const g = r.fmt ? roundGame(r, true) : null;
-  return g && !g.issue ? g : null;
-}
-
-// Spielform-Block: Überschrift, Ergebnis, Teams bzw. Skins-Stand und Ergebnis je Loch
-function drawShareGame(ctx, r, g, L, y) {
+// Spiel-Block: Überschrift, Ergebnis, Teams bzw. Stand und Ergebnis je Loch
+function drawShareGame(ctx, r, G, y) {
   const { w, pad, c } = SHARE_CARD;
-  scText(ctx, `${g.label} · ${g.net ? 'netto' : 'brutto'}`, pad, y + 40, 32, 800, c.ink);
+  const g = G.g;
+  const L = { boxes: G.boxes, gameTileH: G.tileH };
+  const range = g.from > 0 || g.ended ? ` · ${gameRangeLabel(g, r.holes)}` : '';
+  scText(ctx, `${g.label} · ${g.net ? 'netto' : 'brutto'}${range}`, pad, y + 40, 32, 800, c.ink);
   y += 70;
   const tileW = w - pad * 2;
   scRoundRect(ctx, pad, y, tileW, L.gameTileH, 26, c.tile);
@@ -73,10 +72,10 @@ function drawShareGame(ctx, r, g, L, y) {
   // Ergebnis je Loch in Reihen zu 9
   const gap = 8;
   const cw = (tileW - 48 - gap * 8) / 9;
-  r.h.forEach((_, i) => {
+  G.holes.forEach((i, k) => {
     const hres = g.holes[i];
-    const cx = pad + 24 + (i % 9) * (cw + gap);
-    const cy = iy + Math.floor(i / 9) * 78;
+    const cx = pad + 24 + (k % 9) * (cw + gap);
+    const cy = iy + Math.floor(k / 9) * 78;
     const team = g.kind === 'team';
     const fill = !hres ? '#F7F5EE' : team ? c.half : g.kind === 'skins' ? (hres.win >= 0 ? c.good : c.half) : g.kind === 'tally' ? (hres.win === 0 ? c.good : c.half) : hres.win === 0 ? c.good : hres.win === 1 ? c.teamB : c.half;
     const dark = fill === c.good || fill === c.teamB;
@@ -145,9 +144,7 @@ function drawRoundShareCard(canvas, r) {
   const ctx = canvas.getContext('2d');
   const st = computeRoundStats(r);
   const lb = L.withLb ? roundLeaderboard(r) : null;
-  const teamBall = isTeamBallRound(r);
-  // Beim Team-Ball gehört der Score dem Team – keine eigene Stableford-Zahl
-  const ch = teamBall ? null : roundCourseHcp(r);
+  const ch = roundCourseHcp(r);
   const stb = ch !== null && r.si ? r.h.reduce((a, x, i) => a + holeStableford(x, strokesReceived(ch, r.si[i])), 0) : null;
 
   ctx.fillStyle = c.bg;
@@ -161,7 +158,7 @@ function drawRoundShareCard(canvas, r) {
   scText(ctx, 'GOLF POCKET TRAINER', pad, 92, 26, 800, c.accent);
   ctx.font = `800 64px ${SHARE_CARD.font}`;
   scText(ctx, scFit(ctx, r.course || 'Golfrunde', w - pad * 2), pad, 180, 64, 800, '#FFFFFF');
-  const meta = [formatRoundDate(r.date), `${st.played} von ${r.holes} Loch`, L.game ? L.game.label : '', r.tee ? `Abschlag ${r.tee.label}` : ''].filter(Boolean).join('  ·  ');
+  const meta = [formatRoundDate(r.date), `${st.played} von ${r.holes} Loch`, L.games.length ? L.games.map(x => x.g.label).join(' + ') : '', r.tee ? `Abschlag ${r.tee.label}` : ''].filter(Boolean).join('  ·  ');
   ctx.font = `500 30px ${SHARE_CARD.font}`;
   scText(ctx, scFit(ctx, meta, w - pad * 2), pad, 240, 30, 500, c.headSub);
 
@@ -171,7 +168,7 @@ function drawRoundShareCard(canvas, r) {
   ctx.font = `800 170px ${SHARE_CARD.font}`;
   const sw = ctx.measureText(String(st.strokes)).width;
   scText(ctx, formatToPar(st.toPar), pad + sw + 30, y + 100, 64, 800, st.toPar <= 0 ? c.good : c.ink);
-  scText(ctx, `${teamBall ? 'Team-Score · ' : ''}Par ${st.par}`, pad + sw + 30, y + 160, 34, 600, c.sub);
+  scText(ctx, `Par ${st.par}`, pad + sw + 30, y + 160, 34, 600, c.sub);
   if (stb !== null) {
     scText(ctx, stb, w - pad, y + 130, 110, 800, c.good, 'right');
     scText(ctx, 'Stableford-Punkte', w - pad, y + 175, 30, 600, c.sub, 'right');
@@ -197,7 +194,7 @@ function drawRoundShareCard(canvas, r) {
   // Scorekarte
   y += 190;
   const players = L.rowsOf.map(i => ({
-    name: teamBall && L.game ? GAME_TEAM_NAMES[L.game.sides.findIndex(sd => sd.idx.includes(i))] || teamBallLabel(r, i) : i === 0 ? (r.pl && r.pl.length ? myShareName() : 'Score') : r.pl[i - 1].n,
+    name: i === 0 ? (r.pl && r.pl.length ? myShareName() : 'Score') : r.pl[i - 1].n,
     s: i === 0 ? r.h.map(x => x.s) : r.pl[i - 1].s,
     me: i === 0
   }));
@@ -255,11 +252,11 @@ function drawRoundShareCard(canvas, r) {
     y += L.blockH;
   });
 
-  // Spielform
-  if (L.game) {
-    drawShareGame(ctx, r, L.game, L, y + 16);
-    y += 16 + 70 + L.gameTileH;
-  }
+  // Spiele
+  L.games.forEach(G => {
+    drawShareGame(ctx, r, G, y + 16);
+    y += G.h;
+  });
 
   // Wertung mit Mitspielern
   if (lb) {

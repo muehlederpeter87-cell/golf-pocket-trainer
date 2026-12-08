@@ -19,7 +19,7 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze, Schläger-Katalog
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
-js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins) und Jahreswertung (getestet)
+js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins) , mehrere Spiele pro Runde (Start, Beenden) und Jahreswertung (getestet)
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)

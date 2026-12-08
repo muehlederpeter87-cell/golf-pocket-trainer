@@ -245,17 +245,13 @@ function holeStableford(x, rec) {
   return x.s === null ? 0 : Math.max(0, 2 + x.par + rec - x.s);
 }
 
-// Spielformen mit einem Ball pro Team (v4.84.0): der Score gehört dem Team, nicht dir allein –
-// solche Runden zählen nicht für Statistik, Differential und Golf-Form.
+// Spielformen mit einem Ball pro Team (v4.84.0). Seit v4.87.0 haben sie eigene Team-Scores im Spiel –
+// das Einzel-Scoring der Runde bleibt dein eigener Score und zählt normal für die Statistik.
 const TEAM_BALL_MODES = ['foursome', 'greensome', 'scramble'];
-
-function isTeamBallRound(r) {
-  return !!(r && r.fmt && TEAM_BALL_MODES.includes(r.fmt.k));
-}
 
 // Score-Differential (Schätzung): angepasstes Brutto mit Netto-Doppelbogey (ohne HCP: max. Par + 5)
 function roundDifferential(r) {
-  if (!r.tee || r.holes !== 18 || isTeamBallRound(r) || r.h.some(x => x.s === null)) return null;
+  if (!r.tee || r.holes !== 18 || r.h.some(x => x.s === null)) return null;
   const ch = roundCourseHcp(r);
   const ags = r.h.reduce((a, x, i) => {
     const cap = ch !== null && r.si ? x.par + 2 + strokesReceived(ch, r.si[i]) : x.par + 5;
@@ -679,7 +675,7 @@ const ROUND_FORM_RULES = {
 // Leistung einer Runde gegenüber dem Handicap. hi: Index zum Zeitpunkt der Runde (r.hi) oder ersatzweise der eigene.
 function roundFormPerformance(r, fallbackHcp = null) {
   const played = r.h.filter(x => x.s !== null).length;
-  if (played < 9 || isTeamBallRound(r)) return null;
+  if (played < 9) return null;
   const hi = typeof r.hi === 'number' ? r.hi : typeof fallbackHcp === 'number' ? fallbackHcp : null;
   if (hi === null) return null;
   const R = ROUND_FORM_RULES;
@@ -762,7 +758,6 @@ if (typeof module !== 'undefined' && module.exports) {
     playerRoundResult,
     roundLeaderboard,
     TEAM_BALL_MODES,
-    isTeamBallRound,
     TOUR_PUTT_BASELINE,
     SHOT_LIES,
     SG_BASELINE_YD,

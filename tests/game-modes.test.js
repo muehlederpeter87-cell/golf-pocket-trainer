@@ -154,9 +154,8 @@ test('Scramble als ein Team: Brutto und Netto zu Par', () => {
   assert.equal(g.kind, 'team');
   assert.equal(g.sides[0].ph, 7);
   assert.equal(g.headline, 'Team-Score: 72 brutto (±0) · 65 netto (−7)');
-  assert.equal(RS.isTeamBallRound(r), true);
-  assert.equal(RS.roundDifferential(r), null);
-  assert.equal(RS.roundFormPerformance(r), null);
+  // das Einzel-Scoring bleibt eigener Score und zählt normal
+  assert.ok(RS.roundDifferential(r));
 });
 
 test('Vierball zu zweit: bester Stableford je Loch mit 85 %', () => {
@@ -253,4 +252,63 @@ test('4-2-0 über eine Runde: Stand, Sieger und Jahreswertung', () => {
   assert.deepEqual(y.rows.map(x => [x.name, x.w, x.l]), [['Anna', 1, 0], ['Ich', 0, 1], ['Ben', 0, 1]]);
   const live = round({ me: [4, 4], status: 'active', cur: 2, hi: 0, pl: [{ n: 'Anna', hi: 0, s: [3, 5] }, { n: 'Ben', hi: 0, s: [5, 4] }], fmt: { k: 'p420', t: [0, 0, 0] } });
   assert.equal(G.gameResult(live, ['Ich', 'Anna', 'Ben']).headline, 'Ich 5 · Anna 4 · Ben 3 nach 2 Loch');
+});
+
+test('Spiele einer Runde: alte Spielform wird zu einem Spiel, Team-Scores aus der Teamzeile', () => {
+  const raw = { h: fill(4).map(s => ({ s })), pl: [{ s: fill(5) }, { s: fill(6) }, { s: fill(3) }], fmt: { k: 'foursome', t: [0, 0, 1, 1] } };
+  const games = G.sanitizeRoundGames(raw, 4, 18);
+  assert.equal(games.length, 1);
+  assert.equal(games[0].from, 0);
+  assert.equal(games[0].end, null);
+  assert.deepEqual(games[0].ts[0], fill(4));
+  assert.deepEqual(games[0].ts[1], fill(6));
+  // neue Liste: ungültige Einträge fallen weg, Startloch und Ende werden geprüft
+  const list = G.sanitizeRoundGames({ games: [{ id: 'g1', k: 'match', from: 9, end: 4 }, { k: 'nope' }, { id: 'g1', k: 'skins', from: 99 }] }, 2, 18);
+  assert.deepEqual(list.map(g => [g.k, g.from, g.end]), [['match', 9, null], ['skins', 0, null]]);
+  assert.notEqual(list[0].id, list[1].id);
+});
+
+test('Team-Ball mit eigenem Team-Score neben dem Einzel-Scoring', () => {
+  const r = round({ me: fill(5), hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(6) }, { n: 'Ben', hi: 0, s: fill(6) }, { n: 'Carl', hi: 0, s: fill(6) }] });
+  const game = { id: 'g1', k: 'scramble', t: [0, 0, 1, 1], gross: true, from: 0, end: null, ts: [[3, 4, 4], [4, 4, 5]] };
+  const g = G.gameResult({ ...r, status: 'active', cur: 3 }, ['Ich', 'Anna', 'Ben', 'Carl'], game);
+  assert.deepEqual(g.holes.slice(0, 4).map(h => h && h.txt), ['A', '½', 'A', null]);
+  assert.equal(g.headline, 'Ich & Anna 2 auf nach 3 Loch');
+});
+
+test('Spiel ab einem späteren Loch und vorzeitig beendet', () => {
+  const r = round({ me: fill(4), hi: 0, pl: [{ n: 'Anna', hi: 0, s: [...fill(5, 12), ...fill(4, 6)] }] });
+  const names = ['Ich', 'Anna'];
+  // ab Loch 10: nur die Löcher 10–18 zählen, 9 Löcher angesetzt
+  const back9 = G.gameResult(r, names, { id: 'g2', k: 'match', t: [0, 0], from: 9, end: null });
+  assert.equal(back9.holes[8], null);
+  assert.equal(back9.planned, 9);
+  assert.equal(back9.headline, 'Ich gewinne 3 & 2');
+  // Anna gibt nach Loch 5 auf (ich 5 auf)
+  const conceded = G.gameResult(r, names, { id: 'g1', k: 'match', t: [0, 0], from: 0, end: 4 });
+  assert.equal(conceded.ended, true);
+  assert.equal(conceded.winner, 0);
+  assert.equal(conceded.headline, 'Ich gewinne 5 auf – beendet');
+  assert.equal(conceded.holes[5], null);
+  assert.equal(G.isGameRunning(conceded), false);
+  const tied = G.gameResult(round({ me: fill(4), pl: [{ n: 'Anna', hi: 10, s: fill(4) }] }), names, { id: 'g1', k: 'match', t: [0, 0], gross: true, from: 0, end: 2 });
+  assert.equal(tied.headline, 'Beendet nach Loch 3 – geteilt');
+  assert.equal(tied.winner, -1);
+  // Skins beendet: Sieger steht fest
+  const skins = G.gameResult(r, names, { id: 'g3', k: 'skins', t: [0, 0], from: 0, end: 1 });
+  assert.equal(skins.winner, 0);
+  assert.equal(skins.headline, 'Ich gewinne mit 2 Skins');
+});
+
+test('Jahreswertung: jedes entschiedene Spiel einer Runde zählt einzeln', () => {
+  const r = { ...round({ me: fill(4), hi: 0, pl: [{ n: 'Anna', hi: 0, s: [...fill(5, 9), ...fill(3, 9)] }] }), date: '2026-05-01' };
+  r.games = [
+    { id: 'g1', k: 'match', t: [0, 0], from: 0, end: 8 },      // vorne 9: ich gewinne
+    { id: 'g2', k: 'match', t: [0, 0], from: 9, end: null }    // hinten 9: Anna gewinnt
+  ];
+  const y = G.yearStandings([r], '2026');
+  assert.equal(y.rounds, 2);
+  const me = y.rows.find(x => x.me);
+  assert.deepEqual([me.w, me.h, me.l], [1, 0, 1]);
+  assert.deepEqual(G.standingsYears([r]), ['2026']);
 });

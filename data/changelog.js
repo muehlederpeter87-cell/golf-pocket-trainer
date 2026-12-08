@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.86.1',
+    version: 'v4.87.0',
     date: 'Aktuell',
-    title: 'Bestball-Aggregat: neue Zählweise mit Birdie-Bonus',
+    title: 'Spielformen als zusätzliches Spiel – beenden und neu starten',
     latest: true,
+    notes: [
+      'Das Einzel-Scoring läuft jetzt immer: Jeder Spieler hat seine eigene Zeile, die Einzelwertung (Stableford bzw. Brutto) bleibt stehen. Die Spielform kommt als Spiel dazu.',
+      'Ein Spiel lässt sich beenden, z. B. wenn der Rückstand zu groß ist – es zählt der Stand beim Beenden. Danach startest du auf derselben Runde ein weiteres Spiel, ab einem beliebigen Loch. Beendete Spiele kannst du fortsetzen oder löschen.',
+      'Vierer, Greensome und Scramble haben eine eigene Team-Score-Zeile neben dem Einzel-Scoring. Deshalb zählen jetzt alle Runden mit deinem eigenen Score für Statistik, Differential und Golf-Form.',
+      'Jahreswertung: Jedes entschiedene oder beendete Spiel zählt einzeln. Runden ohne Spiel zählen wie bisher nach der Einzelwertung.',
+      'Rundendetail, Text und Bild zeigen alle Spiele der Runde mit ihrem Lochbereich. Bestehende Runden mit Spielform werden automatisch übernommen.'
+    ]
+  },
+  {
+    version: 'v4.86.1',
+    date: 'Vorherige Version',
+    title: 'Bestball-Aggregat: neue Zählweise mit Birdie-Bonus',
+    latest: false,
     notes: [
       'Pro Loch gibt es 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores. Bei Gleichstand bekommt niemand den Punkt (bisher je ½).',
       'Neu: Jedes Brutto-Birdie bringt dem Team 1 Extrapunkt, jedes Eagle 2 (ein Albatros 3). Spielen beide im Team ein Birdie, zählen beide.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.86.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielform nachträglich ändern',
     latest: false,
     notes: [
