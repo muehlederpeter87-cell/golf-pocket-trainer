@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.79.0',
+    version: 'v4.80.0',
     date: 'Aktuell',
-    title: 'Neue Drill-Rubrik: Fitness für Golfer',
+    title: 'Kalender unter Plans',
     latest: true,
+    notes: [
+      'Neu unter Plans: der Kalender. In der Monatsansicht siehst du alle Einheiten deiner laufenden Challenge, deine gespielten Runden und die Tage, an denen du trainiert hast.',
+      'Plane Trainings, Runden und Turniere mit Datum, Uhrzeit, Ort bzw. Platz und Notiz. Trainings lassen sich für 4, 8 oder 12 Wochen jede Woche wiederholen.',
+      'Tipp auf einen Tag zeigt, was ansteht: Challenge-Einheit öffnen, geplante Runde mit dem Platz direkt starten, Termin abhaken, ändern oder löschen. Ist an dem Tag eine Runde gespielt, gilt der Termin als erledigt.',
+      '„Demnächst“ listet die nächsten Termine. Mit „Handy“ bzw. „Alle kommenden in den Handy-Kalender“ übernimmst du Termine als Kalenderdatei in deinen normalen Kalender.',
+      'Unter Plans → Heute erscheint dein nächster geplanter Termin der kommenden 7 Tage. Die Termine sind im Backup enthalten.'
+    ]
+  },
+  {
+    version: 'v4.79.0',
+    date: 'Vorherige Version',
+    title: 'Neue Drill-Rubrik: Fitness für Golfer',
+    latest: false,
     notes: [
       'Unter Drills gibt es die Rubrik „Fitness“ mit 14 Übungen für zu Hause – jede mit Video vom Deutschen Golf Verband (Reihen „Golf&Fitness“ und „Golf&Gesundheit“).',
       'Beweglichkeit: Schulter-Außenrotation, Trapez-Rotation, Schulterzug, Vorbeuge, Hüfte und Brustwirbelsäule mobilisieren.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.78.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Schlägerempfehlung mit deinen echten Weiten und Hindernissen',
     latest: false,
     notes: [

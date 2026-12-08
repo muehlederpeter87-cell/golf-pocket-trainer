@@ -596,6 +596,7 @@ function exportStatsSummaryText() {
 function renderStatsView() {
   updateStatsMenuBadge();
   renderDailyCheckinCard();
+  renderTodayPlanCard();
   renderTodayShortcuts();
   renderPersonalBestsCard();
 
