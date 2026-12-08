@@ -113,18 +113,24 @@ test('Vierball 2 gegen 2: bester Ball jeder Seite', () => {
   assert.equal(g.headline, 'Ben & Carl 1 auf nach 3 Loch');
 });
 
-test('Bestball-Aggregat: zwei Punkte pro Loch', () => {
+test('Bestball-Aggregat: 1 Punkt bester Ball, 1 Punkt Summe, Gleichstand zählt nicht, Bonus für Birdie/Eagle', () => {
   const r = round({
-    me: [4, 4], status: 'active', cur: 2, hi: 0,
-    pl: [{ n: 'Anna', hi: 0, s: [6, 4] }, { n: 'Ben', hi: 0, s: [5, 4] }, { n: 'Carl', hi: 0, s: [4, 4] }],
+    me: [4, 4, 3, 2], status: 'active', cur: 4, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [6, 4, 3, 5] }, { n: 'Ben', hi: 0, s: [5, 4, 4, 3] }, { n: 'Carl', hi: 0, s: [4, 4, 5, 4] }],
     fmt: { k: 'bba', t: [0, 0, 1, 1] }
   });
   const g = G.gameResult(r, ['Ich', 'Anna', 'Ben', 'Carl']);
-  // Loch 1: bester Ball 4:4 (½:½), Summe 10:9 (0:1) → ½:1½; Loch 2: alles gleich → 1:1
-  assert.deepEqual(g.holes[0].pts, [0.5, 1.5]);
-  assert.deepEqual(g.holes[1].pts, [1, 1]);
-  assert.deepEqual(g.points, [1.5, 2.5]);
-  assert.equal(g.headline, 'Ich & Anna 1½ : 2½ Ben & Carl nach 2 Loch');
+  // Loch 1: bester Ball 4:4 (keiner), Summe 10:9 → 0:1
+  assert.deepEqual(g.holes[0].pts, [0, 1]);
+  // Loch 2: alles gleich → 0:0
+  assert.deepEqual(g.holes[1].pts, [0, 0]);
+  // Loch 3: bester Ball 3:4, Summe 6:9 → 2:0, dazu zwei Birdies (ich und Anna) → 4:0
+  assert.deepEqual(g.holes[2].pts, [4, 0]);
+  assert.deepEqual(g.holes[2].bonus, [2, 0]);
+  // Loch 4: mein Eagle (2) gegen Bens Birdie (3): bester Ball 1, Summe 7:7 keiner, Bonus 2:1 → 3:1
+  assert.deepEqual(g.holes[3].pts, [3, 1]);
+  assert.deepEqual(g.points, [7, 2]);
+  assert.equal(g.headline, 'Ich & Anna 7 : 2 Ben & Carl nach 4 Loch');
 });
 
 test('Vierer: Team-Score beim ersten Spieler, Vorgabe aus 50 % der Summe', () => {

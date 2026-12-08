@@ -15,7 +15,7 @@ const GAME_MODES = [
   { k: 'stroke', label: 'Zählspiel', short: 'Zählspiel', icon: 'scoreboard', desc: 'Jeder spielt seinen Ball. Gewertet wird nach Brutto bzw. Stableford-Punkten.' },
   { k: 'match', label: 'Matchplay', short: 'Matchplay', icon: 'swords', desc: 'Du gegen einen Mitspieler, Loch für Loch. Wer auf einem Loch (netto) weniger Schläge braucht, gewinnt es.' },
   { k: 'fourball', label: 'Vierball-Bestball', short: 'Vierball', icon: 'groups', desc: 'Jeder spielt seinen Ball, der bessere Score des Teams zählt. 2 gegen 2 im Lochspiel oder zu zweit als Team (Stableford).' },
-  { k: 'bba', label: 'Bestball-Aggregat', short: 'Bestball-Aggr.', icon: 'join_inner', desc: '2 gegen 2, pro Loch zwei Punkte: einer für den besten Ball, einer für die Summe beider Scores.' },
+  { k: 'bba', label: 'Bestball-Aggregat', short: 'Bestball-Aggr.', icon: 'join_inner', desc: '2 gegen 2: pro Loch 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores (bei Gleichstand keiner). Dazu 1 Extrapunkt für jedes Birdie, 2 für jedes Eagle (brutto).' },
   { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Ihr tragt nur den Team-Score ein.' },
   { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Ein Team-Score pro Loch.' },
   { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Ein Team-Score pro Loch.' },
@@ -265,12 +265,17 @@ function gameResult(r, names) {
       const best = nets.map(bestNet);
       const agg = nets.map(v => (v.some(x => x === null) ? Infinity : v.reduce((a, b) => a + b, 0)));
       const p = [0, 0];
-      const award = (a, b) => { if (a < b) p[0] += 1; else if (b < a) p[1] += 1; else { p[0] += 0.5; p[1] += 0.5; } };
+      // Gleichstand: niemand bekommt den Punkt
+      const award = (a, b) => { if (a < b) p[0] += 1; else if (b < a) p[1] += 1; };
       award(best[0] === null ? Infinity : best[0], best[1] === null ? Infinity : best[1]);
       award(agg[0], agg[1]);
+      // Bonus je Spieler für Brutto-Birdie (1), Eagle (2), Albatros (3)
+      const bonus = sides.map(s => s.reduce((a, pl) => { const g = gross(pl, i); return a + (g === null ? 0 : Math.max(0, r.h[i].par - g)); }, 0));
+      p[0] += bonus[0];
+      p[1] += bonus[1];
       pts[0] += p[0];
       pts[1] += p[1];
-      return { win: p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1, txt: `${formatHalf(p[0]) || '0'}:${formatHalf(p[1]) || '0'}`, pts: p };
+      return { win: p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1, txt: `${formatHalf(p[0]) || '0'}:${formatHalf(p[1]) || '0'}`, pts: p, bonus };
     });
     const [A, B] = base.sides.map(s => s.name);
     const over = played === r.holes;

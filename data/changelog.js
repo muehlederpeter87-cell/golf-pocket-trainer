@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.86.0',
+    version: 'v4.86.1',
     date: 'Aktuell',
-    title: 'Spielform nachträglich ändern',
+    title: 'Bestball-Aggregat: neue Zählweise mit Birdie-Bonus',
     latest: true,
+    notes: [
+      'Pro Loch gibt es 1 Punkt für den besten Ball und 1 Punkt für die Summe beider Scores. Bei Gleichstand bekommt niemand den Punkt (bisher je ½).',
+      'Neu: Jedes Brutto-Birdie bringt dem Team 1 Extrapunkt, jedes Eagle 2 (ein Albatros 3). Spielen beide im Team ein Birdie, zählen beide.',
+      'Bereits gespielte Bestball-Aggregat-Runden werden automatisch nach der neuen Zählweise berechnet – auch in der Jahreswertung.'
+    ]
+  },
+  {
+    version: 'v4.86.0',
+    date: 'Vorherige Version',
+    title: 'Spielform nachträglich ändern',
+    latest: false,
     notes: [
       'Die Spielform lässt sich jetzt auch nach dem Start ändern – während der Runde und bei fertigen Runden im Rundendetail. Tipp auf „Spielform ändern“ in der Ergebniskarte, bei einer Zählspiel-Runde mit Mitspielern auf „Spielform wählen“.',
       'Spielform, Teams und Netto/Brutto werden wie beim Start gewählt. Alle eingetragenen Schläge bleiben erhalten; Spielstand, Ergebnis, Bild, Jahreswertung und Statistik rechnen sich sofort neu.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.85.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Spielform 4-2-0 und Spielform im Ergebnisbild',
     latest: false,
     notes: [
