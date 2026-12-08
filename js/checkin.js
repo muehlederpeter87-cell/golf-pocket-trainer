@@ -4,16 +4,20 @@
 /* ========================================================================
    TÄGLICHER TRAININGS-CHECK-IN: FOKUS + ORT + DAUER -> TRAININGSPLAN
    ======================================================================== */
+// Namen wie die Rubriken unter Drills (v4.83.0). „Draw & Fade“ gehört zur Annäherung und ist nur noch
+// für ältere Pläne und Challenges da (hidden). Fitness: nur Fitness-Übungen, ohne Golf-Warm-up.
 const CHECKIN_FOCUS = [
-  { key: 'driver', icon: '🏌️', label: 'Driver', disciplines: ['driver'] },
-  { key: 'irons', icon: '🎯', label: 'Eisen', disciplines: ['irons'] },
+  { key: 'driver', icon: '🏌️', label: 'Abschlag', disciplines: ['driver'] },
+  { key: 'irons', icon: '🎯', label: 'Annäherung', disciplines: ['irons', 'shaping'] },
   { key: 'shortgame', icon: '⛳', label: 'Kurzspiel', disciplines: ['wedges'] },
   { key: 'putting', icon: '🟢', label: 'Putten', disciplines: ['putting'] },
-  { key: 'basics', icon: '🧱', label: 'Setup & Griff', disciplines: ['basics'] },
-  { key: 'shaping', icon: '↪️', label: 'Draw & Fade', disciplines: ['shaping'] },
+  { key: 'basics', icon: '🧱', label: 'Grundlagen', disciplines: ['basics'] },
+  { key: 'shaping', icon: '↪️', label: 'Draw & Fade', disciplines: ['shaping'], hidden: true },
   { key: 'course', icon: '🧠', label: 'Platz & Kopf', disciplines: ['warmup'] },
+  { key: 'fitness', icon: '💪', label: 'Fitness', disciplines: ['fitness'] },
   { key: 'mix', icon: '🔄', label: 'Allround', disciplines: ['driver', 'irons', 'wedges', 'putting'] }
 ];
+const CHECKIN_FOCUS_VISIBLE = CHECKIN_FOCUS.filter(f => !f.hidden);
 
 const CHECKIN_PLACES = [
   { key: 'both', icon: '🏞️', label: 'Range & Kurzspiel', places: ['range', 'green'] },
@@ -61,6 +65,7 @@ const CHECKIN_RELATED = {
   basics: ['irons', 'driver', 'warmup'],
   shaping: ['irons', 'driver', 'basics'],
   course: ['driver', 'irons', 'wedges', 'putting'],
+  fitness: [],
   mix: ['basics', 'shaping', 'warmup']
 };
 
@@ -108,8 +113,10 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
   const notes = [];
   const blocks = [];
 
-  const warm = warmupBlockFor(placeKey, minutes, focusKeys);
-  blocks.push(warm);
+  // Reines Fitness-Training: Die Übungen beginnen selbst mit Beweglichkeit, kein Golf-Warm-up
+  const fitnessOnly = focusKeys.length && focusKeys.every(k => k === 'fitness');
+  const warm = fitnessOnly ? { min: 0 } : warmupBlockFor(placeKey, minutes, focusKeys);
+  if (!fitnessOnly) blocks.push(warm);
 
   const fits = d => drillPlaces(d).some(p => place.places.includes(p));
   // Kürzlich (gestern/vorgestern) trainierte Drills etwas nach hinten – heutige Einträge ändern den Plan nicht.
@@ -121,7 +128,10 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
   let pools = focusKeys.map(fk => {
     const f = CHECKIN_FOCUS.find(x => x.key === fk);
     let list;
-    if (placeKey === 'home') {
+    if (fk === 'fitness') {
+      // Fitness geht überall, wo Platz für eine Matte ist – unabhängig vom gewählten Ort
+      list = TRAINING_DRILLS.filter(d => d.topic === 'fitness');
+    } else if (placeKey === 'home') {
       list = TRAINING_DRILLS.filter(d => d.discipline === 'indoor' && (INDOOR_FOCUS[d.id] || []).includes(fk));
     } else {
       list = TRAINING_DRILLS.filter(d => f.disciplines.includes(d.discipline) && fits(d));
@@ -139,7 +149,7 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
 
   // Abschluss-Drucktest (ab 45 Min.)
   let finisher = null;
-  if (minutes >= 45 && placeKey !== 'home' && !focusKeys.includes('course')) {
+  if (minutes >= 45 && placeKey !== 'home' && !focusKeys.includes('course') && !fitnessOnly) {
     const shortOnly = focusKeys.every(k => k === 'shortgame' || k === 'putting');
     const candidates = (placeKey === 'green' || (shortOnly && placeKey === 'both'))
       ? TRAINING_DRILLS.filter(d => d.id === 'drill-putt-pressure')
@@ -206,6 +216,8 @@ function toggleCheckinFocus(key) {
     if (!f.length) f = ['mix'];
   }
   checkinUi.focus = f;
+  // Nur Fitness: Ort auf „Zuhause“ – geht aber auch anderswo
+  if (f.length === 1 && f[0] === 'fitness') checkinUi.place = 'home';
   renderDailyCheckinCard();
 }
 
@@ -357,7 +369,7 @@ function renderDailyCheckinCard() {
     card.innerHTML = header + `
       <div class="ck-q">
         <span class="ck-label">1. Worauf legst du heute den Fokus? <em>(bis zu 2)</em></span>
-        <div class="ck-chips">${CHECKIN_FOCUS.map(f => chip(checkinUi.focus.includes(f.key), `checkinUi.touched=true;toggleCheckinFocus('${f.key}')`, `<span>${f.icon} ${f.label}</span>`)).join('')}</div>
+        <div class="ck-chips">${CHECKIN_FOCUS_VISIBLE.map(f => chip(checkinUi.focus.includes(f.key), `checkinUi.touched=true;toggleCheckinFocus('${f.key}')`, `<span>${f.icon} ${f.label}</span>`)).join('')}</div>
       </div>
       <div class="ck-q">
         <span class="ck-label">2. Wo trainierst du?</span>

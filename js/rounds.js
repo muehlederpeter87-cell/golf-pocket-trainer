@@ -1570,6 +1570,7 @@ function handleRoundsImportFile(event) {
 }
 
 function openDrillsForLeak(key) {
+  currentDrillPlace = 'any';
   switchMainTab('drills');
-  if (DRILL_FILTERS.some(f => f.key === key)) setTrainingFilter(key);
+  setTrainingFilter(key);
 }

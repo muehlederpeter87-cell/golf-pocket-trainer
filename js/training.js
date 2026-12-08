@@ -328,7 +328,7 @@ function toggleWarmupPhaseDone(phaseKey) {
 }
 
 function jumpToDrillsFromWarmup() {
-  currentTrainingFilter = 'warmup';
+  currentTrainingFilter = 'course';
   switchMainTab('drills');
   renderDrillsView();
 }
@@ -403,21 +403,48 @@ function renderWarmupView() {
 /* ========================================================================
    TAB 3: TRAINING & DRILLS (RANGE + WARM-UP + WINTER INDOOR)
    ======================================================================== */
+// Rubriken der Drills-Seite (v4.83.0): „Alle“ zuerst, dann die Themen aus data/drills.js
 const DRILL_FILTERS = [
-  { key: 'driver', label: 'Driver', badge: 'Range-Training · Driver', heading: 'Driver: Range-Drills' },
-  { key: 'irons', label: 'Eisenschläge', badge: 'Range-Training · Eisen', heading: 'Eisenschläge: Range-Drills' },
-  { key: 'wedges', label: 'Wedges', badge: 'Range-Training · Kurzspiel', heading: 'Wedges: Distanz- & Bounce-Drills' },
-  { key: 'putting', label: 'Putten', badge: 'Übungsgrün · Putting', heading: 'Putten: Startlinie & Tempo-Drills' },
-  { key: 'basics', label: 'Setup & Griff', badge: 'Fundament · Setup & Griff', heading: 'Setup & Griff: Basis-Drills' },
-  { key: 'shaping', label: 'Draw & Fade', badge: 'Shot-Shaping · Flugkurven', heading: 'Draw & Fade: Flugkurven-Drills' },
-  { key: 'warmup', label: 'Warm-up & Platz', badge: 'Platz-Simulation · Drucktraining', heading: 'Warm-up & Platz-Simulation' },
-  { key: 'indoor', label: 'Winter & Indoor', badge: 'Winter- & Wohnzimmer-Training', heading: 'Winter & Indoor: Wohnzimmer-Drills' },
-  { key: 'fitness', label: 'Fitness', badge: 'Golf-Fitness · Beweglichkeit, Kraft, Stabilität', heading: 'Fitness: Übungen für Golfer' },
-  { key: 'all', label: `Alle Drills (${TRAINING_DRILLS.length})`, badge: `Gesamtübersicht · ${TRAINING_DRILLS.length} Übungen`, heading: 'Alle Trainings- & Indoor-Drills' }
+  { key: 'all', label: 'Alle', heading: 'Alle Drills' },
+  ...DRILL_TOPICS.map(t => ({ key: t.key, label: t.label, heading: t.heading }))
 ];
+let currentDrillPlace = 'any';
+
+// Alte Rubrik-Schlüssel (Schlagtechnik, Rundenstatistik, Warm-up) auf die neuen Themen abbilden
+const DRILL_FILTER_ALIASES = { driver: 'tee', irons: 'approach', shaping: 'approach', wedges: 'short', warmup: 'course', indoor: 'all' };
+
+function drillTopicOf(key) {
+  return DRILL_TOPICS.find(t => t.key === key) || null;
+}
+
+function drillPlaceLabel(d) {
+  const ps = drillPlaces(d);
+  return DRILL_PLACES.filter(p => ps.includes(p.key)).map(p => p.label).join(' · ');
+}
+
+// Drills der aktuellen Rubrik und des gewählten Orts
+function filteredDrills(topic = currentTrainingFilter, place = currentDrillPlace) {
+  return TRAINING_DRILLS.filter(d => (topic === 'all' || d.topic === topic) && (place === 'any' || drillPlaces(d).includes(place)));
+}
+
+// Schwächster Bereich laut Performance (aus den Runden), sonst null
+function drillPerformanceTip() {
+  try {
+    const { res, areas } = calTrainingSuggestion();
+    if (res.basis === 'training' || !res.primary) return null;
+    const area = areas.find(a => a.key === res.primary.key);
+    return area ? { key: area.key, label: area.label, why: area.valueTxt } : null;
+  } catch (e) { return null; }
+}
 
 function setTrainingFilter(filterKey) {
-  currentTrainingFilter = filterKey;
+  const key = DRILL_FILTER_ALIASES[filterKey] || filterKey;
+  currentTrainingFilter = DRILL_FILTERS.some(f => f.key === key) ? key : 'all';
+  renderDrillsView();
+}
+
+function setDrillPlace(placeKey) {
+  currentDrillPlace = DRILL_PLACES.some(p => p.key === placeKey) ? placeKey : 'any';
   renderDrillsView();
 }
 
@@ -496,9 +523,7 @@ function confirmReset(what) {
 
 function resetCompletedDrills() {
   if (!confirmReset('Die Trainingshistorie der angezeigten Drills (inkl. Stufen und XP)')) return;
-  const visible = currentTrainingFilter === 'all'
-    ? TRAINING_DRILLS
-    : TRAINING_DRILLS.filter(d => d.discipline === currentTrainingFilter);
+  const visible = filteredDrills();
   visible.forEach(d => {
     clearReps('drill', d.id);
     removeActivityEventsFor(`drill-${d.id}`);
@@ -508,28 +533,37 @@ function resetCompletedDrills() {
 }
 
 function renderDrillsView() {
+  if (!DRILL_FILTERS.some(f => f.key === currentTrainingFilter)) currentTrainingFilter = DRILL_FILTER_ALIASES[currentTrainingFilter] || 'all';
   const meta = DRILL_FILTERS.find(f => f.key === currentTrainingFilter) || DRILL_FILTERS[0];
+  const place = DRILL_PLACES.find(p => p.key === currentDrillPlace) || DRILL_PLACES[0];
+  const filtered = filteredDrills();
   const badgeEl = document.getElementById('drillsHeaderBadge');
   const titleEl = document.getElementById('drillsHeaderTitle');
-  if (badgeEl) badgeEl.textContent = meta.badge;
+  if (badgeEl) badgeEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Übung' : 'Übungen'}${currentDrillPlace === 'any' ? '' : ` · ${place.label}`}`;
   if (titleEl) titleEl.textContent = meta.heading;
 
   const pillsEl = document.getElementById('trainingFilterPills');
   if (pillsEl) {
-    pillsEl.innerHTML = DRILL_FILTERS.map(f => {
-      const active = f.key === currentTrainingFilter;
-      return `
-        <button type="button" class="md-filter-chip ${active ? 'selected' : ''}" onclick="setTrainingFilter('${f.key}')">
+    const chip = (active, onclick, label, count) => `
+        <button type="button" class="md-filter-chip ${active ? 'selected' : ''}" aria-pressed="${active}" onclick="${onclick}">
           ${active ? '<span class="material-symbols-rounded" style="font-size: 16px;">check</span>' : ''}
-          <span>${f.label}</span>
-        </button>
-      `;
-    }).join('');
+          <span>${label}</span>${count !== undefined ? `<span class="drill-chip-count">${count}</span>` : ''}
+        </button>`;
+    const tip = drillPerformanceTip();
+    pillsEl.innerHTML = `
+      <div class="drill-filter-row" role="group" aria-label="Thema">
+        ${DRILL_FILTERS.map(f => chip(f.key === currentTrainingFilter, `setTrainingFilter('${f.key}')`, f.label, filteredDrills(f.key).length)).join('')}
+      </div>
+      <div class="drill-filter-row" role="group" aria-label="Ort">
+        <span class="drill-filter-label">Ort</span>
+        ${DRILL_PLACES.map(p => chip(p.key === currentDrillPlace, `setDrillPlace('${p.key}')`, p.label)).join('')}
+      </div>
+      ${tip && tip.key !== currentTrainingFilter ? `<button type="button" class="drill-perf-tip" onclick="setTrainingFilter('${tip.key}')">
+        <span class="material-symbols-rounded" aria-hidden="true">insights</span>
+        <span>Laut Performance ist <strong>${tip.label}</strong> gerade dein größter Hebel${tip.why ? ` (${tip.why})` : ''}.</span>
+        <span class="drill-perf-tip-go">Zeigen</span>
+      </button>` : ''}`;
   }
-
-  const filtered = currentTrainingFilter === 'all'
-    ? TRAINING_DRILLS
-    : TRAINING_DRILLS.filter(d => d.discipline === currentTrainingFilter);
 
   const todayCount = filtered.filter(d => hasRepOn('drill', d.id)).length;
   const progEl = document.getElementById('trainingSessionProgress');
@@ -545,7 +579,10 @@ function renderDrillsView() {
       <div class="md-chal-note"><span class="material-symbols-rounded">health_and_safety</span><span>Langsam steigern und bei Schmerzen abbrechen. Hast du Beschwerden an Rücken, Schulter oder Gelenken, sprich vorher mit Arzt oder Physiotherapeut.</span></div>
     </article>` : '';
 
-  grid.innerHTML = fitnessNote + filtered.map(d => {
+  const emptyNote = filtered.length ? '' : `
+    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Für „${meta.label}“ gibt es am Ort „${place.label}“ keine Übungen. <button type="button" class="md-text-btn" onclick="setDrillPlace('any')">Alle Orte zeigen</button></p></article>`;
+
+  grid.innerHTML = fitnessNote + emptyNote + filtered.map(d => {
     const isDone = hasRepOn('drill', d.id);
     const m = drillMastery(d.id);
     const gain = isDone ? 0 : drillGainIfLoggedToday(d.id);
@@ -564,6 +601,7 @@ function renderDrillsView() {
             <div>
               <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                 <span class="md-assist-badge">${d.disciplineLabel}</span>
+                <span class="drill-place-badge"><span class="material-symbols-rounded" aria-hidden="true">${drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf'}</span>${drillPlaceLabel(d)}</span>
                 <span class="font-mono" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">${d.durationBalls}</span>
               </div>
               <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800; margin-top: 0.35rem;">${d.title}</h2>

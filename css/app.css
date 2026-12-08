@@ -3681,3 +3681,18 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .cal-item-plan { display: flex; align-items: flex-start; gap: 0.3rem; margin-top: 0.15rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface); }
 .cal-item-plan .material-symbols-rounded { font-size: 16px; color: var(--cal-training); margin-top: 1px; }
 .cal-item-plan small { color: var(--md-sys-color-on-surface-variant); }
+
+/* Drills: Rubriken nach Thema, Ort als zweite Reihe (v4.83.0) */
+#trainingFilterPills { display: flex; flex-direction: column; gap: 0.5rem; }
+.drill-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.drill-filter-label { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); margin-right: 0.15rem; }
+.drill-chip-count { margin-left: 0.3rem; font-size: 0.72rem; font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.drill-place-badge { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.drill-place-badge .material-symbols-rounded { font-size: 15px; }
+.drill-perf-tip { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 0.9rem; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; }
+.drill-perf-tip .material-symbols-rounded { font-size: 20px; flex-shrink: 0; }
+.drill-perf-tip > span:nth-child(2) { flex: 1; }
+.drill-perf-tip-go { font-weight: 800; white-space: nowrap; }
+.drill-perf-tip:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.perf-drill-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
+.perf-drill-links > span { font-weight: 700; margin-right: 0.15rem; }

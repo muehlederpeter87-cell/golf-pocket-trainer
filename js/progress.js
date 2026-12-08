@@ -275,7 +275,7 @@ function getGamificationAchievements() {
       id: 'ach-winter-warrior',
       icon: 'ac_unit',
       title: 'Winter-Krieger',
-      desc: 'Mindestens 2 Winter- & Indoor-Drills absolviert.',
+      desc: 'Mindestens 2 Drills für zu Hause absolviert.',
       earned: indoorDrillsCount >= 2
     },
     {

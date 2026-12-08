@@ -598,7 +598,7 @@ function hcpReferenceAt(hi) {
 
 /* Performance-Übersicht (v4.73.0): Bereiche mit Wert 0–100 %.
    Der eigene Schnitt wird auf der Referenzkurve einem Handicap-Niveau zugeordnet:
-   100 % = Scratch (HCP 0), 0 % = HCP 54. disciplines = Drill-Disziplinen, die den Bereich trainieren. */
+   100 % = Scratch (HCP 0), 0 % = HCP 54. Die Schlüssel entsprechen den Drill-Rubriken (TRAINING_DRILLS[].topic). */
 const PERF_AREAS = [
   { key: 'tee', label: 'Abschlag', metric: 'fw', disciplines: ['driver'] },
   { key: 'approach', label: 'Annäherung', metric: 'gir', disciplines: ['irons', 'shaping'] },

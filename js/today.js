@@ -795,21 +795,13 @@ function renderStatsView() {
   }
 
   // 3. Discipline Focus Breakdown
-  const discGroups = [
-    { key: 'driver', label: 'Driver & Abschlag' },
-    { key: 'irons', label: 'Eisenschläge' },
-    { key: 'wedges', label: 'Wedges & Kurzspiel' },
-    { key: 'putting', label: 'Putten & Grün' },
-    { key: 'basics', label: 'Setup & Griff' },
-    { key: 'shaping', label: 'Draw & Fade' },
-    { key: 'indoor', label: 'Winter & Indoor' },
-    { key: 'fitness', label: 'Fitness' }
-  ];
+  // Rubriken wie unter Drills (v4.83.0)
+  const discGroups = DRILL_TOPICS;
 
   const discEl = document.getElementById('statsDisciplineBreakdown');
   if (discEl) {
     discEl.innerHTML = discGroups.map(g => {
-      const allInCat = TRAINING_DRILLS.filter(d => d.discipline === g.key);
+      const allInCat = TRAINING_DRILLS.filter(d => d.topic === g.key);
       const doneInCat = allInCat.filter(d => completedDrills.has(d.id)).length;
       const repsInCat = allInCat.reduce((sum, d) => sum + repDates('drill', d.id).length, 0);
       const pct = allInCat.length > 0 ? Math.round((doneInCat / allInCat.length) * 100) : 0;

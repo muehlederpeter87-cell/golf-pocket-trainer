@@ -33,7 +33,7 @@ js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse
 js/swing-pose.js      Automatische Schwunganalyse (Körpererkennung, Schlüsselbilder, Tempo, Kopf, Haltung)
 js/swing-tracer.js    Flugkurve zum Antippen (Kurve durch 3 Punkte, mitwachsend, Clip-Export)
-js/training.js        Warm-up mit Timer, Drills (Range, Platz, Indoor)
+js/training.js        Warm-up mit Timer, Drills (Rubriken nach Thema, Filter nach Ort)
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)

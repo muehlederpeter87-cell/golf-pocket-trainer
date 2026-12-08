@@ -3,10 +3,24 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.82.0',
+    version: 'v4.83.0',
     date: 'Aktuell',
-    title: 'Trainingsvorschlag im Kalender',
+    title: 'Drills neu sortiert: nach Thema und Ort',
     latest: true,
+    notes: [
+      'Die Drills heißen jetzt wie die Bereiche unter Performance: Abschlag, Annäherung, Kurzspiel, Putten – dazu Grundlagen, Platz & Kopf und Fitness. „Draw & Fade“ gehört zur Annäherung, „Warm-up & Platz“ heißt „Platz & Kopf“.',
+      'Wo du trainierst, wählst du in einer zweiten Reihe: Überall, Range, Übungsgrün oder Zuhause. Die bisherigen Winter- und Indoor-Drills stehen jetzt bei ihrem Thema, z. B. die Putt-Drills fürs Wohnzimmer unter Putten. Jede Übung zeigt, wo sie geht.',
+      'Die Drills-Seite startet mit „Alle“. Liegt ein Bereich laut deinen Runden besonders zurück, zeigt sie ihn als Tipp an.',
+      'Unter Performance → Übersicht führen „Passende Drills“ direkt zur Rubrik. Drills für zu Hause zählen jetzt auch beim Training des jeweiligen Bereichs.',
+      'Tagestraining, Kalender und Challenges nutzen dieselben Namen. Neu: „Fitness“ als Fokus im Tagestraining und im Kalender-Plan – dann ohne Golf-Warm-up und mit Ort „Zuhause“.',
+      'Dein Fortschritt (Stufen, XP, Verlauf) bleibt unverändert.'
+    ]
+  },
+  {
+    version: 'v4.82.0',
+    date: 'Vorherige Version',
+    title: 'Trainingsvorschlag im Kalender',
+    latest: false,
     notes: [
       'Planst du im Kalender ein Training, schlägt die App vor, woran du arbeiten solltest – passend zu deiner aktuellen Performance.',
       'Grundlage sind deine letzten 10 Runden (Fairways, Grüns in Regulation, Up & Down, Putts im Vergleich zu deinem Handicap), mit getrackten Schlägen deine Strokes Gained – und wie oft du jeden Bereich in den letzten Wochen trainiert hast.',
@@ -17,7 +31,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.81.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Mein Profil',
     latest: false,
     notes: [
