@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.89.0',
+    version: 'v4.89.1',
     date: 'Aktuell',
-    title: 'Neue Rubrik: Performance → Wertung',
+    title: 'Wertung nur noch unter Performance',
     latest: true,
+    notes: [
+      'Die Jahreswertung steht nicht mehr unter Activity → Runden, sondern nur noch unter Performance → Wertung. Unter Runden führt ein Hinweis direkt dorthin.'
+    ]
+  },
+  {
+    version: 'v4.89.0',
+    date: 'Vorherige Version',
+    title: 'Neue Rubrik: Performance → Wertung',
+    latest: false,
     notes: [
       'Unter Performance gibt es jetzt die Rubrik „Wertung“ mit der Tabelle aller gewerteten Spiele – je Jahr oder als Gesamtwertung über alle Jahre.',
       'Darunter steht deine Bilanz mit jedem Golffreund über alle Jahre (Duell und im Team). Ein Tipp öffnet die Details auf der Freundesseite.',
@@ -15,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.88.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Jahreswertung teilen und Bilanz mit deinen Golffreunden',
     latest: false,
     notes: [
