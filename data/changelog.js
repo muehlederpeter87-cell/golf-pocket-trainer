@@ -3,17 +3,27 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.89.3',
+    version: 'v4.89.4',
     date: 'Aktuell',
-    title: 'Lochwechsel springt nach oben',
+    title: 'Play aufgeräumt – weniger Erklärtext',
     latest: true,
+    notes: [
+      'Play → Runde: Der Erklärtext über „Neue Runde starten“ und der Hinweis am Seitenende sind weg. Das Warm-up zeigt nur noch „Zeit bis zum Abschlag“ und die drei Zeiten.',
+      'Kleiner Fehler beim Laden der App behoben.'
+    ]
+  },
+  {
+    version: 'v4.89.3',
+    date: 'Vorherige Version',
+    title: 'Lochwechsel springt nach oben',
+    latest: false,
     notes: [
       'Wechselst du beim Spielen das Loch – mit „Loch weiter/zurück“, über die Lochübersicht oder automatisch per GPS –, springt die Seite wieder nach oben zum neuen Loch. Kein Hochscrollen mehr.'
     ]
   },
   {
     version: 'v4.89.2',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Wertung heißt jetzt Rangliste',
     latest: false,
     notes: [

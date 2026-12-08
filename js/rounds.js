@@ -1856,13 +1856,6 @@ function renderRoundsStartHtml(active) {
         </div>
       </article>`
     : `<article class="md-home-card">
-        <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
-          <span class="md-today-text">
-            <span class="md-today-label">Eigene Scorekarte · ohne Konto</span>
-            <span class="md-today-title">Score deine Runde Loch für Loch</span>
-          </span>
-        </div>
         <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
         ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
       </article>`;
@@ -1872,23 +1865,16 @@ function renderRoundsStartHtml(active) {
     <div class="md-home-stack">${roundListItemHtml(last)}</div>` : '';
   // Warm-up vor der Runde (v4.73.0, bisher auf der Startseite)
   const warmup = active ? '' : `
-    <div class="md-home-section">Vor der Runde</div>
+    <div class="md-home-section">Warm-up</div>
       <article class="md-home-card">
-        <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
-          <span class="md-today-text">
-            <span class="md-today-label">Warm-up vor der Runde · mit Timer</span>
-            <span class="md-today-title">Wie viel Zeit hast du bis zum Abschlag?</span>
-          </span>
-        </div>
+        <span class="md-today-label"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">timer</span> Zeit bis zum Abschlag</span>
         <div class="md-home-btns">
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
         </div>
       </article>`;
-  return `${top}${warmup}${lastHtml}
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Alle Runden findest du unter Activity → Runden, deine Kennzahlen unter Performance → Statistik.</p>`;
+  return `${top}${warmup}${lastHtml}`;
 }
 
 // Performance → Statistik: Kennzahlen, Trend, Kurzspiel, Score-Leck
