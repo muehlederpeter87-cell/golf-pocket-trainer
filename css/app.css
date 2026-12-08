@@ -3695,7 +3695,7 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .pf-goal { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.75rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); font-size: 0.8rem; font-weight: 600; }
 .pf-goal .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
 .pf-goal.reached { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; text-align: center; }
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; text-align: center; }
 .pf-stats > div { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.55rem 0.2rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); min-width: 0; }
 .pf-stats b { font-family: var(--gpt-font-display, inherit); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pf-stats span { font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3756,3 +3756,4 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .act14-day { font-size: 0.6rem; color: var(--md-sys-color-on-surface-variant); opacity: 0.8; }
 .act14-col.today .act14-wd { color: var(--md-sys-color-primary); font-weight: 800; }
 .act14-foot { margin-top: 0.4rem; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
+.pf-level { flex-direction: row; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--md-sys-color-outline-variant); }

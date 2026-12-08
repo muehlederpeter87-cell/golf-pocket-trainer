@@ -209,9 +209,22 @@ function renderProfileHero() {
       <div><b>${st.rounds}</b><span>Runden</span></div>
       <div><b>${st.days}</b><span>Trainingstage</span></div>
       <div><b>${st.best ?? '–'}</b><span>Beste 18 Loch</span></div>
-      <div><b>${st.level.level}</b><span>${escRound(st.level.name)}</span></div>
     </div>
     ${since ? `<div class="pf-since">Dabei seit ${since}</div>` : ''}`;
+}
+
+// Level & Erfolge (v4.91.0): Karte im Profil, öffnet die Level-Seite
+function profileLevelHtml() {
+  const { currentLvl, nextLvl, xpRemaining, progressPct, totalXp } = computeGamificationState();
+  return `<button type="button" class="md-home-card md-level-pill pf-level" onclick="switchMainTab('progress')">
+    <span class="material-symbols-rounded filled" aria-hidden="true">military_tech</span>
+    <span class="md-level-pill-text">
+      <span class="md-level-pill-title">Level ${currentLvl.level} · ${escRound(currentLvl.name)}</span>
+      <span class="md-mini-bar"><i style="width: ${progressPct}%;"></i></span>
+      <span class="md-level-pill-sub">${nextLvl ? `${totalXp} XP · noch ${xpRemaining} XP bis Level ${nextLvl.level}` : `${totalXp} XP · höchstes Level erreicht`}</span>
+    </span>
+    <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);" aria-hidden="true">chevron_right</span>
+  </button>`;
 }
 
 function renderProfileView() {
@@ -221,6 +234,7 @@ function renderProfileView() {
   const chip = (field, val, label, on, extra = '') => `<button type="button" role="radio" class="sc-chip ${on ? 'on' : ''}" aria-checked="${on}" onclick="setProfileField('${field}', '${val}')">${extra}${label}</button>`;
   root.innerHTML = `
   <article id="profileHero" class="md-home-card pf-hero"></article>
+  ${profileLevelHtml()}
 
   <div class="md-home-section">Über dich</div>
   <article class="md-home-card pf-form">
