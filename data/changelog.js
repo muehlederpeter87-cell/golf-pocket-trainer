@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.91.0',
+    version: 'v4.92.0',
     date: 'Aktuell',
-    title: 'Level jetzt im Profil',
+    title: 'Mehr Details aus Hole19',
     latest: true,
+    notes: [
+      'Runden importieren ergänzt jetzt auch Runden, die schon in der App sind: Gleiches Datum, gleich viele Löcher und gleiche Schlagzahl gelten als dieselbe Runde. Nur leere Felder werden befüllt, deine eigenen Einträge bleiben unverändert.',
+      'Aus Hole19 kommen pro Loch Putts, Fairway (links/getroffen/rechts), Strafschläge, Bunkerschläge, Hcp und Länge – die Statistik rechnet dann mit echten Werten statt mit Rundensummen.',
+      'Neu im Rundendetail: Abschlag, Platzlänge, Longest Drive und die Zahl der 1-Putts (wenn keine Putts pro Loch vorliegen).'
+    ]
+  },
+  {
+    version: 'v4.91.0',
+    date: 'Vorherige Version',
+    title: 'Level jetzt im Profil',
+    latest: false,
     notes: [
       'Level & Erfolge sind von Performance ins Profil umgezogen: Unter deinem Profil zeigt eine Karte Level, XP-Balken und was bis zum nächsten Level fehlt – ein Tipp öffnet alle Details.',
       'Performance hat jetzt nur noch Übersicht, Statistik und Rangliste.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.90.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neues Diagramm „Letzte 14 Tage“',
     latest: false,
     notes: [

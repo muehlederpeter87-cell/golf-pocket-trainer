@@ -88,6 +88,23 @@ function sanitizeScoredRounds(raw) {
   return out.slice(0, ROUNDS_MAX);
 }
 
+// Rundenwerte aus Hole19 (v4.49.0: Summen; v4.92.0: Abschlag, Länge, Longest Drive, 1-Putts)
+function sanitizeRoundExt(e) {
+  if (!isPlainObject(e)) return null;
+  const teeName = typeof e.teeName === 'string' ? cleanCourseName(e.teeName).slice(0, 24) : '';
+  const ext = {
+    putts: sanitizeRoundInt(e.putts, 0, 200),
+    fwPct: sanitizeRoundInt(e.fwPct, 0, 100),
+    girPct: sanitizeRoundInt(e.girPct, 0, 100),
+    ld: sanitizeRoundInt(e.ld, 50, 450),
+    teeName: teeName || null,
+    lenM: sanitizeRoundInt(e.lenM, 500, 8000),
+    one: sanitizeRoundInt(e.one, 0, 18)
+  };
+  Object.keys(ext).forEach(k => { if (ext[k] === null) delete ext[k]; });
+  return Object.keys(ext).length ? ext : null;
+}
+
 function sanitizeRoundCourseInfo(r) {
   const out = { tee: null, si: null, len: null, hi: null };
   const arr = (a, min, max) => Array.isArray(a) && a.length === r.holes && a.every(v => sanitizeRoundInt(v, min, max) !== null) ? a.map(Number) : null;
@@ -104,12 +121,8 @@ function sanitizeRoundCourseInfo(r) {
   // Importierte Runden (v4.49.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
   out.src = r.src === 'hole19' ? 'hole19' : null;
   if (isPlainObject(r.ext)) {
-    const ext = {
-      putts: sanitizeRoundInt(r.ext.putts, 0, 200),
-      fwPct: sanitizeRoundInt(r.ext.fwPct, 0, 100),
-      girPct: sanitizeRoundInt(r.ext.girPct, 0, 100)
-    };
-    if (ext.putts !== null || ext.fwPct !== null || ext.girPct !== null) out.ext = ext;
+    const ext = sanitizeRoundExt(r.ext);
+    if (ext) out.ext = ext;
   }
   return out;
 }
@@ -1563,6 +1576,7 @@ function renderRoundDetailHtml(r) {
     ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
     ${roundHcpSummaryHtml(r)}
     ${st.sgHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> Strokes Gained aus ${st.sgHoles} getrackten ${st.sgHoles === 1 ? 'Loch' : 'Löchern'}: Abschlag ${formatSigned(st.sgOtt)} · Annäherung ${formatSigned(st.sgApp)} · Kurzspiel ${formatSigned(st.sgArg)} · Putten ${formatSigned(st.sgPuttT)} · gesamt <strong>${formatSigned(st.sgTot)}</strong></div>` : st.trackedHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> ${st.trackedHoles} ${st.trackedHoles === 1 ? 'Loch' : 'Löcher'} getrackt – für Strokes Gained müssen Schläge + Putts + Strafschläge den Score ergeben und die Grünmitte gespeichert sein.</div>` : ''}
+    ${roundExtMetaHtml(r, st)}
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
@@ -1570,6 +1584,26 @@ function renderRoundDetailHtml(r) {
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
   ${scorecardTableHtml(r, -1)}
   ${roundDetailButtonsHtml(r)}`;
+}
+
+const TEE_COLOR_DE = { WHITE: 'Weiß', YELLOW: 'Gelb', RED: 'Rot', BLUE: 'Blau', BLACK: 'Schwarz', GOLD: 'Gold', GREEN: 'Grün', ORANGE: 'Orange' };
+
+function teeNameDe(name) {
+  return String(name).replace(/[A-Z]+/g, w => TEE_COLOR_DE[w] || w);
+}
+
+// Zusätzliche Rundenwerte aus Hole19: Abschlag, Platzlänge, Longest Drive, 1-Putts
+function roundExtMetaHtml(r, st) {
+  const e = r.ext || {};
+  const hasOnePerHole = r.h.some(x => x.s !== null && x.p !== null);
+  const parts = [
+    e.teeName ? `Abschlag ${escRound(teeNameDe(e.teeName))}` : '',
+    e.lenM ? `${e.lenM.toLocaleString('de-DE')} m` : '',
+    e.ld ? `Longest Drive <strong>${e.ld} m</strong>` : '',
+    e.one != null && !hasOnePerHole && st.played ? `1-Putts <strong>${e.one}</strong> von ${st.played} Löchern` : ''
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  return `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">flag</span> ${parts.join(' · ')}</div>`;
 }
 
 function roundDetailButtonsHtml(r) {
@@ -2098,16 +2132,82 @@ function roundSignature(r) {
   return `${r.date}|${cleanCourseName(r.course).toLowerCase()}|${r.h.map(x => x.s ?? '-').join(',')}`;
 }
 
+function roundPlayedTotals(r) {
+  const played = r.h.filter(x => x.s !== null);
+  return { n: played.length, total: played.reduce((a, x) => a + x.s, 0) };
+}
+
+// Gleiche Runde: gleiches Datum, gleich viele gespielte Löcher, gleiche Schlagzahl
+function findRoundToEnrich(rounds, date, n, total) {
+  const hits = rounds.filter(r => r.date === date && r.status === 'done' && (() => {
+    const t = roundPlayedTotals(r);
+    return t.n === n && t.total === total;
+  })());
+  return hits.find(r => r.src === 'hole19') || hits[0] || null;
+}
+
+// Ergänzt nur leere Felder – eigene Einträge bleiben unverändert. Gibt true zurück, wenn sich etwas geändert hat.
+function enrichScoredRound(target, src) {
+  let changed = false;
+  const sameHoles = src.h && src.h.length === target.h.length && target.h.every((x, i) => x.s === src.h[i].s);
+  if (sameHoles) {
+    const hadHoleStats = target.h.some(x => x.p !== null || x.fw !== null || x.sand !== null);
+    target.h.forEach((x, i) => {
+      const y = src.h[i];
+      if (x.s === null) return;
+      if (target.src === 'hole19' && !hadHoleStats && y.par && x.par !== y.par) { x.par = y.par; changed = true; }
+      if (x.p === null && y.p !== null) { x.p = y.p; changed = true; }
+      if (x.fw === null && y.fw !== null) { x.fw = y.fw; changed = true; }
+      if (x.sand === null && y.sand !== null) { x.sand = y.sand; changed = true; }
+      if (!hadHoleStats && !x.pen && y.pen) { x.pen = y.pen; changed = true; }
+    });
+    if (!target.si && src.si) { target.si = src.si; changed = true; }
+    if (!target.len && src.len) { target.len = src.len; changed = true; }
+  }
+  if (src.ext) {
+    const ext = { ...(target.ext || {}) };
+    Object.keys(src.ext).forEach(k => { if (ext[k] == null) { ext[k] = src.ext[k]; changed = true; } });
+    if (changed) target.ext = ext;
+  }
+  return changed;
+}
+
+// Nur Rundenwerte ergänzen (z. B. 1-Putt-Quote aus neueren Hole19-Mails): { date, holes, total, ext }
+function sanitizeRoundEnrichments(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(isPlainObject).map(e => ({
+    date: isValidIsoDate(e.date) ? e.date : null,
+    n: sanitizeRoundInt(e.holes, 1, 18),
+    total: sanitizeRoundInt(e.total, 1, 300),
+    ext: sanitizeRoundExt(e.ext)
+  })).filter(e => e.date && e.n && e.total && e.ext);
+}
+
 function importScoredRounds(payload) {
   const raw = isPlainObject(payload) && Array.isArray(payload.rounds) ? payload.rounds
     : isPlainObject(payload) && isPlainObject(payload.data) && Array.isArray(payload.data.rounds) ? payload.data.rounds : null;
   if (!raw || !isPlainObject(payload) || !BACKUP_APP_IDS.includes(payload.app)) return { error: 'Das ist keine Runden-Datei des Golf Pocket Trainers.' };
   const incoming = sanitizeScoredRounds(raw.map(r => (isPlainObject(r) ? { ...r, status: 'done' } : r)))
     .filter(r => r.h.some(x => x.s !== null));
+  const enrichments = sanitizeRoundEnrichments(payload.enrich);
   const ids = new Set(scoredRounds.map(r => r.id));
   const sigs = new Set(scoredRounds.map(roundSignature));
-  const added = incoming.filter(r => !ids.has(r.id) && !sigs.has(roundSignature(r)));
-  if (!added.length) return { added: 0, skipped: incoming.length };
+  const added = [];
+  const enriched = new Set();
+  let skipped = 0;
+  incoming.forEach(r => {
+    const t = roundPlayedTotals(r);
+    const match = findRoundToEnrich(scoredRounds, r.date, t.n, t.total);
+    if (match) {
+      if (enrichScoredRound(match, r)) enriched.add(match.id); else skipped++;
+    } else if (ids.has(r.id) || sigs.has(roundSignature(r))) skipped++;
+    else added.push(r);
+  });
+  enrichments.forEach(e => {
+    const match = findRoundToEnrich([...scoredRounds, ...added], e.date, e.n, e.total);
+    if (match && enrichScoredRound(match, { ext: e.ext })) enriched.add(match.id);
+  });
+  if (!added.length && !enriched.size) return { added: 0, enriched: 0, skipped };
   withXpFeedback(() => {
     scoredRounds = [...scoredRounds, ...added].slice(0, ROUNDS_MAX);
     // Als Training (Golf-Form, Serie, XP) zählen nur Runden aus dem laufenden Jahr – ältere Runden sind Historie
@@ -2116,8 +2216,11 @@ function importScoredRounds(payload) {
     // Verlauf nach Datum ordnen, damit alte Runden keine neueren Einträge verdrängen
     activityLog.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
     savePersistedState();
-  }, () => `${added.length} ${added.length === 1 ? 'Runde' : 'Runden'} importiert ⛳`);
-  return { added: added.length, skipped: incoming.length - added.length };
+  }, () => [
+    added.length ? `${added.length} ${added.length === 1 ? 'Runde' : 'Runden'} importiert ⛳` : '',
+    enriched.size ? `${enriched.size} ${enriched.size === 1 ? 'Runde' : 'Runden'} ergänzt` : ''
+  ].filter(Boolean).join(' · '));
+  return { added: added.length, enriched: enriched.size, skipped };
 }
 
 function handleRoundsImportFile(event) {
@@ -2131,7 +2234,7 @@ function handleRoundsImportFile(event) {
     try { payload = JSON.parse(String(reader.result)); } catch (e) { showToast('Keine gültige Runden-Datei (JSON nicht lesbar).'); return; }
     const res = importScoredRounds(payload);
     if (res.error) { showToast(res.error, 5000); return; }
-    if (!res.added) showToast(res.skipped ? 'Alle Runden aus der Datei sind schon vorhanden.' : 'Keine Runden in der Datei gefunden.', 4000);
+    if (!res.added && !res.enriched) showToast(res.skipped ? 'Alle Runden aus der Datei sind schon vorhanden.' : 'Keine Runden in der Datei gefunden.', 4000);
     else if (res.skipped) setTimeout(() => showToast(`${res.skipped} Runden waren schon vorhanden und wurden übersprungen.`, 4000), 4300);
     updateMenuBadges();
     renderTodayShortcuts();
