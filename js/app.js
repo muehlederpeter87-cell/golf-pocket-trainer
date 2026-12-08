@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.90.1';
+const APP_VERSION = 'v4.91.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -751,7 +751,7 @@ const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['calendar', 'Kalender'], ['challenge', 'Challenges']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
-  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste'], ['progress', 'Level']],
+  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste']],
   play: [['rounds', 'Runde'], ['warmup', 'Warm-up'], ['courses', 'Plätze']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
@@ -763,8 +763,12 @@ const MENU_PAGES = {
   scratch: 'Weg zu Scratch · 8 Säulen',
   comparator: 'Schläger-Vergleich',
   bag: 'Mein Bag',
-  friends: 'Golffreunde'
+  friends: 'Golffreunde',
+  // v4.91.0: Level gehört zum Profil (vorher Performance → Level)
+  progress: 'Level & Erfolge'
 };
+// Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
+const menuParent = {};
 // Letzter Bereich aus der Tab-Leiste, zu dem „Zurück“ führt
 let lastNavSection = 'stats';
 const SECTION_GROUP = {};
@@ -785,13 +789,15 @@ function renderSubNav(tabKey) {
   const group = SECTION_GROUP[tabKey];
   const items = NAV_GROUPS[group] || [];
   if (!group && MENU_PAGES[tabKey]) {
+    const parent = menuParent[tabKey];
+    const backTo = parent || lastNavSection;
     const backGroup = SECTION_GROUP[lastNavSection];
-    const backLabel = (NAV_GROUPS[backGroup] || []).find(([k]) => k === lastNavSection)?.[1] || 'Heute';
+    const backLabel = parent ? MENU_PAGES[parent] : (NAV_GROUPS[backGroup] || []).find(([k]) => k === lastNavSection)?.[1] || 'Heute';
     el.classList.remove('hidden');
     el.classList.add('md-subnav-back');
     el.removeAttribute('role');
     el.innerHTML = `
-    <button type="button" class="md-subnav-backbtn" onclick="switchMainTab('${lastNavSection}')">
+    <button type="button" class="md-subnav-backbtn" onclick="switchMainTab('${backTo}')">
       <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>Zurück zu ${backLabel}</span>
     </button>
@@ -836,6 +842,10 @@ function switchMainTab(tabKey) {
   }
   if (tabKey !== 'technique' && typeof proVideoPause === 'function') proVideoPause();
   const tabChanged = currentMainTab !== tabKey;
+  if (tabChanged && MENU_PAGES[tabKey]) {
+    if (MENU_PAGES[currentMainTab]) menuParent[tabKey] = currentMainTab;
+    else delete menuParent[tabKey];
+  }
   // Runden: beim Wechsel in einen Runden-Teil laufende Runde bzw. Übersicht zeigen
   if (tabChanged && ROUND_TABS.includes(tabKey)) roundsUi = { ...roundsUi, mode: 'auto', id: null, form: null };
   currentMainTab = tabKey;

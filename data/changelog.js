@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.90.1',
+    version: 'v4.91.0',
     date: 'Aktuell',
-    title: 'Neues Diagramm „Letzte 14 Tage“',
+    title: 'Level jetzt im Profil',
     latest: true,
+    notes: [
+      'Level & Erfolge sind von Performance ins Profil umgezogen: Unter deinem Profil zeigt eine Karte Level, XP-Balken und was bis zum nächsten Level fehlt – ein Tipp öffnet alle Details.',
+      'Performance hat jetzt nur noch Übersicht, Statistik und Rangliste.',
+      'Wie bisher öffnet auch ein Tipp auf die Golf-Form unter Heute die Level-Seite.'
+    ]
+  },
+  {
+    version: 'v4.90.1',
+    date: 'Vorherige Version',
+    title: 'Neues Diagramm „Letzte 14 Tage“',
+    latest: false,
     notes: [
       'Activity → Verlauf: Das Balkendiagramm hat 14 gleich breite Spalten mit Wochentag und Datum unter jedem Tag. Auch Tage ohne Aktivität sind als leere Spalte sichtbar, heute ist umrandet, eine Linie trennt die Wochen.',
       'Oben steht, an wie vielen der 14 Tage du aktiv warst, darunter die Summe und der Schnitt pro aktivem Tag.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.90.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Weniger Text auf allen Seiten',
     latest: false,
     notes: [
