@@ -342,10 +342,10 @@ function renderSwingTracerPanel() {
       </div>
       <p class="sc-hint" style="margin: 0;">Tippe auf „Abspielen“ – die Kurve wächst mit dem Ball mit. Im Clip läuft sie ab 1 s vor dem Treffmoment.</p>`;
   } else {
-    body = `<p class="sc-hint" style="margin: 0;">Zeichne die Flugbahn deines Balls ins Video – wie im Fernsehen. Du tippst den Ball an drei Stellen an, die App legt die Kurve hindurch.</p>
+    body = `<p class="sc-hint" style="margin: 0;">Tipp den Ball an drei Stellen an – die App zeichnet die Flugbahn.</p>
       ${steps}
       <div class="md-home-btns" style="justify-content: flex-start;">${btn('startTracerPick(0)', 'gesture', 'Flugkurve setzen', 'md-filled-btn')}</div>
-      <p class="sc-hint" style="margin: 0;">Am besten filmst du von hinten in Schwungrichtung mit viel Himmel im Bild.</p>`;
+      <p class="sc-hint" style="margin: 0;">Am besten von hinten filmen, mit viel Himmel.</p>`;
   }
   root.innerHTML = body;
 }

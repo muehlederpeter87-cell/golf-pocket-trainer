@@ -329,8 +329,8 @@ function renderDailyCheckinCard() {
       <div class="md-home-row">
         <span class="md-today-icon"><span class="material-symbols-rounded filled">auto_awesome</span></span>
         <span class="md-today-text">
-          <span class="md-today-label">Dein Tagestraining · +${XP_RULES.checkin} XP</span>
-          <span class="md-today-title">Individuell für dich zusammengestellt</span>
+          <span class="md-today-label">+${XP_RULES.checkin} XP</span>
+          <span class="md-today-title">Dein Tagestraining</span>
         </span>
       </div>
       <div class="md-home-chips">

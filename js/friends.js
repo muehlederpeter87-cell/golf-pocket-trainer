@@ -113,7 +113,7 @@ function friendRecordLine(fr) {
 }
 
 function friendRecordDetailHtml(f, fr) {
-  if (!fr.games.length) return `<div class="friend-rec"><p class="sc-hint" style="margin: 0;">Noch kein gewertetes Spiel mit ${escRound(f.n)}. Es zählen abgeschlossene Runden mit Spielform oder einer vollständigen Einzelwertung.</p></div>`;
+  if (!fr.games.length) return `<div class="friend-rec"><p class="sc-hint" style="margin: 0;">Noch kein gewertetes Spiel mit ${escRound(f.n)}.</p></div>`;
   const sum = (x) => x.w + x.h + x.l;
   const cell = (x) => sum(x) ? `<b>${friendRecTxt(x)}</b>` : '–';
   const rows = [...fr.years, ...(fr.years.length > 1 ? [{ year: 'Gesamt', vs: fr.total.vs, with: fr.total.with }] : [])];
@@ -131,7 +131,7 @@ function friendRecordDetailHtml(f, fr) {
         <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
       </button>`).join('')}
     </div>
-    <p class="sc-hint" style="margin: 0;">S–U–N aus deiner Sicht: Sieg, geteilt, Niederlage. Jedes Spiel einer Runde zählt einzeln, wie in der Jahreswertung.</p>
+    <p class="sc-hint" style="margin: 0;">S–U–N aus deiner Sicht.</p>
   </div>`;
 }
 
@@ -154,7 +154,7 @@ function renderFriendsView() {
         <span class="md-today-title">${list.length ? 'Deine festen Mitspieler' : 'Leg deine Golffreunde an'}</span>
       </span>
     </div>
-    <p class="sc-hint" style="margin: 0;">Beim Start einer Runde wählst du sie mit einem Tipp aus – mit ihrem Handicap-Index rechnet die App Spielvorgabe und Stableford. Tipp auf einen Namen zeigt eure Bilanz.</p>
+    <p class="sc-hint" style="margin: 0;">Tipp auf einen Namen zeigt eure Bilanz.</p>
     ${list.length ? `<div class="md-home-stack" style="gap: 0.4rem;">
       ${list.map(f => {
         const info = friendRoundInfo(f.n);
@@ -181,6 +181,6 @@ function renderFriendsView() {
     <div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
       ${recent.map((p, i) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="adoptRecentAsFriend(${i})"><span class="material-symbols-rounded">add</span>${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
     </div>` : ''}
-    <p class="sc-hint" style="margin: 0;">Plus-Handicap mit „+“, z. B. +1,2. Ohne Handicap zählt für diesen Spieler nur das Brutto. Alles bleibt auf deinem Gerät.</p>
+    <p class="sc-hint" style="margin: 0;">Plus-Handicap mit „+“, z. B. +1,2.</p>
   </article>`;
 }

@@ -165,8 +165,7 @@ function renderTodayProfileCard() {
         <span class="md-today-title">Leg dein Profil an</span>
       </span>
       <button type="button" class="md-icon-btn" aria-label="Nicht jetzt" title="Nicht jetzt" onclick="skipProfileSetup(event)"><span class="material-symbols-rounded">close</span></button>
-    </div>
-    <div class="md-home-meta">Name, Heimatplatz, Abschlag und Handicap – die App begrüßt dich und füllt neue Runden passend aus.</div>` : '';
+    </div>` : '';
 }
 
 function profileStats() {
@@ -246,7 +245,7 @@ function renderProfileView() {
     <div class="cal-field"><span>Spielhand</span>
       <div class="sc-chips" role="radiogroup" aria-label="Spielhand">${chip('hand', 'r', 'Rechtshänder', p.hand === 'r')}${chip('hand', 'l', 'Linkshänder', p.hand === 'l')}</div>
     </div>
-    <p class="sc-hint" style="margin: 0;">Neue Runden starten mit deinem Heimatplatz, Abschlag und deiner Wertung – du kannst sie dort jederzeit ändern.</p>
+    <p class="sc-hint" style="margin: 0;">Wird bei neuen Runden vorausgefüllt.</p>
   </article>
 
   <div class="md-home-section">Profilbild</div>
@@ -256,7 +255,7 @@ function renderProfileView() {
     </div>
   </article>
 
-  <p class="sc-hint" style="margin: 0 0.2rem;">Dein Profil bleibt nur auf diesem Gerät und ist im Backup enthalten. Beim Teilen einer Runde steht dein Vorname statt „Ich“.</p>
+  <p class="sc-hint" style="margin: 0 0.2rem;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>
   ${hasProfile() ? '<button type="button" class="md-text-btn md-text-btn-quiet" style="align-self: center;" onclick="resetProfile()">Profil löschen</button>' : ''}`;
   renderProfileHero();
 }

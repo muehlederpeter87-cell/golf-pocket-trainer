@@ -91,5 +91,5 @@ function renderPerformanceOverview() {
       <span>Passende Drills:</span>
       ${PERF_AREAS.map(a => `<button type="button" class="md-filter-chip" onclick="openDrillsForArea('${a.key}')">${a.label} <span class="drill-chip-count">${TRAINING_DRILLS.filter(d => d.topic === a.key).length}</span></button>`).join('')}
     </div>
-    <p class="sc-hint" style="margin: 0;">100 % = Scratch-Niveau (HCP 0), 0 % = HCP 54. Die Striche zeigen, in welchen der letzten ${PERF_AREA_WEEKS} Wochen du den Bereich mit Drills trainiert hast. Tipp auf einen Bereich öffnet die Detail-Analyse.</p>`;
+    <p class="sc-hint" style="margin: 0;">100 % = Scratch, 0 % = HCP 54. Striche = trainierte Wochen.</p>`;
 }

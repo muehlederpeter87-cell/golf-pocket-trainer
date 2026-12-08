@@ -172,12 +172,12 @@ function formatRoundDate(day) {
 
 /* Was „Schlag ins Grün“ bedeutet (v4.61.1): nur der erste volle Schlag aufs Grün.
    Chips und Pitches rund ums Grün zählen hier nicht – die stecken in Up & Down und Scrambling. */
-const APPROACH_DEFINITION = 'Gezählt wird nur der erste volle Schlag aufs Grün (ab ca. 40 m, bei Par 3 der Abschlag). Chips und Pitches rund ums Grün zählen hier nicht – die stecken in Up & Down und Scrambling.';
+const APPROACH_DEFINITION = 'Nur der erste volle Schlag aufs Grün (ab ca. 40 m, bei Par 3 der Abschlag) – keine Chips.';
 
 function approachEntryHint(par) {
   return par === 3
     ? 'Dein Abschlag: Grün getroffen oder wohin daneben.'
-    : 'Erster voller Schlag aufs Grün – Chips rund ums Grün nicht hier, die zählen bei Up & Down. Nach einem Notschlag schon nah am Grün? Feld leer lassen.';
+    : 'Erster voller Schlag aufs Grün, keine Chips.';
 }
 
 /* Schläger für den Schlag ins Grün (v4.56.0): aus „Mein Bag“ (ohne Putter), sonst Standard-Satz.
@@ -245,7 +245,7 @@ function clubApproachHtml(rounds, scopeLabel) {
   return `<div class="sc-sg">
     <div class="sc-sg-head"><strong>Schläger ins Grün</strong><span>${scopeLabel}</span></div>
     ${rows}
-    <span class="sc-hint">Nur volle Schläge aufs Grün, keine Chips. Ø zur Fahne = Abstand beim ersten Putt, wenn der Schlag das Grün getroffen hat (Mitte der gewählten Stufe). Aussagekräftig ab etwa 5 Schlägen pro Schläger.</span>
+    <span class="sc-hint">Volle Schläge aufs Grün. Ø zur Fahne = Abstand beim ersten Putt. Aussagekräftig ab ca. 5 Schlägen.</span>
   </div>`;
 }
 
@@ -284,7 +284,7 @@ function shortGameStatsHtml(agg, allRounds) {
       <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span>${metricLink('d1')}</div>
       <div class="sc-sg-row">
         ${metricKpi('sgPutt', agg.sgPutt18 === null ? '–' : formatSigned(agg.sgPutt18), agg.sgPutt18 === null ? 'SG Putten / 18 (ab 9 Grüns)' : 'SG Putten / 18 Loch')}
-        <span class="sc-hint" style="margin: 0;"><strong>Strokes Gained Putten:</strong> Putts, die ein Tour-Profi aus deinen Entfernungen bräuchte, minus deine Putts. 0 = Tour-Niveau, −2 = du brauchst 2 Putts mehr pro Runde.</span>
+        <span class="sc-hint" style="margin: 0;"><strong>Strokes Gained Putten:</strong> 0 = Tour-Niveau, −2 = 2 Putts mehr pro Runde.</span>
       </div>
       <div class="sc-table-wrap"><table class="sc-table sc-d1-table">
         <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th><th title="Strokes Gained je Grün gegenüber Tour-Profi">SG/Grün</th></tr>
@@ -410,12 +410,12 @@ function newRoundCourseHint() {
     const { tee, rating } = presetTeeOf(preset, f);
     const lay = presetLayout(preset, f.holes, tee);
     const par = lay.pars.reduce((a, b) => a + b, 0);
-    if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: ${preset.loop9 ? '9 Loch' : 'Loch 1–9'}, Par ${par}, mit Hcp und Längen je Loch. ${preset.loop9 ? 'Für Spielvorgabe und Stableford wähle 18 Loch (2 Runden).' : 'Course Handicap und Stableford gibt es bei 18 Loch.'}`;
+    if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: ${preset.loop9 ? '9 Loch' : 'Loch 1–9'}, Par ${par}, mit Hcp und Längen je Loch. Stableford gibt es bei 18 Loch.`;
     const hi = parseHcpInput(f.hi);
     const total = lay.len.reduce((a, b) => a + b, 0);
     const ch = typeof hi === 'number' ? Math.round(hi * (rating.slope / 113) + (rating.cr - par)) : null;
     return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}${preset.loop9 ? ' · 2 Runden' : ''}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
-      + (ch !== null ? ` <strong>Deine Spielvorgabe: ${ch < 0 ? `+${-ch}` : ch} Schläge</strong> – die App rechnet Stableford-Punkte mit.` : ' Mit deinem Handicap-Index rechnet die App Spielvorgabe und Stableford-Punkte aus.');
+      + (ch !== null ? ` <strong>Spielvorgabe ${ch < 0 ? `+${-ch}` : ch}</strong>` : '');
   }
   const c = courseFor(f.course, f.holes);
   const pars = c ? c.pars : DEFAULT_PARS_18.slice(0, f.holes);
@@ -816,8 +816,8 @@ function newRoundPartnersHtml() {
         <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>${friends.length ? 'Jemand anderes' : 'Mitspieler'}</button>
         ${recent.slice(0, 5).map(p => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addRecentPartner(${p.i})">${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
       </div>` : ''}
-      ${!friends.length ? '<p class="sc-hint" style="margin: 0;">Tipp: Unter „Golffreunde“ (Menü ⋮) legst du feste Mitspieler an – dann reicht hier ein Tipp. Neue Namen merkt sich die App beim Start.</p>' : ''}
-      ${f.pl.length ? `<p class="sc-hint" style="margin: 0;">${f.holes === 18 ? 'Mit Handicap-Index und hinterlegtem Platz rechnet die App für alle Spielvorgabe und Stableford-Punkte.' : 'Bei 9 Loch zählt das Brutto-Ergebnis – Stableford gibt es bei 18 Loch auf einem hinterlegten Platz.'}</p>` : ''}
+      ${!friends.length ? '<p class="sc-hint" style="margin: 0;">Feste Mitspieler legst du unter Golffreunde (Menü ⋮) an.</p>' : ''}
+      ${f.pl.length && f.holes !== 18 ? '<p class="sc-hint" style="margin: 0;">Bei 9 Loch zählt brutto.</p>' : ''}
     </div>`;
 }
 
@@ -933,7 +933,7 @@ function leaderboardHtml(r, removable) {
       ${removable ? `<td>${x.me ? '' : `<button type="button" class="sc-pl-del sm" aria-label="${escRound(x.name)} entfernen" onclick="removePartnerFromRound(${x.idx})"><span class="material-symbols-rounded">close</span></button>`}</td>` : ''}
     </tr>`).join('')}
   </table></div>
-  <p class="sc-hint" style="margin: 0.35rem 0 0;">${lb.byStb ? 'Reihenfolge nach Stableford-Punkten (netto).' : anyStb ? 'Reihenfolge nach Brutto zu Par – Stableford fehlt, wenn ein Handicap-Index fehlt.' : 'Reihenfolge nach Brutto zu Par.'}</p>`;
+  <p class="sc-hint" style="margin: 0.35rem 0 0;">${lb.byStb ? 'Nach Stableford (netto).' : anyStb ? 'Nach Brutto – ohne HCP-Index kein Stableford.' : 'Nach Brutto zu Par.'}</p>`;
 }
 
 /* --- Spielformen (v4.84.0): Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, Skins --- */
@@ -983,14 +983,14 @@ function gameEditorHtml({ k, t, gross, names, canNet, act, noStroke }) {
       <div class="sc-chips sc-game-chips" role="group" aria-label="Spielform wählen">
         ${GAME_MODES.filter(m => !noStroke || m.k !== 'stroke').map(m => `<button type="button" class="sc-chip ${k === m.k ? 'on' : ''} ${gameSetupIssue(m.k, defaultGameTeams(n), n) ? 'dim' : ''}" aria-pressed="${k === m.k}" onclick="${act.game(m.k)}"><span class="material-symbols-rounded">${m.icon}</span>${m.k === 'stroke' ? 'Nur Einzel' : m.short}</button>`).join('')}
       </div>
-      <p class="sc-hint" style="margin: 0;">${info.desc}</p>
+      ${k !== 'stroke' ? `<p class="sc-hint" style="margin: 0;">${info.desc}</p>` : ''}
       ${issue ? `<p class="sc-hint sc-game-issue" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${issue}</p>` : ''}
       ${teams}
       ${k !== 'stroke' ? `<div class="sc-chips" role="group" aria-label="Mit oder ohne Vorgabe" style="justify-content: flex-start;">
         <button type="button" class="sc-chip ${!gross ? 'on' : ''}" aria-pressed="${!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(false)}">Netto (mit Vorgabe)</button>
         <button type="button" class="sc-chip ${gross ? 'on' : ''}" aria-pressed="${!!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(true)}">Brutto</button>
       </div>
-      ${!gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS-Empfehlung – dafür braucht jeder Spieler einen Handicap-Index.' : 'Netto geht nur auf einem hinterlegten Platz über 18 Loch – sonst zählt brutto.'}</p>` : ''}` : ''}
+      ${!gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS – jeder braucht einen HCP-Index.' : 'Netto nur auf hinterlegtem Platz mit 18 Loch.'}</p>` : ''}` : ''}
     </div>`;
 }
 
@@ -1003,7 +1003,7 @@ function newRoundGameHtml() {
     names: ['Ich', ...f.pl.filter(p => p.n.trim()).map(p => p.n.trim())],
     canNet: f.holes === 18 && !!presetFor(f.course),
     act: { game: (k) => `setFormGame('${k}')`, team: (i) => `toggleFormTeam(${i})`, gross: (v) => `setFormGross(${v})` }
-  })}${f.pl.some(p => p.n.trim()) ? '<p class="sc-hint" style="margin: 0;">Das Einzel-Scoring aller Spieler läuft immer – die Spielform kommt als Spiel dazu. Während der Runde kannst du sie ändern, beenden und ein weiteres Spiel starten.</p>' : ''}`;
+  })}${f.pl.some(p => p.n.trim()) ? '<p class="sc-hint" style="margin: 0;">Lässt sich während der Runde ändern oder beenden.</p>' : ''}`;
 }
 
 /* Spielformen als zusätzliche Spiele (v4.87.0): Das Einzel-Scoring läuft immer. Dazu kommen beliebig
@@ -1185,7 +1185,7 @@ function roundGameEditorHtml(r) {
           <span class="sc-hint" style="margin: 0 0 0 0.4rem;">bis Loch ${r.holes} · ${r.holes - ng.from} ${r.holes - ng.from === 1 ? 'Loch' : 'Löcher'}</span>
         </div>
       </div>
-      <p class="sc-hint" style="margin: 0;">Das Einzel-Scoring aller Spieler läuft unabhängig davon weiter.${isTeamBallMode(ng.k) ? ' Beim Team-Ball tragt ihr zusätzlich pro Loch den Team-Score ein.' : ''}</p>
+      <p class="sc-hint" style="margin: 0;">${isTeamBallMode(ng.k) ? 'Auf diesen Löchern gibt es nur den Team-Score.' : 'Das Einzel-Scoring läuft weiter.'}</p>
       <div class="md-home-btns">
         <button type="button" class="md-text-btn" onclick="closeGameEdit()">Abbrechen</button>
         <button type="button" class="md-filled-btn" onclick="startNewGame()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Spiel starten</span></button>
@@ -1205,7 +1205,7 @@ function roundGameEditorHtml(r) {
         gross: (v) => `changeGame('${rid}', '${gid}', () => ({ gross: ${v} }))`
       }
     })}
-    <p class="sc-hint" style="margin: 0;">Alle eingetragenen Schläge bleiben erhalten – Spielstand, Ergebnis und Jahreswertung rechnen sich sofort neu.</p>
+    <p class="sc-hint" style="margin: 0;">Eingetragene Schläge bleiben, der Spielstand rechnet sich neu.</p>
     <div class="md-home-btns"><button type="button" class="md-filled-btn" onclick="closeGameEdit()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button></div>
   </article>`;
 }
@@ -1292,7 +1292,7 @@ function gameSectionHtml(r, live) {
     : !running ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
       : '';
   return `<div class="md-home-section">${res.length > 1 ? `Spiele (${res.length})` : 'Spielform'}</div>
-    ${cards || (!newOpen ? '<p class="sc-hint" style="margin: 0;">Zusätzlich zum Einzel-Scoring könnt ihr ein Spiel austragen – Matchplay, Vierball, Skins &amp; Co.</p>' : '')}
+    ${cards}
     ${startBtn}`;
 }
 
@@ -1330,8 +1330,7 @@ function renderNewRoundHtml() {
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
     </div>
-  </article>
-  <p class="sc-hint">Pro Loch trägst du Schläge, Putts, Fairway, Strafschläge und den Schlag ins Grün ein – mit wenigen Tipps. Die App rechnet Score, Grüns in Regulation und dein größtes Score-Leck selbst aus. Alles bleibt auf deinem Gerät.</p>`;
+  </article>`;
 }
 
 // Kompakte Quoten-Leiste (Zeile 1 langes Spiel, Zeile 2 Kurzspiel). In der Loch-Eingabe mit dem aktuellen
@@ -1402,7 +1401,7 @@ function renderRoundPlayHtml(r) {
     </div>
 
     ${teamHole ? `${teamScoresPlayHtml(r)}
-    <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: ein Ball pro Team – auf diesem Loch gibt es nur den Team-Score, kein Einzel-Scoring. Team-Löcher zählen nicht für deine persönliche Statistik.</p>
+    <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: nur Team-Score auf diesem Loch.</p>
 ` : `
     <div class="sc-line">
       <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
@@ -1432,7 +1431,7 @@ function renderRoundPlayHtml(r) {
       <div class="sc-line-label"><span>Abschlag</span></div>
       ${x.par >= 4
         ? `<div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>`
-        : '<p class="sc-hint">Par 3 – hier zählt kein Fairway. Den Abschlag aufs Grün trägst du unten bei „Abschlag ins Grün“ ein.</p>'}
+        : '<p class="sc-hint">Par 3 – kein Fairway.</p>'}
     </div>
 
     <div class="sc-row2">
@@ -1458,7 +1457,7 @@ function renderRoundPlayHtml(r) {
       <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
       <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
       <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
-      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – unter „Mein Bag“ (Menü ⋮) passt du es an deine Schläger an.</p>' : ''}
+      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
       <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
       <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
     </div>
@@ -1486,7 +1485,7 @@ function renderRoundPlayHtml(r) {
     ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
   </div>
-  <p class="sc-hint">Wird automatisch gespeichert – du kannst die App jederzeit schließen und später weiter scoren.</p>`;
+  <p class="sc-hint">Wird automatisch gespeichert.</p>`;
 }
 
 function roundKpisHtml(st, r) {
@@ -1520,7 +1519,7 @@ function roundHcpSummaryHtml(r) {
       ${kpi(stb === null ? '–' : stb, 'Stableford netto')}
       ${d ? metricKpi('diff', formatDec(d.diff), 'Score-Differential', r.id) : kpi('–', 'Score-Differential')}
     </div>
-    <p class="sc-hint">${d ? `Score-Differential = 113 / Slope × (angepasstes Brutto ${d.ags} − CR). ` : 'Das Score-Differential gibt es, sobald alle 18 Löcher eingetragen sind. '}${ch === null ? 'Trag beim Start deinen Handicap-Index ein, dann rechnet die App Spielvorgabe und Stableford. ' : ''}Schätzung nach WHS – offiziell zählt nur die Wertung über deinen Club.</p>`;
+    <p class="sc-hint">${d ? `Differential = 113 / Slope × (Brutto ${d.ags} − CR). ` : 'Differential erst nach 18 Löchern. '}${ch === null ? 'Ohne HCP-Index keine Spielvorgabe. ' : ''}Schätzung nach WHS.</p>`;
 }
 
 function renderRoundDetailHtml(r) {
@@ -1528,7 +1527,7 @@ function renderRoundDetailHtml(r) {
   const credit = roundCreditHoles(r);
   const tb = teamBallSummary(r);
   const teamOnly = !st.played;
-  const teamMeta = tb.played ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${tb.played} Team-${tb.played === 1 ? 'Loch' : 'Löcher'} (Vierer, Greensome bzw. Scramble): Team-Score ${tb.strokes} (${formatToPar(tb.toPar)}). Team-Löcher haben keinen Einzel-Score und zählen nicht für deine Statistik.</div>` : '';
+  const teamMeta = tb.played ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${tb.played} Team-${tb.played === 1 ? 'Loch' : 'Löcher'} : Team-Score ${tb.strokes} (${formatToPar(tb.toPar)}), zählt nicht für deine Statistik.</div>` : '';
   if (teamOnly) {
     return `
   <article class="md-home-card">
@@ -1624,8 +1623,8 @@ function metricKpi(key, value, label, hl, own) {
 
 function refLegendHtml(ctx) {
   return ctx
-    ? `<div class="sc-ref-line"><span class="material-symbols-rounded" aria-hidden="true">groups</span><span>„Kl. ${ctx.cls.n}“ = Referenzwert deiner <strong>Handicap-Klasse ${ctx.cls.n}</strong> (HCP ${ctx.cls.range}${ctx.fromRounds ? ', Index aus deinen Runden' : ''}): <b class="better">grün</b> = besser, <b class="worse">rot</b> = schlechter.</span></div>`
-    : '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann siehst du bei jedem Wert den Referenzwert deiner Handicap-Klasse.</p>';
+    ? `<div class="sc-ref-line"><span class="material-symbols-rounded" aria-hidden="true">groups</span><span>Kl. ${ctx.cls.n} = deine HCP-Klasse (${ctx.cls.range}): <b class="better">grün</b> besser, <b class="worse">rot</b> schlechter</span></div>`
+    : '<p class="sc-hint" style="margin: 0;">Mit Handicap-Index siehst du Referenzwerte deiner Klasse.</p>';
 }
 
 function metricLink(key) {
@@ -1720,7 +1719,7 @@ function renderRoundMetricHtml(key) {
         ${cmp === 'same' ? 'Dein Schnitt liegt etwa auf Tour-Niveau.' : `Dein Schnitt (${formatMetric(key, sum.avg)}): du brauchst pro 18 Loch <strong>ca. ${formatMetricDelta(key, sum.avg)} ${cmp === 'better' ? 'weniger' : 'mehr'}</strong> als ein Tour-Profi.`}
       </span></div>`;
     }
-  } else if (!ctx) refHtml = '<p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein (Startseite „Heute“ → HCP-Index) – dann vergleicht die App diesen Wert mit deiner Handicap-Klasse.</p>';
+  } else if (!ctx) refHtml = '<p class="sc-hint" style="margin: 0;">Mit Handicap-Index siehst du den Referenzwert deiner Klasse.</p>';
   else if (ref === null) refHtml = '<p class="sc-hint" style="margin: 0;">Für diesen Wert gibt es keinen verlässlichen Referenzwert nach Handicap-Klasse.</p>';
   else if (sum) {
     const cmp = compareToReference(key, sum.avg, ref);
@@ -1772,8 +1771,8 @@ function renderRoundMetricHtml(key) {
     ${trendHtml}
     ${refHtml}
     ${pts.length >= 2 ? (isSg ? metricTrendSvg(pts, key, hl, 0, 'Tour', 'Tour-Profi (0)') : metricTrendSvg(pts, key, hl, ref, ctx && `Kl. ${ctx.cls.n}`, ctx && `Referenz Klasse ${ctx.cls.n}`)) : '<p class="sc-hint" style="margin: 0;">Ab 2 Runden siehst du hier die Kurve.</p>'}`
-    : '<p class="sc-hint" style="margin: 0;">Noch keine Runde mit diesem Wert. Trag ihn bei der nächsten Runde pro Loch ein – dann wächst hier dein Verlauf.</p>'}
-    <p class="sc-hint" style="margin: 0;">${note}${ref !== null ? ' Referenzwerte sind gerundete Richtwerte für Amateure, abgeleitet aus veröffentlichten Shot-Scope- und Arccos-Auswertungen.' : ''}</p>
+    : '<p class="sc-hint" style="margin: 0;">Noch keine Runde mit diesem Wert.</p>'}
+    <p class="sc-hint" style="margin: 0;">${note}${ref !== null ? ' Referenzwerte: Richtwerte nach Shot Scope und Arccos.' : ''}</p>
   </article>
   ${pts.length ? `<div class="md-home-section">Runden (${pts.length})</div>
   <div class="md-home-stack">${list}</div>` : ''}`;
@@ -1798,7 +1797,7 @@ function roundsTrendSvg(rounds) {
   const last = xy[n - 1];
   const fmt = v => formatToPar(Math.round(v));
   return `<div>
-    <div class="md-home-meta" style="margin-bottom: 0.25rem;">Verlauf der letzten ${n} Runden · Schläge über Par, auf 18 Loch gerechnet · oben = besser</div>
+    <div class="md-home-meta" style="margin-bottom: 0.25rem;">Letzte ${n} Runden · über Par je 18 Loch</div>
     <svg class="sc-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score-Verlauf: ${pts.map(p => `${trendDayLabel(p.date)} ${fmt(p.v)}`).join(', ')}. Durchschnitt ${fmt(avg)}.">
       ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
       <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${formatToPar(t)}</text>`).join('')}
@@ -1904,8 +1903,7 @@ function renderRoundStatsHtml() {
         ${metricKpi('sand', agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`, null, agg.sandTry ? (agg.sandOk / agg.sandTry) * 100 : null)}
       </div>
       ${refLegendHtml(refContext())}
-      <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">show_chart</span> Tipp auf eine Kennzahl zeigt ihren Verlauf.</p>
-      ${agg.scrambleTry ? '<p class="sc-hint">Bei verfehltem Grün in Regulation: Up & Down = danach mit höchstens 1 Putt eingelocht, Scrambling = trotzdem Par oder besser.</p>' : ''}
+      ${agg.scrambleTry ? '<p class="sc-hint">Grün verfehlt: Up & Down = danach höchstens 1 Putt, Scrambling = trotzdem Par oder besser.</p>' : ''}
       ${roundsTrendSvg(done)}
       ${shortGameStatsHtml(agg, done)}
       ${leak ? `<div class="sc-leak">
@@ -1915,7 +1913,7 @@ function renderRoundStatsHtml() {
           <span>${leak.text}</span>
           <button type="button" class="md-filled-btn" style="align-self: flex-start;" onclick="openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>
         </div>
-      </div>` : '<p class="sc-hint">Ab 9 gespielten Löchern zeigt dir die App hier dein größtes Score-Leck und passende Drills.</p>'}
+      </div>` : '<p class="sc-hint">Ab 9 Löchern siehst du hier dein größtes Score-Leck.</p>'}
     </article>
     ${sgCardHtml(done)}
     ${dispersionCardHtml(done)}` : '';
@@ -2008,7 +2006,7 @@ function yearStandingsHtml(done, withAll) {
       </table></div>
       ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
       <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes entschiedene oder beendete Spiel einer abgeschlossenen Runde zählt einzeln: Matchplay, Vierball &amp; Co. nach dem Ergebnis, Skins und 4-2-0 nach Punkten. Runden ohne Spiel zählen nach der Einzelwertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes Spiel zählt einzeln, Runden ohne Spiel nach Stableford bzw. Brutto.</p>
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
@@ -2029,7 +2027,7 @@ function renderStandingsPageHtml() {
           <span class="md-today-title">Noch keine gewertete Runde mit Mitspielern.</span>
         </span>
       </div>
-      <p class="sc-hint" style="margin: 0;">Spiel eine Runde mit Mitspielern – mit Spielform (Matchplay, Vierball, Skins, 4-2-0 …) oder einfach im Zählspiel. Jedes Spiel einer abgeschlossenen Runde kommt hier in die Tabelle.</p>
+      <p class="sc-hint" style="margin: 0;">Spiel eine Runde mit Mitspielern – jedes Spiel kommt hier in die Tabelle.</p>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
     </article>`;
   }
@@ -2047,7 +2045,7 @@ function renderStandingsPageHtml() {
           <td>${sum(fr.total.with) ? rec(fr.total.with) : '–'}</td>
         </tr>`).join('')}
       </table></div>
-      <p class="sc-hint" style="margin: 0;">Alle Jahre zusammen, aus deiner Sicht. Tipp auf einen Namen zeigt die Bilanz je Jahr und eure gemeinsamen Spiele.</p>
+      <p class="sc-hint" style="margin: 0;">Alle Jahre, aus deiner Sicht.</p>
     </article>` : '';
   return `${table}${friendsHtml}`;
 }
@@ -2064,8 +2062,8 @@ function renderRoundLogHtml() {
   const list = done.length ? `${hasStandings ? `<button type="button" class="md-home-card md-standings-link" onclick="switchMainTab('standings')">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Rangliste</span>
-        <span class="md-today-title">Jahres- und Gesamt-Rangliste findest du unter Performance → Rangliste</span>
+        <span class="md-today-label">Performance</span>
+        <span class="md-today-title">Zur Rangliste</span>
       </span>
       <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
     </button>` : ''}
@@ -2085,7 +2083,7 @@ function renderRoundLogHtml() {
     </article>`;
   return `${empty}${list}
     <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Deine Runden werden nur auf diesem Gerät gespeichert – keine Drittanbieter-App und kein Konto nötig. Sie sind in deinem Backup (Menü ⋮ → Daten sichern) enthalten. Über „Runden importieren“ kannst du eine Runden-Datei (z. B. aus Hole19 übertragene Scorekarten) hinzufügen – vorhandene Runden bleiben erhalten.</p>`;
+    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Nur auf diesem Gerät, im Backup enthalten.</p>`;
 }
 
 /* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */

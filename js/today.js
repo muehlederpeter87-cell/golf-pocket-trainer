@@ -91,11 +91,11 @@ function renderTodayFormHero() {
   let roundsHtml = '';
   if (form.rounds) {
     const p = form.rounds.perf;
-    const rel = Math.abs(p) < 0.5 ? 'genau auf dem Niveau deines Handicaps'
-      : `Ø ${formatDec(Math.abs(p))} ${Math.round(Math.abs(p) * 10) === 10 ? 'Schlag' : 'Schläge'} ${p > 0 ? 'besser' : 'schlechter'} als für dein Handicap zu erwarten`;
+    const rel = Math.abs(p) < 0.5 ? 'genau auf HCP-Niveau'
+      : `Ø ${formatDec(Math.abs(p))} ${Math.round(Math.abs(p) * 10) === 10 ? 'Schlag' : 'Schläge'} ${p > 0 ? 'besser' : 'schlechter'} als dein HCP`;
     roundsHtml = `<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span>${form.rounds.n === 1 ? 'Letzte Runde' : `Letzte ${form.rounds.n} Runden`}: ${rel}</span></div>`;
   } else if (typeof userHcp !== 'number' && finishedRounds().some(r => typeof r.hi !== 'number')) {
-    roundsHtml = '<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">tune</span><span>Trag dein Handicap ein, dann fließen deine Rundenergebnisse in die Form ein.</span></div>';
+    roundsHtml = '<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">tune</span><span>Mit Handicap zählen deine Runden für die Form.</span></div>';
   }
   const rec = personalBestsWithRecords().isNew;
   const recordHtml = rec.form || rec.week || rec.streak ? ' <span class="md-form-record">🏆 Neuer Rekord diese Woche</span>' : '';
@@ -132,7 +132,7 @@ function renderTodayFormHero() {
     <button type="button" class="md-tonal-btn md-form-share" onclick="shareWeek(event)" onkeydown="event.stopPropagation()">
       <span class="material-symbols-rounded" style="font-size: 18px;">ios_share</span><span>Woche teilen</span>
     </button>
-    <div class="md-form-help">Golf-Form = deine Trainings & Runden der letzten 14 Tage plus deine Ergebnisse der letzten 6 Wochen im Vergleich zu deinem Handicap. Ohne Training sinkt sie – dein Level bleibt.</div>`;
+    <div class="md-form-help">Aus Training (14 Tage) und Runden (6 Wochen)</div>`;
 }
 
 /* Werbung für eine neue Challenge, wenn keine aktiv ist (v4.42.0) */
@@ -178,7 +178,7 @@ function renderChallengePromo() {
         <span class="material-symbols-rounded" style="font-size: 18px;">autorenew</span><span>Anderer Vorschlag</span>
       </button>
     </div>
-    <div class="md-home-meta">${isChallengePaused() ? `Startest du sie, endet deine pausierte Challenge – absolvierte Einheiten bleiben als XP erhalten. ` : ''}${userHcp === null && !latestRoundHcp() ? 'Tipp: Gib in der Auswahl dein Handicap an – dann schlagen wir dir den passenden Weg vor. ' : ''}Tippe auf die Karte für alle Challenges.</div>`;
+    ${isChallengePaused() ? '<div class="md-home-meta">Beendet deine pausierte Challenge – die XP bleiben.</div>' : ''}`;
 }
 
 // Vorschlag-Karte bei pausierter Challenge (bei keiner Challenge übernimmt die Challenge-Karte den Vorschlag)
@@ -834,8 +834,7 @@ function renderStatsView() {
     if (filteredLog.length === 0) {
       listEl.innerHTML = `
         <div style="background-color: var(--md-sys-color-surface-container); border-radius: 1rem; padding: 1.25rem; text-align: center; font-size: 0.84rem; color: var(--md-sys-color-on-surface-variant);">
-          <strong>Noch keine Einträge in diesem Zeitraum.</strong><br/>
-          Hake einen Drill, eine Challenge-Einheit, eine Scratch-Säule oder einen Checklisten-Punkt ab – dein Zeitverlauf füllt sich dann automatisch!
+          Noch keine Einträge in diesem Zeitraum.
         </div>
       `;
     } else {

@@ -391,14 +391,14 @@ function renderSwingAutoPanel() {
   const startBtn = label => `<button type="button" class="md-filled-btn" onclick="runSwingAutoAnalysis()"><span class="material-symbols-rounded" style="font-size: 18px;">auto_awesome</span><span>${label}</span></button>`;
   let body = '';
   if (s.status === 'idle') {
-    body = `<p class="sc-hint" style="margin: 0;">Die App erkennt deinen Körper Bild für Bild und findet Setup, Top, Treffmoment und Finish automatisch. Dazu misst sie Tempo, Kopfbewegung, Oberkörperwinkel und den Weg deiner Hände.</p>
+    body = `<p class="sc-hint" style="margin: 0;">Findet Setup, Top, Treffmoment und Finish automatisch und misst Tempo, Kopf, Oberkörper und Hände.</p>
       <ul class="swing-auto-tips">
         <li>Handy auf Hüfthöhe, am besten auf einem Stativ</li>
         <li>Ganzer Körper im Bild, von vorne oder von hinten in Schwungrichtung</li>
         <li>Clip kurz vor dem Rückschwung starten; 60 Bilder/s, wenn dein Handy das kann</li>
       </ul>
       ${startBtn('Schwung automatisch analysieren')}
-      <p class="sc-hint" style="margin: 0;">Läuft komplett auf deinem Handy, das Video verlässt das Gerät nicht. Beim ersten Mal lädt die App die Bewegungserkennung (ca. 25 MB).</p>`;
+      <p class="sc-hint" style="margin: 0;">Läuft auf dem Handy, das Video bleibt auf dem Gerät. Einmalig ca. 25 MB Download.</p>`;
   } else if (s.status === 'loading' || s.status === 'running') {
     body = `<div class="swing-auto-progress"><i id="swingAutoBar" style="width: ${Math.round(s.progress * 100)}%;"></i></div>
       <div class="gps-row"><span class="sc-hint">${s.status === 'loading' ? 'Lade Bewegungserkennung …' : `Analysiere Bild für Bild … <span id="swingAutoPct">${Math.round(s.progress * 100)} %</span>`}</span>
@@ -419,7 +419,7 @@ function renderSwingAutoPanel() {
         ${m.warn ? `<span class="sc-hint">${m.warn}</span>` : ''}
       </div>`).join('')}</div>
       <div class="md-chip-row">${chip('showSkeleton', 'Körperlinien')}${chip('showPath', 'Weg der Hände')}</div>
-      <p class="sc-hint" style="margin: 0;">Die Werte sind Schätzungen aus einem 2D-Video: gut, um Veränderungen von Schwung zu Schwung zu sehen, aber kein Messgerät. Gleiche Kameraposition = vergleichbare Werte.</p>
+      <p class="sc-hint" style="margin: 0;">Schätzwerte aus 2D-Video – vergleichbar bei gleicher Kameraposition.</p>
       <div class="md-home-btns" style="justify-content: flex-start;"><button type="button" class="md-text-btn" style="flex: 0 0 auto;" onclick="runSwingAutoAnalysis()"><span class="material-symbols-rounded" style="font-size: 18px;">refresh</span><span>Neu analysieren</span></button></div>`;
   }
   root.innerHTML = body;

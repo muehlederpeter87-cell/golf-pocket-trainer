@@ -87,7 +87,7 @@ function hcpEditorHtml() {
       <button type="button" class="md-filter-chip ${userHcp === 'none' ? 'selected' : ''}" onclick="hcpEditorOpen = false; setUserHcpNone()">Noch kein Handicap</button>
       <button type="button" class="md-text-btn" onclick="closeHcpEditor()">Abbrechen</button>
     </div>
-    <p class="sc-hint">Gilt für Challenge-Vorschläge und wird beim Start einer Runde für Spielvorgabe und Stableford vorgeschlagen. Leer lassen = nicht angeben.</p>
+    <p class="sc-hint">Für Challenges und neue Runden. Leer lassen = keine Angabe.</p>
   </div>`;
 }
 

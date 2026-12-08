@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.89.4',
+    version: 'v4.90.0',
     date: 'Aktuell',
-    title: 'Play aufgeräumt – weniger Erklärtext',
+    title: 'Weniger Text auf allen Seiten',
     latest: true,
+    notes: [
+      'Alle Seiten durchgesehen: Erklär- und Hinweistexte sind gekürzt oder weggelassen, wo die Bedienung selbsterklärend ist – Heute, Kalender, Challenges, Warm-up, Video, Runde, Statistik, Rangliste, Plätze, Profil, Bag und Golffreunde.',
+      'Die wiederholten Hinweise „bleibt nur auf deinem Gerät“ stehen nur noch kurz unter Runden und im Profil.'
+    ]
+  },
+  {
+    version: 'v4.89.4',
+    date: 'Vorherige Version',
+    title: 'Play aufgeräumt – weniger Erklärtext',
+    latest: false,
     notes: [
       'Play → Runde: Der Erklärtext über „Neue Runde starten“ und der Hinweis am Seitenende sind weg. Das Warm-up zeigt nur noch „Zeit bis zum Abschlag“ und die drei Zeiten.',
       'Kleiner Fehler beim Laden der App behoben.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.89.3',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Lochwechsel springt nach oben',
     latest: false,
     notes: [
