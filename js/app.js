@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.88.0';
+const APP_VERSION = 'v4.89.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -751,11 +751,11 @@ const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['calendar', 'Kalender'], ['challenge', 'Challenges']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
-  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['progress', 'Level']],
+  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Wertung'], ['progress', 'Level']],
   play: [['rounds', 'Runde'], ['warmup', 'Warm-up'], ['courses', 'Plätze']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
-const ROUND_TABS = ['rounds', 'roundlog', 'roundstats'];
+const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];
 // Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
 const MENU_PAGES = {
   profile: 'Mein Profil',
@@ -865,6 +865,7 @@ function switchMainTab(tabKey) {
     rounds: 'tabRounds',
     roundlog: 'tabRounds',
     roundstats: 'tabRounds',
+    standings: 'tabRounds',
     bag: 'tabBag',
     friends: 'tabFriends',
     profile: 'tabProfile',

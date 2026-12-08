@@ -357,10 +357,10 @@ function drawYearShareCard(canvas, y) {
   ctx.fillStyle = c.accent;
   ctx.fillRect(0, 300, w, 8);
   scText(ctx, 'GOLF POCKET TRAINER', pad, 92, 26, 800, c.accent);
-  scText(ctx, `Jahreswertung ${y.year}`, pad, 180, 72, 800, '#FFFFFF');
+  scText(ctx, standingsTitle(y), pad, 180, 72, 800, '#FFFFFF');
   const today = new Date();
   const stand = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
-  const meta = `${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}${String(today.getFullYear()) === String(y.year) ? `  ·  Stand ${stand}` : ''}`;
+  const meta = `${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}${y.span ? `  ·  ${y.span}` : ''}${!y.year || String(today.getFullYear()) === String(y.year) ? `  ·  Stand ${stand}` : ''}`;
   scText(ctx, meta, pad, 240, 30, 500, c.headSub);
 
   // Tabelle
@@ -434,8 +434,8 @@ function drawYearShareCard(canvas, y) {
 }
 
 async function shareYearImage(year) {
-  const y = yearStandings(playedRounds(), String(year));
-  if (!y.rounds) { showToast('Für dieses Jahr gibt es noch keine Wertung.'); return; }
+  const y = standingsFor(playedRounds(), year);
+  if (!y.rounds) { showToast('Dafür gibt es noch keine Wertung.'); return; }
   await shareFontsReady();
-  await shareCanvasPng(drawYearShareCard(document.createElement('canvas'), y), `jahreswertung-${y.year}.png`, `Jahreswertung ${y.year}`);
+  await shareCanvasPng(drawYearShareCard(document.createElement('canvas'), y), `${y.year ? `jahreswertung-${y.year}` : 'gesamtwertung'}.png`, standingsTitle(y));
 }
