@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.89.1';
+const APP_VERSION = 'v4.89.2';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -751,7 +751,7 @@ const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['calendar', 'Kalender'], ['challenge', 'Challenges']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
-  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Wertung'], ['progress', 'Level']],
+  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste'], ['progress', 'Level']],
   play: [['rounds', 'Runde'], ['warmup', 'Warm-up'], ['courses', 'Plätze']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes

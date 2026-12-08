@@ -1572,7 +1572,7 @@ function renderRoundDetailHtml(r) {
 
 function roundDetailButtonsHtml(r) {
   return `  <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Wertung' : 'Alle Runden'}</span></button>
+    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden'}</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareRoundImage('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
@@ -1994,7 +1994,7 @@ function standingsTitle(y) {
   return y.year ? `Jahreswertung ${y.year}` : 'Gesamtwertung';
 }
 
-// Tabelle auf der Seite Performance → Wertung; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
+// Tabelle auf der Seite Performance → Rangliste; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
 function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
   if (!years.length) return '';
@@ -2027,7 +2027,7 @@ function yearStandingsHtml(done, withAll) {
     </article>`;
 }
 
-// Performance → Wertung (v4.89.0): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
+// Performance → Rangliste (v4.89.0): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
 function renderStandingsPageHtml() {
   const done = playedRounds();
   const table = yearStandingsHtml(done, true);
@@ -2036,7 +2036,7 @@ function renderStandingsPageHtml() {
       <div class="md-home-row">
         <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
         <span class="md-today-text">
-          <span class="md-today-label">Wertung</span>
+          <span class="md-today-label">Rangliste</span>
           <span class="md-today-title">Noch keine gewertete Runde mit Mitspielern.</span>
         </span>
       </div>
@@ -2075,8 +2075,8 @@ function renderRoundLogHtml() {
   const list = done.length ? `${hasStandings ? `<button type="button" class="md-home-card md-standings-link" onclick="switchMainTab('standings')">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Wertung</span>
-        <span class="md-today-title">Jahres- und Gesamttabelle findest du unter Performance → Wertung</span>
+        <span class="md-today-label">Rangliste</span>
+        <span class="md-today-title">Jahres- und Gesamt-Rangliste findest du unter Performance → Rangliste</span>
       </span>
       <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
     </button>` : ''}

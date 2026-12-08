@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.89.1',
+    version: 'v4.89.2',
     date: 'Aktuell',
-    title: 'Wertung nur noch unter Performance',
+    title: 'Wertung heißt jetzt Rangliste',
     latest: true,
+    notes: [
+      'Die Rubrik unter Performance heißt jetzt „Rangliste“ statt „Wertung“.'
+    ]
+  },
+  {
+    version: 'v4.89.1',
+    date: 'Vorherige Version',
+    title: 'Wertung nur noch unter Performance',
+    latest: false,
     notes: [
       'Die Jahreswertung steht nicht mehr unter Activity → Runden, sondern nur noch unter Performance → Wertung. Unter Runden führt ein Hinweis direkt dorthin.'
     ]
   },
   {
     version: 'v4.89.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Rubrik: Performance → Wertung',
     latest: false,
     notes: [
