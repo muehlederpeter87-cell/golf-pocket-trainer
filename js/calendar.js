@@ -458,9 +458,9 @@ function openCalendarRound(id) {
 
 // Bereiche wie unter Performance → Übersicht: Niveau aus den letzten Runden, Strokes Gained, Training je Woche
 function calPerformanceAreas() {
-  const recent = finishedRounds().slice(0, PERF_ROUNDS);
+  const recent = statRounds().slice(0, PERF_ROUNDS);
   const agg = computeRoundsAggregate(recent);
-  const sgAgg = computeRoundsAggregate(finishedRounds().slice(0, SG_ROUNDS));
+  const sgAgg = computeRoundsAggregate(statRounds().slice(0, SG_ROUNDS));
   const sgKey = { tee: 'ott', approach: 'app', short: 'arg', putting: 'putt' };
   return PERF_AREAS.map(a => {
     const value = recent.length ? perfAreaValue(a, agg) : null;
@@ -479,7 +479,7 @@ function calPerformanceAreas() {
 function calTrainingSuggestion() {
   const areas = calPerformanceAreas();
   const hcp = typeof userHcp === 'number' ? userHcp : null;
-  return { areas, hcp, res: calSuggestTraining(areas, hcp), rounds: Math.min(PERF_ROUNDS, finishedRounds().length) };
+  return { areas, hcp, res: calSuggestTraining(areas, hcp), rounds: Math.min(PERF_ROUNDS, statRounds().length) };
 }
 
 // Begründung je vorgeschlagenem Bereich

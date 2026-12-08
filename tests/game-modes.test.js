@@ -1,0 +1,216 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const G = require('../js/game-modes.js');
+const RS = require('../js/round-stats.js');
+
+const SI = [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18];
+const PARS = Array(18).fill(4);
+
+// Runde auf einem Par-72-Platz mit CR 72 / Slope 113: Course Handicap = Index
+function round({ me, pl = [], fmt, status = 'done', cur = 17, hi = 10 }) {
+  return {
+    holes: 18,
+    status,
+    cur,
+    tee: { cr: 72, slope: 113 },
+    si: SI.slice(),
+    hi,
+    h: PARS.map((par, i) => ({ par, s: me[i] ?? null })),
+    pl: pl.map(p => ({ n: p.n, hi: p.hi, s: PARS.map((_, i) => p.s[i] ?? null) })),
+    fmt
+  };
+}
+const fill = (v, n = 18) => Array(n).fill(v);
+
+test('Spielformen prüfen Spielerzahl und Teams', () => {
+  assert.equal(G.gameSetupIssue('stroke', [0], 1), null);
+  assert.equal(G.gameSetupIssue('match', [0, 0], 2), null);
+  assert.match(G.gameSetupIssue('match', [0, 0, 1], 3), /genau einen/);
+  assert.equal(G.gameSetupIssue('fourball', [0, 0, 1, 1], 4), null);
+  assert.equal(G.gameSetupIssue('fourball', [0, 0], 2), null);
+  assert.ok(G.gameSetupIssue('fourball', [0, 0, 0, 1], 4));
+  assert.ok(G.gameSetupIssue('bba', [0, 0], 2));
+  assert.equal(G.gameSetupIssue('scramble', [0, 0, 0, 0], 4), null);
+  assert.ok(G.gameSetupIssue('foursome', [0, 0, 0, 0], 4));
+  assert.equal(G.gameSetupIssue('skins', [0, 0, 0], 3), null);
+  assert.deepEqual(G.defaultGameTeams(4), [0, 0, 1, 1]);
+  assert.deepEqual(G.defaultGameTeams(2), [0, 0]);
+});
+
+test('sanitizeGameFormat: unbekannt → null, Teams aufgefüllt, ich immer Team A', () => {
+  assert.equal(G.sanitizeGameFormat(null, 2), null);
+  assert.equal(G.sanitizeGameFormat({ k: 'stroke' }, 2), null);
+  assert.equal(G.sanitizeGameFormat({ k: 'golf' }, 2), null);
+  assert.deepEqual(G.sanitizeGameFormat({ k: 'bba', t: [1, 'x'] }, 4), { k: 'bba', t: [0, 0, 1, 1], gross: false });
+  assert.deepEqual(G.sanitizeGameFormat({ k: 'match', gross: true }, 2), { k: 'match', t: [0, 0], gross: true });
+});
+
+test('Vorgaben: Lochspiel relativ zum Besten, Vierer 50 %, Greensome 60/40, Scramble 35/15', () => {
+  assert.deepEqual(G.gameHandicaps('match', [10, 18], [[0], [1]]).pp, [0, 8]);
+  assert.deepEqual(G.gameHandicaps('fourball', [10, 20, 4, 30], [[0, 1], [2, 3]]).pp, [5, 14, 0, 23]);
+  assert.deepEqual(G.gameHandicaps('fourball', [10, 20], [[0, 1]]).pp, [9, 17]);
+  assert.equal(G.teamBallHandicap('foursome', [10, 21]), 16);
+  assert.equal(G.teamBallHandicap('greensome', [20, 10]), 14);
+  assert.equal(G.teamBallHandicap('scramble', [20, 10]), 7);
+  assert.equal(G.teamBallHandicap('scramble', [8, 16, 24, 32]), 12);
+  assert.deepEqual(G.gameHandicaps('foursome', [10, 20, 4, 6], [[0, 1], [2, 3]]).sp, [10, 0]);
+});
+
+test('matchStatus: Stand, Dormie und vorzeitiges Ende', () => {
+  const st = G.matchStatus([1, 1, 0, null], 18);
+  assert.equal(st.up, 2);
+  assert.equal(st.played, 3);
+  assert.equal(G.matchStatusText(st, 'Ich', 'Anna'), 'Ich 2 auf nach 3 Loch');
+  // mehr Löcher Vorsprung als noch zu spielen → sofort entschieden
+  const early = G.matchStatus([-1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1], 18);
+  assert.ok(early.closedEarly);
+  assert.equal(G.matchStatusText(early, 'Ich', 'Anna'), 'Anna gewinnt 4 & 3');
+  assert.equal(G.matchStatusText(G.matchStatus([...fill(0, 15), 1, 1, null], 18), 'Ich', 'Anna'), 'Ich gewinne 2 & 1');
+  const d2 = G.matchStatus([...fill(0, 16), 1, null], 18);
+  assert.ok(d2.dormie);
+  assert.match(G.matchStatusText(d2, 'Ich', 'Anna'), /Dormie/);
+  assert.equal(G.matchStatusText(G.matchStatus(fill(0), 18), 'A', 'B'), 'Geteilt – All Square');
+  assert.equal(G.matchStatusText(G.matchStatus([...fill(0, 17), 1], 18), 'A', 'B'), 'A gewinnt 1 auf');
+});
+
+test('Matchplay netto: Vorgabeschläge entscheiden das Loch', () => {
+  // Anna HCP 12, ich 10 → Anna bekommt 2 Schläge (Hcp 1 und 2 = Loch 1 und 10)
+  const r = round({ me: fill(4), hi: 10, pl: [{ n: 'Anna', hi: 12, s: fill(4) }], fmt: { k: 'match', t: [0, 0] } });
+  const g = G.gameResult(r, ['Ich', 'Anna']);
+  assert.equal(g.kind, 'match');
+  assert.equal(g.net, true);
+  assert.equal(g.holes[0].txt, 'B');
+  assert.equal(g.holes[9].txt, 'B');
+  assert.equal(g.holes[1].txt, '½');
+  // nach Loch 17 zwei hinten mit einem zu spielen → 2 & 1, Loch 18 zählt nicht mehr
+  assert.equal(g.headline, 'Anna gewinnt 2 & 1');
+  assert.equal(g.winner, 1);
+  assert.equal(g.holes[17].after, true);
+  assert.match(g.note, /Anna \+2/);
+  // brutto: alle Löcher geteilt
+  r.fmt.gross = true;
+  assert.equal(G.gameResult(r, ['Ich', 'Anna']).headline, 'Geteilt – All Square');
+});
+
+test('Lochspiel laufend: offene Löcher zählen erst, wenn alle gespielt haben', () => {
+  const r = round({ me: [3, 4], status: 'active', cur: 1, pl: [{ n: 'Anna', hi: 10, s: [4] }], fmt: { k: 'match', t: [0, 0] } });
+  const g = G.gameResult(r, ['Ich', 'Anna']);
+  assert.equal(g.holes[0].txt, 'A');
+  assert.equal(g.holes[1], null);
+  assert.equal(g.headline, 'Ich 1 auf nach 1 Loch');
+});
+
+test('Vierball 2 gegen 2: bester Ball jeder Seite', () => {
+  const r = round({
+    me: [5, 4, 4], status: 'active', cur: 3, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [4, 5, 4] }, { n: 'Ben', hi: 0, s: [5, 3, 4] }, { n: 'Carl', hi: 0, s: [5, 5, 3] }],
+    fmt: { k: 'fourball', t: [0, 0, 1, 1] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben', 'Carl']);
+  assert.equal(g.sides[0].name, 'Ich & Anna');
+  assert.deepEqual(g.holes.slice(0, 3).map(h => h.txt), ['A', 'B', 'B']);
+  assert.equal(g.headline, 'Ben & Carl 1 auf nach 3 Loch');
+});
+
+test('Bestball-Aggregat: zwei Punkte pro Loch', () => {
+  const r = round({
+    me: [4, 4], status: 'active', cur: 2, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [6, 4] }, { n: 'Ben', hi: 0, s: [5, 4] }, { n: 'Carl', hi: 0, s: [4, 4] }],
+    fmt: { k: 'bba', t: [0, 0, 1, 1] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben', 'Carl']);
+  // Loch 1: bester Ball 4:4 (½:½), Summe 10:9 (0:1) → ½:1½; Loch 2: alles gleich → 1:1
+  assert.deepEqual(g.holes[0].pts, [0.5, 1.5]);
+  assert.deepEqual(g.holes[1].pts, [1, 1]);
+  assert.deepEqual(g.points, [1.5, 2.5]);
+  assert.equal(g.headline, 'Ich & Anna 1½ : 2½ Ben & Carl nach 2 Loch');
+});
+
+test('Vierer: Team-Score beim ersten Spieler, Vorgabe aus 50 % der Summe', () => {
+  const r = round({
+    me: fill(5), hi: 10,
+    pl: [{ n: 'Anna', hi: 20, s: [] }, { n: 'Ben', hi: 4, s: fill(5) }, { n: 'Carl', hi: 6, s: [] }],
+    fmt: { k: 'foursome', t: [0, 0, 1, 1] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben', 'Carl']);
+  assert.equal(g.teamBall, true);
+  assert.deepEqual(g.sides.map(s => s.ph), [10, 0]);
+  // 10 Vorgabeschläge auf Hcp 1–10 → zehn Löcher gewonnen, Match nach Loch 14 vorbei (10 auf, 4 zu spielen)
+  assert.equal(g.kind, 'match');
+  assert.ok(g.status.closedEarly);
+  assert.match(g.headline, /^Ich & Anna gewinnen \d+ & \d+$/);
+});
+
+test('Scramble als ein Team: Brutto und Netto zu Par', () => {
+  const r = round({ me: fill(4), hi: 10, pl: [{ n: 'Anna', hi: 20, s: [] }], fmt: { k: 'scramble', t: [0, 0] } });
+  const g = G.gameResult(r, ['Ich', 'Anna']);
+  assert.equal(g.kind, 'team');
+  assert.equal(g.sides[0].ph, 7);
+  assert.equal(g.headline, 'Team-Score: 72 brutto (±0) · 65 netto (−7)');
+  assert.equal(RS.isTeamBallRound(r), true);
+  assert.equal(RS.roundDifferential(r), null);
+  assert.equal(RS.roundFormPerformance(r), null);
+});
+
+test('Vierball zu zweit: bester Stableford je Loch mit 85 %', () => {
+  const r = round({ me: fill(5), hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4) }], fmt: { k: 'fourball', t: [0, 0] } });
+  const g = G.gameResult(r, ['Ich', 'Anna']);
+  assert.equal(g.total, 36);
+  assert.equal(g.headline, 'Bester Ball: 36 Stableford-Punkte');
+});
+
+test('Skins: Gleichstand trägt weiter, Alleinsieger kassiert', () => {
+  const sk = G.skinsResult([[4, 4, 5], [5, 4, 5], null, [3, 3, 3], [4, 5, 5]]);
+  assert.deepEqual(sk.won, [[1, 2], [0, 2]]);
+  assert.equal(sk.open, 0);
+  const r = round({
+    me: [4, 5, 4], status: 'active', cur: 3, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [4, 4, 4] }, { n: 'Ben', hi: 0, s: [5, 5, 4] }],
+    fmt: { k: 'skins', t: [0, 0, 0] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben']);
+  assert.deepEqual(g.tally, [0, 2, 0]);
+  assert.equal(g.open, 1);
+  assert.equal(g.headline, 'Anna führt mit 2 Skins nach 3 Loch');
+});
+
+test('Ohne Handicap oder bei 9 Loch: brutto mit Hinweis', () => {
+  const r = round({ me: fill(4), hi: null, pl: [{ n: 'Anna', hi: 12, s: fill(4) }], fmt: { k: 'match', t: [0, 0] } });
+  const g = G.gameResult(r, ['Ich', 'Anna']);
+  assert.equal(g.net, false);
+  assert.match(g.note, /^Brutto – ohne Vorgabe/);
+});
+
+test('Falsche Spielerzahl meldet ein Problem statt zu rechnen', () => {
+  const r = round({ me: fill(4), pl: [], fmt: { k: 'match', t: [0] } });
+  assert.match(G.gameResult(r).issue, /genau einen/);
+  assert.equal(G.gameResult({ ...r, fmt: null }), null);
+});
+
+test('Jahreswertung: Siege, Teilungen, Duelle und Zählspiel nach Wertung', () => {
+  const match = (date, me, an) => ({ ...round({ me, hi: 10, pl: [{ n: 'Anna', hi: 10, s: an }], fmt: { k: 'match', t: [0, 0] } }), date });
+  const rounds = [
+    match('2026-05-01', fill(4), [5, ...fill(4, 17)]),            // ich gewinne 1 auf
+    match('2026-06-01', fill(4), fill(4)),                         // geteilt
+    { ...round({ me: fill(5), hi: 10, pl: [{ n: 'Anna', hi: 10, s: fill(4) }, { n: 'Ben', hi: 10, s: fill(6) }] }), date: '2026-07-01' },
+    { ...round({ me: fill(4), hi: 10, pl: [{ n: 'Ben', hi: 10, s: fill(5) }, { n: 'Carl', hi: 10, s: fill(5) }, { n: 'anna', hi: 10, s: fill(6) }], fmt: { k: 'fourball', t: [0, 1, 1, 0] } }), date: '2026-08-01' },
+    match('2025-05-01', fill(5), fill(4)),
+    { ...round({ me: fill(4), status: 'active', pl: [{ n: 'Anna', hi: 10, s: fill(4) }] }), date: '2026-09-01' },
+    { ...round({ me: fill(4), pl: [{ n: 'Anna', hi: 10, s: [4] }] }), date: '2026-09-02' }  // unvollständig
+  ];
+  const y = G.yearStandings(rounds, '2026');
+  assert.equal(y.rounds, 4);
+  const by = Object.fromEntries(y.rows.map(x => [x.key, x]));
+  assert.deepEqual([by[''].w, by[''].h, by[''].l, by[''].pts], [2, 1, 1, 2.5]);
+  assert.deepEqual([by.anna.w, by.anna.h, by.anna.l, by.anna.pts], [2, 1, 1, 2.5]);
+  assert.equal(by.anna.rounds, 4);
+  assert.deepEqual([by.ben.w, by.ben.l, by.carl.l], [0, 2, 1]);
+  assert.equal(y.rows[0].rank, 1);
+  assert.equal(y.rows[1].rank, 1);
+  const anna = y.duels.find(d => d.name === 'Anna');
+  // im Vierball war anna meine Partnerin – das zählt nicht als Duell
+  assert.deepEqual([anna.w, anna.h, anna.l], [1, 1, 1]);
+  assert.deepEqual(y.duels.map(d => d.name), ['Anna', 'Ben', 'Carl']);
+  assert.deepEqual(G.standingsYears(rounds), ['2026', '2025']);
+});

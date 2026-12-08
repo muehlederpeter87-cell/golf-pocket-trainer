@@ -251,7 +251,7 @@ function renderBagView() {
 
   ${measuredShotsHtml()}
 
-  ${(() => { const done = finishedRounds(); const html = clubApproachHtml(done, `aus ${done.length} ${done.length === 1 ? 'Runde' : 'Runden'}`); return html ? `<div class="md-home-section">Genauigkeit ins Grün</div><article class="md-home-card">${html}</article>` : ''; })()}
+  ${(() => { const done = statRounds(); const html = clubApproachHtml(done, `aus ${done.length} ${done.length === 1 ? 'Runde' : 'Runden'}`); return html ? `<div class="md-home-section">Genauigkeit ins Grün</div><article class="md-home-card">${html}</article>` : ''; })()}
 
   <div class="md-home-section">Welcher Schläger?</div>
   <article class="md-home-card">

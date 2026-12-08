@@ -81,7 +81,7 @@ function openDrillsForArea(key) {
 function renderPerformanceOverview() {
   const root = document.getElementById('perfOverview');
   if (!root) return;
-  const recent = finishedRounds().slice(0, PERF_ROUNDS);
+  const recent = statRounds().slice(0, PERF_ROUNDS);
   const agg = computeRoundsAggregate(recent);
   root.innerHTML = `
     ${perfDisciplineHtml()}

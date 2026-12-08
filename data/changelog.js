@@ -3,10 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.83.0',
+    version: 'v4.84.0',
     date: 'Aktuell',
-    title: 'Drills neu sortiert: nach Thema und Ort',
+    title: 'Spielformen und Jahreswertung',
     latest: true,
+    notes: [
+      'Beim Anlegen einer Runde wählst du jetzt die Spielform: Zählspiel, Matchplay, Vierball-Bestball, Bestball-Aggregat, Vierer (Foursome), Greensome, Texas Scramble oder Skins.',
+      'Teams teilst du mit einem Tipp ein (Team A / Team B). Die App prüft, ob die Spielerzahl passt, z. B. Matchplay zu zweit und Bestball-Aggregat 2 gegen 2.',
+      'Netto oder brutto: Auf einem hinterlegten 18-Loch-Platz rechnet die App die Vorgaben nach WHS-Empfehlung – Lochspiel 100 %, Vierball 90 %, Vierer 50 % der Summe, Greensome 60/40 %, Scramble 35/15 % bzw. 25/20/15/10 %.',
+      'Beim Scoren steht der Spielstand direkt unter der Lochnummer („Ich & Anna 2 auf“, „Dormie“, „gewinnt 3 & 2“), dazu wer auf diesem Loch einen Vorgabeschlag bekommt. Unten siehst du das Ergebnis Loch für Loch.',
+      'Bei Vierer, Greensome und Scramble tragt ihr nur den Team-Score ein. Diese Runden zählen nicht für deine persönliche Statistik, das Differential und die Golf-Form.',
+      'Die Spielform steht in der Rundenliste, im Rundendetail und beim Teilen als Text.',
+      'Neu unter Activity → Runden: die Jahreswertung. Für jedes Jahr gibt es eine Rangliste mit dir und deinen Mitspielern: Siege, Teilungen, Niederlagen und Punkte (Sieg 1, geteilt ½). Dazu kommt deine Bilanz gegen jeden Einzelnen.',
+      'Gewertet werden abgeschlossene Runden mit Mitspielern – Matchplay & Co. nach dem Ergebnis, Skins nach gewonnenen Skins, Zählspiel nach der Wertung. Teamsiege zählen für beide Partner.'
+    ]
+  },
+  {
+    version: 'v4.83.0',
+    date: 'Vorherige Version',
+    title: 'Drills neu sortiert: nach Thema und Ort',
+    latest: false,
     notes: [
       'Die Drills heißen jetzt wie die Bereiche unter Performance: Abschlag, Annäherung, Kurzspiel, Putten – dazu Grundlagen, Platz & Kopf und Fitness. „Draw & Fade“ gehört zur Annäherung, „Warm-up & Platz“ heißt „Platz & Kopf“.',
       'Wo du trainierst, wählst du in einer zweiten Reihe: Überall, Range, Übungsgrün oder Zuhause. Die bisherigen Winter- und Indoor-Drills stehen jetzt bei ihrem Thema, z. B. die Putt-Drills fürs Wohnzimmer unter Putten. Jede Übung zeigt, wo sie geht.',
@@ -18,7 +34,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.82.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Trainingsvorschlag im Kalender',
     latest: false,
     notes: [
