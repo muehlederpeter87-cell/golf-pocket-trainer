@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Kalender (v4.79.0).
+/* Golf Pocket Trainer – Kalender (v4.80.0).
    Plans → Kalender: Monatsansicht mit den Einheiten der laufenden Challenge, gespielten Runden
    und selbst geplanten Terminen (Training, Runde, Turnier). Termine lassen sich wöchentlich
    wiederholen und als .ics in den Handy-Kalender übernehmen.

@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.79.0',
+    version: 'v4.80.0',
     date: 'Aktuell',
     title: 'Kalender unter Plans',
     latest: true,
@@ -16,8 +16,20 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.78.0',
+    version: 'v4.79.0',
     date: 'Vorherige Version',
+    title: 'Neue Drill-Rubrik: Fitness für Golfer',
+    latest: false,
+    notes: [
+      'Unter Drills gibt es die Rubrik „Fitness“ mit 14 Übungen für zu Hause – jede mit Video vom Deutschen Golf Verband (Reihen „Golf&Fitness“ und „Golf&Gesundheit“).',
+      'Beweglichkeit: Schulter-Außenrotation, Trapez-Rotation, Schulterzug, Vorbeuge, Hüfte und Brustwirbelsäule mobilisieren.',
+      'Kraft: Stork-Turns, Pallof-Rotation, Step-Up mit Rotation, Rotation gegen Widerstand. Stabilität: Lastheben, vorgebeugtes Rudern, rumänisches Kreuzheben, Liegestütz.',
+      'Fitness-Übungen zählen wie alle Drills für Stufen, XP und Golf-Form. Über den Übungen stehen Hinweise zu Aufbau und Sicherheit.'
+    ]
+  },
+  {
+    version: 'v4.78.0',
+    date: 'Ältere Version',
     title: 'Schlägerempfehlung mit deinen echten Weiten und Hindernissen',
     latest: false,
     notes: [

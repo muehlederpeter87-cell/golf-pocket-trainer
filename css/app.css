@@ -1485,6 +1485,7 @@ button {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.15rem;
 }
+.md-drills-grid .fit-note { grid-column: 1 / -1; }
 
 @media (min-width: 960px) {
   .md-drills-grid {
@@ -3542,7 +3543,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .disp-facts span { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-chip small { font-size: 0.68rem; opacity: 0.75; }
 
-/* Plans → Kalender (v4.79.0) */
+/* Plans → Kalender (v4.80.0) */
 :root, [data-theme="light"] { --cal-chal: var(--md-sys-color-primary); --cal-training: #2F6FED; --cal-round: #D97706; --cal-tournament: #C2410C; --cal-played: #7C3AED; }
 [data-theme="dark"] { --cal-chal: #7BD99A; --cal-training: #9DB8FF; --cal-round: #FBBF24; --cal-tournament: #FB923C; --cal-played: #C4B5FD; }
 .cal-card { gap: 0.6rem; }
