@@ -19,6 +19,7 @@ const GAME_MODES = [
   { k: 'foursome', label: 'Vierer (Foursome)', short: 'Vierer', icon: 'handshake', desc: 'Ein Ball pro Team, abwechselnd geschlagen. Ihr tragt nur den Team-Score ein.' },
   { k: 'greensome', label: 'Greensome', short: 'Greensome', icon: 'call_split', desc: 'Beide schlagen ab, ihr wählt den besseren Drive und spielt abwechselnd weiter. Ein Team-Score pro Loch.' },
   { k: 'scramble', label: 'Texas Scramble', short: 'Scramble', icon: 'diversity_3', desc: 'Alle schlagen, der beste Ball wird gewählt – von dort spielen wieder alle. Ein Team-Score pro Loch.' },
+  { k: 'p420', label: '4-2-0', short: '4-2-0', icon: 'looks_3', desc: 'Zu dritt: Auf jedem Loch gibt es 6 Punkte – 4 für den Besten, 2 für den Zweiten, 0 für den Letzten. Bei Gleichstand wird geteilt (3-3-0, 4-1-1, 2-2-2).' },
   { k: 'skins', label: 'Skins', short: 'Skins', icon: 'paid', desc: 'Jedes Loch ist ein Skin wert. Wer es allein gewinnt, kassiert – bei Gleichstand wandert der Skin weiter.' }
 ];
 const GAME_MODE_KEYS = GAME_MODES.map(m => m.k);
@@ -44,6 +45,7 @@ function gameSetupIssue(k, t, n) {
   if (!GAME_MODE_KEYS.includes(k)) return 'Unbekannte Spielform.';
   if (k === 'match') return n === 2 ? null : 'Matchplay braucht genau einen Mitspieler.';
   if (k === 'skins') return n >= 2 ? null : 'Skins braucht mindestens einen Mitspieler.';
+  if (k === 'p420') return n === 3 ? null : '4-2-0 wird zu dritt gespielt – wähle genau zwei Mitspieler.';
   const a = (t || []).slice(0, n).filter(x => x === 0).length;
   const label = gameModeInfo(k).label;
   if (k === 'bba') return n === 4 && a === 2 ? null : 'Bestball-Aggregat braucht drei Mitspieler, 2 gegen 2.';
@@ -134,6 +136,18 @@ function formatHalf(x) {
   return x - whole ? `${whole || ''}½` : String(whole);
 }
 
+// 4-2-0: 6 Punkte pro Loch nach Platz (4, 2, 0); Gleichstand teilt die Punkte der Plätze
+const P420_POINTS = [4, 2, 0];
+
+function points420(nets) {
+  return nets.map(v => {
+    const better = nets.filter(o => o < v).length;
+    const same = nets.filter(o => o === v).length;
+    const pts = P420_POINTS.slice(better, better + same);
+    return pts.reduce((a, b) => a + b, 0) / same;
+  });
+}
+
 // Skins: Wer ein Loch allein gewinnt, bekommt den Skin plus alle übertragenen
 function skinsResult(nets) {
   const won = [];
@@ -216,7 +230,7 @@ function gameResult(r, names) {
   const holeIdx = r.h.map((_, i) => i);
 
   // Lochspiel zwischen zwei Seiten: Matchplay, Vierball, Vierer, Greensome, Scramble (2 gegen 2)
-  if (vs && fmt.k !== 'bba' && fmt.k !== 'skins') {
+  if (vs && fmt.k !== 'bba' && fmt.k !== 'skins' && fmt.k !== 'p420') {
     const results = holeIdx.map(i => {
       if (!holeReady(i)) return null;
       const a = bestNet(sideNets(0, i)), b = bestNet(sideNets(1, i));
@@ -294,10 +308,46 @@ function gameResult(r, names) {
       played,
       headline: !played ? 'Noch kein Loch gespielt'
         : !top ? `Noch kein Skin vergeben – ${sk.open} im Topf`
-          : `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} vorn` : gmVerb(nm(leaders[0]), 'führt', 'führe', 'führen')} mit ${top} Skin${top > 1 ? 's' : ''}${played === r.holes ? '' : ` nach ${played} Loch`}`,
-      table: order.map(p => ({ name: nm(p), skins: tally[p] })),
+          : played === r.holes
+            ? `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} teilen sich den Sieg` : gmVerb(nm(leaders[0]), 'gewinnt', 'gewinne', 'gewinnen')} mit ${top} Skin${top > 1 ? 's' : ''}`
+            : `${leaders.length > 1 ? `${leaders.map(nm).join(' & ')} vorn` : gmVerb(nm(leaders[0]), 'führt', 'führe', 'führen')} mit ${top} Skin${top > 1 ? 's' : ''} nach ${played} Loch`,
+      unit: 'Skins',
+      table: order.map(p => ({ name: nm(p), value: tally[p] })),
       holes: sk.holes.map(h => (h === null ? null : h.w === null ? { win: -1, txt: '→' } : { win: h.w, txt: `${h.value}`, who: nm(h.w) })),
       winner: played === r.holes ? (leaders.length === 1 ? leaders[0] : -1) : null
+    };
+  }
+
+  if (fmt.k === 'p420') {
+    const tally = players.map(() => 0);
+    let played = 0;
+    const holes = holeIdx.map(i => {
+      if (!holeReady(i)) return null;
+      played++;
+      const pts = points420(players.map((_, p) => (gross(p, i) === null ? Infinity : gross(p, i) - recPlayer(p, i))));
+      pts.forEach((v, p) => { tally[p] += v; });
+      const top = Math.max(...pts);
+      const tops = pts.flatMap((v, p) => (v === top ? [p] : []));
+      return { win: tops.length === 1 ? tops[0] : -1, txt: pts.join('·'), pts };
+    });
+    const order = players.map((_, p) => p).sort((a, b) => tally[b] - tally[a] || a - b);
+    const top = tally[order[0]];
+    const leaders = order.filter(p => tally[p] === top);
+    const over = played === r.holes;
+    const stand = order.map(p => `${nm(p)} ${tally[p]}`).join(' · ');
+    return {
+      ...base,
+      kind: 'tally',
+      tally,
+      played,
+      unit: 'Punkte',
+      headline: !played ? 'Noch kein Loch gespielt'
+        : over
+          ? (leaders.length > 1 ? `${leaders.map(nm).join(' & ')} teilen sich den Sieg mit ${top} Punkten` : `${gmVerb(nm(leaders[0]), 'gewinnt', 'gewinne', 'gewinnen')} mit ${top} Punkten`)
+          : `${stand} nach ${played} Loch`,
+      table: order.map(p => ({ name: nm(p), value: tally[p] })),
+      holes,
+      winner: over ? (leaders.length === 1 ? leaders[0] : -1) : null
     };
   }
 
@@ -369,7 +419,7 @@ function roundStandings(r) {
   if (r.fmt && r.fmt.k !== 'stroke') {
     const g = gameResult(r, names);
     if (!g || g.issue || g.winner === null || g.winner === undefined) return null;
-    if (g.kind === 'skins') {
+    if (g.kind === 'skins' || g.kind === 'tally') {
       side = names.map((_, i) => i);
       rank = g.tally.map(v => 1 + g.tally.filter(o => o > v).length);
     } else {
@@ -442,6 +492,7 @@ if (typeof module !== 'undefined' && module.exports) {
     matchStatus,
     matchStatusText,
     skinsResult,
+    points420,
     gameResult,
     formatHalf,
     roundStandings,

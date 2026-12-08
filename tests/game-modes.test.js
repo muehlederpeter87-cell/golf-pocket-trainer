@@ -214,3 +214,37 @@ test('Jahreswertung: Siege, Teilungen, Duelle und Zählspiel nach Wertung', () =
   assert.deepEqual(y.duels.map(d => d.name), ['Anna', 'Ben', 'Carl']);
   assert.deepEqual(G.standingsYears(rounds), ['2026', '2025']);
 });
+
+test('Skins nach 18 Loch: Sieger statt Führender', () => {
+  const r = round({ me: [3, ...fill(4, 17)], hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4) }], fmt: { k: 'skins', t: [0, 0] } });
+  assert.equal(G.gameResult(r, ['Ich', 'Anna']).headline, 'Ich gewinne mit 1 Skin');
+});
+
+test('4-2-0: Punkte pro Loch und Teilung bei Gleichstand', () => {
+  assert.deepEqual(G.points420([3, 4, 5]), [4, 2, 0]);
+  assert.deepEqual(G.points420([4, 4, 5]), [3, 3, 0]);
+  assert.deepEqual(G.points420([3, 5, 5]), [4, 1, 1]);
+  assert.deepEqual(G.points420([4, 4, 4]), [2, 2, 2]);
+  assert.deepEqual(G.points420([5, Infinity, 4]), [2, 0, 4]);
+  assert.match(G.gameSetupIssue('p420', [0, 0], 2), /zu dritt/);
+  assert.equal(G.gameSetupIssue('p420', [0, 0, 0], 3), null);
+});
+
+test('4-2-0 über eine Runde: Stand, Sieger und Jahreswertung', () => {
+  const r = round({
+    me: fill(4), hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [3, ...fill(4, 17)] }, { n: 'Ben', hi: 0, s: fill(5) }],
+    fmt: { k: 'p420', t: [0, 0, 0] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben']);
+  assert.equal(g.kind, 'tally');
+  // Loch 1: Anna 4, ich 2, Ben 0 · Löcher 2–18: ich und Anna 3, Ben 0
+  assert.deepEqual(g.tally, [53, 55, 0]);
+  assert.equal(g.holes[0].txt, '2·4·0');
+  assert.equal(g.headline, 'Anna gewinnt mit 55 Punkten');
+  assert.equal(g.winner, 1);
+  const y = G.yearStandings([{ ...r, date: '2026-05-01' }], '2026');
+  assert.deepEqual(y.rows.map(x => [x.name, x.w, x.l]), [['Anna', 1, 0], ['Ich', 0, 1], ['Ben', 0, 1]]);
+  const live = round({ me: [4, 4], status: 'active', cur: 2, hi: 0, pl: [{ n: 'Anna', hi: 0, s: [3, 5] }, { n: 'Ben', hi: 0, s: [5, 4] }], fmt: { k: 'p420', t: [0, 0, 0] } });
+  assert.equal(G.gameResult(live, ['Ich', 'Anna', 'Ben']).headline, 'Ich 5 · Anna 4 · Ben 3 nach 2 Loch');
+});

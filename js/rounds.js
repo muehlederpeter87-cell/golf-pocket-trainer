@@ -1016,12 +1016,12 @@ function gameCardHtml(r, live) {
     <article class="md-home-card"><p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${escRound(g.label)}: ${escRound(g.issue)}</p>
     ${live ? '<div class="md-home-btns"><button type="button" class="md-tonal-btn" onclick="dropRoundGame()">Als Zählspiel weiter</button></div>' : ''}</article>`;
   }
-  const cls = (h) => (!h || g.kind === 'team' ? '' : g.kind === 'skins' ? (h.win >= 0 ? 'a' : '') : h.win === 0 ? 'a' : h.win === 1 ? 'b' : 'h');
+  const cls = (h) => (!h || g.kind === 'team' ? '' : g.kind === 'skins' || g.kind === 'tally' ? (h.win === 0 ? 'a' : '') : h.win === 0 ? 'a' : h.win === 1 ? 'b' : 'h');
   const strip = `<div class="sc-game-strip ${g.kind}" aria-label="Ergebnis je Loch">${g.holes.map((h, i) => `<span class="sc-game-hole ${cls(h)} ${h && h.after ? 'after' : ''} ${live && i === r.cur ? 'cur' : ''}" title="Loch ${i + 1}${h && h.who ? `: ${escRound(h.who)}` : ''}"><small>${i + 1}</small>${h ? escRound(h.txt) : '·'}</span>`).join('')}</div>`;
-  const vs = g.sides.length > 1 && g.kind !== 'skins';
-  const sides = vs ? `<div class="sc-game-teams">${g.sides.map((s, j) => `<div class="sc-game-team t${j} ${g.winner === j ? 'won' : ''}"><b>${s.team ? `${s.team}${g.winner === j ? ' 🏆' : ''}` : g.winner === j ? 'Sieger 🏆' : g.winner === -1 ? 'Geteilt' : j ? 'Seite B' : 'Seite A'}</b><span>${escRound(s.name)}</span>${g.kind === 'points' ? `<strong>${formatHalf(g.points[j]) || '0'}</strong>` : ''}</div>`).join('')}</div>` : '';
-  const skins = g.kind === 'skins' ? `<div class="sc-game-teams">${g.table.map((x, j) => `<div class="sc-game-team ${j === 0 && x.skins && g.winner !== -1 && g.winner !== null ? 'won' : ''}"><b>${escRound(x.name)}</b><strong>${x.skins}</strong></div>`).join('')}</div>${g.open && g.played ? `<p class="sc-hint" style="margin: 0;">${g.open} Skin${g.open > 1 ? 's' : ''} im Topf – geht ans nächste allein gewonnene Loch.</p>` : ''}` : '';
-  const legend = g.kind === 'match' ? 'A/B = Lochgewinn, ½ = geteilt' : g.kind === 'points' ? 'Punkte je Loch (Team A : Team B)' : g.kind === 'skins' ? 'Zahl = gewonnene Skins, → = übertragen' : g.net && g.k === 'fourball' ? 'Bester Stableford-Wert je Loch' : g.net ? 'Netto-Score je Loch' : 'Score je Loch';
+  const vs = g.sides.length > 1 && !g.table;
+  const sides = vs ? `<div class="sc-game-teams">${g.sides.map((s, j) => `<div class="sc-game-team t${j} ${g.winner === j ? 'won' : ''}"><b>${s.team ? `${s.team}${g.winner === j ? ' 🏆' : ''}` : g.winner === j ? 'Sieger 🏆' : g.winner === -1 ? 'Geteilt' : g.winner === null ? 'Spieler' : 'Zweiter'}</b><span>${escRound(s.name)}</span>${g.kind === 'points' ? `<strong>${formatHalf(g.points[j]) || '0'}</strong>` : ''}</div>`).join('')}</div>` : '';
+  const skins = g.table ? `<div class="sc-game-teams">${g.table.map((x, j) => `<div class="sc-game-team ${j === 0 && x.value && g.winner !== -1 && g.winner !== null ? 'won' : ''}"><b>${escRound(x.name)}</b><strong>${x.value}</strong></div>`).join('')}</div>${g.kind === 'skins' && g.open && g.played ? `<p class="sc-hint" style="margin: 0;">${g.open} Skin${g.open > 1 ? 's' : ''} im Topf – geht ans nächste allein gewonnene Loch.</p>` : ''}` : '';
+  const legend = g.kind === 'match' ? 'A/B = Lochgewinn, ½ = geteilt' : g.kind === 'points' ? 'Punkte je Loch (Team A : Team B)' : g.kind === 'skins' ? 'Zahl = gewonnene Skins, → = übertragen' : g.kind === 'tally' ? `Punkte je Loch: ${g.sides.map(sd => escRound(sd.name)).join(' · ')}` : g.net && g.k === 'fourball' ? 'Bester Stableford-Wert je Loch' : g.net ? 'Netto-Score je Loch' : 'Score je Loch';
   return `<div class="md-home-section">${escRound(g.label)}</div>
   <article class="md-home-card sc-game">
     <div class="sc-game-head"><span class="material-symbols-rounded filled" aria-hidden="true">${g.icon}</span><strong>${escRound(g.headline)}</strong></div>
@@ -1678,7 +1678,7 @@ function yearStandingsHtml(done) {
       </table></div>
       ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
       <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Gewertet werden abgeschlossene Runden mit Mitspielern: Matchplay, Vierball &amp; Co. nach dem Spielergebnis, Skins nach gewonnenen Skins, Zählspiel nach der Wertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Gewertet werden abgeschlossene Runden mit Mitspielern: Matchplay, Vierball &amp; Co. nach dem Spielergebnis, Skins und 4-2-0 nach Punkten, Zählspiel nach der Wertung (Stableford bzw. Brutto). Teamsiege zählen für beide Partner.</p>
     </article>`;
 }
 
