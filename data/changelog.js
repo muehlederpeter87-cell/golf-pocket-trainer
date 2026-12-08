@@ -5,9 +5,11 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.85.0',
     date: 'Aktuell',
-    title: 'Spielform im geteilten Ergebnisbild',
+    title: 'Neue Spielform 4-2-0 und Spielform im Ergebnisbild',
     latest: true,
     notes: [
+      'Neue Spielform für drei Spieler: 4-2-0. Auf jedem Loch gibt es 6 Punkte – 4 für den Besten, 2 für den Zweiten, 0 für den Letzten. Bei Gleichstand wird geteilt (3-3-0, 4-1-1, 2-2-2). Netto mit voller Vorgabe, bezogen auf den besten Spieler.',
+      'Beim Scoren steht der Punktestand direkt beim Loch, die Ergebniskarte zeigt die Punkte je Loch. 4-2-0 zählt voll für deine Statistik und in der Jahreswertung.',
       'Beim Teilen als Bild steht die Spielform jetzt im Kopf und in einem eigenen Block: Ergebnis („Ich gewinne 3 & 2“), Teams bzw. Spieler mit Sieger, bei Bestball-Aggregat die Punkte, bei Skins der Stand – und darunter das Ergebnis Loch für Loch in den Teamfarben.',
       'Bei Vierer, Greensome und Scramble zeigt die Scorekarte im Bild eine Zeile pro Team und den Team-Score statt eigener Stableford-Punkte.',
       'Skins: Nach 18 Löchern heißt es jetzt „gewinnt“ statt „führt“.'

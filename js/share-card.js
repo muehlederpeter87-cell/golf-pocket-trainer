@@ -24,7 +24,7 @@ function shareCardLayout(r) {
   const blockH = (2 + players) * rowH + 24;
   const withLb = !!(r.pl && r.pl.length) && !isTeamBallRound(r);
   const lbH = withLb ? 90 + (1 + r.pl.length) * 62 : 0;
-  const boxes = game && (game.kind === 'skins' || game.sides.length > 1);
+  const boxes = game && (!!game.table || game.sides.length > 1);
   const gameTileH = game ? 100 + (boxes ? 140 : 0) + blocks * 78 + 20 : 0;
   const gameH = game ? 86 + gameTileH : 0;
   const h = 330 + 250 + 190 + blocks * blockH + (lbH ? 40 + lbH : 0) + gameH + 90;
@@ -48,8 +48,8 @@ function drawShareGame(ctx, r, g, L, y) {
   scText(ctx, scFit(ctx, g.headline, tileW - 48), pad + 24, y + 64, 40, 800, g.winner === 0 ? c.good : c.ink);
   let iy = y + 100;
   if (L.boxes) {
-    const items = g.kind === 'skins'
-      ? g.table.map((x, j) => ({ label: 'Skins', name: x.name, value: String(x.skins), color: j === 0 && x.skins && g.winner !== -1 ? c.accent : c.line }))
+    const items = g.table
+      ? g.table.map((x, j) => ({ label: g.winner !== null && g.winner !== -1 && j === 0 ? `${g.unit} · Sieger` : g.unit, name: x.name, value: String(x.value), color: j === 0 && x.value && g.winner !== -1 ? c.accent : c.line }))
       : g.sides.map((sd, j) => ({
         label: sd.team ? `${sd.team}${g.winner === j ? ' · Sieger' : g.winner === -1 ? ' · geteilt' : ''}` : g.winner === j ? 'Sieger' : g.winner === -1 ? 'Geteilt' : g.winner === null ? 'Spieler' : 'Zweiter',
         name: sd.name,
@@ -78,7 +78,7 @@ function drawShareGame(ctx, r, g, L, y) {
     const cx = pad + 24 + (i % 9) * (cw + gap);
     const cy = iy + Math.floor(i / 9) * 78;
     const team = g.kind === 'team';
-    const fill = !hres ? '#F7F5EE' : team ? c.half : g.kind === 'skins' ? (hres.win >= 0 ? c.good : c.half) : hres.win === 0 ? c.good : hres.win === 1 ? c.teamB : c.half;
+    const fill = !hres ? '#F7F5EE' : team ? c.half : g.kind === 'skins' ? (hres.win >= 0 ? c.good : c.half) : g.kind === 'tally' ? (hres.win === 0 ? c.good : c.half) : hres.win === 0 ? c.good : hres.win === 1 ? c.teamB : c.half;
     const dark = fill === c.good || fill === c.teamB;
     ctx.save();
     if (hres && hres.after) ctx.globalAlpha = 0.4;
