@@ -371,12 +371,12 @@ function computeRoundStats(r) {
   st.toPar = st.strokes - st.par;
   // Importierte Runden: Rundensummen verwenden, wenn Werte pro Loch fehlen
   if (r.ext && st.played) {
-    if (!st.puttHoles && r.ext.putts !== null) { st.putts = r.ext.putts; st.puttHoles = st.played; }
-    if (!st.fwHoles && r.ext.fwPct !== null) {
+    if (!st.puttHoles && r.ext.putts != null) { st.putts = r.ext.putts; st.puttHoles = st.played; }
+    if (!st.fwHoles && r.ext.fwPct != null) {
       st.fwHoles = r.h.filter(x => x.s !== null && x.par >= 4).length;
       st.fwHit = Math.round((r.ext.fwPct / 100) * st.fwHoles);
     }
-    if (!st.girHoles && r.ext.girPct !== null) { st.girHoles = st.played; st.gir = Math.round((r.ext.girPct / 100) * st.played); }
+    if (!st.girHoles && r.ext.girPct != null) { st.girHoles = st.played; st.gir = Math.round((r.ext.girPct / 100) * st.played); }
   }
   return st;
 }
