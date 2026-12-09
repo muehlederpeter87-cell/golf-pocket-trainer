@@ -3,17 +3,27 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.99.1',
+    version: 'v4.100.0',
     date: 'Aktuell',
-    title: 'Zwei weitere Golfer-Avatare',
+    title: 'Zwischenstand als Scoreboard',
     latest: true,
+    notes: [
+      'Beim Scoren steht der Zwischenstand jetzt in einem eigenen Scoreboard: Loch, Par und darunter dein Score zum Par, Stableford brutto und Stableford netto – auch bei großer Schrift ohne Umbrüche.',
+      'Bei Matchplay, Vierball und Co. siehst du darunter beide Teams untereinander: wer führt, steht oben, der Stand als Marke (z. B. 1 AUF oder AS für All Square).'
+    ]
+  },
+  {
+    version: 'v4.99.1',
+    date: 'Vorherige Version',
+    title: 'Zwei weitere Golfer-Avatare',
+    latest: false,
     notes: [
       'Neu dabei: ein Golfer mit Navy-Kappe und weißem Polo und einer ohne Kappe mit Schläger – jetzt sind es 13 Profilbilder, auch für deine Golffreunde.'
     ]
   },
   {
     version: 'v4.99.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Vier weitere Golfer-Avatare',
     latest: false,
     notes: [

@@ -349,3 +349,29 @@ test('friendRecord: Bilanz gegen und mit einem Mitspieler, je Jahr', () => {
   assert.equal(fr.games[0].label, 'Vierball-Bestball');
   assert.equal(G.friendRecord(rounds, 'Zoe').games.length, 0);
 });
+
+test('Anzeigetafel beim Scoren: Führende zuerst, Stand als Marke', () => {
+  const four = round({
+    me: [5, 4, 4], status: 'active', cur: 3, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [4, 5, 4] }, { n: 'Ben', hi: 0, s: [5, 3, 4] }, { n: 'Carl', hi: 0, s: [5, 5, 3] }],
+    fmt: { k: 'fourball', t: [0, 0, 1, 1] }
+  });
+  const b = G.gameBoardData(G.gameResult(four, ['Ich', 'Anna', 'Ben', 'Carl']));
+  assert.deepEqual(b.rows, [{ name: 'Ben & Carl', val: '1 AUF', lead: true }, { name: 'Ich & Anna', val: '', lead: false }]);
+  assert.equal(b.meta, 'Vierball-Bestball · nach 3 Loch');
+
+  const as = round({ me: [4], status: 'active', cur: 1, pl: [{ n: 'Anna', hi: 10, s: [4] }], fmt: { k: 'match', t: [0, 0] } });
+  const a = G.gameBoardData(G.gameResult(as, ['Ich', 'Anna']));
+  assert.deepEqual(a.rows.map(x => [x.name, x.val, x.lead]), [['Ich', 'AS', false], ['Anna', '', false]]);
+
+  const none = round({ me: [], status: 'active', cur: 0, pl: [{ n: 'Anna', hi: 10, s: [] }], fmt: { k: 'match', t: [0, 0] } });
+  assert.equal(G.gameBoardData(G.gameResult(none, ['Ich', 'Anna'])).meta, 'Matchplay · noch kein Loch');
+
+  const bba = round({
+    me: [4, 4, 3, 2], status: 'active', cur: 4, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [6, 4, 3, 5] }, { n: 'Ben', hi: 0, s: [5, 4, 4, 3] }, { n: 'Carl', hi: 0, s: [4, 4, 5, 4] }],
+    fmt: { k: 'bba', t: [0, 0, 1, 1] }
+  });
+  const p = G.gameBoardData(G.gameResult(bba, ['Ich', 'Anna', 'Ben', 'Carl']));
+  assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '7', true], ['Ben & Carl', '2', false]]);
+});
