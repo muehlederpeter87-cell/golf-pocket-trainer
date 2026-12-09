@@ -1,0 +1,91 @@
+/* Golf Pocket Trainer – Daten verwalten (v4.95.0).
+   Der einzige Ort, an dem sich Fortschritt im Ganzen zurücksetzen lässt (Menü ⋮ → Einstellungen).
+   Vorher standen diese Knöpfe auf den Seiten Drills, Challenge, Weg zu Scratch und Activity –
+   zu nah an Knöpfen, die man täglich benutzt. Jeder Punkt sagt, was genau gelöscht wird. */
+
+function dataManageItems() {
+  const drillIds = TRAINING_DRILLS.filter(d => repDates('drill', d.id).length).map(d => d.id);
+  const drillDays = drillIds.reduce((a, id) => a + repDates('drill', id).length, 0);
+  const items = [{
+    key: 'drills',
+    icon: 'fitness_center',
+    title: 'Drill-Fortschritt',
+    what: 'Trainingstage, Stufen und XP aller Drills.',
+    count: drillIds.length ? `${drillIds.length} ${drillIds.length === 1 ? 'Drill' : 'Drills'} · ${drillDays} ${drillDays === 1 ? 'Trainingstag' : 'Trainingstage'}` : '',
+    action: 'resetCompletedDrills'
+  }];
+  if (challengeStatus !== 'none') {
+    const done = completedChallengeDays.size;
+    items.push({
+      key: 'challenge',
+      icon: 'flag',
+      title: 'Challenge-Fortschritt',
+      what: 'Erledigte Einheiten, Testergebnisse und Packliste. Der Kalender der Challenge startet heute neu.',
+      count: done ? `${challengeDisplayName()} · ${done} von ${challengeTotal()} Einheiten` : '',
+      action: 'resetChallenge40Progress'
+    });
+  }
+  const sp = masteredScratchPillars.size;
+  items.push({
+    key: 'scratch',
+    icon: 'workspace_premium',
+    title: 'Weg zu Scratch',
+    what: 'Alle als gemeistert markierten Säulen.',
+    count: sp ? `${sp} von ${SCRATCH_PILLARS.length} Säulen gemeistert` : '',
+    action: 'resetScratchMastered'
+  }, {
+    key: 'activity',
+    icon: 'history',
+    title: 'Activity-Verlauf',
+    what: 'Alle Einträge im Zeitverlauf. XP, Drill-Stufen und Wiederholungen bleiben erhalten.',
+    count: activityLog.length ? `${activityLog.length} ${activityLog.length === 1 ? 'Eintrag' : 'Einträge'}` : '',
+    action: 'clearActivityLogHistory'
+  });
+  return items;
+}
+
+function runDataReset(action) {
+  const fn = window[action];
+  if (typeof fn === 'function') fn();
+  // Die Reset-Funktionen zeichnen ihre eigene Seite neu – hier bleibt „Daten verwalten“ offen
+  if (currentMainTab === 'data') {
+    ['tabDrills', 'tabChallenge', 'tabScratch'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    document.getElementById('tabData')?.classList.remove('hidden');
+    renderDataManageView();
+  }
+}
+
+function renderDataManageView() {
+  const root = document.getElementById('dataRoot');
+  if (!root) return;
+  const items = dataManageItems();
+  root.innerHTML = `
+  <article class="md-home-card">
+    <div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">download</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Erst sichern</span>
+        <span class="md-today-title">Backup deiner Daten</span>
+      </span>
+    </div>
+    <p class="sc-hint" style="margin: 0;">Zurücksetzen lässt sich nicht rückgängig machen. Mit einem Backup holst du alles über „Daten wiederherstellen“ zurück.</p>
+    <button type="button" class="md-filled-btn" style="justify-content: center;" onclick="exportBackup()">
+      <span class="material-symbols-rounded" style="font-size: 18px;">download</span><span>Backup sichern</span>
+    </button>
+  </article>
+
+  <div class="md-home-section">Zurücksetzen</div>
+  <article class="md-home-card dm-list">
+    ${items.map(it => `
+    <div class="dm-item">
+      <span class="material-symbols-rounded dm-icon" aria-hidden="true">${it.icon}</span>
+      <div class="dm-text">
+        <strong>${it.title}</strong>
+        <span>${it.what}</span>
+        <span class="dm-count">${it.count || 'Nichts gespeichert'}</span>
+      </div>
+      <button type="button" class="md-outlined-btn dm-btn" ${it.count ? '' : 'disabled'} onclick="runDataReset('${it.action}')" aria-label="${it.title} zurücksetzen">Zurücksetzen</button>
+    </div>`).join('')}
+  </article>
+  <p class="sc-hint" style="margin: 0 0.25rem;">Runden, Plätze, Termine, Schläger und Golffreunde löschst du einzeln dort, wo du sie siehst.</p>`;
+}

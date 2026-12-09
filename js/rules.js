@@ -405,6 +405,8 @@ function renderScratchWedgeMatrix() {
 
 function toggleScratchPillarMastered(pillarId) {
   if (masteredScratchPillars.has(pillarId)) {
+    const pt = SCRATCH_PILLARS.find(x => x.id === pillarId);
+    if (!window.confirm(`„${pt ? pt.title : 'Säule'}“ wieder als offen markieren?\n\nDie XP dieser Säule und der Eintrag im Verlauf werden entfernt.`)) return;
     masteredScratchPillars.delete(pillarId);
     removeActivityEvent(`scratch-${pillarId}`);
   } else {

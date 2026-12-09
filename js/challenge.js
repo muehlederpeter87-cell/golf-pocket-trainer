@@ -626,6 +626,7 @@ function stopChallenge() {
     ? `Deine ${done} absolvierten ${done === 1 ? 'Einheit bleibt' : 'Einheiten bleiben'} als XP und im Verlauf erhalten. `
     : '') + 'Danach kannst du eine neue Challenge wählen.';
   if (!window.confirm(msg)) return;
+  if (sessionTimer && sessionTimer.kind === 'challenge') stopSessionTimer({ reason: 'challenge-stopped' });
   archiveCurrentChallenge();
   customChallenge = null;
   challengeStatus = 'none';
@@ -1014,7 +1015,8 @@ function renderCustomSessionDetail(s) {
       <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-secondary);">schedule</span>
       <span>${next ? `Nächstes Training: <strong>Tag ${next.day} (${formatChallengeDateLabel(challengeStartDate, next.day)})</strong> · ${challengePlaceOf(next.place).icon} ${challengePlaceOf(next.place).label}` : 'Das ist deine letzte Einheit – Challenge-Abschluss!'}</span>
     </div>
-    <div style="display: flex; justify-content: flex-end; padding-top: 0.35rem; border-top: 1px solid var(--md-sys-color-outline-variant);">
+    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.35rem; border-top: 1px solid var(--md-sys-color-outline-variant);">
+      ${challengeSessionStartBtn(s.day, isDone)}
       <button type="button" onclick="toggleChallengeDayDone(${s.day})" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.25rem;">
         <span class="material-symbols-rounded" style="font-size: 18px;">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
         <span>${isDone ? 'Einheit absolviert' : 'Einheit abschließen'}</span>
@@ -1055,6 +1057,18 @@ function setChallengeStartDate(isoDate) {
   renderChallenge40View();
 }
 
+// „Einheit starten“: startet den Trainings-Timer (v4.94.0); läuft er schon, steht dort „Läuft“
+function challengeSessionStartBtn(dayNum, isDone) {
+  if (isDone || challengeStatus === 'none') return '';
+  if (isSessionTimerRunning('challenge', challengeActivityRef(dayNum))) {
+    return '<span class="st-running-note"><span class="st-dot" aria-hidden="true"></span>Läuft</span>';
+  }
+  return `<button type="button" onclick="startChallengeSessionTimer(${dayNum})" class="md-filled-btn" style="height: 2.25rem;">
+        <span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span>
+        <span>Einheit starten</span>
+      </button>`;
+}
+
 function selectChallengeDay(dayNum) {
   selectedChallengeDay = dayNum;
   renderChallenge40View();
@@ -1068,6 +1082,10 @@ function toggleChallengeDayDone(dayNum) {
   const today = localDateKey();
   const drillIds = session && session.custom ? [...new Set(session.blocks.filter(b => b.type === 'drill').map(b => b.id))] : [];
   if (completedChallengeDays.has(dayNum)) {
+    // Zurücknehmen nur nach Rückfrage (v4.95.0)
+    const lost = ['die XP', 'den Eintrag im Verlauf samt Trainingszeit'];
+    if (drillIds.length && customChallenge && customChallenge.doneOn[dayNum] === today) lost.push(`die ${drillIds.length} Drill-Wiederholungen`);
+    if (!window.confirm(`Einheit ${session ? session.sessionNum : dayNum} wieder als offen markieren?\n\nDu verlierst ${lost.slice(0, -1).join(', ')}${lost.length > 1 ? ' und ' : ''}${lost[lost.length - 1]} dieser Einheit.`)) return;
     completedChallengeDays.delete(dayNum);
     removeActivityEvent(challengeActivityRef(dayNum));
     // Drills, die mit dieser Einheit heute eingetragen wurden, wieder herausnehmen
@@ -1094,6 +1112,7 @@ function toggleChallengeDayDone(dayNum) {
         }
       });
     }, () => `Einheit ${session ? session.sessionNum : ''} geschafft ✓`);
+    applyMeasuredChallengeMinutes(challengeActivityRef(dayNum));
     const nextUnfinished = sessions.find(s => s.day > dayNum && !completedChallengeDays.has(s.day));
     if (nextUnfinished) selectedChallengeDay = nextUnfinished.day;
     const total = challengeTotal();
@@ -1321,10 +1340,13 @@ function renderChallenge40View() {
           <span>Übungs-Video</span>
         </button>
 
-        <button type="button" onclick="toggleChallengeDayDone(${activeSession.day})" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.25rem;">
-          <span class="material-symbols-rounded" style="font-size: 18px;">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
-          <span>${isDone ? 'Einheit absolviert' : 'Tag ' + activeSession.day + ' abschließen'}</span>
-        </button>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;">
+          ${challengeSessionStartBtn(activeSession.day, isDone)}
+          <button type="button" onclick="toggleChallengeDayDone(${activeSession.day})" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.25rem;">
+            <span class="material-symbols-rounded" style="font-size: 18px;">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
+            <span>${isDone ? 'Einheit absolviert' : 'Tag ' + activeSession.day + ' abschließen'}</span>
+          </button>
+        </div>
       </div>
     `;
   }

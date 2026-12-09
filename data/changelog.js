@@ -3,10 +3,45 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.92.0',
+    version: 'v4.95.0',
     date: 'Aktuell',
-    title: 'Mehr Details aus Hole19',
+    title: 'Zurücksetzen nur noch unter „Daten verwalten“',
     latest: true,
+    notes: [
+      'Neu im Menü ⋮: „Daten verwalten“. Nur noch dort setzt du Drill-Fortschritt, Challenge, Weg zu Scratch und den Activity-Verlauf zurück – jeweils mit Angabe, was gelöscht wird, und einem Knopf fürs Backup vorher.',
+      'Die Knöpfe „Zurücksetzen“ und „Verlauf leeren“ sind von den Seiten Drills, Challenge, Weg zu Scratch und Activity verschwunden.',
+      'Drill-Fortschritt wird immer für alle Drills zurückgesetzt, nicht mehr abhängig vom gewählten Filter.',
+      'Eine erledigte Challenge-Einheit oder eine gemeisterte Scratch-Säule wieder zu öffnen, fragt jetzt nach – mit Hinweis, was dabei verloren geht.'
+    ]
+  },
+  {
+    version: 'v4.94.0',
+    date: 'Vorherige Version',
+    title: 'Trainings-Timer',
+    latest: false,
+    notes: [
+      'Nach „Training starten“ und „Einheit starten“ (Challenge) läuft unten eine schmale Leiste mit der Trainingszeit mit. Ein Tipp darauf bringt dich zurück zu deinem Plan.',
+      'Solange der Timer läuft, bleibt der Bildschirm an.',
+      'Der Timer stoppt, wenn alle Blöcke abgehakt sind, die Einheit abgeschlossen ist oder du auf Stopp tippst. Vergessen? Nach der doppelten geplanten Zeit stoppt er von selbst.',
+      'Die gemessene Zeit steht im Activity-Verlauf und zählt in deine Trainingszeit.'
+    ]
+  },
+  {
+    version: 'v4.93.0',
+    date: 'Ältere Version',
+    title: 'Breite Zahlen und Platz-Modus',
+    latest: false,
+    notes: [
+      'Überschriften und große Zahlen stehen jetzt in breiter Schrift – wie auf Abschlagtafeln und Entfernungsmarkern.',
+      'Während einer Runde wird die Kopfzeile schmal und die Reiter verschwinden: Die Loch-Eingabe beginnt direkt oben.',
+      'Deine Schlagzahl ist deutlich größer, Knöpfe und Auswahlfelder haben mehr Kontrast – besser lesbar in der Sonne.'
+    ]
+  },
+  {
+    version: 'v4.92.0',
+    date: 'Ältere Version',
+    title: 'Mehr Details aus Hole19',
+    latest: false,
     notes: [
       'Runden importieren ergänzt jetzt auch Runden, die schon in der App sind: Gleiches Datum, gleich viele Löcher und gleiche Schlagzahl gelten als dieselbe Runde. Nur leere Felder werden befüllt, deine eigenen Einträge bleiben unverändert.',
       'Aus Hole19 kommen pro Loch Putts, Fairway (links/getroffen/rechts), Strafschläge, Bunkerschläge, Hcp und Länge – die Statistik rechnet dann mit echten Werten statt mit Rundensummen.',
@@ -15,7 +50,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.91.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Level jetzt im Profil',
     latest: false,
     notes: [

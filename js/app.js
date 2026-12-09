@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.92.0';
+const APP_VERSION = 'v4.95.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -765,7 +765,8 @@ const MENU_PAGES = {
   bag: 'Mein Bag',
   friends: 'Golffreunde',
   // v4.91.0: Level gehört zum Profil (vorher Performance → Level)
-  progress: 'Level & Erfolge'
+  progress: 'Level & Erfolge',
+  data: 'Daten verwalten'
 };
 // Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
 const menuParent = {};
@@ -849,6 +850,7 @@ function switchMainTab(tabKey) {
   // Runden: beim Wechsel in einen Runden-Teil laufende Runde bzw. Übersicht zeigen
   if (tabChanged && ROUND_TABS.includes(tabKey)) roundsUi = { ...roundsUi, mode: 'auto', id: null, form: null };
   currentMainTab = tabKey;
+  if (!ROUND_TABS.includes(tabKey)) document.body.classList.remove('on-course');
   const group = SECTION_GROUP[tabKey];
   if (group) { lastSectionInGroup[group] = tabKey; lastNavSection = tabKey; }
   document.querySelectorAll('.md-nav-destination').forEach(btn => {
@@ -879,7 +881,8 @@ function switchMainTab(tabKey) {
     bag: 'tabBag',
     friends: 'tabFriends',
     profile: 'tabProfile',
-    courses: 'tabCourses'
+    courses: 'tabCourses',
+    data: 'tabData'
   };
 
   const shownId = sections[tabKey];
@@ -904,6 +907,7 @@ function switchMainTab(tabKey) {
   if (tabKey === 'bag') renderBagView();
   if (tabKey === 'friends') renderFriendsView();
   if (tabKey === 'profile') renderProfileView();
+  if (tabKey === 'data') renderDataManageView();
 }
 
 /* ========================================================================
@@ -1051,6 +1055,7 @@ document.addEventListener('keydown', (e) => {
    ======================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
+  initSessionTimer();
   updateSuccessSoundMenu();
   updateChecklistBadges();
   updateChallengeMenuBadge();
