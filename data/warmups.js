@@ -141,6 +141,19 @@ const GOLF_WARMUPS = {
     videoTitle: 'Rhythmus beim Putten – Golf zu Hause trainieren',
     videoChannel: 'GOLFSTUN.DE'
   },
+  // v4.96.1: für Fitness-Einheiten (Beweglichkeit, Kraft & Stabilität) – ohne Schläger
+  homeFit: {
+    title: 'Fitness-Warm-up',
+    meta: 'Ohne Schläger · ca. 5 Min.',
+    gear: ['fitmat'],
+    steps: [
+      '1 Minute auf der Stelle gehen und die Arme locker mitschwingen – der Puls darf leicht steigen.',
+      '10 Armkreise vorwärts und 10 rückwärts, danach 10 Schulterkreise.',
+      '10 Hüftkreise in jede Richtung: Hände an der Hüfte, der Oberkörper bleibt ruhig.',
+      '10 Kniebeugen mit dem eigenen Körpergewicht: langsam runter, zügig hoch, die Fersen bleiben am Boden.',
+      '10 Rumpfdrehungen im Stand: Arme vor der Brust verschränkt, die Hüfte bleibt ruhig, nur die Schultern drehen.'
+    ]
+  },
   range: {
     title: 'Range-Warm-up: vom Wedge zum Eisen 7',
     meta: 'ca. 10 Bälle',

@@ -202,7 +202,11 @@ function drillGear(id) {
 }
 
 // Welches Warm-up passt? 'both' = Range & Kurzspiel: Range, außer es geht nur um Kurzspiel/Putten.
+// Nur Fitness-Bereiche (v4.96.1): Aufwärmen ohne Schläger
+const FITNESS_FOCUS = ['mobility', 'strength'];
+
 function golfWarmupKey(placeKey, focusKeys) {
+  if (placeKey === 'home' && (focusKeys || []).length && focusKeys.every(k => FITNESS_FOCUS.includes(k))) return 'homeFit';
   if (placeKey === 'home') return (focusKeys || []).length && focusKeys.every(k => k === 'putting') ? 'homePutt' : 'home';
   if (placeKey === 'green' || placeKey === 'range') return placeKey;
   const shortOnly = (focusKeys || []).length && focusKeys.every(k => ['putting', 'shortgame'].includes(k));
@@ -228,7 +232,7 @@ function golfWarmup(placeKey, focusKeys) {
 function openGolfWarmupVideo(key, ev) {
   if (ev) ev.stopPropagation();
   const w = GOLF_WARMUPS[key];
-  if (w) openVideoModal(w.videoId, w.videoTitle, 'Aufwärmen', w.videoChannel);
+  if (w && w.videoId) openVideoModal(w.videoId, w.videoTitle, 'Aufwärmen', w.videoChannel);
 }
 
 /* Abhak-Liste „Das brauchst du heute“ (pro Gerät gemerkt) */

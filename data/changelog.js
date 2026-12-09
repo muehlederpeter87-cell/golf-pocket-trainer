@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.96.0',
+    version: 'v4.96.1',
     date: 'Aktuell',
-    title: 'Sechs neue Challenges',
+    title: 'Eigenes Aufwärmen für Golf-Fitness',
     latest: true,
+    notes: [
+      'Fitness-Einheiten beginnen jetzt mit einem Fitness-Warm-up ohne Schläger: Gehen auf der Stelle, Arm- und Hüftkreise, Kniebeugen und Rumpfdrehungen.',
+      'Das gilt für die Challenge Golf-Fitness und für eigene Challenges, die nur Beweglichkeit oder Kraft & Stabilität trainieren.'
+    ]
+  },
+  {
+    version: 'v4.96.0',
+    date: 'Vorherige Version',
+    title: 'Sechs neue Challenges',
+    latest: false,
     notes: [
       'Neu unter Challenges: Eisen-Treffer, Wedge-Distanzen, Fairway-Finder, Draw & Fade, Golf-Fitness und Turnier-Vorbereitung – jeweils 14 Tage mit 6 Einheiten, Eingangs- und Abschlusstest.',
       'Alle Einheiten bestehen aus Drills, die es schon in der App gibt – mit Video, Schritten und Material.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.95.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '„Was ist neu?“ zeigt wieder das Neueste',
     latest: false,
     notes: [
