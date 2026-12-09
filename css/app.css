@@ -3975,3 +3975,27 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 1rem; font-style: italic; }
 .sc-table.sc-card tr.sc-card-stb td.sum { font-weight: 700; color: var(--md-sys-color-on-surface); }
 @media (max-width: 420px) { .sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 0.7rem; } }
+
+/* ===== DRILLS: KOPF MIT ZWEI AUSWAHLFELDERN (v4.102.0) ===== */
+.drill-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.drill-head-title { font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+.drill-head-sub { font-size: 0.8rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.drill-help-btn { flex-shrink: 0; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 0; border-radius: 999px; background-color: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); cursor: pointer; }
+.drill-help-btn.on { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.drill-help-btn .material-symbols-rounded { font-size: 21px; }
+.drill-help-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.drill-filters { display: flex; flex-direction: column; gap: 0.75rem; }
+.drill-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.drill-select { position: relative; display: flex; align-items: center; gap: 0.25rem; min-width: 0; min-height: 3.1rem; padding: 0 0.45rem 0 0.8rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 0.9rem; background-color: var(--md-sys-color-surface); cursor: pointer; }
+.drill-select:focus-within { outline: 2px solid var(--md-sys-color-primary); outline-offset: 1px; }
+.drill-select > .material-symbols-rounded { flex-shrink: 0; font-size: 20px; color: var(--md-sys-color-on-surface-variant); }
+.drill-select-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.drill-select-text small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.drill-select-text b { font-size: 0.92rem; font-weight: 800; color: var(--md-sys-color-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drill-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.drill-today { display: flex; flex-direction: column; gap: 0.35rem; }
+.drill-today-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.drill-today-head b { color: var(--md-sys-color-on-surface); font-weight: 800; font-variant-numeric: tabular-nums; }
+.drill-today-bar { height: 0.4rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container-high); overflow: hidden; }
+.drill-today-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--md-sys-color-primary); transition: width 0.3s ease; }
+.drill-perf-tip small { font-size: 0.74rem; opacity: 0.8; }

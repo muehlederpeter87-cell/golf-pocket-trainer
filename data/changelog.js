@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.101.0',
+    version: 'v4.102.0',
     date: 'Aktuell',
-    title: 'Scorekarte mit Stableford brutto und netto',
+    title: 'Aufgeräumter Kopf auf der Drills-Seite',
     latest: true,
+    notes: [
+      'Thema und Ort wählst du jetzt über zwei Auswahlfelder statt über viele Knöpfe – der erste Drill ist sofort zu sehen.',
+      'Darunter zeigt ein Balken, wie viele Drills du heute schon trainiert hast; der Performance-Tipp ist eine schmale Leiste.',
+      'Die Anleitung „So trainierst du effektiv“ öffnest du über das ?-Symbol oben rechts.'
+    ]
+  },
+  {
+    version: 'v4.101.0',
+    date: 'Vorherige Version',
+    title: 'Scorekarte mit Stableford brutto und netto',
+    latest: false,
     notes: [
       'Die Scorekarte zeigt für jeden Spieler unter den Schlägen jetzt auch die Stableford-Punkte brutto und netto – pro Loch, für Out und In und gesamt.',
       'Netto braucht ein Handicap und eine 18-Loch-Runde mit Abschlag; sonst steht dort ein Strich.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.100.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Bestball-Aggregat und 4-2-0: Stand als Differenz',
     latest: false,
     notes: [
