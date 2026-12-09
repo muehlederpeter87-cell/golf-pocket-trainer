@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const D = new Function(`${read('data/drills.js')}; return { TRAINING_DRILLS, GOLF_GEAR };`)();
+const W = new Function(`${read('data/warmups.js')}; return { GOLF_WARMUPS };`)();
 const C = new Function(`${read('data/challenge.js')}; return { CHALLENGE_FOCUS, CHALLENGE_PROGRAMS, CHALLENGE_TESTS, CHALLENGE_CORE };`)();
 const drillIds = new Set(D.TRAINING_DRILLS.map(d => d.id));
 const focusKeys = new Set(C.CHALLENGE_FOCUS.map(f => f.key));
@@ -52,4 +53,14 @@ test('Tests nennen nur vorhandenes Material', () => {
       }
     }
   }
+});
+
+test('Aufwärmen: nur vorhandenes Material, Fitness ohne Schläger', () => {
+  for (const [k, w] of Object.entries(W.GOLF_WARMUPS)) {
+    assert.ok(w.title && w.steps.length, k);
+    for (const g of w.gear) assert.ok(D.GOLF_GEAR[g], `${k}: Material ${g}`);
+  }
+  const clubs = ['putter', 'wedge', 'pw', 'sw', 'wedges', 'iron9', 'iron7', 'iron6', 'iron5', 'longiron', 'hybrid', 'wood3', 'driver', 'fullbag', 'anyclub'];
+  assert.ok(W.GOLF_WARMUPS.homeFit, 'Fitness-Warm-up fehlt');
+  assert.ok(!W.GOLF_WARMUPS.homeFit.gear.some(g => clubs.includes(g)), 'Fitness-Warm-up braucht keinen Schläger');
 });
