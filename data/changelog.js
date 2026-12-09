@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.100.1',
+    version: 'v4.101.0',
     date: 'Aktuell',
-    title: 'Bestball-Aggregat und 4-2-0: Stand als Differenz',
+    title: 'Scorekarte mit Stableford brutto und netto',
     latest: true,
+    notes: [
+      'Die Scorekarte zeigt für jeden Spieler unter den Schlägen jetzt auch die Stableford-Punkte brutto und netto – pro Loch, für Out und In und gesamt.',
+      'Netto braucht ein Handicap und eine 18-Loch-Runde mit Abschlag; sonst steht dort ein Strich.'
+    ]
+  },
+  {
+    version: 'v4.100.1',
+    date: 'Vorherige Version',
+    title: 'Bestball-Aggregat und 4-2-0: Stand als Differenz',
+    latest: false,
     notes: [
       'Beim Bestball-Aggregat zeigt der Zwischenstand jetzt nur noch die Differenz wie im Lochspiel – z. B. „Ich & Christian · 1 AUF“ oder AS bei Gleichstand – statt beider Punktestände.',
       'Bei 4-2-0 zählt der Zwischenstand vom Letzten aus: Statt 8 : 2 : 2 steht dort 6 : 0 : 0 – so siehst du sofort, wie weit jemand vorn liegt.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.100.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Zwischenstand als Scoreboard',
     latest: false,
     notes: [

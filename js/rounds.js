@@ -671,16 +671,28 @@ function scorecardTableHtml(r, highlight) {
     const girRow = anyP ? `<tr><td>GIR</td>${idx.map(i => { const x = r.h[i]; const known = x.s !== null && x.p !== null; return `<td${known && holeHitGir(x) ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${!known ? 'kein Eintrag' : holeHitGir(x) ? 'Grün in Regulation' : 'Grün nicht in Regulation'}">${!known ? '·' : holeHitGir(x) ? '✓' : '–'}</td>`; }).join('')}<td class="sum">${girCount(idx.map(i => r.h[i]))}</td>${withTotal ? `<td class="sum">${girCount(r.h)}</td>` : ''}</tr>` : '';
     const hcpRow = r.si ? `<tr><td>Hcp</td>${idx.map(i => `<td style="color: var(--md-sys-color-on-surface-variant);">${r.si[i]}</td>`).join('')}<td class="sum"></td>${withTotal ? '<td class="sum"></td>' : ''}</tr>` : '';
     const total = withTotal ? computeRoundStats(r) : null;
+    // Stableford brutto und netto je Spieler (v4.101.0): Punkte pro Loch, Summe je Hälfte und gesamt
+    const stbRows = (scores, ch) => {
+      const all = r.h.map((_, i) => i);
+      const rows = [['brutto', () => 0], ['netto', ch !== null && r.si ? (i) => strokesReceived(ch, r.si[i]) : null]];
+      return rows.map(([label, rec]) => {
+        const pts = (i) => (scores[i] === null || scores[i] === undefined || !rec ? null : holeStableford({ s: scores[i], par: r.h[i].par }, rec(i)));
+        const sumOf = (list) => { const v = list.map(pts).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : (rec ? '·' : '–'); };
+        return `<tr class="sc-card-stb"><td>${label}</td>${idx.map(i => { const v = pts(i); return `<td>${v === null ? (rec ? '·' : '–') : v}</td>`; }).join('')}<td class="sum">${sumOf(idx)}</td>${withTotal ? `<td class="sum">${sumOf(all)}</td>` : ''}</tr>`;
+      }).join('');
+    };
     const plRows = (r.pl || []).map(p => {
       const any = idx.some(i => p.s[i] !== null);
       const all = p.s.filter(v => v !== null);
-      return `<tr><td title="${escRound(p.n)}">${escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n)}</td>${idx.map(i => `<td>${p.s[i] === null ? '·' : `<span class="sc-score ${scoreClass(p.s[i], r.h[i].par)}">${p.s[i]}</span>`}</td>`).join('')}<td class="sum">${any ? idx.reduce((a, i) => a + (p.s[i] || 0), 0) : '·'}</td>${total ? `<td class="sum">${all.length ? all.reduce((a, b) => a + b, 0) : '·'}</td>` : ''}</tr>`;
+      return `<tr class="sc-card-player"><td title="${escRound(p.n)}">${escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n)}</td>${idx.map(i => `<td>${p.s[i] === null ? '·' : `<span class="sc-score ${scoreClass(p.s[i], r.h[i].par)}">${p.s[i]}</span>`}</td>`).join('')}<td class="sum">${any ? idx.reduce((a, i) => a + (p.s[i] || 0), 0) : '·'}</td>${total ? `<td class="sum">${all.length ? all.reduce((a, b) => a + b, 0) : '·'}</td>` : ''}</tr>
+      ${stbRows(p.s, playerCourseHcp(r, p.hi))}`;
     }).join('');
     return `<div class="sc-table-wrap"><table class="sc-table sc-card">
       <tr><th>Loch</th>${head}<th class="sum">${label}</th>${total ? '<th class="sum">Ges.</th>' : ''}</tr>
       ${hcpRow}
       <tr><td>Par</td>${pars}<td class="sum">${sum(x => x.par)}</td>${total ? `<td class="sum">${r.h.reduce((a, x) => a + x.par, 0)}</td>` : ''}</tr>
-      <tr><td>${r.pl && r.pl.length ? 'Ich' : 'Score'}</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
+      <tr class="sc-card-player"><td>${r.pl && r.pl.length ? 'Ich' : 'Score'}</td>${scores}<td class="sum">${anyS ? sum(x => x.s) : '·'}</td>${total ? `<td class="sum">${total.played ? total.strokes : '·'}</td>` : ''}</tr>
+      ${stbRows(r.h.map(x => x.s), roundCourseHcp(r))}
       ${plRows}
       <tr><td>Putts</td>${putts}<td class="sum">${anyP ? sum(x => x.p) : '·'}</td>${total ? `<td class="sum">${total.puttHoles ? total.putts : '·'}</td>` : ''}</tr>
       ${fwRow}
