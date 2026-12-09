@@ -203,18 +203,14 @@ function gameBoardData(g) {
       meta: done ? g.headline : `${g.label} · ${after(played)}`
     };
   }
-  // 4-2-0: nur Abstände – der Führende mit Vorsprung auf Platz 2 („2 AUF“), die anderen mit Rückstand auf ihn („−2“)
+  // 4-2-0: Punkte relativ zum Letzten – aus 8 : 2 : 2 wird 6 : 0 : 0
   if (g.kind === 'tally') {
-    const list = g.table;
+    const low = Math.min(...g.table.map(x => x.value));
+    const list = g.table.map(x => ({ name: x.name, value: x.value - low }));
     const top = list.length ? list[0].value : 0;
-    const second = list.length > 1 ? list[1].value : top;
-    const fmt = (v) => formatHalf(v) || '0';
+    const alone = list.filter(x => x.value === top).length === 1;
     return {
-      rows: list.map((x, k) => ({
-        name: x.name,
-        val: !played ? '' : x.value === top ? (top > second ? `${fmt(top - second)} AUF` : 'AS') : `−${fmt(top - x.value)}`,
-        lead: played > 0 && k === 0 && top > second
-      })),
+      rows: list.map((x, k) => ({ name: x.name, val: played ? formatHalf(x.value) || '0' : '', lead: played > 0 && k === 0 && alone && top > 0 })),
       meta: done ? g.headline : `${g.label} · ${after(played)}`
     };
   }
@@ -484,7 +480,9 @@ function gameResult(r, names, game) {
     const top = tally[order[0]];
     const leaders = order.filter(p => tally[p] === top);
     const over = ended || played === span;
-    const stand = order.map(p => `${nm(p)} ${tally[p]}`).join(' · ');
+    // Laufender Stand relativ zum Letzten (8 : 2 : 2 → 6 : 0 : 0)
+    const low = Math.min(...tally);
+    const stand = order.map(p => `${nm(p)} ${formatHalf(tally[p] - low) || '0'}`).join(' · ');
     return {
       ...base,
       kind: 'tally',
