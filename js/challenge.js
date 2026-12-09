@@ -45,6 +45,12 @@ const CHALLENGE_ART_PALETTES = {
   bunker: { sky: ['#FFF1DE', '#F6D9AE'], hill: '#A6CF8F', ground: '#5AA862', green: '#80D18A' },
   mental: { sky: ['#ECE7FA', '#CFC5F0'], hill: '#A9BFD8', ground: '#6EA88A', green: '#8ACCA2' },
   winter: { sky: ['#E8F3FC', '#C3DDF3'], hill: '#F4F9FD', ground: '#E3EEF7', green: '#D4E6F2' },
+  irons: { sky: ['#E3F1F6', '#B9DCE8'], hill: '#97C9A0', ground: '#4E9E60', green: '#7CCB88' },
+  wedges: { sky: ['#FDF1E4', '#F3D3B0'], hill: '#A9CC8E', ground: '#57A660', green: '#82CF8B' },
+  fairway: { sky: ['#E2EEFB', '#B7D2F2'], hill: '#93C79C', ground: '#4B9C5D', green: '#7BCB88' },
+  shaping: { sky: ['#F1E8FB', '#D6C4F0'], hill: '#9CC7A5', ground: '#509F62', green: '#7DCB8A' },
+  fitness: { sky: ['#FFEDE6', '#F8C9B8'], hill: '#E7B9A6', ground: '#6EA67A', green: '#8ACB98', sun: '#FF8F6B' },
+  turnier: { sky: ['#FFF3D6', '#F5D48E'], hill: '#A5CE8A', ground: '#52A45C', green: '#7ED089' },
   custom: { sky: ['#E8F6EC', '#C6E9D0'], hill: '#9DD2A8', ground: '#56AE69', green: '#7FD28E' },
   classic: { sky: ['#EEF5E8', '#D3E8C2'], hill: '#A3D193', ground: '#5DAE63', green: '#82D38B' }
 };
@@ -108,6 +114,36 @@ function challengeArt(key, extraClass) {
         <path d="M-38 -27 L0 -56 L38 -27" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
         <rect x="-20" y="-22" width="14" height="12" fill="#FFD66B"/><rect x="6" y="-22" width="14" height="12" fill="#FFD66B"/><rect x="-5" y="-16" width="10" height="16" fill="#55708C"/></g>
         ${ball(150, 104)}`;
+    },
+    // v4.96.0
+    irons: () => `<line x1="40" y1="104" x2="200" y2="104" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.85"/>
+      <path d="M150 104 Q170 98 196 104 Q172 110 150 104 Z" fill="#3A7D45" fill-opacity="0.75"/>
+      ${ball(132, 99.5)}${dash('M132 96 Q200 20 268 82')}${greenPad(270, 86, 30, 6)}${flag(274, 86)}`,
+    wedges: () => {
+      const ring = (rx, ry, o) => `<ellipse cx="230" cy="94" rx="${rx}" ry="${ry}" fill="none" stroke="#FFFFFF" stroke-opacity="${o}" stroke-width="1.8"/>`;
+      return `${greenPad(230, 94, 62, 11)}${ring(46, 8, 0.45)}${ring(28, 5, 0.7)}${flag(230, 94)}
+        ${dash('M60 104 Q110 70 150 96', '#FFFFFF', 0.55)}${dash('M60 104 Q130 40 196 94', '#FFFFFF', 0.75)}${dash('M60 104 Q150 10 226 92')}
+        ${ball(60, 104)}${ball(150, 96, 3)}${ball(196, 94, 3.2)}`;
+    },
+    fairway: () => `<path d="M60 120 L140 88 L196 88 L280 120 Z" fill="#7FD28E" fill-opacity="0.75"/>
+      <path d="M140 88 L196 88" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.6"/>
+      <path d="M168 120 L168 88" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="3 5"/>
+      ${dash('M168 112 Q170 50 168 84')}${tee(168, 113)}${ball(168, 108.5)}${ball(168, 84, 3.2)}`,
+    shaping: () => `${greenPad(250, 90, 40, 7)}${flag(254, 90)}
+      ${dash('M70 104 Q120 20 250 88')}${dash('M70 104 Q220 34 250 88', '#FFFFFF', 0.55)}
+      ${tee(70, 109)}${ball(70, 104.5)}
+      <path d="M150 52 L162 46 L156 58" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    fitness: () => `<circle cx="270" cy="46" r="17" fill="${p.sun}" fill-opacity="0.8"/>
+      <rect x="96" y="96" width="130" height="10" rx="5" fill="#5E7FB8"/>
+      <g transform="translate(160 70)"><rect x="-34" y="-3" width="68" height="6" rx="3" fill="#4A4F5A"/>
+      <rect x="-44" y="-13" width="10" height="26" rx="3" fill="#2F333B"/><rect x="34" y="-13" width="10" height="26" rx="3" fill="#2F333B"/>
+      <rect x="-54" y="-9" width="8" height="18" rx="3" fill="#2F333B"/><rect x="46" y="-9" width="8" height="18" rx="3" fill="#2F333B"/></g>
+      ${ball(60, 100)}`,
+    turnier: () => {
+      const board = [0, 1, 2].map(r => `<rect x="182" y="${40 + r * 14}" width="70" height="10" rx="2" fill="#FFFFFF" fill-opacity="${0.85 - r * 0.15}"/><rect x="236" y="${40 + r * 14}" width="16" height="10" rx="2" fill="${r === 0 ? '#E5484D' : '#1F8A4C'}" fill-opacity="0.9"/>`).join('');
+      return `<rect x="176" y="28" width="82" height="58" rx="6" fill="#1F4D33" fill-opacity="0.85"/>${board}
+        <line x1="190" y1="86" x2="190" y2="100" stroke="#6B5A3A" stroke-width="3"/><line x1="244" y1="86" x2="244" y2="100" stroke="#6B5A3A" stroke-width="3"/>
+        ${greenPad(84, 98, 44, 8)}${flag(92, 98)}${ball(126, 101)}`;
     },
     custom: () => {
       const slider = (y, pos) => `<line x1="150" y1="${y}" x2="270" y2="${y}" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.75"/><circle cx="${150 + pos * 120}" cy="${y}" r="7" fill="#1F8A4C" stroke="#FFFFFF" stroke-width="2.5"/>`;

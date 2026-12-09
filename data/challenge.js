@@ -469,6 +469,32 @@ const CHALLENGE_FOCUS = [
     drills: {
       home: ['drill-indoor-bunker-setup', 'drill-indoor-chip-towels'],
       out: ['drill-bunker-setup', 'drill-bunker-line', 'drill-bunker-distance', 'drill-bunker-lies']
+    } },
+  // v4.96.0: weitere Bereiche mit fester Drill-Auswahl (für die neuen Themen-Challenges)
+  { key: 'irons', icon: '🎯', label: 'Eisen & Treffmoment', checkin: ['irons'],
+    drills: {
+      home: ['drill-indoor-lowpoint', 'drill-indoor-halfswing', 'drill-indoor-impact', 'drill-indoor-towelarms'],
+      out: ['drill-iron-towel', 'drill-iron-line', 'drill-iron-compression', 'drill-iron-gate', 'drill-iron-carryladder']
+    } },
+  { key: 'wedges', icon: '📐', label: 'Wedge-Distanzen', checkin: ['shortgame'],
+    drills: {
+      home: ['drill-indoor-chip-towels', 'drill-indoor-halfswing', 'drill-indoor-lowpoint'],
+      out: ['drill-wedge-clock', 'drill-wedge-towel', 'drill-wedge-onehand', 'drill-chip-ladder']
+    } },
+  { key: 'driving', icon: '🛣️', label: 'Fairway treffen', checkin: ['driver'],
+    drills: {
+      home: ['drill-indoor-pump', 'drill-indoor-towelarms', 'drill-indoor-slowmo', 'drill-indoor-metronome'],
+      out: ['drill-driver-headcover', 'drill-driver-fairway', 'drill-driver-tempo', 'drill-driver-teeheight', 'drill-driver-step']
+    } },
+  { key: 'mobility', icon: '🤸', label: 'Beweglichkeit', checkin: [],
+    drills: {
+      home: ['drill-fit-hip-mobility', 'drill-fit-bws-mobility', 'drill-fit-shoulder-er', 'drill-fit-trapez-rotation', 'drill-fit-schulterzug', 'drill-fit-vorbeuge'],
+      out: []
+    } },
+  { key: 'strength', icon: '💪', label: 'Kraft & Stabilität', checkin: [],
+    drills: {
+      home: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl', 'drill-fit-rudern', 'drill-fit-stepup-rotation', 'drill-fit-resisted-rotation', 'drill-fit-lastheben', 'drill-fit-liegestuetz'],
+      out: []
     } }
 ];
 
@@ -568,6 +594,54 @@ const CHALLENGE_PROGRAMS = [
     note: 'Alle Einheiten finden zuhause statt. Prüfe vor jedem Schwung den Platz zur Decke und zu Möbeln, nutze Schaumstoffbälle und eine Matte.',
     focus: ['longgame', 'putting', 'shortgame'], level: 'intermediate', perWeek: 3, slots: ['home', 'home', 'home'], minutes: 45,
     core: { longgame: { home: ['drill-indoor-halfswing', 'drill-indoor-lowpoint', 'drill-indoor-rotation', 'drill-indoor-impact'] } }
+  },
+  // v4.96.0: sechs weitere Themen-Challenges aus den vorhandenen Drills
+  {
+    key: 'irons', kind: 'theme', icon: '🎯', title: 'Eisen-Treffer', range: 'Für jedes Handicap',
+    pitch: 'Erst der Ball, dann der Boden: Mit sauberem Treffmoment fliegen deine Eisen höher, weiter und gerader.',
+    goals: ['Tiefpunkt konstant vor dem Ball', 'Schlagfläche im Treffmoment gerade', 'Feste Carry-Längen für drei Eisen kennen'],
+    note: 'Am ersten und letzten Tag schlägst du 10 Bälle über eine Linie – du zählst, wie oft der Ball zuerst getroffen wird.',
+    focus: ['irons'], level: 'intermediate', perWeek: 3, slots: ['range', 'home', 'range'], minutes: 45
+  },
+  {
+    key: 'wedges', kind: 'theme', icon: '📐', title: 'Wedge-Distanzen', range: 'Für jedes Handicap',
+    pitch: 'Von 30 bis 80 m jede Länge auf Kommando: Mit dem Uhr-System spielst du Annäherungen nah an die Fahne.',
+    goals: ['Drei feste Schwunglängen je Wedge (7:30 – 9:00 – 10:30)', 'Deine Carry-Tabelle für jedes Wedge', 'Aus 30, 45 und 60 m in den 5-m-Kreis'],
+    note: 'Schreib dir am Ende jeder Range-Einheit die Carry-Längen auf – nach 14 Tagen hast du deine eigene Wedge-Tabelle für die Scorekarte.',
+    focus: ['wedges'], level: 'intermediate', perWeek: 3, slots: ['range', 'home', 'range'], minutes: 45
+  },
+  {
+    key: 'fairway', kind: 'theme', icon: '🛣️', title: 'Fairway-Finder', range: 'Für jedes Handicap',
+    pitch: 'Weniger Slice, mehr Fairways: Ein kontrollierter Abschlag ist mehr wert als 20 m mehr Länge.',
+    goals: ['Schwungbahn von innen statt Slice', 'Mitte der Schlagfläche mit 80 % Tempo', '7 von 10 Drives im Fairway-Korridor'],
+    note: 'Der Fairway-Finder ist das Gegenstück zum Longhitter: hier zählt die Richtung, nicht die Länge.',
+    focus: ['driving'], level: 'intermediate', perWeek: 3, slots: ['range', 'home', 'range'], minutes: 45
+  },
+  {
+    key: 'shaping', kind: 'theme', icon: '↪️', title: 'Draw & Fade', range: 'HCP 18 und besser',
+    pitch: 'Den Ball um die Fahne biegen: Startlinie, Kurve und Flughöhe gezielt steuern.',
+    goals: ['Startlinie innerhalb eines 5-m-Korridors', 'Draw und Fade auf Ansage', 'Hoch, mittel und flach mit demselben Eisen'],
+    note: 'Voraussetzung ist ein stabiler Grundschwung. Wenn der Ball noch oft ungewollt kurvt, starte lieber mit Eisen-Treffer.',
+    focus: ['shaping'], level: 'advanced', perWeek: 3, slots: ['range', 'home', 'range'], minutes: 45
+  },
+  {
+    key: 'fitness', kind: 'theme', icon: '💪', title: 'Golf-Fitness', range: 'Für jedes Handicap · nur zuhause',
+    pitch: 'Mehr Drehung, mehr Stabilität, weniger Rückenschmerzen: 30 Minuten zuhause für einen besseren Schwung.',
+    goals: ['Mehr Beweglichkeit in Hüfte und Brustwirbelsäule', 'Stabiler Rumpf für die Rotation', 'Kraft für Beine und Rücken'],
+    note: 'Langsam beginnen und sauber ausführen. Bei Schmerzen sofort aufhören. Wenn du Beschwerden hast, sprich vorher mit deinem Arzt oder Physiotherapeuten.',
+    focus: ['mobility', 'strength'], level: 'beginner', perWeek: 3, slots: ['home', 'home', 'home'], minutes: 30
+  },
+  {
+    key: 'turnier', kind: 'theme', icon: '🏁', title: 'Turnier-Vorbereitung', range: 'Für jedes Handicap',
+    pitch: 'Die 14 Tage vor deinem Turnier: Training unter Wettkampfbedingungen statt Bälle-Kloppen.',
+    goals: ['Jeder Ball mit voller Routine und nur einem Versuch', 'Up & Down und kurze Putts unter Druck', 'Ein fester Plan für das Einspielen vor Tee 1'],
+    note: 'Leg den Start so, dass die letzte Einheit 1–2 Tage vor dem Turnier liegt. Mit dem Trainings-Timer übst du gleich, wie lange dein Einspielen dauert.',
+    focus: ['course', 'shortgame', 'putting'], level: 'intermediate', perWeek: 3, slots: ['both', 'home', 'both'], minutes: 60,
+    core: {
+      course: { out: ['drill-warmup-par4', 'drill-warmup-1ball', 'drill-warmup-random', 'drill-warmup-routine'], home: ['drill-indoor-visualize', 'drill-indoor-metronome'] },
+      shortgame: { out: ['drill-chip-updown', 'drill-chip-ladder'] },
+      putting: { out: ['drill-putt-pressure', 'drill-putt-lagzone'], home: ['drill-indoor-putt-gate', 'drill-indoor-putt-ladder'] }
+    }
   }
 ];
 
@@ -604,6 +678,25 @@ const CHALLENGE_TESTS = {
   speed: {
     home: { title: 'Speed-Test: 10 Tempo-Schwünge', how: 'Greife den Driver am Kopf und mache 10 Schwünge ohne Ball mit vollem Tempo. Zähle die Schwünge, bei denen das lauteste „Whoosh“ klar nach der Ballposition kommt und du das Finish 3 Sekunden ruhig hältst.', max: 10, gear: ['driver'] },
     out: { title: 'Longhitter-Test: längster Drive im Korridor', how: '3 Drives zum Einschwingen, dann 6 Drives mit voller Routine und vollem Tempo. Es zählen nur Bälle, die in einem ca. 40 m breiten Korridor landen. Trage die Carry-Länge des längsten gewerteten Drives in Metern ein – abgelesen an den Distanzschildern oder gemessen mit Messgerät bzw. App. Miss beim Abschlusstest auf dieselbe Weise.', max: 350, unit: 'm Carry', gear: ['driver', 'rangeballs', 'tees', 'range'] }
+  },
+  // v4.96.0
+  irons: {
+    home: { title: 'Treffmoment-Test: 10 Halbschwünge über das Handtuch', how: 'Lege ein Handtuch eine Handbreit hinter den Ball. Spiele 10 Halbschwünge mit dem kurzen Eisen von der Matte. Zähle die Schläge, bei denen du das Handtuch nicht berührst und der Ball sauber Richtung Ziel startet.', max: 10, gear: ['iron9', 'foamballs', 'mat', 'towel'] },
+    out: { title: 'Linien-Test: 10 Bälle mit Eisen 7', how: 'Ziehe mit dem Schläger oder Spray eine Linie quer zur Ziellinie und lege jeden Ball direkt davor. Spiele 10 Bälle mit Eisen 7. Zähle die Schläge, bei denen das Divot erst nach der Linie beginnt.', max: 10, gear: ['iron7', 'rangeballs', 'footspray', 'range'] }
+  },
+  wedges: {
+    home: { title: 'Landezonen-Test: 10 Chips aufs Handtuch', how: 'Lege ein Handtuch in 3 m Entfernung auf den Teppich. Spiele 10 Chips mit Schaumstoffbällen von der Matte. Zähle die Bälle, die auf dem Handtuch landen.', max: 10, gear: ['wedge', 'foamballs', 'mat', 'towel'] },
+    out: { title: 'Wedge-Test: 9 Bälle auf 30, 45 und 60 m', how: 'Spiele je 3 Bälle auf Ziele in 30, 45 und 60 m – jeden mit voller Routine und der passenden Schwunglänge. Zähle die Bälle, die höchstens 5 m vom Ziel entfernt landen.', max: 9, gear: ['wedges', 'rangeballs', 'range'] }
+  },
+  driving: {
+    home: { title: 'Rhythmus-Test: 10 Schwünge im 3:1-Takt', how: 'Stelle ein Metronom (App) auf 76 Schläge pro Minute. Mache 10 Schwünge ohne Ball: Rückschwung über 3 Schläge, Abschwung auf den 4. Zähle die Schwünge im Takt, nach denen du das Finish 3 Sekunden ruhig hältst.', max: 10, gear: ['driver', 'metronome'] },
+    out: { title: 'Fairway-Test: 10 Drives im Korridor', how: 'Lege zwei Ziele auf der Range fest, ca. 30 m auseinander – das ist dein Fairway. Spiele 10 Drives mit voller Routine und ca. 80 % Tempo. Zähle die Bälle, die im Korridor landen.', max: 10, gear: ['driver', 'rangeballs', 'tees', 'range'] }
+  },
+  mobility: {
+    home: { title: 'Dreh-Test: 10 Drehungen im Sitzen', how: 'Setz dich aufrecht auf einen Stuhl, Füße fest am Boden, Schläger quer vor der Brust. Drehe 5-mal nach rechts und 5-mal nach links, so weit es geht, ohne dass die Knie mitwandern. Zähle die Drehungen, bei denen der Schläger mindestens quer zur Stuhlkante steht (90°).', max: 10, gear: ['anyclub', 'chair'] }
+  },
+  strength: {
+    home: { title: 'Balance-Test: 10 Drehungen auf einem Bein', how: 'Stelle dich in Ansprechhaltung auf ein Bein, Schläger quer vor der Brust. Drehe 5-mal langsam in die Ausholposition und zurück, dann auf dem anderen Bein. Zähle die Drehungen, bei denen du nicht absetzt und der Oberkörper in der Vorbeuge bleibt.', max: 10, gear: ['anyclub'] }
   }
 };
 
@@ -616,7 +709,13 @@ const CHALLENGE_CORE = {
   shaping: { home: ['drill-indoor-slowmo', 'drill-indoor-impact', 'drill-indoor-alignment'], out: ['drill-shaping-startline', 'drill-shaping-height', 'drill-shaping-9window'] },
   course: { home: ['drill-indoor-visualize', 'drill-indoor-alignment', 'drill-indoor-metronome'], out: ['drill-warmup-routine', 'drill-warmup-1ball', 'drill-warmup-par4'] },
   speed: { home: ['drill-indoor-speed', 'drill-indoor-rotation'], out: ['drill-driver-speedsets', 'drill-driver-launch'] },
-  bunker: { home: ['drill-indoor-bunker-setup'], out: ['drill-bunker-setup', 'drill-bunker-line'] }
+  bunker: { home: ['drill-indoor-bunker-setup'], out: ['drill-bunker-setup', 'drill-bunker-line'] },
+  // v4.96.0
+  irons: { home: ['drill-indoor-lowpoint', 'drill-indoor-halfswing', 'drill-indoor-impact'], out: ['drill-iron-towel', 'drill-iron-compression', 'drill-iron-line', 'drill-iron-gate'] },
+  wedges: { home: ['drill-indoor-halfswing', 'drill-indoor-chip-towels'], out: ['drill-wedge-clock', 'drill-wedge-onehand', 'drill-wedge-towel'] },
+  driving: { home: ['drill-indoor-pump', 'drill-indoor-towelarms', 'drill-indoor-metronome'], out: ['drill-driver-headcover', 'drill-driver-tempo', 'drill-driver-teeheight', 'drill-driver-fairway'] },
+  mobility: { home: ['drill-fit-hip-mobility', 'drill-fit-bws-mobility', 'drill-fit-shoulder-er'] },
+  strength: { home: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl'] }
 };
 
 /* Klassische Challenge: Material je Einheit & Stufe sowie passende Drills (Schritt für Schritt) je Übung */

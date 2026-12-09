@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.95.1',
+    version: 'v4.96.0',
     date: 'Aktuell',
-    title: '„Was ist neu?“ zeigt wieder das Neueste',
+    title: 'Sechs neue Challenges',
     latest: true,
+    notes: [
+      'Neu unter Challenges: Eisen-Treffer, Wedge-Distanzen, Fairway-Finder, Draw & Fade, Golf-Fitness und Turnier-Vorbereitung – jeweils 14 Tage mit 6 Einheiten, Eingangs- und Abschlusstest.',
+      'Alle Einheiten bestehen aus Drills, die es schon in der App gibt – mit Video, Schritten und Material.',
+      'Für deine eigene Challenge kannst du jetzt auch Eisen & Treffmoment, Wedge-Distanzen, Fairway treffen, Beweglichkeit sowie Kraft & Stabilität wählen.'
+    ]
+  },
+  {
+    version: 'v4.95.1',
+    date: 'Vorherige Version',
+    title: '„Was ist neu?“ zeigt wieder das Neueste',
+    latest: false,
     notes: [
       'Der Dialog nach einem Update zeigt jetzt genau die Neuerungen seit deinem letzten Besuch – direkt aus dem Versionsverlauf. Vorher stand dort noch ein alter Text vom Clubhaus-Design.',
       'Hast du mehrere Updates verpasst, siehst du die drei neuesten; der Rest ist einen Tipp entfernt im Versionsverlauf.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.95.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Zurücksetzen nur noch unter „Daten verwalten“',
     latest: false,
     notes: [

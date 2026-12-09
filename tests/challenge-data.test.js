@@ -1,0 +1,55 @@
+// Prüft die Challenge-Vorlagen gegen die vorhandenen Drills und das Material. Ausführen: node --test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const D = new Function(`${read('data/drills.js')}; return { TRAINING_DRILLS, GOLF_GEAR };`)();
+const C = new Function(`${read('data/challenge.js')}; return { CHALLENGE_FOCUS, CHALLENGE_PROGRAMS, CHALLENGE_TESTS, CHALLENGE_CORE };`)();
+const drillIds = new Set(D.TRAINING_DRILLS.map(d => d.id));
+const focusKeys = new Set(C.CHALLENGE_FOCUS.map(f => f.key));
+
+test('Fokusbereiche verweisen nur auf vorhandene Drills', () => {
+  for (const f of C.CHALLENGE_FOCUS) {
+    if (!f.drills) continue;
+    for (const id of [...f.drills.home, ...f.drills.out]) assert.ok(drillIds.has(id), `${f.key}: ${id}`);
+  }
+  for (const [fk, byPlace] of Object.entries(C.CHALLENGE_CORE)) {
+    assert.ok(focusKeys.has(fk), `CHALLENGE_CORE.${fk}`);
+    for (const id of Object.values(byPlace).flat()) assert.ok(drillIds.has(id), `CHALLENGE_CORE.${fk}: ${id}`);
+  }
+});
+
+test('Challenges: eindeutige Schlüssel, bekannte Bereiche, vorhandene Drills', () => {
+  const keys = C.CHALLENGE_PROGRAMS.map(p => p.key);
+  assert.equal(new Set(keys).size, keys.length, 'Schlüssel doppelt');
+  for (const p of C.CHALLENGE_PROGRAMS) {
+    assert.ok(p.title && p.pitch && p.goals.length, `${p.key}: Titel, Text, Ziele`);
+    assert.equal(p.slots.length, p.perWeek, `${p.key}: ein Ort je Einheit`);
+    for (const fk of p.focus) assert.ok(focusKeys.has(fk), `${p.key}: Bereich ${fk}`);
+    for (const byPlace of Object.values(p.core || {})) {
+      for (const id of Object.values(byPlace).flat()) assert.ok(drillIds.has(id), `${p.key}: ${id}`);
+    }
+  }
+});
+
+test('Jeder Bereich einer Challenge hat einen Eingangstest für ihren ersten Ort', () => {
+  for (const p of C.CHALLENGE_PROGRAMS) {
+    const variant = p.slots[0] === 'home' ? 'home' : 'out';
+    const hasTest = p.focus.some(fk => (p.tests && p.tests[fk] && p.tests[fk][variant]) || (C.CHALLENGE_TESTS[fk] && C.CHALLENGE_TESTS[fk][variant]));
+    assert.ok(hasTest, `${p.key}: kein Test für „${variant}“`);
+  }
+});
+
+test('Tests nennen nur vorhandenes Material', () => {
+  const all = [C.CHALLENGE_TESTS, ...C.CHALLENGE_PROGRAMS.map(p => p.tests || {})];
+  for (const tests of all) {
+    for (const [fk, byPlace] of Object.entries(tests)) {
+      for (const t of Object.values(byPlace)) {
+        assert.ok(t.title && t.how && t.max > 0, `${fk}: ${t.title}`);
+        for (const g of t.gear || []) assert.ok(D.GOLF_GEAR[g], `${fk}: Material ${g}`);
+      }
+    }
+  }
+});
