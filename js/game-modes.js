@@ -173,6 +173,43 @@ function matchStatus(results, total) {
   };
 }
 
+// Anzeigetafel beim Scoren (v4.100.0): Zeilen { name, val, lead } – Führende zuerst – und eine Unterzeile
+function gameBoardData(g) {
+  const after = (n) => (n ? `nach ${n} Loch` : 'noch kein Loch');
+  if (g.kind === 'match') {
+    const st = g.status;
+    const [A, B] = g.sides.map(s => s.name);
+    if (!st.played) return { rows: [{ name: A, val: '', lead: false }, { name: B, val: '', lead: false }], meta: `${g.label} · ${after(0)}` };
+    const lead = st.up > 0 ? 0 : st.up < 0 ? 1 : -1;
+    const n = Math.abs(st.up);
+    const val = lead < 0 ? 'AS' : st.closedEarly ? `${n} & ${st.remaining}` : `${n} AUF`;
+    const order = lead === 1 ? [B, A] : [A, B];
+    const done = st.over || g.winner !== null;
+    return {
+      rows: order.map((name, k) => ({ name, val: k === 0 ? val : '', lead: k === 0 && lead >= 0 })),
+      meta: done ? g.headline : `${g.label} · ${after(st.played)}${st.dormie ? ' · Dormie' : ''}`
+    };
+  }
+  const played = g.played || 0;
+  const done = g.winner !== null && g.winner !== undefined;
+  if (g.kind === 'points' || g.kind === 'skins' || g.kind === 'tally') {
+    const list = g.kind === 'points'
+      ? g.sides.map((s, j) => ({ name: s.name, value: g.points[j] })).sort((a, b) => b.value - a.value)
+      : g.table;
+    const top = list.length ? list[0].value : 0;
+    const alone = list.filter(x => x.value === top).length === 1;
+    return {
+      rows: list.map((x, k) => ({ name: x.name, val: played ? formatHalf(x.value) || '0' : '', lead: played > 0 && k === 0 && alone && top > 0 })),
+      meta: done ? g.headline : `${g.label}${g.unit && g.unit !== g.label ? ` · ${g.unit}` : ''} · ${after(played)}${g.kind === 'skins' && g.open > 1 ? ` · ${g.open} im Topf` : ''}`
+    };
+  }
+  // Ein Team (Vierball als Team, Team-Ball im Zählspiel)
+  return {
+    rows: [{ name: g.sides[0].name, val: played ? String(g.total) : '', lead: false }],
+    meta: `${g.label} · ${g.net && g.k === 'fourball' ? 'Stableford, bester Ball' : g.net ? 'Team-Score netto' : 'Team-Schläge'} · ${after(played)}`
+  };
+}
+
 // „Anna gewinnt“, „Ich gewinne“, „Ich & Anna gewinnen“
 function gmVerb(name, third, first, plural) {
   return `${name} ${name.includes(' & ') ? plural : name === 'Ich' ? first : third}`;
@@ -599,6 +636,7 @@ function formatGamePar(n) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
+    gameBoardData,
     GAME_MODES,
     GAME_MODE_KEYS,
     GAME_TEAM_MODES,

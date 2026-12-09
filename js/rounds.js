@@ -1235,7 +1235,12 @@ function gameLineHtml(r) {
   const more = done
     ? `<small>Spiel ${g.ended ? 'beendet' : 'entschieden'} – das Einzel-Scoring läuft bis Loch ${r.holes} weiter. Unten kannst du ein weiteres Spiel starten.</small>`
     : strokes.length && g.holes[r.cur] !== undefined ? `<small>Vorgabe hier: ${strokes.map(x => `${escRound(x.name)} ${x.rec > 0 ? `+${x.rec}` : x.rec}`).join(' · ')}</small>` : '';
-  return `<div class="sc-game-line"><span class="material-symbols-rounded" aria-hidden="true">${g.icon}</span><span><b>${roundGameList(r).length > 1 ? `${escRound(g.label)}: ` : ''}${escRound(g.headline)}</b>${more}</span></div>`;
+  const board = gameBoardData(g);
+  return `<div class="sc-game-line" role="status">
+    ${board.rows.map(x => `<div class="sc-gl-row${x.lead ? ' lead' : ''}"><span class="sc-gl-name">${escRound(x.name)}</span>${x.val ? `<span class="sc-gl-val">${escRound(x.val)}</span>` : ''}</div>`).join('')}
+    <div class="sc-gl-meta"><span class="material-symbols-rounded" aria-hidden="true">${g.icon}</span><span>${escRound(board.meta)}</span></div>
+    ${more}
+  </div>`;
 }
 
 // Team-Score-Eingabe für laufende Team-Ball-Spiele auf dem aktuellen Loch
@@ -1373,6 +1378,19 @@ function roundShortGameStripHtml(st, x) {
     </div>`;
 }
 
+// Zwischenstand im Kopf der Loch-Eingabe (v4.100.0): zum Par, Stableford brutto und netto
+function roundBoardStats(r, st, tb, ch) {
+  if (!st.played && tb.played) return [{ v: formatToPar(tb.toPar), l: `Team · nach ${tb.played} Loch` }, { v: tb.strokes, l: 'Team-Score' }];
+  const gross = r.h.reduce((a, h) => a + holeStableford(h, 0), 0);
+  const net = ch !== null && r.si ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
+  const dash = (v) => (st.played ? v : '–');
+  return [
+    { v: dash(formatToPar(st.toPar)), l: st.played ? `nach ${st.played} Loch` : 'noch kein Loch' },
+    { v: dash(gross), l: 'Stableford brutto' },
+    ...(net !== null ? [{ v: dash(net), l: 'Stableford netto' }] : [])
+  ];
+}
+
 function renderRoundPlayHtml(r) {
   const x = r.h[r.cur];
   const st = computeRoundStats(r);
@@ -1383,7 +1401,6 @@ function renderRoundPlayHtml(r) {
   const parsLocked = roundParsLocked(r);
   const ch = roundCourseHcp(r);
   const rec = r.si ? strokesReceived(ch, r.si[r.cur]) : 0;
-  const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
   // Loch eines Vierers, Greensomes oder Scrambles: nur Team-Score, kein Einzel-Scoring
   const teamHole = teamBallGameAt(r, r.cur);
   const tb = teamBallSummary(r);
@@ -1394,13 +1411,14 @@ function renderRoundPlayHtml(r) {
   ].filter(Boolean).join(' · ');
   return `
   <article class="md-home-card" aria-live="polite">
-    <div class="sc-hole-head">
-      <div>
-        <div class="md-today-label">${escRound(r.course)} · ${formatRoundDate(r.date)}</div>
-        <div class="sc-hole-num">Loch ${r.cur + 1}<span style="font-size: 1rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant);"> / ${r.holes}</span></div>
-        ${holeInfo ? `<div class="md-today-label" style="margin-top: 0.25rem;">${holeInfo}</div>` : ''}
+    <div class="sc-board">
+      <div class="sc-board-label">${escRound(r.course)} · ${formatRoundDate(r.date)}</div>
+      <div class="sc-board-head">
+        <div class="sc-hole-num">Loch ${r.cur + 1}<span class="sc-board-of"> / ${r.holes}</span></div>
+        <span class="sc-board-par">Par ${x.par}</span>
       </div>
-      <div class="sc-total">${st.played ? `<strong>${formatToPar(st.toPar)}</strong>${st.strokes} Schläge · ${st.played} Loch${stb !== null ? `<br>${stb} Stableford-Punkte` : ''}` : tb.played ? `<strong>${formatToPar(tb.toPar)}</strong>Team-Score ${tb.strokes} · ${tb.played} Loch` : '<strong>–</strong>noch kein Loch'}</div>
+      ${holeInfo ? `<div class="sc-board-label">${holeInfo}</div>` : ''}
+      <div class="sc-board-stats">${roundBoardStats(r, st, tb, ch).map(c => `<div><b>${c.v}</b><span>${c.l}</span></div>`).join('')}</div>
     </div>
     ${gameLineHtml(r)}
     ${gpsBoxHtml(r)}
