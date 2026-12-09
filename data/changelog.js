@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.93.0',
+    version: 'v4.94.0',
     date: 'Aktuell',
-    title: 'Breite Zahlen und Platz-Modus',
+    title: 'Trainings-Timer',
     latest: true,
+    notes: [
+      'Nach „Training starten“ und „Einheit starten“ (Challenge) läuft unten eine schmale Leiste mit der Trainingszeit mit. Ein Tipp darauf bringt dich zurück zu deinem Plan.',
+      'Solange der Timer läuft, bleibt der Bildschirm an.',
+      'Der Timer stoppt, wenn alle Blöcke abgehakt sind, die Einheit abgeschlossen ist oder du auf Stopp tippst. Vergessen? Nach der doppelten geplanten Zeit stoppt er von selbst.',
+      'Die gemessene Zeit steht im Activity-Verlauf und zählt in deine Trainingszeit.'
+    ]
+  },
+  {
+    version: 'v4.93.0',
+    date: 'Vorherige Version',
+    title: 'Breite Zahlen und Platz-Modus',
+    latest: false,
     notes: [
       'Überschriften und große Zahlen stehen jetzt in breiter Schrift – wie auf Abschlagtafeln und Entfernungsmarkern.',
       'Während einer Runde wird die Kopfzeile schmal und die Reiter verschwinden: Die Loch-Eingabe beginnt direkt oben.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.92.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Mehr Details aus Hole19',
     latest: false,
     notes: [

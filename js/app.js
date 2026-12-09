@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.93.0';
+const APP_VERSION = 'v4.94.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -1052,6 +1052,7 @@ document.addEventListener('keydown', (e) => {
    ======================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
+  initSessionTimer();
   updateSuccessSoundMenu();
   updateChecklistBadges();
   updateChallengeMenuBadge();

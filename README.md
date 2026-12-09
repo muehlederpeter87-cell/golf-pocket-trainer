@@ -42,6 +42,7 @@ js/calendar.js        Plans → Kalender (Challenge-Einheiten, geplante Training
 js/today.js           Plans → Heute, Activity-Verlauf
 js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
+js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       Range-Checkliste und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
