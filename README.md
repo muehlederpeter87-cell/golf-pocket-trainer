@@ -44,6 +44,7 @@ js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen
+js/whats-new.js       Dialog „Was ist neu?“ – zeigt die neuen Einträge aus data/changelog.js
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       Range-Checkliste und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
@@ -74,7 +75,8 @@ Braucht nur Node.js (ab Version 18), keine Pakete. Läuft auch automatisch bei j
 ## Release-Checkliste
 
 1. `APP_VERSION` in `js/app.js` und `VERSION` in `sw.js` erhöhen, Version in `index.html` (Titel, Anzeige) anpassen.
-2. Eintrag oben in `data/changelog.js` ergänzen (`latest: true` nur beim neuesten).
+2. Eintrag oben in `data/changelog.js` ergänzen (`latest: true` nur beim neuesten). Der Dialog
+   „Was ist neu?“ zeigt diese Einträge automatisch – dort ist nichts von Hand anzupassen.
 3. Neue Dateien in `SHELL_FILES` in `sw.js` und als `<script>`/`<link>` in `index.html` eintragen
    (ein Test prüft, dass beides zusammenpasst).
 

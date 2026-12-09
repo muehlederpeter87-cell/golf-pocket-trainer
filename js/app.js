@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.95.0';
+const APP_VERSION = 'v4.95.1';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -1033,11 +1033,6 @@ function openChangelogModal() {
 
 function closeChangelogModal() {
   document.getElementById('changelogModal')?.classList.remove('open');
-}
-
-// „v4.27.1“ -> „v4.27“: kleine Korrektur-Updates lösen den Dialog nicht aus
-function getMinorVersion(v) {
-  return String(v || '').split('.').slice(0, 2).join('.');
 }
 
 document.addEventListener('keydown', (e) => {

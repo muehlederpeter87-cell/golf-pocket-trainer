@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.95.0',
+    version: 'v4.95.1',
     date: 'Aktuell',
-    title: 'Zurücksetzen nur noch unter „Daten verwalten“',
+    title: '„Was ist neu?“ zeigt wieder das Neueste',
     latest: true,
+    notes: [
+      'Der Dialog nach einem Update zeigt jetzt genau die Neuerungen seit deinem letzten Besuch – direkt aus dem Versionsverlauf. Vorher stand dort noch ein alter Text vom Clubhaus-Design.',
+      'Hast du mehrere Updates verpasst, siehst du die drei neuesten; der Rest ist einen Tipp entfernt im Versionsverlauf.'
+    ]
+  },
+  {
+    version: 'v4.95.0',
+    date: 'Vorherige Version',
+    title: 'Zurücksetzen nur noch unter „Daten verwalten“',
+    latest: false,
     notes: [
       'Neu im Menü ⋮: „Daten verwalten“. Nur noch dort setzt du Drill-Fortschritt, Challenge, Weg zu Scratch und den Activity-Verlauf zurück – jeweils mit Angabe, was gelöscht wird, und einem Knopf fürs Backup vorher.',
       'Die Knöpfe „Zurücksetzen“ und „Verlauf leeren“ sind von den Seiten Drills, Challenge, Weg zu Scratch und Activity verschwunden.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.94.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Trainings-Timer',
     latest: false,
     notes: [
