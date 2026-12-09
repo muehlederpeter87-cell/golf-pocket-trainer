@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.102.0',
+    version: 'v4.103.0',
     date: 'Aktuell',
-    title: 'Aufgeräumter Kopf auf der Drills-Seite',
+    title: 'Warm-up: Ablauf und Intensität auf einen Blick',
     latest: true,
+    notes: [
+      'Statt der Balkengrafik zeigt das Warm-up eine Zeitleiste: Jede Phase ist so breit wie ihre Dauer, je kräftiger die Farbe, desto intensiver.',
+      'Ein Strich zeigt, wo du gerade stehst – er läuft mit dem Timer mit.',
+      'Darunter stehen alle Phasen mit Zeit und Intensität; die aktuelle ist hervorgehoben. Ein Tipp auf eine Phase springt dorthin.'
+    ]
+  },
+  {
+    version: 'v4.102.0',
+    date: 'Vorherige Version',
+    title: 'Aufgeräumter Kopf auf der Drills-Seite',
+    latest: false,
     notes: [
       'Thema und Ort wählst du jetzt über zwei Auswahlfelder statt über viele Knöpfe – der erste Drill ist sofort zu sehen.',
       'Darunter zeigt ein Balken, wie viele Drills du heute schon trainiert hast; der Performance-Tipp ist eine schmale Leiste.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.101.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Scorekarte mit Stableford brutto und netto',
     latest: false,
     notes: [

@@ -3999,3 +3999,31 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .drill-today-bar { height: 0.4rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container-high); overflow: hidden; }
 .drill-today-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--md-sys-color-primary); transition: width 0.3s ease; }
 .drill-perf-tip small { font-size: 0.74rem; opacity: 0.8; }
+
+/* ========================================================================
+   WARM-UP: ABLAUF & INTENSITÄT (v4.103.0)
+   ======================================================================== */
+.wu-timeline { display: flex; flex-direction: column; gap: 0.55rem; }
+.wu-seg { position: relative; display: flex; gap: 2px; height: 1.6rem; }
+.wu-seg-part { border: 0; padding: 0; min-width: 0; cursor: pointer; border-radius: 3px; }
+.wu-seg-part:first-child { border-radius: 8px 3px 3px 8px; }
+.wu-seg-part:nth-last-child(2) { border-radius: 3px 8px 8px 3px; }
+.wu-now { position: absolute; top: -4px; bottom: -4px; left: 0; width: 3px; border-radius: 2px;
+  background: var(--md-sys-color-on-surface); box-shadow: 0 0 0 2px var(--md-sys-color-surface); pointer-events: none; transition: left 0.6s linear; }
+.wu-axis { position: relative; height: 1rem; font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+.wu-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.wu-axis span:first-child { transform: none; }
+.wu-axis span:last-child { transform: translateX(-100%); }
+.wu-list { display: flex; flex-direction: column; gap: 2px; }
+.wu-row { display: grid; grid-template-columns: 2.9rem 1fr auto; align-items: center; gap: 0.4rem; width: 100%;
+  min-height: 2.5rem; padding: 0.35rem 0.6rem; border: 0; border-radius: 0.75rem; background: transparent;
+  color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.wu-row:hover { background: var(--md-sys-color-surface-container-high); }
+.wu-row.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 700; }
+.wu-row-t { font-size: 0.75rem; color: inherit; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.wu-row-n { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wu-dot { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 3px; }
+.wu-row-v { font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.wu-legend { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); }
+.wu-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.wu-legend-now { width: 3px; height: 0.8rem; border-radius: 2px; background: var(--md-sys-color-on-surface); }

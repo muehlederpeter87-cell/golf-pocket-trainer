@@ -160,6 +160,7 @@ function updateWarmupTimerUI() {
 
   const elapsedSec = totalSeconds - remainingSeconds;
   const idx = warmupPhaseIndexAt(routine, elapsedSec);
+  updateWarmupTimelineNow(routine, idx);
   const phaseChanged = idx !== warmupPhaseIdx;
   if (phaseChanged) {
     renderWarmupCurrentPhase(routine, idx, isTimerRunning && warmupPhaseIdx >= 0);
@@ -354,6 +355,56 @@ function renderWarmupPhasesGrid(routine, activeIdx) {
   }).join('');
 }
 
+// Ablauf & Intensität (v4.103.0): Zeitleiste über das ganze Warm-up (dunkler = intensiver, Strich = jetzt)
+// und darunter die Phasen mit Zeit und Intensität. Tipp auf Segment oder Zeile springt in die Phase.
+function warmupShade(intensity) {
+  return `color-mix(in srgb, var(--md-sys-color-primary) ${Math.round(30 + intensity * 0.7)}%, var(--md-sys-color-surface-container-highest))`;
+}
+
+const WARMUP_SHORT_TITLES = {
+  mob: 'Mobilisation', wedge: 'Wedges', full: 'Vollschwung', walk: 'Wechsel', putt: 'Putten',
+  tee1: 'Tee-1-Plan', short: 'Kurzspiel', irons: 'Eisen', tee: 'Abschläge', transfer: 'Übergang zu Tee 1'
+};
+
+function warmupShortTitle(p) {
+  return WARMUP_SHORT_TITLES[p.id] || p.title.replace(/^Phase \d+:\s*/, '');
+}
+
+function renderWarmupTimeline(routine, activeIdx) {
+  const el = document.getElementById('warmupTimelineSvg');
+  if (!el) return;
+  const T = routine.totalMinutes;
+  const ticks = [0, ...[5, 10, 15, 20, 30, 40].filter(m => m < T && T - m >= 3 && (T <= 20 || m % 10 === 0)), T];
+  el.innerHTML = `
+    <div class="wu-seg" role="group" aria-label="Zeitleiste des Warm-ups">
+      ${routine.phases.map((p, i) => `<button type="button" class="wu-seg-part" style="flex: ${p.endMin - p.startMin}; background: ${warmupShade(p.intensity)};" aria-label="${escRound(warmupShortTitle(p))}, ${p.startMin}–${p.endMin} Min., Intensität ${p.intensity} %" onclick="jumpToWarmupPhase(${p.startMin})"></button>`).join('')}
+      <span id="warmupNowMarker" class="wu-now" aria-hidden="true"></span>
+    </div>
+    <div class="wu-axis" aria-hidden="true">${ticks.map(m => `<span style="left: ${(m / T) * 100}%;">${m}${m === T ? ' Min.' : ''}</span>`).join('')}</div>
+    <div class="wu-list">
+      ${routine.phases.map((p, i) => `<button type="button" class="wu-row${i === activeIdx ? ' on' : ''}" onclick="jumpToWarmupPhase(${p.startMin})" aria-current="${i === activeIdx ? 'step' : 'false'}">
+        <span class="wu-row-t">${p.startMin}–${p.endMin}′</span>
+        <span class="wu-row-n"><span class="wu-dot" style="background: ${warmupShade(p.intensity)};" aria-hidden="true"></span>${escRound(warmupShortTitle(p))}</span>
+        <span class="wu-row-v">${p.intensity} %</span>
+      </button>`).join('')}
+    </div>
+    <div class="wu-legend"><span>Kräftiger = intensiver</span><span><span class="wu-legend-now" aria-hidden="true"></span>jetzt</span></div>`;
+  updateWarmupTimelineNow(routine, activeIdx);
+}
+
+// Läuft mit dem Timer mit: Strich auf der Zeitleiste und hervorgehobene Phase
+function updateWarmupTimelineNow(routine, activeIdx) {
+  const marker = document.getElementById('warmupNowMarker');
+  if (marker && totalSeconds > 0) {
+    const share = Math.min(1, Math.max(0, (totalSeconds - remainingSeconds) / (routine.totalMinutes * 60)));
+    marker.style.left = `calc(${(share * 100).toFixed(2)}% - 1.5px)`;
+  }
+  document.querySelectorAll('#warmupTimelineSvg .wu-row').forEach((row, i) => {
+    row.classList.toggle('on', i === activeIdx);
+    row.setAttribute('aria-current', i === activeIdx ? 'step' : 'false');
+  });
+}
+
 function renderWarmupView() {
   const routine = getActiveWarmupRoutine();
   document.getElementById('warmupBallsBadge').textContent = routine.totalBallsLabel;
@@ -369,33 +420,7 @@ function renderWarmupView() {
   updateWarmupTimerUI();
   renderWarmupRoundPrompt();
 
-  const timelineEl = document.getElementById('warmupTimelineSvg');
-  if (timelineEl) {
-    const totalM = routine.totalMinutes;
-    const bars = routine.phases.map(p => {
-      const x = 16 + (p.startMin / totalM) * 448;
-      const w = Math.max(18, ((p.endMin - p.startMin) / totalM) * 448 - 4);
-      const h = Math.round((p.intensity / 100) * 95);
-      const y = 128 - h;
-      const narrow = w < 44;
-      const timeLabel = narrow ? `${p.startMin}` : `${p.startMin}–${p.endMin}m`;
-      return `
-        <g style="cursor: pointer;" onclick="jumpToWarmupPhase(${p.startMin})">
-          <title>${p.title} (${p.startMin}–${p.endMin} Min.)</title>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill: color-mix(in srgb, var(--md-sys-color-primary) ${Math.round(25 + p.intensity * 0.75)}%, var(--md-sys-color-surface-container-highest));" />
-          <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" fill="var(--svg-text-main)" font-size="${narrow ? 8.5 : 10}" font-weight="700">${p.intensity}%</text>
-          <text x="${x + w / 2}" y="146" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-weight="600">${timeLabel}</text>
-        </g>
-      `;
-    }).join('');
-
-    timelineEl.innerHTML = `
-      <svg viewBox="0 0 480 162" role="img" aria-label="Warm-up Zeitstrahl: Intensität je Phase">
-        <line x1="16" y1="128" x2="464" y2="128" stroke="var(--svg-line-muted)" stroke-width="1.5" />
-        ${bars}
-      </svg>
-    `;
-  }
+  renderWarmupTimeline(routine, activeIdx);
 
   renderWarmupPhasesGrid(routine, activeIdx);
 }
