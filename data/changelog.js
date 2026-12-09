@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.92.0',
+    version: 'v4.93.0',
     date: 'Aktuell',
-    title: 'Mehr Details aus Hole19',
+    title: 'Breite Zahlen und Platz-Modus',
     latest: true,
+    notes: [
+      'Überschriften und große Zahlen stehen jetzt in breiter Schrift – wie auf Abschlagtafeln und Entfernungsmarkern.',
+      'Während einer Runde wird die Kopfzeile schmal und die Reiter verschwinden: Die Loch-Eingabe beginnt direkt oben.',
+      'Deine Schlagzahl ist deutlich größer, Knöpfe und Auswahlfelder haben mehr Kontrast – besser lesbar in der Sonne.'
+    ]
+  },
+  {
+    version: 'v4.92.0',
+    date: 'Vorherige Version',
+    title: 'Mehr Details aus Hole19',
+    latest: false,
     notes: [
       'Runden importieren ergänzt jetzt auch Runden, die schon in der App sind: Gleiches Datum, gleich viele Löcher und gleiche Schlagzahl gelten als dieselbe Runde. Nur leere Felder werden befüllt, deine eigenen Einträge bleiben unverändert.',
       'Aus Hole19 kommen pro Loch Putts, Fairway (links/getroffen/rechts), Strafschläge, Bunkerschläge, Hcp und Länge – die Statistik rechnet dann mit echten Werten statt mit Rundensummen.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.91.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Level jetzt im Profil',
     latest: false,
     notes: [

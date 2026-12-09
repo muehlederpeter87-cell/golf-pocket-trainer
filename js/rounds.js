@@ -706,6 +706,8 @@ function renderRoundsView() {
   if (mode === 'detail' && !detail) mode = 'list';
   if (mode === 'metric' && !ROUND_METRICS[roundsUi.id]) mode = 'list';
   roundsUi.mode = mode;
+  // Platz-Modus: schmale Kopfzeile, keine Reiter, große Schlagzahl (v4.93.0)
+  document.body.classList.toggle('on-course', mode === 'play');
   if (mode === 'play') root.innerHTML = renderRoundPlayHtml(active);
   else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
@@ -1420,7 +1422,7 @@ function renderRoundPlayHtml(r) {
       <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
       <div class="sc-stepper">
         <button type="button" class="sc-step-btn" aria-label="Ein Schlag weniger" onclick="editHole('sStep', -1)"><span class="material-symbols-rounded">remove</span></button>
-        <div class="sc-step-val" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
+        <div class="sc-step-val sc-step-main" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
         <button type="button" class="sc-step-btn" aria-label="Ein Schlag mehr" onclick="editHole('sStep', 1)"><span class="material-symbols-rounded">add</span></button>
       </div>
       <div class="sc-chips">

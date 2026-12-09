@@ -3757,3 +3757,55 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .act14-col.today .act14-wd { color: var(--md-sys-color-primary); font-weight: 800; }
 .act14-foot { margin-top: 0.4rem; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
 .pf-level { flex-direction: row; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--md-sys-color-outline-variant); }
+
+/* ======================================================================
+   15. BREITE ZAHLEN & PLATZ-MODUS (v4.93.0)
+   Archivo wird mit Breiten-Achse geladen (wdth 62–125). Überschriften
+   etwas breiter, große Zahlen ganz breit – wie auf Abschlagtafeln.
+   Platz-Modus (body.on-course, nur in der laufenden Loch-Eingabe):
+   schmale Kopfzeile, keine Reiter, große Schlagzahl, mehr Kontrast.
+   ====================================================================== */
+h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .md-promo-title,
+.md-home-section {
+  font-stretch: 112%;
+}
+.md-form-ring-num, .md-game-score, .md-best strong, .md-form-kpi strong, .md-game-kpis b,
+.sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
+.md-timer-display, #timerDisplay, .md-comp-tele-val {
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+/* Kopfzeile: nur noch eine schmale Leiste */
+body.on-course .md-top-bar-inner { min-height: 2.9rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+body.on-course .md-brand-sub { display: none; }
+body.on-course .md-brand-avatar { width: 2rem; height: 2rem; border-radius: 0.6rem; }
+body.on-course .md-brand-title { font-size: 1.05rem; }
+body.on-course #subNav { display: none; }
+
+/* Loch-Eingabe */
+body.on-course #roundsRoot > .md-home-card { gap: 0.6rem; }
+body.on-course .sc-hole-num { font-size: 2.6rem; }
+body.on-course .sc-total strong { font-size: 1.7rem; }
+body.on-course .sc-step-main { font-size: 4.2rem; line-height: 0.95; }
+body.on-course .sc-step-btn {
+  background-color: var(--gpt-card-bg);
+  border: 2px solid var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface);
+}
+body.on-course .sc-step-btn:active { background-color: var(--md-sys-color-primary-container); }
+body.on-course .sc-line-label { color: var(--md-sys-color-on-surface); }
+body.on-course .sc-chip {
+  min-height: 44px;
+  background-color: var(--gpt-card-bg);
+  border-color: var(--md-sys-color-outline);
+  font-weight: 700;
+}
+body.on-course .sc-chip.on {
+  background-color: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+@media (min-width: 640px) {
+  body.on-course .md-nav-section { top: 2.9rem; }
+}

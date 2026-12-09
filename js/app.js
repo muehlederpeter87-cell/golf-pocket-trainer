@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.92.0';
+const APP_VERSION = 'v4.93.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -849,6 +849,7 @@ function switchMainTab(tabKey) {
   // Runden: beim Wechsel in einen Runden-Teil laufende Runde bzw. Übersicht zeigen
   if (tabChanged && ROUND_TABS.includes(tabKey)) roundsUi = { ...roundsUi, mode: 'auto', id: null, form: null };
   currentMainTab = tabKey;
+  if (!ROUND_TABS.includes(tabKey)) document.body.classList.remove('on-course');
   const group = SECTION_GROUP[tabKey];
   if (group) { lastSectionInGroup[group] = tabKey; lastNavSection = tabKey; }
   document.querySelectorAll('.md-nav-destination').forEach(btn => {
