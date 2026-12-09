@@ -1687,12 +1687,6 @@ function metricKpi(key, value, label, hl, own) {
   </button>`;
 }
 
-function refLegendHtml(ctx) {
-  return ctx
-    ? `<div class="sc-ref-line"><span class="material-symbols-rounded" aria-hidden="true">groups</span><span>Kl. ${ctx.cls.n} = deine HCP-Klasse (${ctx.cls.range}): <b class="better">grün</b> besser, <b class="worse">rot</b> schlechter</span></div>`
-    : '<p class="sc-hint" style="margin: 0;">Mit Handicap-Index siehst du Referenzwerte deiner Klasse.</p>';
-}
-
 function metricLink(key) {
   return `<button type="button" class="sc-trend-link" onclick="openRoundMetric('${key}')"><span class="material-symbols-rounded" aria-hidden="true">show_chart</span>Verlauf</button>`;
 }
@@ -1942,6 +1936,40 @@ function renderRoundsStartHtml(active) {
   return `${top}${warmup}${lastHtml}`;
 }
 
+// Statistik-Karte (v4.106.0): drei Kernzahlen groß, darunter eine Liste mit dem Abstand zur HCP-Klasse.
+// Jede Zahl und jede Zeile öffnet den Verlauf der Kennzahl.
+function statsSummaryHtml(agg, best, bestLabel) {
+  const ctx = refContext();
+  const big = (key, value, label) => `<button type="button" class="st-big" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${label}: ${value}`)} – Verlauf anzeigen"><b>${value}</b><span>${label}</span></button>`;
+  const rows = [
+    ['fw', 'Fairways', agg.fwPct],
+    ['gir', 'Grüns in Reg.', agg.girPct],
+    ['pen', 'Ø Strafschläge / 18', agg.pen18],
+    ['ud', 'Up & Down', agg.udPct],
+    ['scr', 'Scrambling', agg.scramblePct],
+    ['sand', 'Sand Save', agg.sandTry ? (agg.sandOk / agg.sandTry) * 100 : null]
+  ].filter(x => x[2] !== null && x[2] !== undefined);
+  const fmt = (key, v) => ROUND_METRICS[key].unit === 'pct' ? `${Math.round(v)} %` : formatDec(v);
+  const row = ([key, label, v]) => {
+    const ref = ctx ? hcpClassReference(ctx.cls, key) : null;
+    const cmp = ref !== null ? compareToReference(key, v, ref) : null;
+    const diff = ref !== null ? fmt(key, Math.abs(v - ref)) : '';
+    const delta = !ctx ? '' : !cmp ? '<span class="st-d">–</span>'
+      : cmp === 'same' ? '<span class="st-d">≈ gleich</span>'
+      : `<span class="st-d ${cmp}"><span class="material-symbols-rounded" aria-hidden="true">${cmp === 'better' ? 'arrow_upward' : 'arrow_downward'}</span>${diff}</span>`;
+    const said = !cmp ? '' : cmp === 'same' ? ` – etwa wie Handicap-Klasse ${ctx.cls.n}` : ` – ${diff} ${cmp === 'better' ? 'besser' : 'schlechter'} als Handicap-Klasse ${ctx.cls.n} (${fmt(key, ref)})`;
+    return `<li><button type="button" class="st-row" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${label}: ${fmt(key, v)}${said}`)} – Verlauf anzeigen"><span>${label}</span><b>${fmt(key, v)}</b>${delta}</button></li>`;
+  };
+  return `
+      <div class="st-bigs">
+        ${big('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par')}
+        ${big('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts')}
+        ${big('toPar', best ? best.strokes : '–', bestLabel)}
+      </div>
+      ${rows.length ? `<div class="st-head"><span>${ctx ? `Im Vergleich zu HCP-Klasse ${ctx.cls.n} (${ctx.cls.range})` : 'Mit Handicap-Index siehst du den Vergleich zu deiner Klasse.'}</span>${ctx ? `<span class="st-key">↑ besser</span>` : ''}</div>
+      <ul class="st-list${ctx ? '' : ' noref'}">${rows.map(row).join('')}</ul>` : ''}`;
+}
+
 // Performance → Statistik: Kennzahlen, Trend, Kurzspiel, Score-Leck
 function renderRoundStatsHtml() {
   const done = statRounds();
@@ -1951,25 +1979,10 @@ function renderRoundStatsHtml() {
   const best = (holes) => done.filter(r => r.holes === holes && r.h.every(x => x.s !== null))
     .map(r => computeRoundStats(r)).sort((a, b) => a.toPar - b.toPar)[0];
   const best18 = best(18), best9 = best(9);
-  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
   const stats = done.length ? `
     <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
     <article class="md-home-card">
-      <div class="sc-kpis">
-        ${metricKpi('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par / 18 Loch', null, agg.toPar18)}
-        ${metricKpi('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts / 18 Loch', null, agg.putts18)}
-        ${metricKpi('pen', agg.pen18 === null ? '–' : formatDec(agg.pen18), 'Ø Strafschläge / 18', null, agg.pen18)}
-        ${metricKpi('fw', agg.fwPct === null ? '–' : `${Math.round(agg.fwPct)} %`, 'Fairways', null, agg.fwPct)}
-        ${metricKpi('gir', agg.girPct === null ? '–' : `${Math.round(agg.girPct)} %`, 'Grüns in Reg.', null, agg.girPct)}
-        ${metricKpi('toPar', best18 ? best18.strokes : best9 ? best9.strokes : '–', best18 ? 'Beste 18-Loch-Runde' : best9 ? 'Beste 9-Loch-Runde' : 'Beste Runde')}
-      </div>
-      <div class="sc-kpis">
-        ${metricKpi('ud', agg.udPct === null ? '–' : `${Math.round(agg.udPct)} %`, `Up & Down${agg.scrambleTry ? ` (${agg.udOk}/${agg.scrambleTry})` : ''}`, null, agg.udPct)}
-        ${metricKpi('scr', agg.scramblePct === null ? '–' : `${Math.round(agg.scramblePct)} %`, `Scrambling${agg.scrambleTry ? ` (${agg.scrambleOk}/${agg.scrambleTry})` : ''}`, null, agg.scramblePct)}
-        ${metricKpi('sand', agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–', `Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}`, null, agg.sandTry ? (agg.sandOk / agg.sandTry) * 100 : null)}
-      </div>
-      ${refLegendHtml(refContext())}
-      ${agg.scrambleTry ? '<p class="sc-hint">Grün verfehlt: Up & Down = danach höchstens 1 Putt, Scrambling = trotzdem Par oder besser.</p>' : ''}
+      ${statsSummaryHtml(agg, best18 || best9, best18 ? 'Beste Runde' : best9 ? 'Beste 9 Loch' : 'Beste Runde')}
       ${roundsTrendSvg(done)}
       ${shortGameStatsHtml(agg, done)}
       ${leak ? `<div class="sc-leak">
