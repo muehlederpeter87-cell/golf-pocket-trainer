@@ -26,10 +26,10 @@ const GOLFER_AVATARS = [
   { key: 'junior', label: 'Junior mit Kappe', skin: 1, hair: 'short', hairCol: '#9A6A3A', freckles: true, hat: 'cap', hatCol: '#2F6FED', hatLogo: '#FFFFFF', shirt: '#FFFFFF', collar: '#2F6FED' },
   { key: 'sunglasses', label: 'Sonnenbrille', skin: 2, hair: 'sidepart', hairCol: '#1E1612', sunglasses: true, shirt: '#1F2933', collar: '#FFFFFF' },
   { key: 'bob', label: 'Bob und Visor', skin: 4, hair: 'bob', hairCol: '#D9D9D9', hat: 'visor', hatCol: '#7C3AED', shirt: '#B9A2F2', collar: '#FFFFFF' },
-  // Flight-Vierer: weiße Kappe & Daunenweste, grüne Steppweste, gestreifte Mütze, schwarze Kappe & rotes Polo
+  // Flight-Vierer: weiße Kappe & Daunenweste, grüne Steppweste, graue Kappe, schwarze Kappe & rotes Polo
   { key: 'whitecapvest', label: 'Weiße Kappe und Daunenweste', skin: 1, hair: 'short', hairCol: '#8A6440', stubble: true, hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#8C9198', vest: '#23272D', collar: '#FFFFFF' },
   { key: 'greenvest', label: 'Grüne Steppweste', skin: 1, hair: 'short', hairCol: '#4A3322', shirt: '#E3E7EB', vest: '#1F4D3A', collar: '#FFFFFF' },
-  { key: 'stripebeanie', label: 'Gestreifte Mütze', skin: 2, hair: 'none', hairCol: '#6B4A2E', hat: 'beanie', hatCol: '#7A8087', hatStripes: '#3F444B', hatTrim: '#5F656C', hatPom: false, shirt: '#3B302B', collar: '#CFE0F0' },
+  { key: 'stripebeanie', label: 'Graue Kappe und braune Jacke', skin: 2, hair: 'short', hairCol: '#6B4A2E', hat: 'cap', hatCol: '#6A7078', shirt: '#3B302B', collar: '#CFE0F0' },
   { key: 'blackcapred', label: 'Schwarze Kappe und rotes Polo', skin: 1, hair: 'short', hairCol: '#6B4A2E', hat: 'cap', hatCol: '#23272D', hatScript: '#FFFFFF', shirt: '#D23B3B', vest: '#7D848C', collar: '#23272D' },
   // 19. Loch: die Siebener-Runde auf der Terrasse (Mützen als Kappen)
   { key: 'whitecapgrey', label: 'Weiße Kappe und graue Weste', skin: 2, hair: 'short', hairCol: '#5A4A3E', hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#1F2328', vest: '#4A5058', collar: '#FFFFFF' },
@@ -83,8 +83,7 @@ function avatarHat(a) {
     <path d="M14.5 25 C18 20.5 46 20.5 49.5 25 C46 28.2 18 28.2 14.5 25 Z" fill="${c}"/><path d="M17 25.6 C24 27.2 40 27.2 47 25.6" stroke="#000000" stroke-opacity="0.12" stroke-width="1.2" fill="none"/>`;
   if (a.hat === 'beanie') return `<path d="M20 25 C20 13.5 25.5 10 32 10 C38.5 10 44 13.5 44 25 Z" fill="${c}"/>
     <path d="M26 12.5 L26 24 M32 10.2 L32 24 M38 12.5 L38 24" stroke="#000000" stroke-opacity="0.12" stroke-width="1.4"/>
-    ${a.hatStripes ? `<clipPath id="bn-${a.key}"><path d="M20 25 C20 13.5 25.5 10 32 10 C38.5 10 44 13.5 44 25 Z"/></clipPath><g clip-path="url(#bn-${a.key})" stroke="${a.hatStripes}" stroke-width="2.2"><path d="M18 16.8 Q32 14.6 46 16.8 M18 20.6 Q32 18.6 46 20.6"/></g>` : ''}
-    <rect x="19" y="21.5" width="26" height="5.5" rx="2.6" fill="${a.hatTrim || c}"/>${a.hatPom === false ? '' : `<circle cx="32" cy="9" r="3.3" fill="${a.hatTrim || c}"/>`}`;
+    <rect x="19" y="21.5" width="26" height="5.5" rx="2.6" fill="${a.hatTrim || c}"/><circle cx="32" cy="9" r="3.3" fill="${a.hatTrim || c}"/>`;
   return '';
 }
 
