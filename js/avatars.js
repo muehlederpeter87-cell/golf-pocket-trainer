@@ -1,6 +1,6 @@
 /* Golf Pocket Trainer – Golfer-Avatare fürs Profilbild (v4.97.0).
    Eigene SVG-Zeichnungen: offline verfügbar, ohne Bildrechte. Jeder Avatar wird aus Teilen
-   zusammengesetzt (Hautton, Frisur, Kopfbedeckung, Polo, Brille, Bart), damit alle gleich wirken.
+   zusammengesetzt (Hautton, Frisur, Kopfbedeckung, Polo, Brille, Bart, Weste), damit alle gleich wirken.
    Der Hintergrund ist die Profilfarbe (PROFILE_COLORS) – die SVG selbst ist transparent.
    Klassisches Skript (global), geladen vor js/profile.js; in Node per require (Tests). */
 
@@ -25,7 +25,12 @@ const GOLFER_AVATARS = [
   { key: 'beanie', label: 'Wintermütze', skin: 2, hair: 'short', hairCol: '#6B4A2E', hat: 'beanie', hatCol: '#24365E', hatTrim: '#FFFFFF', shirt: '#8A939E', collar: '#FFFFFF' },
   { key: 'junior', label: 'Junior mit Kappe', skin: 1, hair: 'short', hairCol: '#9A6A3A', freckles: true, hat: 'cap', hatCol: '#2F6FED', hatLogo: '#FFFFFF', shirt: '#FFFFFF', collar: '#2F6FED' },
   { key: 'sunglasses', label: 'Sonnenbrille', skin: 2, hair: 'sidepart', hairCol: '#1E1612', sunglasses: true, shirt: '#1F2933', collar: '#FFFFFF' },
-  { key: 'bob', label: 'Bob und Visor', skin: 4, hair: 'bob', hairCol: '#D9D9D9', hat: 'visor', hatCol: '#7C3AED', shirt: '#B9A2F2', collar: '#FFFFFF' }
+  { key: 'bob', label: 'Bob und Visor', skin: 4, hair: 'bob', hairCol: '#D9D9D9', hat: 'visor', hatCol: '#7C3AED', shirt: '#B9A2F2', collar: '#FFFFFF' },
+  // Flight-Vierer: weiße Kappe & Daunenweste, grüne Steppweste, gestreifte Mütze, schwarze Kappe & rotes Polo
+  { key: 'whitecapvest', label: 'Weiße Kappe und Daunenweste', skin: 1, hair: 'short', hairCol: '#8A6440', stubble: true, hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#8C9198', vest: '#23272D', collar: '#FFFFFF' },
+  { key: 'greenvest', label: 'Grüne Steppweste', skin: 1, hair: 'short', hairCol: '#4A3322', shirt: '#E3E7EB', vest: '#1F4D3A', collar: '#FFFFFF' },
+  { key: 'stripebeanie', label: 'Gestreifte Mütze', skin: 2, hair: 'none', hairCol: '#6B4A2E', hat: 'beanie', hatCol: '#7A8087', hatStripes: '#3F444B', hatTrim: '#5F656C', hatPom: false, shirt: '#3B302B', collar: '#CFE0F0' },
+  { key: 'blackcapred', label: 'Schwarze Kappe und rotes Polo', skin: 1, hair: 'short', hairCol: '#6B4A2E', hat: 'cap', hatCol: '#23272D', hatScript: '#FFFFFF', shirt: '#D23B3B', vest: '#7D848C', collar: '#23272D' }
 ];
 const GOLFER_AVATAR_KEYS = GOLFER_AVATARS.map(a => a.key);
 
@@ -62,7 +67,7 @@ function avatarHat(a) {
   if (a.hat === 'cap') return `<path d="M20 25 C20 15 25.5 11.5 32 11.5 C38.5 11.5 44 15 44 25 Z" fill="${c}"/>
     <path d="M20 25 C20 15 25.5 11.5 32 11.5" fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="1.2"/>
     <ellipse cx="32" cy="25.6" rx="14.5" ry="3.1" fill="${c}"/><ellipse cx="32" cy="26.3" rx="13.5" ry="1.9" fill="#000000" fill-opacity="0.12"/>
-    <circle cx="32" cy="12.2" r="1.1" fill="#000000" fill-opacity="0.15"/>${a.hatLogo ? `<circle cx="32" cy="19.5" r="2.2" fill="${a.hatLogo}"/>` : ''}`;
+    <circle cx="32" cy="12.2" r="1.1" fill="#000000" fill-opacity="0.15"/>${a.hatLogo ? `<circle cx="32" cy="19.5" r="2.2" fill="${a.hatLogo}"/>` : ''}${a.hatScript ? `<path d="M25.5 20.5 C26.5 17 28 17 28.4 19.6 C28.8 21.4 29.8 18.2 31 18.6 C32.2 19 31.6 21 33 20.2 C34.4 19.4 34.6 17.8 35.6 18.8 C36.4 19.6 37 20.6 38.6 19" stroke="${a.hatScript}" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`;
   if (a.hat === 'visor') return `<path d="M20.2 21.5 C24 19.8 40 19.8 43.8 21.5 L43.8 25 L20.2 25 Z" fill="${c}"/>
     <ellipse cx="32" cy="25.6" rx="14.5" ry="3.1" fill="${c}"/><ellipse cx="32" cy="26.3" rx="13.5" ry="1.9" fill="#000000" fill-opacity="0.12"/>`;
   if (a.hat === 'bucket') return `<path d="M22 23 C22 14.5 26 12 32 12 C38 12 42 14.5 42 23 Z" fill="${c}"/>
@@ -70,7 +75,8 @@ function avatarHat(a) {
     <path d="M14.5 25 C18 20.5 46 20.5 49.5 25 C46 28.2 18 28.2 14.5 25 Z" fill="${c}"/><path d="M17 25.6 C24 27.2 40 27.2 47 25.6" stroke="#000000" stroke-opacity="0.12" stroke-width="1.2" fill="none"/>`;
   if (a.hat === 'beanie') return `<path d="M20 25 C20 13.5 25.5 10 32 10 C38.5 10 44 13.5 44 25 Z" fill="${c}"/>
     <path d="M26 12.5 L26 24 M32 10.2 L32 24 M38 12.5 L38 24" stroke="#000000" stroke-opacity="0.12" stroke-width="1.4"/>
-    <rect x="19" y="21.5" width="26" height="5.5" rx="2.6" fill="${a.hatTrim || c}"/><circle cx="32" cy="9" r="3.3" fill="${a.hatTrim || c}"/>`;
+    ${a.hatStripes ? `<clipPath id="bn-${a.key}"><path d="M20 25 C20 13.5 25.5 10 32 10 C38.5 10 44 13.5 44 25 Z"/></clipPath><g clip-path="url(#bn-${a.key})" stroke="${a.hatStripes}" stroke-width="2.2"><path d="M18 16.8 Q32 14.6 46 16.8 M18 20.6 Q32 18.6 46 20.6"/></g>` : ''}
+    <rect x="19" y="21.5" width="26" height="5.5" rx="2.6" fill="${a.hatTrim || c}"/>${a.hatPom === false ? '' : `<circle cx="32" cy="9" r="3.3" fill="${a.hatTrim || c}"/>`}`;
   return '';
 }
 
@@ -85,11 +91,13 @@ function golferAvatarSvg(key, title) {
     ${avatarHairBack(a)}
     <path d="M5 66 C7 51 17 45.5 32 45.5 C47 45.5 57 51 59 66 Z" fill="${a.shirt}" stroke="#000000" stroke-opacity="0.18" stroke-width="1.2"/>
     <rect x="27" y="37" width="10" height="10" rx="3" fill="${shade}"/>
+    ${a.vest ? `<path d="M13.5 66 C14.5 55 19 49.5 25 47 L32 52.5 L39 47 C45 49.5 49.5 55 50.5 66 Z" fill="${a.vest}"/><path d="M16 57.5 C21 58.6 26 58.8 32 58.8 C38 58.8 43 58.6 48 57.5 M14.6 62.5 C21 63.6 26 63.8 32 63.8 C38 63.8 43 63.6 49.4 62.5" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1" fill="none"/>` : ''}
     <path d="M24.5 46 L32 52.5 L28.5 56.5 Z M39.5 46 L32 52.5 L35.5 56.5 Z" fill="${a.collar}"/>
     <path d="M32 52.5 L32 60" stroke="#000000" stroke-opacity="0.15" stroke-width="1.2"/>
     <circle cx="20.8" cy="30" r="2.7" fill="${shade}"/><circle cx="43.2" cy="30" r="2.7" fill="${shade}"/>
     <ellipse cx="32" cy="29" rx="11" ry="12.6" fill="${skin}"/>
     ${a.beard ? `<path d="M21.2 30 C21.6 39.5 26 44 32 44 C38 44 42.4 39.5 42.8 30 C41 35.5 38 37.2 32 37.2 C26 37.2 23 35.5 21.2 30 Z" fill="${a.hairCol}"/>` : ''}
+    ${a.stubble ? `<path d="M21.6 31 C22.2 39.5 26.4 42.2 32 42.2 C37.6 42.2 41.8 39.5 42.4 31 C40.6 35.2 38 37.6 32 37.6 C26 37.6 23.4 35.2 21.6 31 Z M28 34.6 C30 33.6 34 33.6 36 34.6 C34 35.2 30 35.2 28 34.6 Z" fill="${a.hairCol}" fill-opacity="0.28"/>` : ''}
     ${avatarHairFront(a)}
     ${a.sunglasses
       ? `<path d="M23.5 28 H30.5 V30.6 C30.5 32.4 29.2 33.4 27 33.4 C24.8 33.4 23.5 32.4 23.5 30.6 Z M33.5 28 H40.5 V30.6 C40.5 32.4 39.2 33.4 37 33.4 C34.8 33.4 33.5 32.4 33.5 30.6 Z" fill="#1F2328"/><path d="M30.5 29 H33.5" stroke="#1F2328" stroke-width="1.2"/>`

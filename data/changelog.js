@@ -8,7 +8,7 @@ const CHANGELOG_ENTRIES = [
     title: 'Golfer-Avatare fürs Profilbild',
     latest: true,
     notes: [
-      'Unter Mein Profil → Profilbild wählst du jetzt einen von 12 Golfer-Avataren – mit Kappe, Visor, Fischerhut, Wintermütze, Brille und mehr – oder bleibst bei deinen Initialen.',
+      'Unter Mein Profil → Profilbild wählst du jetzt einen von 16 Golfer-Avataren – mit Kappe, Visor, Fischerhut, Wintermütze, Weste, Brille und mehr – oder bleibst bei deinen Initialen.',
       'Die Hintergrundfarbe wählst du wie bisher; die Auswahl zeigt dir dein Bild gleich in jeder Farbe.',
       'Dein Avatar erscheint oben rechts in der Kopfzeile und in deinem Profil.'
     ]
