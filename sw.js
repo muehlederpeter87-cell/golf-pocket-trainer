@@ -72,7 +72,8 @@ const SHELL_FILES = [
   './img/avatars/golfer-9.webp',
   './img/avatars/golfer-10.webp',
   './img/avatars/golfer-11.webp',
-  './img/avatars/golfer-12.webp'
+  './img/avatars/golfer-12.webp',
+  './img/avatars/golfer-13.webp'
 ];
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.ytimg.com'];

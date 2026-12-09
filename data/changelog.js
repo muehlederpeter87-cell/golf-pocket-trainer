@@ -5,10 +5,10 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.99.1',
     date: 'Aktuell',
-    title: 'Noch ein Golfer-Avatar',
+    title: 'Zwei weitere Golfer-Avatare',
     latest: true,
     notes: [
-      'Neu dabei: Golfer mit Navy-Kappe und weißem Polo – jetzt sind es zwölf Profilbilder, auch für deine Golffreunde.'
+      'Neu dabei: ein Golfer mit Navy-Kappe und weißem Polo und einer ohne Kappe mit Schläger – jetzt sind es 13 Profilbilder, auch für deine Golffreunde.'
     ]
   },
   {
