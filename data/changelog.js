@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.103.0',
+    version: 'v4.104.0',
     date: 'Aktuell',
-    title: 'Warm-up: Ablauf und Intensität auf einen Blick',
+    title: 'Zehn neue Golfer-Avatare',
     latest: true,
+    notes: [
+      'Für dein Profilbild und deine Golffreunde gibt es zehn weitere gezeichnete Golferinnen und Golfer – jetzt 23 zur Auswahl.'
+    ]
+  },
+  {
+    version: 'v4.103.0',
+    date: 'Vorherige Version',
+    title: 'Warm-up: Ablauf und Intensität auf einen Blick',
+    latest: false,
     notes: [
       'Statt der Balkengrafik zeigt das Warm-up eine Zeitleiste: Jede Phase ist so breit wie ihre Dauer, je kräftiger die Farbe, desto intensiver.',
       'Ein Strich zeigt, wo du gerade stehst – er läuft mit dem Timer mit.',
@@ -15,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.102.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aufgeräumter Kopf auf der Drills-Seite',
     latest: false,
     notes: [
