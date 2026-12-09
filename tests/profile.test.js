@@ -49,7 +49,7 @@ test('Profilbild: nur bekannte Avatare', () => {
   assert.equal(new Set(A.GOLFER_AVATAR_KEYS).size, A.GOLFER_AVATARS.length, 'Schlüssel eindeutig');
   for (const a of A.GOLFER_AVATARS) {
     assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', a.src)), `${a.src} fehlt`);
-    assert.match(A.golferAvatarHtml(a.key, a.label), /^<img class="pf-avatar-img" src="img\/avatars\/golfer-\d\.webp"/, a.key);
+    assert.match(A.golferAvatarHtml(a.key, a.label), /^<img class="pf-avatar-img" src="img\/avatars\/golfer-\d+\.webp"/, a.key);
     assert.ok(a.label, `${a.key} braucht eine Beschriftung`);
   }
   assert.equal(A.golferAvatarHtml('gibtsnicht'), '');

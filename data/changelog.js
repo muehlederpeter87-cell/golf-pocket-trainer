@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.98.0',
+    version: 'v4.99.0',
     date: 'Aktuell',
-    title: 'Neue Golfer-Avatare – auch für deine Golffreunde',
+    title: 'Vier weitere Golfer-Avatare',
     latest: true,
+    notes: [
+      'Zu den Profilbildern kommen vier neue Golfer-Porträts dazu – jetzt sind es elf. Du findest sie unter Mein Profil → Profilbild und bei deinen Golffreunden.'
+    ]
+  },
+  {
+    version: 'v4.98.0',
+    date: 'Vorherige Version',
+    title: 'Neue Golfer-Avatare – auch für deine Golffreunde',
+    latest: false,
     notes: [
       'Die Profilbilder sind neu: sieben gezeichnete Golfer-Porträts mit Kappe vor Fairway-Kulisse ersetzen die bisherigen Figuren. Hattest du eine der alten gewählt, siehst du wieder deine Initialen – such dir einfach ein neues Bild aus.',
       'Unter Golffreunde tippst du auf das Bild vor einem Namen und gibst deinen Freunden ebenfalls einen Avatar – oder Initialen in einer Farbe deiner Wahl.',
@@ -16,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.97.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kappe statt Mütze',
     latest: false,
     notes: [
