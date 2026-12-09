@@ -3967,3 +3967,11 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .sc-gl-row.lead .sc-gl-val { border-color: transparent; background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 .sc-gl-meta { display: flex; align-items: center; gap: 0.35rem; font-size: 0.74rem; font-weight: 600; opacity: 0.85; }
 .sc-gl-meta .material-symbols-rounded { font-size: 16px; }
+
+/* ===== SCOREKARTE: STABLEFORD BRUTTO UND NETTO (v4.101.0) ===== */
+.sc-table.sc-card tr.sc-card-player td { border-bottom: 0; padding-bottom: 0.2rem; }
+.sc-table.sc-card tr.sc-card-stb td { border-bottom: 0; font-size: 0.78em; color: var(--md-sys-color-on-surface-variant); padding-top: 0.1rem; padding-bottom: 0.1rem; font-variant-numeric: tabular-nums; }
+.sc-table.sc-card tr.sc-card-stb + tr.sc-card-stb td { border-bottom: 1px solid var(--md-sys-color-outline-variant); padding-bottom: 0.35rem; }
+.sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 1rem; font-style: italic; }
+.sc-table.sc-card tr.sc-card-stb td.sum { font-weight: 700; color: var(--md-sys-color-on-surface); }
+@media (max-width: 420px) { .sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 0.7rem; } }
