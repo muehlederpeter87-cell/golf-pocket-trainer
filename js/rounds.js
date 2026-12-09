@@ -790,7 +790,7 @@ function rememberPartnersAsFriends(pl) {
   const added = [];
   pl.forEach(p => {
     if (golfFriends.length >= FRIENDS_MAX || friendByName(p.n)) return;
-    golfFriends.push({ id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, n: p.n, hi: p.hi });
+    golfFriends.push(newFriend(p.n, p.hi));
     added.push(p.n);
   });
   return added;
@@ -820,7 +820,7 @@ function newRoundPartnersHtml() {
   const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
   return `<div class="sc-field">Mitspieler <span style="font-weight: 400; color: var(--md-sys-color-on-surface-variant);">(optional, bis zu ${PARTNERS_MAX})</span>
       ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
-        ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')"><span class="material-symbols-rounded">${on ? 'check' : 'person'}</span>${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
+        ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')">${on ? '<span class="material-symbols-rounded">check</span>' : friendAvatarHtml(fr, 'xs')}${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
       </div>` : ''}
       ${f.pl.map((p, i) => `<div class="sc-pl-row">
         <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
@@ -907,7 +907,7 @@ function partnersPlayHtml(r) {
       pts !== null ? `${pts} Pkt` : ''
     ].filter(Boolean).join(' · ');
     return `<div class="sc-pl-play">
-      <div class="sc-pl-who"><b>${escRound(p.n)}</b><span>${info || (s === null ? 'noch offen' : '')}</span></div>
+      ${partnerAvatarHtml(p.n)}<div class="sc-pl-who"><b>${escRound(p.n)}</b><span>${info || (s === null ? 'noch offen' : '')}</span></div>
       <div class="sc-pl-ctrl">
         <button type="button" class="sc-step-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(p.n)}: ein Schlag weniger" onclick="editPartner(${i}, 'step', -1)"><span class="material-symbols-rounded">remove</span></button>
         <div class="sc-step-val" style="font-size: 1.45rem; min-width: 2.2rem;" aria-label="Schläge ${escRound(p.n)}">${s === null ? '–' : `<span class="sc-score ${scoreClass(s, x.par)}">${s}</span>`}</div>
@@ -919,7 +919,7 @@ function partnersPlayHtml(r) {
   const inRound = new Set(pl.map(p => p.n.toLowerCase()));
   const freeFriends = sortedFriends().filter(f => !inRound.has(f.n.toLowerCase()));
   const add = roundsUi.plAdd
-    ? `${freeFriends.length ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap; margin-top: 0.4rem;">${freeFriends.map(f => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFriendToRound('${f.id}')"><span class="material-symbols-rounded">person</span>${escRound(f.n)}${typeof f.hi === 'number' ? ` · ${formatHcp(f.hi)}` : ''}</button>`).join('')}</div>` : ''}<div class="sc-pl-row" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerToRound();}">
+    ? `${freeFriends.length ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap; margin-top: 0.4rem;">${freeFriends.map(f => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFriendToRound('${f.id}')">${friendAvatarHtml(f, 'xs')}${escRound(f.n)}${typeof f.hi === 'number' ? ` · ${formatHcp(f.hi)}` : ''}</button>`).join('')}</div>` : ''}<div class="sc-pl-row" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerToRound();}">
         <input id="plAddName" class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name" />
         <input id="plAddHi" class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="HCP-Index" aria-label="Handicap-Index" />
         <button type="button" class="sc-pl-del" aria-label="Hinzufügen" onclick="addPartnerToRound()"><span class="material-symbols-rounded">check</span></button>

@@ -3,7 +3,25 @@
    Klassisches Skript (global), geladen vor js/app.js. */
 
 const FRIENDS_MAX = 30;
-let golfFriends = [];   // { id, n, hi }
+let golfFriends = [];   // { id, n, hi, av, col }
+
+// Avatar je Golffreund (v4.98.0): Golfer-Avatar (av) oder Initialen, Hintergrund col = Index in PROFILE_COLORS
+const FRIEND_COLORS = 6;
+function friendAvatarKeys() {
+  if (typeof GOLFER_AVATAR_KEYS !== 'undefined') return GOLFER_AVATAR_KEYS;
+  return (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').GOLFER_AVATAR_KEYS : [];
+}
+
+// Feste, aber je Name unterschiedliche Startfarbe – damit nicht alle Freunde gleich aussehen
+function friendDefaultCol(name) {
+  let h = 0;
+  for (const ch of String(name || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % FRIEND_COLORS;
+}
+
+function newFriend(n, hi) {
+  return { id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, n, hi: typeof hi === 'number' ? hi : null, av: '', col: friendDefaultCol(n) };
+}
 
 function sanitizeFriends(raw) {
   if (!Array.isArray(raw)) return [];
@@ -13,7 +31,9 @@ function sanitizeFriends(raw) {
     const n = typeof f.n === 'string' ? f.n.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
     if (!n || out.some(x => x.n.toLowerCase() === n.toLowerCase())) return;
     const hi = typeof f.hi === 'number' ? sanitizeHcp(f.hi) : null;
-    out.push({ id: f.id, n, hi: typeof hi === 'number' ? hi : null });
+    const av = friendAvatarKeys().includes(f.av) ? f.av : '';
+    const col = Number.isInteger(f.col) && f.col >= 0 && f.col < FRIEND_COLORS ? f.col : friendDefaultCol(n);
+    out.push({ id: f.id, n, hi: typeof hi === 'number' ? hi : null, av, col });
   });
   return out.slice(0, FRIENDS_MAX);
 }
@@ -33,7 +53,7 @@ function createFriend(name, hi) {
   if (!n) { showToast('Bitte einen Namen eingeben.'); return null; }
   if (friendByName(n)) { showToast(`${n} ist schon in deiner Liste.`); return null; }
   if (golfFriends.length >= FRIENDS_MAX) { showToast(`Höchstens ${FRIENDS_MAX} Golffreunde.`); return null; }
-  const f = { id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, n, hi: typeof hi === 'number' ? hi : null };
+  const f = newFriend(n, hi);
   golfFriends.push(f);
   savePersistedState();
   updateMenuBadges();
@@ -86,6 +106,52 @@ function friendRoundInfo(name) {
   const k = name.toLowerCase();
   const rounds = (typeof playedRounds === 'function' ? playedRounds() : finishedRounds()).filter(r => (r.pl || []).some(p => p.n.toLowerCase() === k));
   return { count: rounds.length, last: rounds[0] ? rounds[0].date : null };
+}
+
+// Rundes Bild eines Golffreunds; size: '' (2rem), 'xs' (Chips) oder 'md' (Liste)
+function friendAvatarHtml(f, size) {
+  const cols = typeof PROFILE_COLORS !== 'undefined' ? PROFILE_COLORS : ['#146C38'];
+  return `<span class="pf-avatar ${size || ''} ${f.av ? 'has-img' : ''}" style="--pf-col: ${cols[f.col] || cols[0]};" aria-hidden="true">${profileAvatarInner(f.av, f.n)}</span>`;
+}
+
+// Für Mitspieler auf der Scorekarte: Bild des Golffreunds, sonst Initialen in fester Farbe
+function partnerAvatarHtml(name, size) {
+  return friendAvatarHtml(friendByName(name) || { n: name, av: '', col: friendDefaultCol(name) }, size);
+}
+
+let friendPickId = null;   // Golffreund, dessen Bildauswahl offen ist
+
+function toggleFriendPicker(id) {
+  friendPickId = friendPickId === id ? null : id;
+  renderFriendsView();
+}
+
+function setFriendLook(id, field, value) {
+  const f = golfFriends.find(x => x.id === id);
+  if (!f) return;
+  if (field === 'av') f.av = friendAvatarKeys().includes(value) ? value : '';
+  else if (field === 'col') f.col = Math.max(0, Math.min(FRIEND_COLORS - 1, Number(value) || 0));
+  savePersistedState();
+  renderFriendsView();
+}
+
+function friendPickerHtml(f) {
+  const pick = (av, label, inner, img) => `<button type="button" role="radio" class="pf-avatar-pick ${f.av === av ? 'on' : ''}" aria-checked="${f.av === av}" aria-label="${label}" title="${label}" onclick="setFriendLook('${f.id}', 'av', '${av}')">
+      <span class="pf-avatar ${img ? 'has-img' : ''}" style="--pf-col: ${PROFILE_COLORS[f.col]};">${inner}</span></button>`;
+  return `<div class="friend-pick">
+    <div class="cal-field"><span>Bild für ${escRound(f.n)}</span>
+      <div class="pf-avatars" role="radiogroup" aria-label="Bild für ${escRound(f.n)}">
+        ${pick('', 'Initialen', profileAvatarInner('', f.n), false)}
+        ${GOLFER_AVATARS.map(a => pick(a.key, a.label, golferAvatarSvg(a.key), true)).join('')}
+      </div>
+    </div>
+    <div class="cal-field"><span>Hintergrund</span>
+      <div class="pf-colors" role="radiogroup" aria-label="Hintergrundfarbe für ${escRound(f.n)}">
+        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === f.col ? 'on' : ''} ${f.av ? 'has-img' : ''}" style="--pf-col: ${c};" aria-checked="${i === f.col}" aria-label="Farbe ${i + 1}" onclick="setFriendLook('${f.id}', 'col', ${i})">${profileAvatarInner(f.av, f.n)}</button>`).join('')}
+      </div>
+    </div>
+    <button type="button" class="md-text-btn" style="align-self: flex-end;" onclick="toggleFriendPicker('${f.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
+  </div>`;
 }
 
 // Bilanz je Golffreund (v4.88.0): aufgeklappter Freund
@@ -154,18 +220,20 @@ function renderFriendsView() {
         <span class="md-today-title">${list.length ? 'Deine festen Mitspieler' : 'Leg deine Golffreunde an'}</span>
       </span>
     </div>
-    <p class="sc-hint" style="margin: 0;">Tipp auf einen Namen zeigt eure Bilanz.</p>
+    <p class="sc-hint" style="margin: 0;">Tipp aufs Bild wählt einen Avatar, Tipp auf den Namen zeigt eure Bilanz.</p>
     ${list.length ? `<div class="md-home-stack" style="gap: 0.4rem;">
       ${list.map(f => {
         const info = friendRoundInfo(f.n);
         const fr = friendRecord(typeof playedRounds === 'function' ? playedRounds() : finishedRounds(), f.n);
         const recLine = friendRecordLine(fr);
         const open = friendOpenId === f.id;
-        return `<div class="friend-item${open ? ' open' : ''}"><div class="friend-row">
+        const picking = friendPickId === f.id;
+        return `<div class="friend-item${open || picking ? ' open' : ''}"><div class="friend-row">
+          <button type="button" class="friend-av" aria-expanded="${picking}" aria-label="Bild für ${escRound(f.n)} wählen" title="Bild wählen" onclick="toggleFriendPicker('${f.id}')">${friendAvatarHtml(f, 'md')}</button>
           <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}</strong><span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
           <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)" />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
-        </div>${open ? friendRecordDetailHtml(f, fr) : ''}</div>`;
+        </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}</div>`;
       }).join('')}
     </div>` : ''}
   </article>
@@ -183,4 +251,8 @@ function renderFriendsView() {
     </div>` : ''}
     <p class="sc-hint" style="margin: 0;">Plus-Handicap mit „+“, z. B. +1,2.</p>
   </article>`;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { sanitizeFriends, friendDefaultCol };
 }

@@ -23,7 +23,7 @@ js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Agg
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
-js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Bilanz je Freund)
+js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
 js/avatars.js         Golfer-Avatare fürs Profilbild (eigene SVG-Zeichnungen, aus Teilen zusammengesetzt)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
 js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
