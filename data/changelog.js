@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.96.1',
+    version: 'v4.97.0',
     date: 'Aktuell',
-    title: 'Eigenes Aufwärmen für Golf-Fitness',
+    title: 'Golfer-Avatare fürs Profilbild',
     latest: true,
+    notes: [
+      'Unter Mein Profil → Profilbild wählst du jetzt einen von 23 Golfer-Avataren – mit Kappe, Visor, Fischerhut, Wintermütze, Weste, Brille und mehr – oder bleibst bei deinen Initialen.',
+      'Die Hintergrundfarbe wählst du wie bisher; die Auswahl zeigt dir dein Bild gleich in jeder Farbe.',
+      'Dein Avatar erscheint oben rechts in der Kopfzeile und in deinem Profil.'
+    ]
+  },
+  {
+    version: 'v4.96.1',
+    date: 'Vorherige Version',
+    title: 'Eigenes Aufwärmen für Golf-Fitness',
+    latest: false,
     notes: [
       'Fitness-Einheiten beginnen jetzt mit einem Fitness-Warm-up ohne Schläger: Gehen auf der Stelle, Arm- und Hüftkreise, Kniebeugen und Rumpfdrehungen.',
       'Das gilt für die Challenge Golf-Fitness und für eigene Challenges, die nur Beweglichkeit oder Kraft & Stabilität trainieren.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.96.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Sechs neue Challenges',
     latest: false,
     notes: [

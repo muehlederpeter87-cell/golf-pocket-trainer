@@ -38,3 +38,18 @@ test('Initialen, Vorname, Begrüßung', () => {
   assert.equal(P.profileGreeting(20), 'Guten Abend');
   assert.equal(P.profileGreeting(2), 'Gute Nacht');
 });
+
+test('Profilbild: nur bekannte Avatare', () => {
+  const A = require('../js/avatars.js');
+  assert.equal(P.emptyProfile().av, '');
+  assert.equal(P.sanitizeProfile({ av: 'cap' }).av, 'cap');
+  assert.equal(P.sanitizeProfile({ av: 'einhorn' }).av, '');
+  assert.equal(P.sanitizeProfile({ av: 5 }).av, '');
+  assert.equal(new Set(A.GOLFER_AVATAR_KEYS).size, A.GOLFER_AVATARS.length, 'Schlüssel eindeutig');
+  for (const a of A.GOLFER_AVATARS) {
+    const svg = A.golferAvatarSvg(a.key, a.label);
+    assert.match(svg, /^<svg[\s\S]*<\/svg>$/, a.key);
+    assert.ok(a.label, `${a.key} braucht eine Beschriftung`);
+  }
+  assert.equal(A.golferAvatarSvg('gibtsnicht'), '');
+});
