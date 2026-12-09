@@ -306,6 +306,18 @@ function openCheckinDrillVideo(id, ev) {
 
 function selectDailyCheckinMood() { /* ersetzt durch Fokus-Auswahl (v4.25.0) */ }
 
+function escCheckin(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Kurzer Name eines Plan-Blocks für die Vorschau auf der Startseite (v4.105.0)
+function checkinBlockName(b) {
+  if (b.type === 'warmup') return 'Aufwärmen';
+  const d = TRAINING_DRILLS.find(x => x.id === b.id);
+  const name = d ? d.title.replace(/ %/g, '\u00a0%') : 'Übung';
+  return b.repeat ? `${name} (Wiederholung)` : name;
+}
+
 function renderDailyCheckinCard() {
   const card = document.getElementById('dailyCheckinCard');
   if (!card) return;
@@ -327,25 +339,24 @@ function renderDailyCheckinCard() {
   // Kompakt: letzte Auswahl + „Training starten“, Formular erst über „Ändern“
   if (!hasPlan && !checkinUi.editing) {
     const place = CHECKIN_PLACES.find(p => p.key === checkinUi.place) || CHECKIN_PLACES[0];
-    const focusChips = checkinUi.focus.map(k => CHECKIN_FOCUS.find(f => f.key === k)).filter(Boolean)
-      .map(f => `<span class="md-home-chip">${f.icon} ${f.label}</span>`).join('');
+    const focus = checkinUi.focus.map(k => CHECKIN_FOCUS.find(f => f.key === k)).filter(Boolean);
+    const summary = [...focus.map(f => f.label), place.label].map(escCheckin).join(' · ');
+    const plan = buildTrainingPlan(checkinUi.focus, place.key, checkinUi.minutes);
     card.innerHTML = `
-      <div class="md-home-row">
-        <span class="md-today-icon"><span class="material-symbols-rounded filled">auto_awesome</span></span>
-        <span class="md-today-text">
-          <span class="md-today-label">+${XP_RULES.checkin} XP</span>
-          <span class="md-today-title">Dein Tagestraining</span>
-        </span>
+      <div class="ck-prev-top">
+        <h3 class="ck-prev-title font-display">Dein Tagestraining</h3>
+        <span class="ck-prev-min">${checkinUi.minutes} Min.</span>
       </div>
-      <div class="md-home-chips">
-        ${focusChips}
-        <span class="md-home-chip">${place.icon} ${place.label}</span>
-        <span class="md-home-chip">${checkinUi.minutes} Min.</span>
-        <button type="button" class="md-text-btn" style="height: 2rem;" onclick="editDailyCheckin()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Ändern</span></button>
+      <div class="ck-prev-sub">
+        <span>${summary}</span>
+        <button type="button" class="ck-prev-edit" onclick="editDailyCheckin()"><span class="material-symbols-rounded" aria-hidden="true">tune</span>Ändern</button>
       </div>
-      <button type="button" class="md-filled-btn" style="justify-content: center;" onclick="submitDailyCheckin()">
-        <span class="material-symbols-rounded" style="font-size: 20px;">play_arrow</span>
-        <span>Training starten</span>
+      <ol class="ck-prev-list" aria-label="Übungen heute">
+        ${plan.blocks.map((b, n) => `<li><span class="ck-prev-n" aria-hidden="true">${n + 1}</span><span>${escCheckin(checkinBlockName(b))}</span><small>${b.min} Min.</small></li>`).join('')}
+      </ol>
+      <button type="button" class="md-filled-btn ck-prev-start" onclick="submitDailyCheckin()">
+        <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span>
+        <span>Training starten</span><small>+${XP_RULES.checkin} XP</small>
       </button>`;
     return;
   }

@@ -3,17 +3,28 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.104.0',
+    version: 'v4.105.0',
     date: 'Aktuell',
-    title: 'Zehn neue Golfer-Avatare',
+    title: 'Tagestraining mit Vorschau',
     latest: true,
+    notes: [
+      'Die Karte „Dein Tagestraining“ zeigt jetzt vor dem Start, was dich erwartet: alle Übungen von heute, nummeriert und mit Minuten.',
+      'Fokus und Ort stehen in einer Zeile mit „Ändern“ daneben, die Dauer oben rechts.',
+      '„Training starten“ zeigt die XP direkt im Knopf.'
+    ]
+  },
+  {
+    version: 'v4.104.0',
+    date: 'Vorherige Version',
+    title: 'Zehn neue Golfer-Avatare',
+    latest: false,
     notes: [
       'Für dein Profilbild und deine Golffreunde gibt es zehn weitere gezeichnete Golferinnen und Golfer – jetzt 23 zur Auswahl.'
     ]
   },
   {
     version: 'v4.103.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Warm-up: Ablauf und Intensität auf einen Blick',
     latest: false,
     notes: [
