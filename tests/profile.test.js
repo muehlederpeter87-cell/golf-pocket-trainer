@@ -42,14 +42,15 @@ test('Initialen, Vorname, Begrüßung', () => {
 test('Profilbild: nur bekannte Avatare', () => {
   const A = require('../js/avatars.js');
   assert.equal(P.emptyProfile().av, '');
-  assert.equal(P.sanitizeProfile({ av: 'cap' }).av, 'cap');
+  assert.equal(P.sanitizeProfile({ av: 'golfer3' }).av, 'golfer3');
+  assert.equal(P.sanitizeProfile({ av: 'cap' }).av, '', 'alte gezeichnete Avatare fallen auf Initialen zurück');
   assert.equal(P.sanitizeProfile({ av: 'einhorn' }).av, '');
   assert.equal(P.sanitizeProfile({ av: 5 }).av, '');
   assert.equal(new Set(A.GOLFER_AVATAR_KEYS).size, A.GOLFER_AVATARS.length, 'Schlüssel eindeutig');
   for (const a of A.GOLFER_AVATARS) {
-    const svg = A.golferAvatarSvg(a.key, a.label);
-    assert.match(svg, /^<svg[\s\S]*<\/svg>$/, a.key);
+    assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', a.src)), `${a.src} fehlt`);
+    assert.match(A.golferAvatarHtml(a.key, a.label), /^<img class="pf-avatar-img" src="img\/avatars\/golfer-\d\.webp"/, a.key);
     assert.ok(a.label, `${a.key} braucht eine Beschriftung`);
   }
-  assert.equal(A.golferAvatarSvg('gibtsnicht'), '');
+  assert.equal(A.golferAvatarHtml('gibtsnicht'), '');
 });

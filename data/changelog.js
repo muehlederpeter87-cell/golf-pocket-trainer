@@ -5,10 +5,11 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.98.0',
     date: 'Aktuell',
-    title: 'Avatare für deine Golffreunde',
+    title: 'Neue Golfer-Avatare – auch für deine Golffreunde',
     latest: true,
     notes: [
-      'Unter Golffreunde tippst du auf das Bild vor einem Namen und wählst einen der 23 Golfer-Avatare oder Initialen – dazu eine Hintergrundfarbe.',
+      'Die Profilbilder sind neu: sieben gezeichnete Golfer-Porträts mit Kappe vor Fairway-Kulisse ersetzen die bisherigen Figuren. Hattest du eine der alten gewählt, siehst du wieder deine Initialen – such dir einfach ein neues Bild aus.',
+      'Unter Golffreunde tippst du auf das Bild vor einem Namen und gibst deinen Freunden ebenfalls einen Avatar – oder Initialen in einer Farbe deiner Wahl.',
       'Die Bilder erscheinen beim Rundenstart in der Mitspieler-Auswahl und auf der Scorekarte neben den Schlägen deiner Mitspieler.',
       'Die Bilder bleiben auf deinem Gerät – deine Freunde wählen ihr eigenes Profilbild in ihrer App.'
     ]

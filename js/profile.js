@@ -134,7 +134,7 @@ function resetProfile() {
 
 // Inhalt des runden Profilbilds: Golfer-Avatar, sonst Initialen, sonst ein Personen-Symbol
 function profileAvatarInner(av, name) {
-  if (av) return golferAvatarSvg(av);
+  if (av) return golferAvatarHtml(av);
   const ini = profileInitials(name);
   return ini ? escRound(ini) : '<span class="material-symbols-rounded">person</span>';
 }
@@ -281,15 +281,15 @@ function renderProfileView() {
           <span class="pf-avatar" style="--pf-col: ${PROFILE_COLORS[p.col]};">${profileAvatarInner('', p.n)}</span>
         </button>
         ${GOLFER_AVATARS.map(a => `<button type="button" role="radio" class="pf-avatar-pick ${p.av === a.key ? 'on' : ''}" aria-checked="${p.av === a.key}" aria-label="${a.label}" title="${a.label}" onclick="setProfileField('av', '${a.key}')">
-          <span class="pf-avatar has-img" style="--pf-col: ${PROFILE_COLORS[p.col]};">${golferAvatarSvg(a.key)}</span>
+          <span class="pf-avatar has-img">${golferAvatarHtml(a.key)}</span>
         </button>`).join('')}
       </div>
     </div>
-    <div class="cal-field"><span>Hintergrund</span>
+    ${p.av ? '' : `<div class="cal-field"><span>Hintergrund</span>
       <div class="pf-colors" role="radiogroup" aria-label="Hintergrundfarbe">
-        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === p.col ? 'on' : ''} ${p.av ? 'has-img' : ''}" style="--pf-col: ${c};" aria-checked="${i === p.col}" aria-label="Farbe ${i + 1}" onclick="setProfileField('col', ${i})">${p.av ? golferAvatarSvg(p.av) : profileInitials(p.n) ? escRound(profileInitials(p.n)) : ''}</button>`).join('')}
+        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === p.col ? 'on' : ''}" style="--pf-col: ${c};" aria-checked="${i === p.col}" aria-label="Farbe ${i + 1}" onclick="setProfileField('col', ${i})">${profileInitials(p.n) ? escRound(profileInitials(p.n)) : ''}</button>`).join('')}
       </div>
-    </div>
+    </div>`}
   </article>
 
   <p class="sc-hint" style="margin: 0 0.2rem;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>

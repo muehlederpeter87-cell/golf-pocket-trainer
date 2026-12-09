@@ -60,7 +60,14 @@ const SHELL_FILES = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-48.png'
+  './icons/favicon-48.png',
+  './img/avatars/golfer-1.webp',
+  './img/avatars/golfer-2.webp',
+  './img/avatars/golfer-3.webp',
+  './img/avatars/golfer-4.webp',
+  './img/avatars/golfer-5.webp',
+  './img/avatars/golfer-6.webp',
+  './img/avatars/golfer-7.webp'
 ];
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.ytimg.com'];

@@ -142,14 +142,14 @@ function friendPickerHtml(f) {
     <div class="cal-field"><span>Bild für ${escRound(f.n)}</span>
       <div class="pf-avatars" role="radiogroup" aria-label="Bild für ${escRound(f.n)}">
         ${pick('', 'Initialen', profileAvatarInner('', f.n), false)}
-        ${GOLFER_AVATARS.map(a => pick(a.key, a.label, golferAvatarSvg(a.key), true)).join('')}
+        ${GOLFER_AVATARS.map(a => pick(a.key, a.label, golferAvatarHtml(a.key), true)).join('')}
       </div>
     </div>
-    <div class="cal-field"><span>Hintergrund</span>
+    ${f.av ? '' : `<div class="cal-field"><span>Hintergrund</span>
       <div class="pf-colors" role="radiogroup" aria-label="Hintergrundfarbe für ${escRound(f.n)}">
-        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === f.col ? 'on' : ''} ${f.av ? 'has-img' : ''}" style="--pf-col: ${c};" aria-checked="${i === f.col}" aria-label="Farbe ${i + 1}" onclick="setFriendLook('${f.id}', 'col', ${i})">${profileAvatarInner(f.av, f.n)}</button>`).join('')}
+        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === f.col ? 'on' : ''}" style="--pf-col: ${c};" aria-checked="${i === f.col}" aria-label="Farbe ${i + 1}" onclick="setFriendLook('${f.id}', 'col', ${i})">${profileAvatarInner('', f.n)}</button>`).join('')}
       </div>
-    </div>
+    </div>`}
     <button type="button" class="md-text-btn" style="align-self: flex-end;" onclick="toggleFriendPicker('${f.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
   </div>`;
 }
