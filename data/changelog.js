@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.105.0',
+    version: 'v4.106.0',
     date: 'Aktuell',
-    title: 'Tagestraining mit Vorschau',
+    title: 'Aufgeräumte Statistik',
     latest: true,
+    notes: [
+      'Die Statistik zeigt oben nur noch drei große Zahlen: Ø über Par, Ø Putts und deine beste Runde.',
+      'Darunter stehen Fairways, Grüns, Strafschläge, Up & Down, Scrambling und Sand Save als Liste – mit Pfeil und Abstand zu deiner Handicap-Klasse.',
+      'Ein Tipp auf eine Zahl oder Zeile zeigt wie bisher den Verlauf.'
+    ]
+  },
+  {
+    version: 'v4.105.0',
+    date: 'Vorherige Version',
+    title: 'Tagestraining mit Vorschau',
+    latest: false,
     notes: [
       'Die Karte „Dein Tagestraining“ zeigt jetzt vor dem Start, was dich erwartet: alle Übungen von heute, nummeriert und mit Minuten.',
       'Fokus und Ort stehen in einer Zeile mit „Ändern“ daneben, die Dauer oben rechts.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.104.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Zehn neue Golfer-Avatare',
     latest: false,
     notes: [
