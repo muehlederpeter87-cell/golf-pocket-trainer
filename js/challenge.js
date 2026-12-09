@@ -1082,6 +1082,10 @@ function toggleChallengeDayDone(dayNum) {
   const today = localDateKey();
   const drillIds = session && session.custom ? [...new Set(session.blocks.filter(b => b.type === 'drill').map(b => b.id))] : [];
   if (completedChallengeDays.has(dayNum)) {
+    // Zurücknehmen nur nach Rückfrage (v4.95.0)
+    const lost = ['die XP', 'den Eintrag im Verlauf samt Trainingszeit'];
+    if (drillIds.length && customChallenge && customChallenge.doneOn[dayNum] === today) lost.push(`die ${drillIds.length} Drill-Wiederholungen`);
+    if (!window.confirm(`Einheit ${session ? session.sessionNum : dayNum} wieder als offen markieren?\n\nDu verlierst ${lost.slice(0, -1).join(', ')}${lost.length > 1 ? ' und ' : ''}${lost[lost.length - 1]} dieser Einheit.`)) return;
     completedChallengeDays.delete(dayNum);
     removeActivityEvent(challengeActivityRef(dayNum));
     // Drills, die mit dieser Einheit heute eingetragen wurden, wieder herausnehmen

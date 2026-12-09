@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.94.0',
+    version: 'v4.95.0',
     date: 'Aktuell',
-    title: 'Trainings-Timer',
+    title: 'Zurücksetzen nur noch unter „Daten verwalten“',
     latest: true,
+    notes: [
+      'Neu im Menü ⋮: „Daten verwalten“. Nur noch dort setzt du Drill-Fortschritt, Challenge, Weg zu Scratch und den Activity-Verlauf zurück – jeweils mit Angabe, was gelöscht wird, und einem Knopf fürs Backup vorher.',
+      'Die Knöpfe „Zurücksetzen“ und „Verlauf leeren“ sind von den Seiten Drills, Challenge, Weg zu Scratch und Activity verschwunden.',
+      'Drill-Fortschritt wird immer für alle Drills zurückgesetzt, nicht mehr abhängig vom gewählten Filter.',
+      'Eine erledigte Challenge-Einheit oder eine gemeisterte Scratch-Säule wieder zu öffnen, fragt jetzt nach – mit Hinweis, was dabei verloren geht.'
+    ]
+  },
+  {
+    version: 'v4.94.0',
+    date: 'Vorherige Version',
+    title: 'Trainings-Timer',
+    latest: false,
     notes: [
       'Nach „Training starten“ und „Einheit starten“ (Challenge) läuft unten eine schmale Leiste mit der Trainingszeit mit. Ein Tipp darauf bringt dich zurück zu deinem Plan.',
       'Solange der Timer läuft, bleibt der Bildschirm an.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.93.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Breite Zahlen und Platz-Modus',
     latest: false,
     notes: [

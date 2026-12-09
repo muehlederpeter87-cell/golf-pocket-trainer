@@ -522,9 +522,8 @@ function confirmReset(what) {
 }
 
 function resetCompletedDrills() {
-  if (!confirmReset('Die Trainingshistorie der angezeigten Drills (inkl. Stufen und XP)')) return;
-  const visible = filteredDrills();
-  visible.forEach(d => {
+  if (!confirmReset('Den Fortschritt aller Drills (Trainingstage, Stufen und XP)')) return;
+  TRAINING_DRILLS.forEach(d => {
     clearReps('drill', d.id);
     removeActivityEventsFor(`drill-${d.id}`);
   });
