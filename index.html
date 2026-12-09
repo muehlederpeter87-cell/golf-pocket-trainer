@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.101.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.101.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.102.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.102.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -148,7 +148,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.101.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.102.0</span>
           </button>
         </div>
       </div>
@@ -397,19 +397,14 @@
          ====================================================================== -->
     <section id="tabDrills" class="hidden" style="display: flex; flex-direction: column; gap: 1.15rem;">
       <article class="md-card-elevated md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-          <div>
-            <span id="drillsHeaderBadge" class="md-assist-badge">Übungen</span>
-            <h2 id="drillsHeaderTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;">Alle Drills</h2>
+        <div class="drill-head">
+          <div style="min-width: 0;">
+            <h2 id="drillsHeaderTitle" class="font-display drill-head-title">Alle Drills</h2>
+            <span id="drillsHeaderBadge" class="drill-head-sub">Übungen</span>
           </div>
-
-          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-            <span id="trainingSessionProgress" class="md-assist-badge font-mono">0 / 2 Drills trainiert</span>
-            <button type="button" onclick="toggleDrillsGuideBox()" class="md-tonal-btn" style="height: 2.15rem;">
-              <span class="material-symbols-rounded" style="font-size: 17px;">help</span>
-              <span id="btnDrillsGuideLabel">So trainierst du effektiv</span>
-            </button>
-          </div>
+          <button type="button" id="btnDrillsGuide" onclick="toggleDrillsGuideBox()" class="drill-help-btn" aria-expanded="false" aria-controls="drillsHowToGuideBox" aria-label="So trainierst du effektiv" title="So trainierst du effektiv">
+            <span class="material-symbols-rounded">help</span>
+          </button>
         </div>
 
         <!-- Step-by-Step Guide Box for Drills -->
@@ -442,7 +437,7 @@
           </div>
         </div>
 
-        <div id="trainingFilterPills" class="md-chip-row"></div>
+        <div id="trainingFilterPills" class="drill-filters"></div>
       </article>
 
       <div id="drillsGrid" class="md-drills-grid"></div>
@@ -1060,7 +1055,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.101.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.102.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1183,7 +1178,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.101.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.102.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

@@ -455,17 +455,26 @@ function showDrillsGuideOnFirstVisit() {
     localStorage.setItem('gpg_drills_guide_seen', '1');
   } catch (e) { return; }
   const box = document.getElementById('drillsHowToGuideBox');
-  const lbl = document.getElementById('btnDrillsGuideLabel');
   if (box) box.classList.remove('hidden');
-  if (lbl) lbl.textContent = 'Anleitung ausblenden';
+  setDrillsGuideButton(true);
+}
+
+// Hilfe-Knopf (v4.102.0): nur ein ?-Symbol, Zustand über aria-expanded und Beschriftung
+function setDrillsGuideButton(open) {
+  const btn = document.getElementById('btnDrillsGuide');
+  if (!btn) return;
+  const label = open ? 'Anleitung ausblenden' : 'So trainierst du effektiv';
+  btn.setAttribute('aria-expanded', String(open));
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  btn.classList.toggle('on', open);
 }
 
 function toggleDrillsGuideBox() {
   const box = document.getElementById('drillsHowToGuideBox');
-  const lbl = document.getElementById('btnDrillsGuideLabel');
   if (!box) return;
   const hidden = box.classList.toggle('hidden');
-  if (lbl) lbl.textContent = hidden ? 'So trainierst du effektiv' : 'Anleitung ausblenden';
+  setDrillsGuideButton(!hidden);
 }
 
 function openDrillVideo(drillId) {
@@ -539,34 +548,37 @@ function renderDrillsView() {
   const badgeEl = document.getElementById('drillsHeaderBadge');
   const titleEl = document.getElementById('drillsHeaderTitle');
   if (badgeEl) badgeEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Übung' : 'Übungen'}${currentDrillPlace === 'any' ? '' : ` · ${place.label}`}`;
+  const todayCount = filtered.filter(d => hasRepOn('drill', d.id)).length;
   if (titleEl) titleEl.textContent = meta.heading;
 
+  // Filter als zwei Auswahlfelder (v4.102.0): Thema und Ort, darunter heutiger Fortschritt und Performance-Tipp
   const pillsEl = document.getElementById('trainingFilterPills');
   if (pillsEl) {
-    const chip = (active, onclick, label, count) => `
-        <button type="button" class="md-filter-chip ${active ? 'selected' : ''}" aria-pressed="${active}" onclick="${onclick}">
-          ${active ? '<span class="material-symbols-rounded" style="font-size: 16px;">check</span>' : ''}
-          <span>${label}</span>${count !== undefined ? `<span class="drill-chip-count">${count}</span>` : ''}
-        </button>`;
+    const field = (id, label, value, onchange, options) => `
+      <label class="drill-select" for="${id}">
+        <span class="drill-select-text"><small>${label}</small><b>${escRound(value)}</b></span>
+        <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+        <select id="${id}" onchange="${onchange}">${options}</select>
+      </label>`;
+    const topicOpts = DRILL_FILTERS.map(f => `<option value="${f.key}"${f.key === currentTrainingFilter ? ' selected' : ''}>${escRound(f.label)} (${filteredDrills(f.key).length})</option>`).join('');
+    const placeOpts = DRILL_PLACES.map(p => `<option value="${p.key}"${p.key === currentDrillPlace ? ' selected' : ''}>${escRound(p.label)} (${filteredDrills(currentTrainingFilter, p.key).length})</option>`).join('');
     const tip = drillPerformanceTip();
+    const pct = filtered.length ? Math.round((todayCount / filtered.length) * 100) : 0;
     pillsEl.innerHTML = `
-      <div class="drill-filter-row" role="group" aria-label="Thema">
-        ${DRILL_FILTERS.map(f => chip(f.key === currentTrainingFilter, `setTrainingFilter('${f.key}')`, f.label, filteredDrills(f.key).length)).join('')}
+      <div class="drill-selects">
+        ${field('drillTopicSelect', 'Thema', meta.label, 'setTrainingFilter(this.value)', topicOpts)}
+        ${field('drillPlaceSelect', 'Ort', place.label, 'setDrillPlace(this.value)', placeOpts)}
       </div>
-      <div class="drill-filter-row" role="group" aria-label="Ort">
-        <span class="drill-filter-label">Ort</span>
-        ${DRILL_PLACES.map(p => chip(p.key === currentDrillPlace, `setDrillPlace('${p.key}')`, p.label)).join('')}
+      <div class="drill-today">
+        <div class="drill-today-head"><span>Heute trainiert</span><b id="trainingSessionProgress">${todayCount} / ${filtered.length}</b></div>
+        <div class="drill-today-bar" role="progressbar" aria-label="Heute trainierte Drills" aria-valuemin="0" aria-valuemax="${filtered.length}" aria-valuenow="${todayCount}"><i style="width: ${todayCount ? Math.max(pct, 3) : 0}%;"></i></div>
       </div>
       ${tip && tip.key !== currentTrainingFilter ? `<button type="button" class="drill-perf-tip" onclick="setTrainingFilter('${tip.key}')">
         <span class="material-symbols-rounded" aria-hidden="true">insights</span>
-        <span>Laut Performance ist <strong>${tip.label}</strong> gerade dein größter Hebel${tip.why ? ` (${tip.why})` : ''}.</span>
+        <span>Größter Hebel: <strong>${tip.label}</strong>${tip.why ? ` <small>(${tip.why})</small>` : ''}</span>
         <span class="drill-perf-tip-go">Zeigen</span>
       </button>` : ''}`;
   }
-
-  const todayCount = filtered.filter(d => hasRepOn('drill', d.id)).length;
-  const progEl = document.getElementById('trainingSessionProgress');
-  if (progEl) progEl.textContent = `Heute ${todayCount} / ${filtered.length} Drills trainiert`;
 
   const grid = document.getElementById('drillsGrid');
   if (!grid) return;
