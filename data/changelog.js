@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.97.0',
+    version: 'v4.97.1',
     date: 'Aktuell',
-    title: 'Golfer-Avatare fürs Profilbild',
+    title: 'Kappe statt Mütze',
     latest: true,
+    notes: [
+      'Der Avatar mit der gestreiften Mütze trägt jetzt eine graue Kappe.'
+    ]
+  },
+  {
+    version: 'v4.97.0',
+    date: 'Vorherige Version',
+    title: 'Golfer-Avatare fürs Profilbild',
+    latest: false,
     notes: [
       'Unter Mein Profil → Profilbild wählst du jetzt einen von 23 Golfer-Avataren – mit Kappe, Visor, Fischerhut, Wintermütze, Weste, Brille und mehr – oder bleibst bei deinen Initialen.',
       'Die Hintergrundfarbe wählst du wie bisher; die Auswahl zeigt dir dein Bild gleich in jeder Farbe.',
@@ -15,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.96.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Eigenes Aufwärmen für Golf-Fitness',
     latest: false,
     notes: [
