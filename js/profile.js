@@ -3,6 +3,9 @@
    Der Handicap-Index bleibt in userHcp (js/hcp.js). Alles liegt nur auf dem Gerät und ist im Backup.
    Klassisches Skript (global), geladen vor js/app.js. Die reinen Funktionen oben sind getestet. */
 
+// Golfer-Avatare (js/avatars.js); in Node für die Tests per require
+const pfAvatarKeys = (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').GOLFER_AVATAR_KEYS : GOLFER_AVATAR_KEYS;
+
 const PROFILE_TEES = [['weiss', 'Weiß', '#F4F4F4'], ['gelb', 'Gelb', '#F2C200'], ['blau', 'Blau', '#2D6BD6'], ['rot', 'Rot', '#D23B3B']];
 const PROFILE_COLORS = ['#146C38', '#2F6FED', '#C2410C', '#7C3AED', '#0E7490', '#B45309'];
 
@@ -13,7 +16,7 @@ function profileCleanText(v, max) {
 }
 
 function emptyProfile() {
-  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, since: '', skip: false };
+  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, av: '', since: '', skip: false };
 }
 
 function sanitizeProfile(raw) {
@@ -28,6 +31,7 @@ function sanitizeProfile(raw) {
   const goal = Number(raw.goal);
   if (raw.goal !== null && raw.goal !== '' && Number.isFinite(goal) && goal >= -10 && goal <= 54) p.goal = Math.round(goal * 10) / 10;
   if (Number.isInteger(raw.col) && raw.col >= 0 && raw.col < PROFILE_COLORS.length) p.col = raw.col;
+  if (pfAvatarKeys.includes(raw.av)) p.av = raw.av;
   if (typeof raw.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.since)) p.since = raw.since;
   p.skip = raw.skip === true;
   return p;
@@ -84,6 +88,7 @@ function setProfileField(field, value) {
   else if (field === 'g') userProfile.g = value === 'w' ? 'w' : 'm';
   else if (field === 'hand') userProfile.hand = value === 'l' ? 'l' : 'r';
   else if (field === 'col') userProfile.col = Math.max(0, Math.min(PROFILE_COLORS.length - 1, Number(value) || 0));
+  else if (field === 'av') userProfile.av = pfAvatarKeys.includes(value) ? value : '';
   else if (field === 'goal') {
     const raw = String(value || '').trim();
     const h = parseHcpInput(raw);
@@ -127,9 +132,15 @@ function resetProfile() {
 
 /* ---------- Darstellung ---------- */
 
+// Inhalt des runden Profilbilds: Golfer-Avatar, sonst Initialen, sonst ein Personen-Symbol
+function profileAvatarInner(av, name) {
+  if (av) return golferAvatarSvg(av);
+  const ini = profileInitials(name);
+  return ini ? escRound(ini) : '<span class="material-symbols-rounded">person</span>';
+}
+
 function profileAvatarHtml(size) {
-  const ini = profileInitials(userProfile.n);
-  return `<span class="pf-avatar ${size || ''}" style="--pf-col: ${PROFILE_COLORS[userProfile.col]};" aria-hidden="true">${ini ? escRound(ini) : '<span class="material-symbols-rounded">person</span>'}</span>`;
+  return `<span class="pf-avatar ${size || ''} ${userProfile.av ? 'has-img' : ''}" style="--pf-col: ${PROFILE_COLORS[userProfile.col]};" aria-hidden="true">${profileAvatarInner(userProfile.av, userProfile.n)}</span>`;
 }
 
 // Kopfzeile: Avatar-Knopf und Begrüßung statt Untertitel
@@ -264,8 +275,20 @@ function renderProfileView() {
 
   <div class="md-home-section">Profilbild</div>
   <article class="md-home-card pf-form">
-    <div class="pf-colors" role="radiogroup" aria-label="Farbe">
-      ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === p.col ? 'on' : ''}" style="--pf-col: ${c};" aria-checked="${i === p.col}" aria-label="Farbe ${i + 1}" onclick="setProfileField('col', ${i})">${profileInitials(p.n) ? escRound(profileInitials(p.n)) : ''}</button>`).join('')}
+    <div class="cal-field"><span>Bild</span>
+      <div class="pf-avatars" role="radiogroup" aria-label="Profilbild">
+        <button type="button" role="radio" class="pf-avatar-pick ${!p.av ? 'on' : ''}" aria-checked="${!p.av}" aria-label="Initialen" title="Initialen" onclick="setProfileField('av', '')">
+          <span class="pf-avatar" style="--pf-col: ${PROFILE_COLORS[p.col]};">${profileAvatarInner('', p.n)}</span>
+        </button>
+        ${GOLFER_AVATARS.map(a => `<button type="button" role="radio" class="pf-avatar-pick ${p.av === a.key ? 'on' : ''}" aria-checked="${p.av === a.key}" aria-label="${a.label}" title="${a.label}" onclick="setProfileField('av', '${a.key}')">
+          <span class="pf-avatar has-img" style="--pf-col: ${PROFILE_COLORS[p.col]};">${golferAvatarSvg(a.key)}</span>
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="cal-field"><span>Hintergrund</span>
+      <div class="pf-colors" role="radiogroup" aria-label="Hintergrundfarbe">
+        ${PROFILE_COLORS.map((c, i) => `<button type="button" role="radio" class="pf-color ${i === p.col ? 'on' : ''} ${p.av ? 'has-img' : ''}" style="--pf-col: ${c};" aria-checked="${i === p.col}" aria-label="Farbe ${i + 1}" onclick="setProfileField('col', ${i})">${p.av ? golferAvatarSvg(p.av) : profileInitials(p.n) ? escRound(profileInitials(p.n)) : ''}</button>`).join('')}
+      </div>
     </div>
   </article>
 
