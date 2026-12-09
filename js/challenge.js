@@ -1352,31 +1352,6 @@ function renderChallenge40View() {
   }
 }
 
-// Der Dialog erscheint einmal pro größerem Update (z. B. v4.27, v4.28), nicht beim allerersten Start
-// und nicht für kleine Korrekturen. Wer früher „Nicht mehr anzeigen“ gewählt hat, sieht ihn nicht mehr.
-function openChallengePromoModal() {
-  try {
-    if (localStorage.getItem('gpg_hide_whatsnew_v415') === '1') return;
-    const seen = localStorage.getItem('gpg_whatsnew_seen');
-    if (!seen) {
-      // Neue Nutzer brauchen keine Liste von Änderungen
-      localStorage.setItem('gpg_whatsnew_seen', APP_VERSION);
-      return;
-    }
-    if (getMinorVersion(seen) === getMinorVersion(APP_VERSION)) return;
-  } catch (e) {}
-  const versionLabel = document.getElementById('promoVersionLabel');
-  if (versionLabel) versionLabel.textContent = APP_VERSION;
-  const badgeCount = document.getElementById('promoBadgeCount');
-  if (badgeCount) badgeCount.textContent = String(getGamificationAchievements().length);
-  document.getElementById('challengePromoModal')?.classList.add('open');
-}
-
-function closeChallengePromoModal() {
-  try { localStorage.setItem('gpg_whatsnew_seen', APP_VERSION); } catch (e) {}
-  document.getElementById('challengePromoModal')?.classList.remove('open');
-}
-
 function startChallengeFromPromo() {
   closeChallengePromoModal();
   switchMainTab('stats');

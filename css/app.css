@@ -3911,3 +3911,12 @@ body.has-session-timer .md-toast { bottom: calc(5.4rem + 3.5rem + env(safe-area-
 .dm-count { font-weight: 700; color: var(--md-sys-color-on-surface); }
 .dm-btn { flex-shrink: 0; height: 2.25rem; color: var(--md-sys-color-error); border-color: color-mix(in srgb, var(--md-sys-color-error) 45%, transparent); }
 .dm-btn:disabled { color: var(--md-sys-color-on-surface-variant); border-color: var(--md-sys-color-outline-variant); opacity: 0.6; cursor: default; }
+
+/* ======================================================================
+   „WAS IST NEU?“ AUS DEM VERSIONSVERLAUF (v4.95.1)
+   ====================================================================== */
+.wn-entry { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.85rem 1rem; border-radius: var(--gpt-radius-card); background-color: var(--md-sys-color-surface-container); }
+.wn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.wn-head h3 { font-size: 1rem; line-height: 1.25; }
+.wn-version { flex-shrink: 0; font-size: 0.75rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+.wn-notes { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
