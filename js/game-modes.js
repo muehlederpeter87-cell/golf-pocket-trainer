@@ -192,10 +192,30 @@ function gameBoardData(g) {
   }
   const played = g.played || 0;
   const done = g.winner !== null && g.winner !== undefined;
-  if (g.kind === 'points' || g.kind === 'skins' || g.kind === 'tally') {
-    const list = g.kind === 'points'
-      ? g.sides.map((s, j) => ({ name: s.name, value: g.points[j] })).sort((a, b) => b.value - a.value)
-      : g.table;
+  // Bestball-Aggregat: nur die Punktedifferenz wie im Lochspiel (z. B. „Ich & Anna · 5 AUF“)
+  if (g.kind === 'points') {
+    const [A, B] = g.sides.map(s => s.name);
+    if (!played) return { rows: [{ name: A, val: '', lead: false }, { name: B, val: '', lead: false }], meta: `${g.label} · ${after(0)}` };
+    const diff = g.points[0] - g.points[1];
+    const order = diff < 0 ? [B, A] : [A, B];
+    return {
+      rows: order.map((name, k) => ({ name, val: k ? '' : diff ? `${formatHalf(Math.abs(diff))} AUF` : 'AS', lead: !k && diff !== 0 })),
+      meta: done ? g.headline : `${g.label} · ${after(played)}`
+    };
+  }
+  // 4-2-0: Punkte relativ zum Letzten – aus 8 : 2 : 2 wird 6 : 0 : 0
+  if (g.kind === 'tally') {
+    const low = Math.min(...g.table.map(x => x.value));
+    const list = g.table.map(x => ({ name: x.name, value: x.value - low }));
+    const top = list.length ? list[0].value : 0;
+    const alone = list.filter(x => x.value === top).length === 1;
+    return {
+      rows: list.map((x, k) => ({ name: x.name, val: played ? formatHalf(x.value) || '0' : '', lead: played > 0 && k === 0 && alone && top > 0 })),
+      meta: done ? g.headline : `${g.label} · ${after(played)}`
+    };
+  }
+  if (g.kind === 'skins') {
+    const list = g.table;
     const top = list.length ? list[0].value : 0;
     const alone = list.filter(x => x.value === top).length === 1;
     return {
@@ -460,7 +480,9 @@ function gameResult(r, names, game) {
     const top = tally[order[0]];
     const leaders = order.filter(p => tally[p] === top);
     const over = ended || played === span;
-    const stand = order.map(p => `${nm(p)} ${tally[p]}`).join(' · ');
+    // Laufender Stand relativ zum Letzten (8 : 2 : 2 → 6 : 0 : 0)
+    const low = Math.min(...tally);
+    const stand = order.map(p => `${nm(p)} ${formatHalf(tally[p] - low) || '0'}`).join(' · ');
     return {
       ...base,
       kind: 'tally',

@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.100.0',
+    version: 'v4.100.1',
     date: 'Aktuell',
-    title: 'Zwischenstand als Scoreboard',
+    title: 'Bestball-Aggregat und 4-2-0: Stand als Differenz',
     latest: true,
+    notes: [
+      'Beim Bestball-Aggregat zeigt der Zwischenstand jetzt nur noch die Differenz wie im Lochspiel – z. B. „Ich & Christian · 1 AUF“ oder AS bei Gleichstand – statt beider Punktestände.',
+      'Bei 4-2-0 zählt der Zwischenstand vom Letzten aus: Statt 8 : 2 : 2 steht dort 6 : 0 : 0 – so siehst du sofort, wie weit jemand vorn liegt.'
+    ]
+  },
+  {
+    version: 'v4.100.0',
+    date: 'Vorherige Version',
+    title: 'Zwischenstand als Scoreboard',
+    latest: false,
     notes: [
       'Beim Scoren steht der Zwischenstand jetzt in einem eigenen Scoreboard: Loch, Par und darunter dein Score zum Par, Stableford brutto und Stableford netto – auch bei großer Schrift ohne Umbrüche.',
       'Bei Matchplay, Vierball und Co. siehst du darunter beide Teams untereinander: wer führt, steht oben, der Stand als Marke (z. B. 1 AUF oder AS für All Square).'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.99.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Zwei weitere Golfer-Avatare',
     latest: false,
     notes: [

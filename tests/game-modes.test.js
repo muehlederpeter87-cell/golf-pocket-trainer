@@ -251,7 +251,7 @@ test('4-2-0 über eine Runde: Stand, Sieger und Jahreswertung', () => {
   const y = G.yearStandings([{ ...r, date: '2026-05-01' }], '2026');
   assert.deepEqual(y.rows.map(x => [x.name, x.w, x.l]), [['Anna', 1, 0], ['Ich', 0, 1], ['Ben', 0, 1]]);
   const live = round({ me: [4, 4], status: 'active', cur: 2, hi: 0, pl: [{ n: 'Anna', hi: 0, s: [3, 5] }, { n: 'Ben', hi: 0, s: [5, 4] }], fmt: { k: 'p420', t: [0, 0, 0] } });
-  assert.equal(G.gameResult(live, ['Ich', 'Anna', 'Ben']).headline, 'Ich 5 · Anna 4 · Ben 3 nach 2 Loch');
+  assert.equal(G.gameResult(live, ['Ich', 'Anna', 'Ben']).headline, 'Ich 2 · Anna 1 · Ben 0 nach 2 Loch');
 });
 
 test('Spiele einer Runde: alte Spielform wird zu einem Spiel, Team-Scores aus der Teamzeile', () => {
@@ -373,5 +373,20 @@ test('Anzeigetafel beim Scoren: Führende zuerst, Stand als Marke', () => {
     fmt: { k: 'bba', t: [0, 0, 1, 1] }
   });
   const p = G.gameBoardData(G.gameResult(bba, ['Ich', 'Anna', 'Ben', 'Carl']));
-  assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '7', true], ['Ben & Carl', '2', false]]);
+  assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '5 AUF', true], ['Ben & Carl', '', false]]);
+  assert.equal(p.meta, 'Bestball-Aggregat · nach 4 Loch');
+});
+
+test('Anzeigetafel 4-2-0: Punkte relativ zum Letzten', () => {
+  const r = round({
+    me: [3, 4], status: 'active', cur: 2, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [4, 5] }, { n: 'Ben', hi: 0, s: [5, 3] }],
+    fmt: { k: 'p420', t: [0, 0, 0] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben']);
+  // Loch 1: Ich 4, Anna 2, Ben 0 · Loch 2: Ben 4, Ich 2, Anna 0 → Ich 6, Ben 4, Anna 2
+  assert.deepEqual(g.tally, [6, 2, 4]);
+  const b = G.gameBoardData(g);
+  assert.deepEqual(b.rows.map(x => [x.name, x.val, x.lead]), [['Ich', '4', true], ['Ben', '2', false], ['Anna', '0', false]]);
+  assert.equal(b.meta, '4-2-0 · nach 2 Loch');
 });
