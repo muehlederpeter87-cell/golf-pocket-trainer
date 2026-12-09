@@ -3,17 +3,26 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.99.0',
+    version: 'v4.99.1',
     date: 'Aktuell',
-    title: 'Vier weitere Golfer-Avatare',
+    title: 'Zwei weitere Golfer-Avatare',
     latest: true,
+    notes: [
+      'Neu dabei: ein Golfer mit Navy-Kappe und weißem Polo und einer ohne Kappe mit Schläger – jetzt sind es 13 Profilbilder, auch für deine Golffreunde.'
+    ]
+  },
+  {
+    version: 'v4.99.0',
+    date: 'Vorherige Version',
+    title: 'Vier weitere Golfer-Avatare',
+    latest: false,
     notes: [
       'Zu den Profilbildern kommen vier neue Golfer-Porträts dazu – jetzt sind es elf. Du findest sie unter Mein Profil → Profilbild und bei deinen Golffreunden.'
     ]
   },
   {
     version: 'v4.98.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Golfer-Avatare – auch für deine Golffreunde',
     latest: false,
     notes: [
