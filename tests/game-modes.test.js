@@ -373,5 +373,6 @@ test('Anzeigetafel beim Scoren: Führende zuerst, Stand als Marke', () => {
     fmt: { k: 'bba', t: [0, 0, 1, 1] }
   });
   const p = G.gameBoardData(G.gameResult(bba, ['Ich', 'Anna', 'Ben', 'Carl']));
-  assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '7', true], ['Ben & Carl', '2', false]]);
+  assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '5 AUF', true], ['Ben & Carl', '', false]]);
+  assert.equal(p.meta, 'Bestball-Aggregat · nach 4 Loch');
 });
