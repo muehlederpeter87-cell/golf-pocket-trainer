@@ -203,7 +203,22 @@ function gameBoardData(g) {
       meta: done ? g.headline : `${g.label} · ${after(played)}`
     };
   }
-  if (g.kind === 'skins' || g.kind === 'tally') {
+  // 4-2-0: nur Abstände – der Führende mit Vorsprung auf Platz 2 („2 AUF“), die anderen mit Rückstand auf ihn („−2“)
+  if (g.kind === 'tally') {
+    const list = g.table;
+    const top = list.length ? list[0].value : 0;
+    const second = list.length > 1 ? list[1].value : top;
+    const fmt = (v) => formatHalf(v) || '0';
+    return {
+      rows: list.map((x, k) => ({
+        name: x.name,
+        val: !played ? '' : x.value === top ? (top > second ? `${fmt(top - second)} AUF` : 'AS') : `−${fmt(top - x.value)}`,
+        lead: played > 0 && k === 0 && top > second
+      })),
+      meta: done ? g.headline : `${g.label} · ${after(played)}`
+    };
+  }
+  if (g.kind === 'skins') {
     const list = g.table;
     const top = list.length ? list[0].value : 0;
     const alone = list.filter(x => x.value === top).length === 1;

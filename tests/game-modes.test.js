@@ -376,3 +376,17 @@ test('Anzeigetafel beim Scoren: Führende zuerst, Stand als Marke', () => {
   assert.deepEqual(p.rows.map(x => [x.name, x.val, x.lead]), [['Ich & Anna', '5 AUF', true], ['Ben & Carl', '', false]]);
   assert.equal(p.meta, 'Bestball-Aggregat · nach 4 Loch');
 });
+
+test('Anzeigetafel 4-2-0: nur Abstände statt Punkte', () => {
+  const r = round({
+    me: [3, 4], status: 'active', cur: 2, hi: 0,
+    pl: [{ n: 'Anna', hi: 0, s: [4, 5] }, { n: 'Ben', hi: 0, s: [5, 3] }],
+    fmt: { k: 'p420', t: [0, 0, 0] }
+  });
+  const g = G.gameResult(r, ['Ich', 'Anna', 'Ben']);
+  // Loch 1: Ich 4, Anna 2, Ben 0 · Loch 2: Ben 4, Ich 2, Anna 0 → Ich 6, Ben 4, Anna 2
+  assert.deepEqual(g.tally, [6, 2, 4]);
+  const b = G.gameBoardData(g);
+  assert.deepEqual(b.rows.map(x => [x.name, x.val, x.lead]), [['Ich', '2 AUF', true], ['Ben', '−2', false], ['Anna', '−4', false]]);
+  assert.equal(b.meta, '4-2-0 · nach 2 Loch');
+});

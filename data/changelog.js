@@ -5,10 +5,11 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.100.1',
     date: 'Aktuell',
-    title: 'Bestball-Aggregat: Stand als Differenz',
+    title: 'Bestball-Aggregat und 4-2-0: Stand als Differenz',
     latest: true,
     notes: [
-      'Beim Bestball-Aggregat zeigt der Zwischenstand jetzt nur noch die Differenz wie im Lochspiel – z. B. „Ich & Christian · 1 AUF“ oder AS bei Gleichstand – statt beider Punktestände.'
+      'Beim Bestball-Aggregat zeigt der Zwischenstand jetzt nur noch die Differenz wie im Lochspiel – z. B. „Ich & Christian · 1 AUF“ oder AS bei Gleichstand – statt beider Punktestände.',
+      'Auch bei 4-2-0 siehst du nur noch Abstände: der Führende mit seinem Vorsprung auf Platz 2 (z. B. 2 AUF), die anderen mit ihrem Rückstand auf ihn (z. B. −2).'
     ]
   },
   {
