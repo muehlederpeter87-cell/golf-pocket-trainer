@@ -30,7 +30,15 @@ const GOLFER_AVATARS = [
   { key: 'whitecapvest', label: 'Weiße Kappe und Daunenweste', skin: 1, hair: 'short', hairCol: '#8A6440', stubble: true, hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#8C9198', vest: '#23272D', collar: '#FFFFFF' },
   { key: 'greenvest', label: 'Grüne Steppweste', skin: 1, hair: 'short', hairCol: '#4A3322', shirt: '#E3E7EB', vest: '#1F4D3A', collar: '#FFFFFF' },
   { key: 'stripebeanie', label: 'Gestreifte Mütze', skin: 2, hair: 'none', hairCol: '#6B4A2E', hat: 'beanie', hatCol: '#7A8087', hatStripes: '#3F444B', hatTrim: '#5F656C', hatPom: false, shirt: '#3B302B', collar: '#CFE0F0' },
-  { key: 'blackcapred', label: 'Schwarze Kappe und rotes Polo', skin: 1, hair: 'short', hairCol: '#6B4A2E', hat: 'cap', hatCol: '#23272D', hatScript: '#FFFFFF', shirt: '#D23B3B', vest: '#7D848C', collar: '#23272D' }
+  { key: 'blackcapred', label: 'Schwarze Kappe und rotes Polo', skin: 1, hair: 'short', hairCol: '#6B4A2E', hat: 'cap', hatCol: '#23272D', hatScript: '#FFFFFF', shirt: '#D23B3B', vest: '#7D848C', collar: '#23272D' },
+  // 19. Loch: die Siebener-Runde auf der Terrasse (Mützen als Kappen)
+  { key: 'whitecapgrey', label: 'Weiße Kappe und graue Weste', skin: 2, hair: 'short', hairCol: '#5A4A3E', hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#1F2328', vest: '#4A5058', collar: '#FFFFFF' },
+  { key: 'whitepulli', label: 'Blond im weißen Pulli', skin: 1, hair: 'short', hairCol: '#C9A15A', stubble: true, shirt: '#F2F2F2', collar: '#8C9198' },
+  { key: 'whitecapdown', label: 'Weiße Kappe und Daunenjacke', skin: 1, hair: 'short', hairCol: '#8A6440', hat: 'cap', hatCol: '#FFFFFF', hatScript: '#1F2328', shirt: '#2B3036', vest: '#1C2024', collar: '#2B3036' },
+  { key: 'navyvest', label: 'Blaue Weste über Weiß', skin: 1, hair: 'short', hairCol: '#9A7445', shirt: '#EEF0F2', vest: '#2A3550', collar: '#FFFFFF' },
+  { key: 'mustardcap', label: 'Senfgelbe Kappe und Vollbart', skin: 1, hair: 'short', hairCol: '#5A3B26', beard: true, hat: 'cap', hatCol: '#C98A2B', shirt: '#1F2328', collar: '#3A3F46' },
+  { key: 'greenjacket', label: 'Grüne Jacke und Dreitagebart', skin: 1, hair: 'short', hairCol: '#5A3B26', stubble: true, shirt: '#2E6B4F', vest: '#1F2328', collar: '#FFFFFF' },
+  { key: 'greycapred', label: 'Graue Kappe und rote Jacke', skin: 2, hair: 'short', hairCol: '#8C8C8C', hat: 'cap', hatCol: '#9AA1A8', shirt: '#D7263D', vest: '#22304F', collar: '#22304F' }
 ];
 const GOLFER_AVATAR_KEYS = GOLFER_AVATARS.map(a => a.key);
 
