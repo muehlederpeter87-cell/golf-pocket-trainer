@@ -189,6 +189,55 @@ function calBuildPrepPlan(eventDate, today, days, perWeek, weak) {
   });
 }
 
+/* Rückblick nach einer Runde mit Vorbereitung (v4.110.0).
+   round / base: { toPar18, fw, gir, ud, putts } – diese Runde und der Schnitt der Runden davor (base null: keine).
+   focus: Bereiche, die in der Vorbereitung trainiert wurden ('tee' | 'approach' | 'short' | 'putting').
+   done / total: geschaffte und geplante Einheiten.
+   Spürbar: ab 1 Schlag (Score, Putts) bzw. 5 Prozentpunkten (Fairways, Grüns, Up & Down). */
+const CAL_REVIEW_AREAS = [
+  { key: 'tee', label: 'Abschlag', metric: 'fw', better: 'high', min: 5 },
+  { key: 'approach', label: 'Annäherung', metric: 'gir', better: 'high', min: 5 },
+  { key: 'short', label: 'Kurzspiel', metric: 'ud', better: 'high', min: 5 },
+  { key: 'putting', label: 'Putten', metric: 'putts', better: 'low', min: 1 }
+];
+
+function calPrepReview(round, base, focus, done, total) {
+  const num = v => typeof v === 'number' && Number.isFinite(v);
+  const dec = v => (Math.round(Math.abs(v) * 10) / 10).toFixed(1).replace('.', ',').replace(/,0$/, '');
+  const areas = CAL_REVIEW_AREAS.map(a => {
+    const after = round ? round[a.metric] : null;
+    const before = base ? base[a.metric] : null;
+    const delta = num(after) && num(before) ? after - before : null;
+    const gain = delta === null ? null : a.better === 'high' ? delta : -delta;
+    return { key: a.key, label: a.label, metric: a.metric, before: num(before) ? before : null, after: num(after) ? after : null, delta, trend: gain === null ? null : gain >= a.min ? 'up' : gain <= -a.min ? 'down' : 'same', focus: (focus || []).includes(a.key) };
+  });
+  const scoreDelta = round && base && num(round.toPar18) && num(base.toPar18) ? round.toPar18 - base.toPar18 : null;
+  const focusUp = areas.filter(a => a.focus && a.trend === 'up');
+  const focusDown = areas.filter(a => a.focus && a.trend === 'down');
+  const list = xs => { const l = xs.map(a => a.label); return l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}` : l[0]; };
+  const verb = (xs, one, many) => (xs.length > 1 ? many : one);
+  let tone, verdict;
+  if (scoreDelta === null) {
+    tone = 'neutral';
+    verdict = 'Dein erstes Ergebnis mit Vorbereitung – ab der nächsten Runde kannst du vergleichen.';
+  } else if (scoreDelta <= -1) {
+    tone = 'good';
+    verdict = `${dec(scoreDelta)} ${Math.round(Math.abs(scoreDelta) * 10) === 10 ? 'Schlag' : 'Schläge'} besser als dein Schnitt – die Vorbereitung hat sich gelohnt.`;
+    if (focusUp.length) verdict += ` Besonders ${list(focusUp)} ${verb(focusUp, 'war', 'waren')} stärker als sonst.`;
+  } else if (scoreDelta >= 1) {
+    tone = 'bad';
+    verdict = `${dec(scoreDelta)} ${Math.round(Math.abs(scoreDelta) * 10) === 10 ? 'Schlag' : 'Schläge'} über deinem Schnitt – nicht dein Tag.`;
+    verdict += focusUp.length ? ` Aber ${list(focusUp)} ${verb(focusUp, 'war', 'waren')} besser als sonst – darauf kannst du aufbauen.` : focusDown.length ? ` Auch ${list(focusDown)} ${verb(focusDown, 'lief', 'liefen')} schlechter – schau dir die Runde in Ruhe an.` : '';
+  } else {
+    tone = 'neutral';
+    verdict = 'Genau auf deinem Schnitt.';
+    if (focusUp.length) verdict += ` ${list(focusUp)} ${verb(focusUp, 'war', 'waren')} aber besser als sonst.`;
+  }
+  if (total > 0 && done / total < 0.5) verdict += ` Du hast ${done} von ${total} Einheiten geschafft – plane nächstes Mal mehr Zeit ein.`;
+  else if (total > 0 && done === total) verdict += ' Alle Einheiten geschafft – stark!';
+  return { tone, verdict, scoreDelta, areas };
+}
+
 function calSortEvents(list) {
   return [...list].sort((a, b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
 }
@@ -239,7 +288,7 @@ function calIcsText(items, stamp) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calBuildPrepPlan, calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
+  module.exports = { calPrepReview, calBuildPrepPlan, calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
 }
 
 /* ---------- App-Teil ---------- */
@@ -629,6 +678,103 @@ function deletePrepPlan(eventId) {
   calEndChallengePauseFor(eventId);
   renderCalendarView();
   renderTodayShortcuts();
+}
+
+/* ---------- Rückblick nach der Runde (v4.110.0) ---------- */
+const CAL_FOCUS_AREA = { driver: 'tee', irons: 'approach', shaping: 'approach', shortgame: 'short', putting: 'putting' };
+const CAL_REVIEW_DAYS = 30;   // so lange steht der Rückblick im Kalender
+const CAL_REVIEW_TODAY_DAYS = 3; // so lange erinnert „Heute“ daran
+
+function calReviewMetrics(agg) {
+  return { toPar18: agg.toPar18, fw: agg.fwPct, gir: agg.girPct, ud: agg.udPct, putts: agg.putts18 };
+}
+
+// Gespielte oder vergangene Runden/Turniere mit Vorbereitungsplan (neueste zuerst)
+function calReviewEvents(days = CAL_REVIEW_DAYS) {
+  const today = localDateKey();
+  const from = calIsoAddDays(today, -days);
+  return plannedEvents.filter(e => (e.type === 'round' || e.type === 'tournament') && e.date >= from && e.date <= today && calPrepSessions(e.id).length)
+    .filter(e => e.date < today || calPlayedRoundOn(e.date))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function calReviewData(ev) {
+  const round = calPlayedRoundOn(ev.date);
+  const sessions = calPrepSessions(ev.id);
+  const done = sessions.filter(e => e.done);
+  const minutes = done.reduce((a, e) => a + (e.plan ? e.plan.m : 0), 0);
+  const focus = [...new Set(sessions.flatMap(e => (e.plan ? e.plan.f : [])).map(k => CAL_FOCUS_AREA[k]).filter(Boolean))];
+  if (!round) return { ev, round: null, done: done.length, total: sessions.length, minutes, focus };
+  const baseRounds = statRounds().filter(r => r.date < ev.date).slice(0, 5);
+  const now = calReviewMetrics(computeRoundsAggregate([round]));
+  const base = baseRounds.length ? calReviewMetrics(computeRoundsAggregate(baseRounds)) : null;
+  const st = computeRoundStats(round);
+  return { ev, round, st, now, base, baseN: baseRounds.length, done: done.length, total: sessions.length, minutes, focus, review: calPrepReview(now, base, focus, done.length, sessions.length) };
+}
+
+// Runde für einen vergangenen Termin nachtragen: Scorekarte mit Datum und Platz des Termins
+function calEnterRoundForEvent(id) {
+  const ev = plannedEvents.find(e => e.id === id);
+  if (activeScoredRound()) { openRoundsPage('play'); return; }
+  openNewRoundForm();
+  if (ev && roundsUi.form) {
+    roundsUi.form.date = ev.date;
+    if (ev.place) roundsUi.form.course = ev.place;
+    renderRoundsView();
+  }
+}
+
+function openPrepReview(id) {
+  const ev = plannedEvents.find(e => e.id === id);
+  if (!ev) return;
+  calendarUi.prep = null;
+  calendarUi.form = null;
+  if (currentMainTab !== 'calendar') switchMainTab('calendar'); else renderCalendarView();
+  const card = document.getElementById('calReview-' + id);
+  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+}
+
+function calReviewCardHtml(ev) {
+  const d = calReviewData(ev);
+  const t = CAL_TYPES[ev.type];
+  const prepLine = `${d.done} von ${d.total} ${d.total === 1 ? 'Einheit' : 'Einheiten'} geschafft${d.minutes ? ` · ${d.minutes} Min. Training` : ''}`;
+  const head = `<div class="cal-prep-target">
+      <span class="md-today-icon cal-today-icon ${ev.type}" aria-hidden="true"><span class="material-symbols-rounded filled">${t.icon}</span></span>
+      <span class="cal-up-text"><strong>Rückblick: ${escRound(ev.title)}</strong><span>${t.label} · ${calDayShort(ev.date)}</span></span>
+    </div>`;
+  if (!d.round) {
+    return `<article id="calReview-${ev.id}" class="md-home-card cal-review">
+      ${head}
+      <p class="cal-review-verdict">Wie lief's? Trag deine Runde ein – dann siehst du, ob sich die Vorbereitung gelohnt hat.</p>
+      <span class="cal-review-prep"><span class="material-symbols-rounded" aria-hidden="true">model_training</span>${prepLine}</span>
+      <div class="cal-prep-actions"><button type="button" class="md-filled-btn" onclick="calEnterRoundForEvent('${ev.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde eintragen</span></button></div>
+    </article>`;
+  }
+  const { st, review, base, baseN } = d;
+  const fmt = (a, v) => (v === null ? '–' : formatMetric(a.metric, v));
+  const arrow = { up: ['north_east', 'besser'], down: ['south_east', 'schlechter'], same: ['east', 'gleich'] };
+  return `<article id="calReview-${ev.id}" class="md-home-card cal-review ${review.tone}">
+    ${head}
+    <div class="cal-review-score">
+      <div><b>${formatToPar(st.toPar)}</b><span>Diese Runde · ${st.strokes} Schläge${st.played < d.round.holes ? `, ${st.played} Loch` : ''}</span></div>
+      <div><b>${base ? formatMetric('toPar', base.toPar18) : '–'}</b><span>${base ? `Ø vorher · ${baseN} ${baseN === 1 ? 'Runde' : 'Runden'}` : 'noch kein Vergleich'}</span></div>
+      ${review.scoreDelta !== null ? `<div class="cal-review-delta ${review.tone}"><b>${formatSigned(review.scoreDelta)}</b><span>Unterschied auf 18 Loch</span></div>` : ''}
+    </div>
+    <p class="cal-review-verdict">${escRound(review.verdict)}</p>
+    <div class="cal-review-areas" role="table" aria-label="Bereiche: vorher und bei dieser Runde">
+      <div class="cal-review-row head" role="row"><span role="columnheader">Bereich</span><span role="columnheader">Vorher</span><span role="columnheader">Jetzt</span><span role="columnheader"><span class="sr-only">Veränderung</span></span></div>
+      ${review.areas.map(a => `<div class="cal-review-row ${a.trend || ''}" role="row">
+        <span role="cell">${a.label}${a.focus ? ' <em>trainiert</em>' : ''}</span>
+        <span role="cell">${fmt(a, a.before)}</span>
+        <span role="cell"><strong>${fmt(a, a.after)}</strong></span>
+        <span role="cell">${a.trend ? `<span class="material-symbols-rounded" aria-label="${arrow[a.trend][1]}">${arrow[a.trend][0]}</span>` : ''}</span>
+      </div>`).join('')}
+    </div>
+    <span class="cal-review-prep"><span class="material-symbols-rounded" aria-hidden="true">model_training</span>${prepLine}</span>
+    <div class="cal-prep-actions">
+      <button type="button" class="md-text-btn" onclick="openCalendarRound('${d.round.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde ansehen</span></button>
+    </div>
+  </article>`;
 }
 
 // Info für eine Einheit: zu welchem Termin, Nummer im Plan
@@ -1093,6 +1239,9 @@ function renderCalendarView() {
       <span class="material-symbols-rounded cal-item-chev" aria-hidden="true">chevron_right</span></button>` : ''}
     ${!selItems.length && !selActive.length ? `<p class="sc-hint cal-empty">${sel < today ? 'An diesem Tag ist nichts eingetragen.' : 'Noch nichts geplant – tippe oben auf Training, Runde oder Turnier.'}</p>` : ''}
   </div>
+
+  ${calReviewEvents().length ? `<div class="md-home-section">Rückblick</div>
+  ${calReviewEvents().map(calReviewCardHtml).join('')}` : ''}
 
   <div class="md-home-section">Vorbereitung auf Runde & Turnier</div>
   ${calPrepSectionHtml()}

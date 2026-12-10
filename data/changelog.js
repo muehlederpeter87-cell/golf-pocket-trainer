@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.109.0',
+    version: 'v4.110.0',
     date: 'Aktuell',
-    title: 'Challenge-Pause fürs Turnier',
+    title: 'Rückblick nach dem Turnier',
     latest: true,
+    notes: [
+      'Nach einer Runde oder einem Turnier mit Vorbereitungsplan zeigt der Kalender einen Rückblick: dein Ergebnis im Vergleich zum Schnitt deiner Runden davor.',
+      'Abschlag, Annäherung, Kurzspiel und Putten stehen vorher und jetzt nebeneinander – die trainierten Bereiche sind markiert, Pfeile zeigen, was besser oder schlechter lief.',
+      'Dazu ein kurzes Fazit und wie viele Einheiten du geschafft hast. Noch keine Runde eingetragen? Ein Tipp öffnet die Scorekarte mit Datum und Platz des Termins.',
+      'Auf „Heute“ erinnert dich der Rückblick ein paar Tage lang daran.'
+    ]
+  },
+  {
+    version: 'v4.109.0',
+    date: 'Vorherige Version',
+    title: 'Challenge-Pause fürs Turnier',
+    latest: false,
     notes: [
       'Beim Planen einer Vorbereitung kannst du deine laufende Challenge bis nach dem Turnier pausieren – so kommen sich Vorbereitung und Challenge nicht in die Quere.',
       'Am Tag nach dem Termin läuft die Challenge automatisch weiter; die offenen Einheiten verschieben sich genau um die Pausentage und stehen schon vorher richtig im Kalender.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.108.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Vorbereitung auf Runde & Turnier',
     latest: false,
     notes: [

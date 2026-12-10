@@ -174,3 +174,35 @@ test('Termine bereinigen: Vorbereitung nur bei Training', () => {
   ]);
   assert.deepEqual(list.map(e => e.prep), ['eturnier', '', '']);
 });
+
+test('Rückblick: besser als der Schnitt, trainierter Bereich hervorgehoben', () => {
+  const r = C.calPrepReview({ toPar18: 14, fw: 50, gir: 22, ud: 40, putts: 31 }, { toPar18: 17.2, fw: 48, gir: 20, ud: 28, putts: 34 }, ['short', 'putting'], 4, 4);
+  assert.equal(r.tone, 'good');
+  assert.match(r.verdict, /^3,2 Schläge besser/);
+  assert.match(r.verdict, /Kurzspiel und Putten waren stärker/);
+  assert.match(r.verdict, /Alle Einheiten geschafft/);
+  const by = Object.fromEntries(r.areas.map(a => [a.key, a]));
+  assert.equal(by.short.trend, 'up');
+  assert.equal(by.putting.trend, 'up');   // weniger Putts = besser
+  assert.equal(by.tee.trend, 'same');      // +2 Prozentpunkte: kein spürbarer Unterschied
+  assert.equal(by.short.focus, true);
+  assert.equal(by.tee.focus, false);
+});
+
+test('Rückblick: schlechter, ohne Vergleich, wenige Einheiten', () => {
+  const bad = C.calPrepReview({ toPar18: 20, fw: 40, gir: 20, ud: 20, putts: 36 }, { toPar18: 16, fw: 40, gir: 20, ud: 30, putts: 33 }, ['short'], 1, 4);
+  assert.equal(bad.tone, 'bad');
+  assert.match(bad.verdict, /Kurzspiel lief schlechter/);
+  assert.match(bad.verdict, /1 von 4 Einheiten/);
+  const first = C.calPrepReview({ toPar18: 20, fw: null, gir: null, ud: null, putts: 33 }, null, [], 2, 3);
+  assert.equal(first.tone, 'neutral');
+  assert.equal(first.scoreDelta, null);
+  assert.ok(first.areas.every(a => a.trend === null));
+  const even = C.calPrepReview({ toPar18: 16.4, fw: 40, gir: 20, ud: 30, putts: 33 }, { toPar18: 16, fw: 40, gir: 20, ud: 30, putts: 33 }, [], 3, 4);
+  assert.match(even.verdict, /^Genau auf deinem Schnitt\.$/);
+});
+
+test('Rückblick: Aufzählung mit Komma', () => {
+  const r = C.calPrepReview({ toPar18: 10, fw: 60, gir: 40, ud: 50, putts: 30 }, { toPar18: 16, fw: 40, gir: 20, ud: 30, putts: 34 }, ['tee', 'short', 'putting'], 3, 3);
+  assert.match(r.verdict, /Besonders Abschlag, Kurzspiel und Putten waren stärker/);
+});

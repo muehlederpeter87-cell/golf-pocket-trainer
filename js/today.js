@@ -215,6 +215,16 @@ function todayAgendaItems() {
       items.push({ tone: 'chal', icon: 'calendar_month', kicker: `${challengeDisplayName()} · ${iso === today ? 'heute fällig' : 'zum Nachholen'}`, title: escRound(title), meta: `Einheit ${next.sessionNum} von ${sessions.length} · ${next.duration}`, btn: 'Einheit starten', btnIcon: 'play_arrow', action: 'openTodayChallenge()', progress: completedChallengeDays.size / Math.max(1, sessions.length) });
     }
   }
+  // Rückblick nach einer Runde mit Vorbereitung (v4.110.0): ein paar Tage lang, als letzter Punkt
+  calReviewEvents(CAL_REVIEW_TODAY_DAYS).forEach(ev => {
+    const played = calPlayedRoundOn(ev.date);
+    const t = CAL_TYPES[ev.type];
+    const ago = daysBetweenKeys(ev.date, today);
+    const when = ago === 0 ? 'heute' : ago === 1 ? 'gestern' : `am ${calDayShort(ev.date)}`;
+    items.push(played
+      ? { tone: ev.type, icon: 'insights', kicker: `Rückblick · ${t.label} ${when}`, title: `Hat sich die Vorbereitung auf ${escRound(ev.title)} gelohnt?`, meta: 'Dein Ergebnis im Vergleich zu den Runden davor', btn: 'Rückblick ansehen', btnIcon: 'insights', action: `openPrepReview('${ev.id}')` }
+      : { tone: ev.type, icon: 'insights', kicker: `Rückblick · ${t.label} ${when}`, title: `Wie lief ${escRound(ev.title)}?`, meta: 'Trag deine Runde ein – dann siehst du, ob die Vorbereitung gewirkt hat', btn: 'Runde eintragen', btnIcon: 'scoreboard', action: `calEnterRoundForEvent('${ev.id}')` });
+  });
   return items;
 }
 
