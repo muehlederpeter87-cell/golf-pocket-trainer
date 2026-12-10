@@ -287,6 +287,7 @@ function toggleCheckinBlockDone(i, ev) {
     }
   }
   entry.done = [...done];
+  if (typeof coachOnTrainingBlock === 'function') coachOnTrainingBlock(i, done.has(i));
   savePersistedState();
   renderStatsView();
   if (done.has(i)) {
@@ -458,6 +459,7 @@ function renderDailyCheckinCard() {
       <div class="ck-progress"><div class="ck-progress-fill" style="width: ${pct}%;"></div></div>
       <div class="ck-progress-label">${doneCount} von ${plan.blocks.length} Blöcken erledigt${doneCount === plan.blocks.length ? ' – starkes Training! 💪' : ''}</div>
     </div>
+    ${typeof coachTrainingTipHtml === 'function' ? coachTrainingTipHtml(entry, plan) : ''}
     ${plan.notes.map(n => `<div class="ck-note">${n}</div>`).join('')}
     <div class="ck-steps">${rows}</div>
     <div class="ck-actions">

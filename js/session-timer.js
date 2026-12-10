@@ -206,6 +206,8 @@ function updateSessionTimerTime() {
   if (r.expired) { stopSessionTimer({ reason: 'expired' }); return; }
   const el = document.getElementById('sessionTimerTime');
   if (el) el.textContent = sessionTimerFormat(r.elapsedMs);
+  // v4.112.0: Coach meldet nach 45 Minuten eine kurze Pause
+  if (typeof coachTrainingMinute === 'function') coachTrainingMinute(Math.floor(r.elapsedMs / 60000));
 }
 
 function placeSessionTimerBar() {

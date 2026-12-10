@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Coach (v4.111.0)
+/* Golf Pocket Trainer – Coach (v4.111.0, Training ab v4.112.0)
    Ein regelbasierter Begleiter für die Runde: Briefing vor dem Start, höchstens ein Tipp pro Loch,
    mentaler Reset nach einem Doppel-Bogey oder schlechter und ein kurzes Fazit nach der Runde.
    Alles läuft offline aus deinen eigenen Rundendaten. Jeder Tipp sagt, woher er kommt.
@@ -253,6 +253,7 @@ function loadCoachState() {
       coachState.auto = raw.auto !== false;
       coachState.cue = COACH_CUES.includes(raw.cue) ? raw.cue : COACH_CUES[0];
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
+      if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
 }
@@ -578,6 +579,154 @@ function coachDebriefHtml(round) {
   </article>`;
 }
 
+/* ---------- Coach im Training (v4.112.0) ---------- */
+const COACH_PAUSE_MIN = 45;
+
+// Allgemeine Hinweise je Drill-Rubrik, wenn die Statistik nichts Besonderes zeigt
+const COACH_DRILL_HINT = {
+  driver: 'Vor jedem Ball ein kleines Ziel wählen und die volle Routine spielen, wie auf dem Platz.',
+  irons: 'Achte auf den Treffpunkt: erst Ball, dann Boden. Lieber locker und sauber als voll.',
+  shaping: 'Nur eine Kurve pro Serie. Erst wenn sie dreimal klappt, die andere probieren.',
+  wedges: 'Landepunkt wählen, nicht die Fahne. Gleicher Rhythmus, nur die Schwunglänge ändert sich.',
+  putting: 'Tempo vor Linie. Ein Putt, der 30 cm hinters Loch rollt, ist ein guter Putt.',
+  basics: 'Langsam und bewusst. Lieber 10 saubere Wiederholungen als 30 schnelle.',
+  warmup: 'Behandle jeden Ball wie einen Schlag auf dem Platz: Ziel, Routine, Schlag, abhaken.',
+  fitness: 'Saubere Ausführung vor Tempo. Atme bei der Anstrengung aus.',
+  indoor: 'Spiegel oder Handykamera helfen: kurz prüfen, dann weiter üben.'
+};
+
+/* Ein Hinweis für den Trainingsplan. ctx: { elapsedMin, running, total, doneCount, justDone, next, prep, profile, seen }
+   next = { idx, discipline, title, finisher }; prep = { days, title, num, total }. Gibt null oder { tag, kind, title, text, why }. */
+function coachTrainingTip(ctx) {
+  const seen = ctx.seen || [];
+  const open = tag => !seen.includes(tag);
+  const left = ctx.total - ctx.doneCount;
+  if (ctx.running && ctx.elapsedMin >= COACH_PAUSE_MIN && left > 0 && open('pause')) {
+    return { tag: 'pause', kind: 'pause', title: 'Kurze Pause', text: `${ctx.elapsedMin} Minuten konzentriert geübt. Trink etwas und mach 2 Minuten Pause, danach triffst du wieder sauberer.`, why: 'Nach etwa 45 Minuten lässt die Konzentration nach' };
+  }
+  if (ctx.justDone !== null && ctx.justDone !== undefined && left > 0 && open(`done${ctx.justDone}`)) {
+    const n = ctx.doneCount;
+    const text = left === 1 && ctx.next && ctx.next.finisher
+      ? 'Nur noch der Abschluss-Test. Spiel ihn wie auf dem Platz: ein Ball, volle Routine.'
+      : left === 1 ? 'Nur noch ein Block. Bleib bei der Qualität, nicht bei der Menge.'
+      : n === 1 ? 'Guter Start. Jetzt bist du warm, ab hier zählt jeder Ball.'
+      : n * 2 >= ctx.total && (n - 1) * 2 < ctx.total ? `Halbzeit: ${n} von ${ctx.total} Blöcken erledigt. Weiter so.`
+      : `${n} von ${ctx.total} Blöcken erledigt. Noch ${left}.`;
+    return { tag: `done${ctx.justDone}`, kind: 'praise', title: 'Stark', text, why: `${n} von ${ctx.total} Blöcken` };
+  }
+  if (ctx.prep && ctx.prep.days >= 0 && open('prep')) {
+    const when = ctx.prep.days === 0 ? 'heute' : ctx.prep.days === 1 ? 'morgen' : `in ${ctx.prep.days} Tagen`;
+    return { tag: 'prep', kind: 'prep', title: `Vorbereitung ${ctx.prep.num} von ${ctx.prep.total}`, text: `${ctx.prep.title} ist ${when}. ${ctx.prep.days <= 1 ? 'Keine neuen Baustellen mehr: Gefühl und Routine stehen im Vordergrund.' : 'Diese Einheit zahlt direkt auf dein Ergebnis dort ein.'}`, why: 'aus deinem Kalender' };
+  }
+  if (ctx.next && ctx.next.discipline && open(`drill${ctx.next.idx}`)) {
+    const p = ctx.profile;
+    const d = ctx.next.discipline;
+    let text = COACH_DRILL_HINT[d] || null;
+    let why = `Tipp zu „${ctx.next.title}“`;
+    if (p && d === 'putting' && p.threePutts18 !== null && p.threePutts18 >= 1.2) {
+      text = `Im Schnitt hast du ${coachFmt(p.threePutts18)}-mal pro Runde einen 3-Putt. Achte hier vor allem aufs Tempo: Jeder lange Putt soll im 1-Meter-Kreis liegen bleiben.`;
+      why = `aus deinen letzten ${p.n} Runden`;
+    } else if (p && d === 'driver' && p.tee) {
+      text = `${p.tee.pct} % deiner verfehlten Fairways gehen ${COACH_SIDE[p.tee.side]}. Leg dir einen Zielstock und prüfe nach jedem Ball, ob er ${p.tee.side === 'right' ? 'links' : 'rechts'} vom Ziel startet oder gerade.`;
+      why = `aus deinen letzten ${p.n} Runden`;
+    } else if (p && (d === 'irons' || d === 'shaping') && p.approach) {
+      text = `Deine verfehlten Grüns liegen meist ${COACH_SIDE[p.approach.side]} (${p.approach.pct} %). ${p.approach.side === 'short' ? 'Prüf hier, ob du mit einem Schläger mehr entspannter schwingst.' : p.approach.side === 'long' ? 'Prüf hier deine echten Längen pro Schläger.' : 'Prüf hier deine Ausrichtung mit einem Schläger am Boden.'}`;
+      why = `aus deinen letzten ${p.n} Runden`;
+    }
+    if (!text) return null;
+    return { tag: `drill${ctx.next.idx}`, kind: 'drill', title: 'Nächste Übung', text, why };
+  }
+  return null;
+}
+
+let coachTrainingJustDone = null;
+
+function coachTrainingSeen(day) {
+  if (!coachState.tr || coachState.tr.d !== day) coachState.tr = { d: day, seen: [] };
+  return coachState.tr.seen;
+}
+
+function coachTrainingContext(entry, plan) {
+  const day = entry.date;
+  const done = new Set(entry.done || []);
+  const running = typeof isSessionTimerRunning === 'function' && isSessionTimerRunning('checkin', `checkin-${day}`);
+  const elapsedMin = running && sessionTimer ? Math.floor(sessionTimerResolve(sessionTimer, Date.now()).elapsedMs / 60000) : 0;
+  const nextIdx = plan.blocks.findIndex((b, i) => !done.has(i) && b.type === 'drill');
+  let next = null;
+  if (nextIdx >= 0) {
+    const b = plan.blocks[nextIdx];
+    const d = TRAINING_DRILLS.find(x => x.id === b.id);
+    if (d) next = { idx: nextIdx, discipline: d.discipline, title: d.title, finisher: !!b.finisher };
+  }
+  let prep = null;
+  if (typeof plannedEvents !== 'undefined' && typeof calPrepInfo === 'function') {
+    const ev = plannedEvents.find(e => e.type === 'training' && e.date === day && e.prep && (!e.plan || calTrainingMatchesCheckin(e, entry)));
+    const info = ev ? calPrepInfo(ev) : null;
+    if (info) prep = { days: daysBetweenKeys(day, info.target.date), title: info.target.title, num: info.num, total: info.total };
+  }
+  return {
+    elapsedMin, running, total: plan.blocks.length, doneCount: plan.blocks.filter((_, i) => done.has(i)).length,
+    justDone: coachTrainingJustDone, next, prep, profile: coachProfile(coachHistory()), seen: coachTrainingSeen(day)
+  };
+}
+
+function coachTrainingTipHtml(entry, plan) {
+  if (!coachState.auto) return '';
+  const tip = coachTrainingTip(coachTrainingContext(entry, plan));
+  if (!tip) return '';
+  return `<div class="coach-tip coach-tip-training" role="status">
+    <span class="coach-avatar small">${COACH_ICON}</span>
+    <div class="coach-bubble">
+      <div class="coach-kicker light">Coach · ${escRound(tip.title)}</div>
+      <p>${escRound(tip.text)}</p>
+      <span class="coach-why light">Warum: ${escRound(tip.why)}</span>
+      <div class="coach-bubble-btns">
+        <button type="button" class="coach-cue-btn" onclick="dismissCoachTrainingTip('${tip.tag}', event)">Danke</button>
+        <button type="button" class="coach-link-btn" onclick="muteCoachTraining(event)">Coach leise</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function dismissCoachTrainingTip(tag, ev) {
+  if (ev) ev.stopPropagation();
+  const seen = coachTrainingSeen(localDateKey());
+  if (!seen.includes(tag)) seen.push(tag);
+  if (tag.startsWith('done')) coachTrainingJustDone = null;
+  saveCoachState();
+  renderDailyCheckinCard();
+}
+
+function muteCoachTraining(ev) {
+  if (ev) ev.stopPropagation();
+  coachState.auto = false;
+  saveCoachState();
+  showToast('Coach ist leise. Auf der Runde erreichst du ihn über das Coach-Symbol, dort schaltest du ihn auch wieder an.', 4000);
+  renderDailyCheckinCard();
+}
+
+// Vom Trainingsplan: ein Block wurde abgehakt (oder wieder geöffnet)
+function coachOnTrainingBlock(i, isDone) {
+  coachTrainingJustDone = isDone ? i : coachTrainingJustDone === i ? null : coachTrainingJustDone;
+}
+
+// Vom Timer, einmal pro Minute: Pause nach 45 Minuten melden, auch wenn der Plan gerade nicht offen ist
+function coachTrainingMinute(elapsedMin) {
+  if (!coachState.auto || elapsedMin < COACH_PAUSE_MIN || !sessionTimer || sessionTimer.kind !== 'checkin') return;
+  const day = localDateKey();
+  const seen = coachTrainingSeen(day);
+  if (seen.includes('pauseToast')) return;
+  const entry = typeof dailyCheckins !== 'undefined' ? dailyCheckins[day] : null;
+  if (!entry || !Array.isArray(entry.focusKeys)) return;
+  const done = (entry.done || []).length;
+  const total = buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle).blocks.length;
+  if (done >= total) return;
+  seen.push('pauseToast');
+  saveCoachState();
+  showToast(`Coach: ${elapsedMin} Minuten geübt. Zeit für 2 Minuten Pause und einen Schluck Wasser.`, 6000);
+  renderDailyCheckinCard();
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { COACH_CUES, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief };
+  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
 }
