@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.117.0';
+const APP_VERSION = 'v4.118.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -452,6 +452,7 @@ function exportBackup() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (typeof backupMarkDone === 'function') backupMarkDone();
     showToast('Backup exportiert. Bewahre die Datei sicher auf.');
   } catch (e) {
     showToast('Export fehlgeschlagen.');
@@ -516,6 +517,7 @@ function handleBackupFile(event) {
       showToast('Wiederherstellen fehlgeschlagen: Speicher nicht verfügbar.', 6000);
       return;
     }
+    if (typeof backupMarkDone === 'function') backupMarkDone();
     showToast('Backup wiederhergestellt. App lädt neu …');
     setTimeout(() => location.reload(), 900);
   };
@@ -1067,6 +1069,7 @@ document.addEventListener('keydown', (e) => {
    ======================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
+  if (typeof loadBackupState === 'function') { loadBackupState(); requestPersistentStorage(); }
   if (typeof loadCoachState === 'function') { loadCoachState(); updateCoachMenu(); coachAutoSaveYearReports(); }
   challengeAutoResume();
   initSessionTimer();
