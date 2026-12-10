@@ -11,7 +11,8 @@ const CHANGELOG_ENTRIES = [
       '„Heute“ zeigt oben in einer Karte, was heute ansteht – eine laufende Runde, geplante Termine, dein Training oder die fällige Challenge-Einheit – mit genau einem Startknopf. Steht nichts an, bekommst du einen Vorschlag.',
       '„Spontanes Training“ öffnet die Auswahl von Fokus, Ort und Dauer als Fenster; dein Plan steht sofort.',
       '„Als Nächstes“ zeigt die nächsten drei Termine und Challenge-Einheiten, ein Tipp führt in den Kalender.',
-      'Die Golf-Form steht kompakt oben rechts, die Challenge findest du jetzt unter Plans → Kalender.'
+      'Die Golf-Form steht mit Zahl und Status oben rechts. Ein Tipp führt zu Level & Erfolge – dort steht jetzt die große Golf-Form-Karte mit Trend, Runden, Serie, Wochenziel und „Woche teilen“.',
+      'Die Challenge findest du jetzt unter Plans → Kalender.'
     ]
   },
   {

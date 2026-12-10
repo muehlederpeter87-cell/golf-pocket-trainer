@@ -72,7 +72,7 @@ function todayGolfForm() {
   return computeGolfForm(localDateKey(), dailyTrainingLoad(), golfFormRoundPoints());
 }
 
-// Kopf: Datum und Golf-Form als kleiner Knopf (Details unter Level & Erfolge)
+// Kopf: Datum und Golf-Form (Zahl + Status) als kleiner Knopf, Details unter Level & Erfolge
 function renderTodayHeader() {
   const el = document.getElementById('todayHeader');
   if (!el) return;
@@ -86,13 +86,75 @@ function renderTodayHeader() {
       <span class="td-date-sub">${TD_WEEKDAYS[now.getDay()]}, ${now.getDate()}. ${TD_MONTHS[now.getMonth()]}</span>
       <h2 class="td-date-title font-display">Heute</h2>
     </div>
-    <button type="button" class="td-form-pill" onclick="switchMainTab('progress')" aria-label="Golf-Form ${form.value} von 100, ${status}. Zu Level und Erfolgen.">
+    <button type="button" class="td-form-pill" onclick="switchMainTab('progress')" aria-label="Golf-Form ${form.value} von 100, ${status}, ${since}. Details unter Level und Erfolge.">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
         <circle class="track" cx="17" cy="17" r="${r}" stroke-width="4" fill="none"/>
         <circle class="value" cx="17" cy="17" r="${r}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - form.value / 100)).toFixed(1)}" transform="rotate(-90 17 17)"/>
       </svg>
-      <span class="td-form-text"><strong>${form.value}</strong><small>Form · ${since}</small></span>
+      <span class="td-form-text"><span><strong>${form.value}</strong> ${status}</span><small>Golf-Form · ${since}</small></span>
     </button>`;
+}
+
+// Golf-Form im Detail (bis v4.106.0 auf Heute, seit v4.107.0 oben auf Level & Erfolge)
+function renderGolfFormHero() {
+  const el = document.getElementById('progressFormHero');
+  if (!el) return;
+  const load = dailyTrainingLoad();
+  const today = localDateKey();
+  const roundPoints = golfFormRoundPoints();
+  const form = computeGolfForm(today, load, roundPoints);
+  const before = computeGolfForm(shiftDayKey(today, -7), load, roundPoints).value;
+  const trend = form.value - before;
+  const { breakdown } = computeGamificationState();
+  const { streak } = computeActivityStreakAndDays();
+  const w = breakdown.weeklyState;
+  const done = completedChallengeDays.size;
+  const total = challengeTotal();
+
+  let msg;
+  if (form.daysSince === null) msg = 'Starte dein erstes Training – jede Einheit und jede Runde hebt deine Form.';
+  else if (form.daysSince === 0) msg = 'Heute schon trainiert – stark!';
+  else if (form.daysSince <= 2) msg = `Zuletzt trainiert vor ${form.daysSince === 1 ? '1 Tag' : `${form.daysSince} Tagen`}.`;
+  else if ([11, 12, 1, 2].includes(new Date().getMonth() + 1)) msg = `${form.daysSince} Tage Pause – Winterzeit: Drills für zuhause halten dich in Schwung.`;
+  else msg = `${form.daysSince} Tage ohne Training – eine kurze Einheit reicht, um die Form zu halten.`;
+  const trendHtml = form.daysSince !== null && trend !== 0
+    ? ` <span class="md-form-trend ${trend < 0 ? 'down' : ''}">${trend > 0 ? '▲ +' : '▼ '}${trend} zur Vorwoche</span>` : '';
+  // Runden-Ergebnisse im Verhältnis zum Handicap (v4.66.0)
+  let roundsHtml = '';
+  if (form.rounds) {
+    const p = form.rounds.perf;
+    const rel = Math.abs(p) < 0.5 ? 'genau auf HCP-Niveau'
+      : `Ø ${formatDec(Math.abs(p))} ${Math.round(Math.abs(p) * 10) === 10 ? 'Schlag' : 'Schläge'} ${p > 0 ? 'besser' : 'schlechter'} als dein HCP`;
+    roundsHtml = `<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span>${form.rounds.n === 1 ? 'Letzte Runde' : `Letzte ${form.rounds.n} Runden`}: ${rel}</span></div>`;
+  } else if (typeof userHcp !== 'number' && finishedRounds().some(r => typeof r.hi !== 'number')) {
+    roundsHtml = '<div class="md-form-rounds"><span class="material-symbols-rounded" aria-hidden="true">tune</span><span>Mit Handicap zählen deine Runden für die Form.</span></div>';
+  }
+  const rec = personalBestsWithRecords().isNew;
+  const recordHtml = rec.form || rec.week || rec.streak ? ' <span class="md-form-record">🏆 Neuer Rekord diese Woche</span>' : '';
+
+  const r = 72, c = 2 * Math.PI * r;
+    el.innerHTML = `
+    <div class="md-form-ring">
+      <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
+        <circle class="track" cx="84" cy="84" r="${r}" stroke-width="14" fill="none"/>
+        <circle class="value" cx="84" cy="84" r="${r}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - form.value / 100)).toFixed(1)}"/>
+      </svg>
+      <div class="md-form-ring-center">
+        <span class="md-form-ring-label">Golf-Form</span>
+        <span class="md-form-ring-num">${form.value}</span>
+        <span class="md-form-ring-status">${golfFormStatus(form.value, form.lastDay !== null)}</span>
+      </div>
+    </div>
+    <div class="md-form-msg">${msg}${trendHtml}${recordHtml}</div>${roundsHtml}
+    <div class="md-form-kpis">
+      <div class="md-form-kpi"><strong>${streak > 0 ? '🔥 ' : ''}${streak}</strong><span>Tage Serie</span></div>
+      <div class="md-form-kpi"><strong>${Math.min(w.currentWeekDays, w.target)}/${w.target}</strong><span>Wochenziel</span></div>
+      <div class="md-form-kpi"><strong>${challengeStatus === 'none' ? '–' : `${done}/${total}`}</strong><span>${isChallengePaused() ? 'Challenge ⏸' : 'Challenge'}</span></div>
+    </div>
+    <button type="button" class="md-tonal-btn md-form-share" onclick="shareWeek(event)">
+      <span class="material-symbols-rounded" style="font-size: 18px;">ios_share</span><span>Woche teilen</span>
+    </button>
+    <div class="md-form-help">Aus Training (14 Tage) und Runden (6 Wochen)</div>`;
 }
 
 // Satz für einen freien Tag – derselbe Ton wie früher in der Golf-Form-Karte
@@ -507,6 +569,7 @@ function renderTodayRoundCard() {
 
 function renderTodayShortcuts() {
   renderTodayHeader();
+  renderGolfFormHero();
   renderTodayFocusCard();
   renderTodaySpontanCard();
   renderTodayUpcomingCard();

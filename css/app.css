@@ -834,7 +834,7 @@ button {
 
 /* Schnellzugriffe auf „Heute“ */
 /* Startseite (v4.36.0): Golf-Form, Karten, Runde */
-.md-form-hero { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; padding: 1.1rem 1rem 1rem; border-radius: 1.5rem; border: 1px solid var(--md-sys-color-outline-variant); background: linear-gradient(165deg, var(--md-sys-color-primary-container), var(--md-sys-color-surface-container-low) 62%); cursor: pointer; text-align: center; }
+.md-form-hero { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; padding: 1.1rem 1rem 1rem; border-radius: 1.5rem; border: 1px solid var(--md-sys-color-outline-variant); background: linear-gradient(165deg, var(--md-sys-color-primary-container), var(--md-sys-color-surface-container-low) 62%); text-align: center; }
 .md-form-hero:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 .md-form-ring { position: relative; width: 168px; height: 168px; }
 .md-form-ring svg { transform: rotate(-90deg); display: block; }
@@ -4087,6 +4087,7 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .td-form-pill .track { stroke: var(--md-sys-color-surface-container-high); }
 .td-form-pill .value { stroke: var(--md-sys-color-primary); }
 .td-form-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.td-form-text > span { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 .td-form-text strong { font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .td-form-text small { font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
 
