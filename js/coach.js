@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Coach (v4.111.0; Training v4.112.0, Trends v4.114.0, Jahresreport v4.115.0, gespeichert ab v4.116.0)
+/* Golf Pocket Trainer – Coach (v4.111.0; Training v4.112.0, Trends v4.114.0, Jahresreport v4.115.0, gespeichert ab v4.116.0, Monatsreport v4.117.0)
    Ein regelbasierter Begleiter für die Runde: Briefing vor dem Start, höchstens ein Tipp pro Loch,
    mentaler Reset nach einem Doppel-Bogey oder schlechter und ein kurzes Fazit nach der Runde.
    Alles läuft offline aus deinen eigenen Rundendaten. Jeder Tipp sagt, woher er kommt.
@@ -254,6 +254,7 @@ function loadCoachState() {
       coachState.cue = COACH_CUES.includes(raw.cue) ? raw.cue : COACH_CUES[0];
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
       if (Array.isArray(raw.yr)) coachState.yr = raw.yr.filter(y => Number.isInteger(y)).slice(-10);
+      if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
@@ -702,9 +703,9 @@ function coachTrendsNow() {
 function coachTrendCardHtml() {
   const t = coachTrendsNow();
   if (!t) {
-    return coachYearsWithRounds().length ? `<div class="md-home-section">Coach</div>
+    return coachYearsWithRounds().length || coachMonthsWithData().length ? `<div class="md-home-section">Coach</div>
   <article class="md-home-card coach-debrief"><p class="sc-hint" style="margin: 0;">Trends zeigt der Coach ab 5 Runden.</p>
-    <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button></div></article>` : '';
+    <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button><button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button></div></article>` : '';
   }
   const shown = t.items.slice(0, 4);
   const worst = t.items.find(i => !i.better && i.topic);
@@ -718,7 +719,7 @@ function coachTrendCardHtml() {
       : '<div class="coach-line"><span class="coach-line-icon mind"><span class="material-symbols-rounded" aria-hidden="true">trending_flat</span></span><div><strong>Stabil</strong><p>Keine deutlichen Veränderungen. Du spielst konstant auf deinem Niveau.</p></div></div>'}
     <div class="coach-next-btns">
       ${worst ? `<button type="button" class="md-tonal-btn" onclick="openDrillsForLeak('${worst.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills: ${escRound(worst.label)}</span></button>` : ''}
-      <button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button>
+      <button type="button" class="md-text-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button><button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button>
     </div>
   </article>`;
 }
@@ -998,7 +999,7 @@ function coachYearReportHtml(year, live) {
     </div>
     <table class="coach-table">
       <thead><tr><th scope="col">Monat</th><th scope="col">Runden</th><th scope="col">Ø zu Par</th><th scope="col">${rep.prevRounds ? `Vorjahr` : 'Putts'}</th></tr></thead>
-      <tbody>${rep.months.filter(m => m.rounds || m.prevRounds).map(m => `<tr><th scope="row">${escRound(m.name)}</th><td>${m.rounds || '–'}</td><td class="${m.toPar !== null && m.prevToPar !== null ? (m.toPar < m.prevToPar - 0.5 ? 'up' : m.toPar > m.prevToPar + 0.5 ? 'down' : '') : ''}">${m.toPar !== null ? fmtPar(m.toPar) : '–'}</td><td>${rep.prevRounds ? (m.prevToPar !== null ? fmtPar(m.prevToPar) : '–') : (m.putts !== null ? coachFmt(m.putts) : '–')}</td></tr>`).join('')}</tbody>
+      <tbody>${rep.months.filter(m => m.rounds || m.prevRounds).map(m => `<tr><th scope="row">${m.rounds ? `<button type="button" class="coach-month-link" onclick="openCoachMonthReport('${year}-${String(m.month).padStart(2, '0')}')">${escRound(m.name)}</button>` : escRound(m.name)}</th><td>${m.rounds || '–'}</td><td class="${m.toPar !== null && m.prevToPar !== null ? (m.toPar < m.prevToPar - 0.5 ? 'up' : m.toPar > m.prevToPar + 0.5 ? 'down' : '') : ''}">${m.toPar !== null ? fmtPar(m.toPar) : '–'}</td><td>${rep.prevRounds ? (m.prevToPar !== null ? fmtPar(m.prevToPar) : '–') : (m.putts !== null ? coachFmt(m.putts) : '–')}</td></tr>`).join('')}</tbody>
     </table>
   </div>
   ${rep.goal ? `<div class="coach-next">
@@ -1047,6 +1048,180 @@ function dismissCoachYearCard(y) {
   saveCoachState();
   renderCoachYearCard();
   showToast('Den Jahresreport findest du jederzeit in der Rundenstatistik.', 3000);
+}
+
+/* ---------- Monatsreport (v4.117.0) ---------- */
+function coachShiftMonth(ym, n) {
+  const y = Number(ym.slice(0, 4));
+  const m = Number(ym.slice(5, 7)) - 1 + n;
+  const yy = y + Math.floor(m / 12);
+  const mm = ((m % 12) + 12) % 12;
+  return `${yy}-${String(mm + 1).padStart(2, '0')}`;
+}
+
+function coachMonthName(ym) {
+  return `${COACH_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+}
+
+/* Monatsreport: Runden und Training eines Monats, verglichen mit dem Vormonat und dem Schnitt der 6 Monate davor.
+   trainings = [{ date, minutes, focus: [keys] }]. Gibt null, wenn im Monat weder gespielt noch trainiert wurde. */
+function coachMonthReport(rounds, trainings, ym) {
+  const inMonth = (d, k) => typeof d === 'string' && d.slice(0, 7) === k;
+  const played = (rounds || []).filter(r => coachPlayed(r).length);
+  const cur = played.filter(r => inMonth(r.date, ym));
+  const prevYm = coachShiftMonth(ym, -1);
+  const prev = played.filter(r => inMonth(r.date, prevYm));
+  const from = coachShiftMonth(ym, -6);
+  const base = played.filter(r => r.date.slice(0, 7) >= from && r.date.slice(0, 7) < ym);
+  const tr = (trainings || []).filter(t => inMonth(t.date, ym));
+  const trPrev = (trainings || []).filter(t => inMonth(t.date, prevYm));
+  if (!cur.length && !tr.length) return null;
+  const now = cur.length ? coachTrendMetrics(cur) : null;
+  const was = base.length >= 2 ? coachTrendMetrics(base) : null;
+  const sums = cur.map(coachRoundSummary);
+  const best = sums.filter(x => x.full).sort((a, b) => a.toPar - b.toPar || a.date.localeCompare(b.date))[0] || null;
+  const compare = [];
+  if (now && was) {
+    COACH_TREND_AREAS.forEach(a => {
+      if (now[a.key] === null || was[a.key] === null) return;
+      const delta = now[a.key] - was[a.key];
+      const better = Math.abs(delta) < a.step / 2 ? null : a.lowerBetter ? delta < 0 : delta > 0;
+      compare.push({ key: a.key, label: a.label, topic: a.topic, better, strength: Math.abs(delta) / a.step, now: a.fmt(now[a.key]), before: a.fmt(was[a.key]), unit: a.unit });
+    });
+  }
+  const focusCount = {};
+  tr.forEach(t => (t.focus || []).forEach(k => { focusCount[k] = (focusCount[k] || 0) + 1; }));
+  const topFocus = Object.keys(focusCount).sort((a, b) => focusCount[b] - focusCount[a])[0] || null;
+  const training = { days: tr.length, minutes: tr.reduce((a, t) => a + (Number(t.minutes) || 0), 0), prevDays: trPrev.length, topFocus };
+  const lines = [];
+  const score = compare.find(c => c.key === 'toPar');
+  if (score && score.better !== null) lines.push({ tone: score.better ? 'good' : 'warn', title: score.better ? 'Besser als zuletzt' : 'Schwächer als zuletzt', text: `Im Schnitt ${score.now} statt ${score.before} zu Par pro Runde.` });
+  const improved = compare.filter(c => c.better === true && c.key !== 'toPar').sort((a, b) => b.strength - a.strength)[0] || null;
+  const declined = compare.filter(c => c.better === false && c.key !== 'toPar').sort((a, b) => b.strength - a.strength)[0] || null;
+  if (improved) lines.push({ tone: 'good', title: `Stark: ${improved.label}`, text: `${improved.now} statt ${improved.before} ${improved.unit}.` });
+  if (training.days) {
+    const diff = training.days - training.prevDays;
+    lines.push({ tone: diff >= 0 ? 'good' : 'mind', title: `${training.days} ${training.days === 1 ? 'Trainingstag' : 'Trainingstage'}`,
+      text: `${training.minutes ? `Rund ${training.minutes} Minuten geplant. ` : ''}${training.prevDays ? (diff > 0 ? `${diff} mehr als im Vormonat.` : diff < 0 ? `${-diff} weniger als im Vormonat.` : 'So viele wie im Vormonat.') : 'Im Vormonat hast du nicht trainiert.'}` });
+  } else if (cur.length) {
+    lines.push({ tone: 'mind', title: 'Kein Training eingetragen', text: 'Schon zwei kurze Einheiten pro Monat halten dein Spiel stabil.' });
+  }
+  if (declined) lines.push({ tone: 'warn', title: `Baustelle: ${declined.label}`, text: `${declined.now} statt ${declined.before} ${declined.unit}.` });
+  const next = coachMonthName(coachShiftMonth(ym, 1)).split(' ')[0];
+  const goal = declined
+    ? { topic: declined.topic, text: `Fokus im ${next}: ${declined.label}. Zwei Einheiten dazu einplanen.` }
+    : !cur.length ? { topic: null, text: `Im ${next} mindestens eine Runde spielen, dann vergleicht der Coach dein Spiel.` }
+    : improved ? { topic: improved.topic, text: `Im ${next} dranbleiben: ${improved.label} auf diesem Niveau halten.` }
+    : training.days < 4 ? { topic: null, text: `Im ${next} einmal pro Woche trainieren.` } : null;
+  return { ym, name: coachMonthName(ym), rounds: cur.length, prevRounds: prev.length, baseRounds: base.length, now, was, best,
+    birdies: sums.reduce((a, x) => a + x.birdies, 0), compare, training, lines: lines.slice(0, 4), goal };
+}
+
+function coachTrainingDays() {
+  if (typeof dailyCheckins === 'undefined') return [];
+  return Object.values(dailyCheckins).filter(e => e && typeof e.date === 'string' && Array.isArray(e.focusKeys))
+    .map(e => ({ date: e.date, minutes: e.minutes, focus: e.focusKeys }));
+}
+
+function coachMonthsWithData() {
+  const set = new Set([...coachHistory().map(r => r.date.slice(0, 7)), ...coachTrainingDays().map(t => t.date.slice(0, 7))]);
+  return [...set].filter(ym => ym <= localDateKey().slice(0, 7)).sort().reverse();
+}
+
+function coachMonthReportHtml(ym) {
+  const rep = coachMonthReport(coachHistory(), coachTrainingDays(), ym);
+  const months = coachMonthsWithData();
+  const idx = months.indexOf(ym);
+  const older = idx >= 0 ? months[idx + 1] : months.find(m => m < ym);
+  const newer = idx > 0 ? months[idx - 1] : idx < 0 ? months.slice().reverse().find(m => m > ym) : null;
+  const icon = { good: 'trending_up', warn: 'trending_down', mind: 'trending_flat' };
+  const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const fmtPar = COACH_TREND_AREAS[0].fmt;
+  const nav = `<div class="coach-month-nav">
+    <button type="button" class="md-icon-btn" ${older ? `onclick="openCoachMonthReport('${older}')"` : 'disabled'} aria-label="Früherer Monat"><span class="material-symbols-rounded">chevron_left</span></button>
+    <span>${coachMonthName(ym)}</span>
+    <button type="button" class="md-icon-btn" ${newer ? `onclick="openCoachMonthReport('${newer}')"` : 'disabled'} aria-label="Späterer Monat"><span class="material-symbols-rounded">chevron_right</span></button>
+  </div>`;
+  const head = `<div class="coach-head">
+    <span class="coach-avatar">${COACH_ICON}</span>
+    <div style="flex: 1; min-width: 0;">
+      <div class="coach-kicker">Dein Coach · Monatsreport</div>
+      <h2 id="coachTitle" class="font-display coach-title">Dein ${COACH_MONTHS[Number(ym.slice(5, 7)) - 1]}</h2>
+    </div>
+  </div>${nav}`;
+  if (!rep) return `${head}<div class="coach-card"><strong>Keine Daten</strong><p>In diesem Monat hast du weder gespielt noch trainiert.</p></div>`;
+  const focusLabel = rep.training.topFocus && typeof checkinFocusLabel === 'function' ? checkinFocusLabel([rep.training.topFocus]) : '';
+  return `${head}
+  <div class="coach-cue coach-year-kpis">
+    ${kpi(rep.rounds, rep.rounds === 1 ? 'Runde' : 'Runden')}
+    ${kpi(rep.now && rep.now.toPar !== null ? fmtPar(rep.now.toPar) : '–', 'Ø zu Par')}
+    ${kpi(rep.best ? rep.best.strokes : '–', rep.best ? `Beste (${rep.best.holes} L.)` : 'Beste Runde')}
+    ${kpi(rep.training.days, rep.training.days === 1 ? 'Trainingstag' : 'Trainingstage')}
+  </div>
+  ${rep.lines.length ? `<div class="coach-card coach-year-lines">${rep.lines.map(l => `<div class="coach-line"><span class="coach-line-icon ${l.tone}"><span class="material-symbols-rounded" aria-hidden="true">${icon[l.tone]}</span></span><div><strong>${escRound(l.title)}</strong><p>${escRound(l.text)}</p></div></div>`).join('')}</div>` : ''}
+  ${rep.compare.length ? `<div class="coach-card">
+    <strong>${COACH_MONTHS[Number(ym.slice(5, 7)) - 1]} gegen die Monate davor</strong>
+    <span class="coach-why">${rep.rounds} ${rep.rounds === 1 ? 'Runde' : 'Runden'} gegen ${rep.baseRounds} aus den 6 Monaten davor, Werte pro 18 Loch</span>
+    <table class="coach-table">
+      <thead><tr><th scope="col">Bereich</th><th scope="col">Monat</th><th scope="col">Schnitt davor</th></tr></thead>
+      <tbody>${rep.compare.map(c => `<tr><th scope="row">${escRound(c.label)}</th><td class="${c.better === true ? 'up' : c.better === false ? 'down' : ''}">${escRound(c.now)}${c.better === true ? ' <span class="material-symbols-rounded" role="img" aria-label="besser">trending_up</span>' : c.better === false ? ' <span class="material-symbols-rounded" role="img" aria-label="schlechter">trending_down</span>' : ''}</td><td>${escRound(c.before)}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>` : rep.rounds ? '<div class="coach-card"><strong>Noch kein Vergleich</strong><p>Für den Vergleich braucht der Coach mindestens 2 Runden aus den 6 Monaten davor.</p></div>' : ''}
+  ${rep.training.days ? `<div class="coach-card"><strong>Training</strong><p>${rep.training.days} ${rep.training.days === 1 ? 'Tag' : 'Tage'}${rep.training.minutes ? ` · rund ${rep.training.minutes} Min. geplant` : ''}${focusLabel ? ` · meist ${escRound(focusLabel)}` : ''}</p><span class="coach-why">Vormonat: ${rep.training.prevDays} ${rep.training.prevDays === 1 ? 'Tag' : 'Tage'}</span></div>` : ''}
+  ${rep.goal ? `<div class="coach-next">
+    <div class="coach-kicker">Nächster Monat</div>
+    <strong>${escRound(rep.goal.text)}</strong>
+    <div class="coach-next-btns">
+      ${rep.goal.topic ? `<button type="button" class="md-filled-btn" onclick="closeCoachSheet(); openDrillsForLeak('${rep.goal.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>` : ''}
+      <button type="button" class="md-tonal-btn" onclick="closeCoachSheet(); switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Training planen</span></button>
+    </div>
+  </div>` : ''}
+  <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachYearReport(${Number(ym.slice(0, 4))})"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport ${ym.slice(0, 4)}</span></button></div>`;
+}
+
+function openCoachMonthReport(ym) {
+  const months = coachMonthsWithData();
+  const target = /^\d{4}-\d{2}$/.test(ym || '') ? ym : (coachMonthReportDue(localDateKey()) || months[0]);
+  if (!target) { showToast('Noch keine Runden oder Trainings für einen Monatsreport.', 2600); return; }
+  if (!Array.isArray(coachState.mr)) coachState.mr = [];
+  if (!coachState.mr.includes(target)) { coachState.mr.push(target); saveCoachState(); }
+  coachSheetOpen(coachMonthReportHtml(target));
+  renderCoachMonthCard();
+}
+
+// In der ersten Woche eines Monats ist der Report des Vormonats fällig
+function coachMonthReportDue(today) {
+  return Number(today.slice(8, 10)) <= 7 ? coachShiftMonth(today.slice(0, 7), -1) : null;
+}
+
+function renderCoachMonthCard() {
+  const el = document.getElementById('todayMonthReport');
+  if (!el) return;
+  const ym = coachMonthReportDue(localDateKey());
+  const rep = ym ? coachMonthReport(coachHistory(), coachTrainingDays(), ym) : null;
+  const seen = Array.isArray(coachState.mr) && coachState.mr.includes(ym);
+  if (!rep || seen) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `<div class="coach-year-card">
+    <span class="coach-avatar">${COACH_ICON}</span>
+    <div style="flex: 1; min-width: 0;">
+      <div class="coach-kicker">Dein Coach · Monatsreport</div>
+      <strong class="font-display">Dein ${escRound(rep.name)} im Rückblick</strong>
+      <p>${rep.rounds} ${rep.rounds === 1 ? 'Runde' : 'Runden'} und ${rep.training.days} ${rep.training.days === 1 ? 'Trainingstag' : 'Trainingstage'}.</p>
+      <div class="coach-next-btns">
+        <button type="button" class="md-filled-btn" onclick="openCoachMonthReport('${ym}')"><span>Report ansehen</span></button>
+        <button type="button" class="md-text-btn" onclick="dismissCoachMonthCard('${ym}')">Später</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function dismissCoachMonthCard(ym) {
+  if (!Array.isArray(coachState.mr)) coachState.mr = [];
+  if (!coachState.mr.includes(ym)) coachState.mr.push(ym);
+  saveCoachState();
+  renderCoachMonthCard();
+  showToast('Den Monatsreport findest du jederzeit in der Rundenstatistik.', 3000);
 }
 
 /* ---------- Coach im Training (v4.112.0) ---------- */
@@ -1202,5 +1377,5 @@ function coachTrainingMinute(elapsedMin) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { COACH_CUES, COACH_PAUSE_MIN, sanitizeYearReports, coachSnapshotYearReports, coachYearReportChanged, coachDateDe, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
+  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachShiftMonth, coachMonthName, coachMonthReport, coachMonthReportDue, sanitizeYearReports, coachSnapshotYearReports, coachYearReportChanged, coachDateDe, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
 }

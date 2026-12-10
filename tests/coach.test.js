@@ -263,3 +263,39 @@ test('Gespeicherte Jahresreports werden beim Laden bereinigt', () => {
   assert.deepEqual(C.sanitizeYearReports(null), {});
   assert.equal(C.coachDateDe('2027-01-01'), '1.1.2027');
 });
+
+test('Monatsreport: Monat gegen Vormonat und die 6 Monate davor', () => {
+  assert.equal(C.coachShiftMonth('2026-01', -1), '2025-12');
+  assert.equal(C.coachShiftMonth('2026-11', 2), '2027-01');
+  assert.equal(C.coachShiftMonth('2026-07', -6), '2026-01');
+  assert.equal(C.coachMonthName('2026-11'), 'November 2026');
+  const rounds = [
+    evenRound('r1', '2026-11-08', { 0: [-1, 1] }), evenRound('r2', '2026-11-22'),
+    evenRound('r3', '2026-10-05', { 0: [1, 3], 1: [1, 3], 2: [1, 2] }), evenRound('r4', '2026-09-12', { 0: [1, 3], 1: [1, 3], 2: [1, 2] }),
+    evenRound('r0', '2026-03-01', { 0: [5, 3] })
+  ];
+  const trainings = [{ date: '2026-11-02', minutes: 45, focus: ['putting'] }, { date: '2026-11-15', minutes: 30, focus: ['putting', 'driver'] }, { date: '2026-10-01', minutes: 60, focus: ['driver'] }];
+  const rep = C.coachMonthReport(rounds, trainings, '2026-11');
+  assert.equal(rep.rounds, 2);
+  assert.equal(rep.prevRounds, 1);
+  assert.equal(rep.baseRounds, 2);
+  assert.equal(rep.birdies, 1);
+  assert.equal(rep.best.toPar, -1);
+  assert.deepEqual(rep.training, { days: 2, minutes: 75, prevDays: 1, topFocus: 'putting' });
+  assert.equal(rep.lines[0].title, 'Besser als zuletzt');
+  assert.ok(rep.lines.some(l => l.title === '2 Trainingstage' && /1 mehr als im Vormonat/.test(l.text)));
+  assert.ok(rep.compare.find(c => c.key === 'putts').better);
+  assert.match(rep.goal.text, /Dezember/);
+});
+
+test('Monatsreport: nur Training, nichts los und Fälligkeit', () => {
+  const only = C.coachMonthReport([], [{ date: '2026-11-02', minutes: 30, focus: ['putting'] }], '2026-11');
+  assert.equal(only.rounds, 0);
+  assert.equal(only.now, null);
+  assert.deepEqual(only.compare, []);
+  assert.match(only.goal.text, /Dezember mindestens eine Runde/);
+  assert.equal(C.coachMonthReport([], [], '2026-11'), null);
+  assert.equal(C.coachMonthReportDue('2026-12-03'), '2026-11');
+  assert.equal(C.coachMonthReportDue('2027-01-07'), '2026-12');
+  assert.equal(C.coachMonthReportDue('2026-12-10'), null);
+});
