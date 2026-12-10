@@ -216,3 +216,86 @@ test('Jahresreport ist im Dezember und Januar fällig', () => {
   assert.equal(C.coachYearReportDue('2027-01-20'), 2026);
   assert.equal(C.coachYearReportDue('2026-11-30'), null);
 });
+
+test('Jahresreport speichern: abgeschlossene Jahre, nichts doppelt', () => {
+  const rounds = [
+    evenRound('ra', '2025-06-01', { 0: [1, 3] }),
+    evenRound('rb', '2026-05-01'),
+    evenRound('rc', '2026-07-01', { 2: [-1, 1] })
+  ];
+  // Im Dezember: nur 2025 ist abgeschlossen
+  let res = C.coachSnapshotYearReports(rounds, '2026-12-10', {});
+  assert.deepEqual(res.added, [2025]);
+  assert.equal(res.reports[2025].savedAt, '2026-12-10');
+  // Am 1. Januar: 2026 kommt dazu, 2025 bleibt wie gespeichert
+  const before = res.reports;
+  res = C.coachSnapshotYearReports(rounds, '2027-01-01', before);
+  assert.deepEqual(res.added, [2026]);
+  assert.equal(res.reports[2025], before[2025]);
+  const r26 = res.reports[2026].report;
+  assert.equal(r26.rounds, 2);
+  assert.equal(r26.prevRounds, 1);
+  assert.equal(r26.birdies, 1);
+  assert.equal(r26.months[6].rounds, 1);
+  // Zweiter Start am selben Tag: nichts Neues
+  assert.deepEqual(C.coachSnapshotYearReports(rounds, '2027-01-01', res.reports).added, []);
+  // Nachträglich eingetragene Runde: gespeicherte Fassung weicht ab
+  const fresh = C.coachYearReport([...rounds, evenRound('rd', '2026-12-20')], 2026);
+  assert.equal(C.coachYearReportChanged(r26, fresh), true);
+  assert.equal(C.coachYearReportChanged(r26, C.coachYearReport(rounds, 2026)), false);
+});
+
+test('Gespeicherte Jahresreports werden beim Laden bereinigt', () => {
+  const { reports } = C.coachSnapshotYearReports([evenRound('ra', '2025-06-01')], '2026-01-02', {});
+  const roundTrip = C.sanitizeYearReports(JSON.parse(JSON.stringify(reports)));
+  assert.deepEqual(roundTrip, JSON.parse(JSON.stringify(reports)));
+  const bad = C.sanitizeYearReports({
+    abc: { savedAt: '2026-01-01', report: reports[2025].report },
+    1999: { savedAt: 'gestern', report: reports[2025].report },
+    2024: { savedAt: '2025-01-01', report: { months: [] } },
+    2025: { savedAt: '2026-01-01', report: { ...reports[2025].report, lines: [{ tone: '<b>', title: 'x'.repeat(500), text: 1 }], goal: { topic: "x');alert(1)//", text: 'Ziel' } } }
+  });
+  assert.deepEqual(Object.keys(bad), ['2025']);
+  assert.equal(bad[2025].report.lines[0].tone, 'mind');
+  assert.equal(bad[2025].report.lines[0].title.length, 80);
+  assert.equal(bad[2025].report.lines[0].text, '');
+  assert.equal(bad[2025].report.goal.topic, null);
+  assert.deepEqual(C.sanitizeYearReports(null), {});
+  assert.equal(C.coachDateDe('2027-01-01'), '1.1.2027');
+});
+
+test('Monatsreport: Monat gegen Vormonat und die 6 Monate davor', () => {
+  assert.equal(C.coachShiftMonth('2026-01', -1), '2025-12');
+  assert.equal(C.coachShiftMonth('2026-11', 2), '2027-01');
+  assert.equal(C.coachShiftMonth('2026-07', -6), '2026-01');
+  assert.equal(C.coachMonthName('2026-11'), 'November 2026');
+  const rounds = [
+    evenRound('r1', '2026-11-08', { 0: [-1, 1] }), evenRound('r2', '2026-11-22'),
+    evenRound('r3', '2026-10-05', { 0: [1, 3], 1: [1, 3], 2: [1, 2] }), evenRound('r4', '2026-09-12', { 0: [1, 3], 1: [1, 3], 2: [1, 2] }),
+    evenRound('r0', '2026-03-01', { 0: [5, 3] })
+  ];
+  const trainings = [{ date: '2026-11-02', minutes: 45, focus: ['putting'] }, { date: '2026-11-15', minutes: 30, focus: ['putting', 'driver'] }, { date: '2026-10-01', minutes: 60, focus: ['driver'] }];
+  const rep = C.coachMonthReport(rounds, trainings, '2026-11');
+  assert.equal(rep.rounds, 2);
+  assert.equal(rep.prevRounds, 1);
+  assert.equal(rep.baseRounds, 2);
+  assert.equal(rep.birdies, 1);
+  assert.equal(rep.best.toPar, -1);
+  assert.deepEqual(rep.training, { days: 2, minutes: 75, prevDays: 1, topFocus: 'putting' });
+  assert.equal(rep.lines[0].title, 'Besser als zuletzt');
+  assert.ok(rep.lines.some(l => l.title === '2 Trainingstage' && /1 mehr als im Vormonat/.test(l.text)));
+  assert.ok(rep.compare.find(c => c.key === 'putts').better);
+  assert.match(rep.goal.text, /Dezember/);
+});
+
+test('Monatsreport: nur Training, nichts los und Fälligkeit', () => {
+  const only = C.coachMonthReport([], [{ date: '2026-11-02', minutes: 30, focus: ['putting'] }], '2026-11');
+  assert.equal(only.rounds, 0);
+  assert.equal(only.now, null);
+  assert.deepEqual(only.compare, []);
+  assert.match(only.goal.text, /Dezember mindestens eine Runde/);
+  assert.equal(C.coachMonthReport([], [], '2026-11'), null);
+  assert.equal(C.coachMonthReportDue('2026-12-03'), '2026-11');
+  assert.equal(C.coachMonthReportDue('2027-01-07'), '2026-12');
+  assert.equal(C.coachMonthReportDue('2026-12-10'), null);
+});

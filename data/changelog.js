@@ -3,10 +3,34 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.115.0',
+    version: 'v4.117.0',
     date: 'Aktuell',
-    title: 'Jahresreport vom Coach',
+    title: 'Monatsreport vom Coach',
     latest: true,
+    notes: [
+      'In der ersten Woche jedes Monats erscheint auf „Heute“ der Rückblick auf den Vormonat: Runden, Schnitt zu Par, beste Runde und Trainingstage.',
+      'Der Monat wird mit dem Schnitt der 6 Monate davor verglichen (pro 18 Loch), das Training mit dem Vormonat.',
+      'Der Coach fasst zusammen, was besser lief, wie regelmäßig du trainiert hast und wo die Baustelle liegt. Dazu kommt ein Fokus für den nächsten Monat mit Drills und „Training planen“.',
+      'Erreichbar über „Monatsreport“ in der Rundenstatistik. Mit den Pfeilen blätterst du durch die Monate, im Jahresreport führen die Monatsnamen direkt dorthin.'
+    ]
+  },
+  {
+    version: 'v4.116.0',
+    date: 'Vorherige Version',
+    title: 'Jahresreport wird gespeichert',
+    latest: false,
+    notes: [
+      'Am ersten App-Start im neuen Jahr speichert die App automatisch eine Kopie deines Jahresreports. Abgeschlossene Jahre ohne Kopie werden dabei nachgeholt.',
+      'Die gespeicherten Reports sind Teil deiner Daten und damit auch im Backup enthalten.',
+      'Beim Öffnen siehst du die gespeicherte Fassung mit Datum. Hast du danach Runden nachgetragen oder geändert, zeigt der Report das an. Dann kannst du die aktuelle Berechnung ansehen und sie bei Bedarf neu speichern.',
+      'Gespeicherte Jahre bleiben im Report wählbar, auch wenn die Runden dazu nicht mehr in der App sind.'
+    ]
+  },
+  {
+    version: 'v4.115.0',
+    date: 'Ältere Version',
+    title: 'Jahresreport vom Coach',
+    latest: false,
     notes: [
       'Im Dezember und Januar erscheint auf „Heute“ dein Jahresreport: Runden, Schnitt zu Par, beste Runde und Birdies des Jahres.',
       'Jahresvergleich: Score, Putten, 3-Putts, Abschlag, Annäherung, Kurzspiel und Strafschläge gegen das Vorjahr, pro 18 Loch und mit Trend-Symbol.',
@@ -17,7 +41,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.114.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Coach erkennt Trends',
     latest: false,
     notes: [

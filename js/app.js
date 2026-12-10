@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.115.0';
+const APP_VERSION = 'v4.117.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -182,6 +182,8 @@ function applyStateSnapshot(snap) {
     });
   }
   dailyCheckins = checkins;
+  // v4.116.0: gespeicherte Jahresreports des Coaches
+  yearReports = typeof sanitizeYearReports === 'function' ? sanitizeYearReports(data.yearReports) : {};
 
   repLog = isPlainObject(data.repLog)
     ? sanitizeRepLog(data.repLog)
@@ -282,7 +284,8 @@ function buildStateSnapshot() {
     plans: plannedEvents,
     profile: userProfile,
     activityLog: activityLog.slice(0, 300),
-    dailyCheckins
+    dailyCheckins,
+    yearReports
   };
 }
 
@@ -324,7 +327,8 @@ function loadPersistedState() {
     plans: readStoredJSON('gpg_plans', [], Array.isArray),
     profile: readStoredJSON('gpg_profile', null, isPlainObject),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
-    dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject)
+    dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject),
+    yearReports: readStoredJSON('gpg_year_reports', {}, isPlainObject)
   });
 
   try { syncLegacyItemsIntoActivityLog(); } catch (e) {}
@@ -370,6 +374,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_profile', JSON.stringify(snap.profile));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));
+    localStorage.setItem('gpg_year_reports', JSON.stringify(snap.yearReports));
     // Ein Schema aus einer neueren App-Version wird nie herabgestuft.
     if (readStoredSchemaVersion() <= STORAGE_SCHEMA_VERSION) {
       localStorage.setItem('gpg_schema', String(STORAGE_SCHEMA_VERSION));
@@ -1062,7 +1067,7 @@ document.addEventListener('keydown', (e) => {
    ======================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
-  if (typeof loadCoachState === 'function') { loadCoachState(); updateCoachMenu(); }
+  if (typeof loadCoachState === 'function') { loadCoachState(); updateCoachMenu(); coachAutoSaveYearReports(); }
   challengeAutoResume();
   initSessionTimer();
   updateSuccessSoundMenu();

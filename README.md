@@ -39,7 +39,7 @@ js/training.js        Warm-up mit Timer, Drills (Rubriken nach Thema, Filter nac
 js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
-js/coach.js           Coach auf der Runde (Briefing, Loch-Tipps, mentaler Reset, Turnier-Modus, Fazit) und im Training (Drill-Hinweise, Lob, Pause), Trends über Wochen, Jahresreport
+js/coach.js           Coach auf der Runde (Briefing, Loch-Tipps, mentaler Reset, Turnier-Modus, Fazit) und im Training (Drill-Hinweise, Lob, Pause), Trends über Wochen, Jahresreport (wird am Jahresende gespeichert), Monatsreport
 js/calendar.js        Plans → Kalender (Vorbereitung auf Runde/Turnier, Challenge-Karte, Challenge-Einheiten, geplante Trainings/Runden/Turniere, .ics-Export)
 js/today.js           Plans → Heute (was ansteht, Spontanes Training, Als Nächstes), Activity-Verlauf
 js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)
