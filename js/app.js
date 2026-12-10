@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.121.0';
+const APP_VERSION = 'v4.122.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -167,6 +167,7 @@ function applyStateSnapshot(snap) {
   if (bagIsDefault && !myBag.length) myBag = defaultBagClubs();
   golfFriends = sanitizeFriends(data.friends);
   plannedEvents = sanitizePlannedEvents(data.plans);
+  ownPlan = calSanitizeOwnPlan(data.ownPlan);
   userProfile = sanitizeProfile(data.profile);
 
   activityLog = Array.isArray(data.activityLog)
@@ -282,6 +283,7 @@ function buildStateSnapshot() {
     bagDefault: bagIsDefault,
     friends: golfFriends,
     plans: plannedEvents,
+    ownPlan,
     profile: userProfile,
     activityLog: activityLog.slice(0, 300),
     dailyCheckins,
@@ -325,6 +327,7 @@ function loadPersistedState() {
     bagDefault: (v => (v === null ? undefined : v === '1'))(readStoredString('gpg_bag_default', x => x === '1' || x === '0')),
     friends: readStoredJSON('gpg_friends', [], Array.isArray),
     plans: readStoredJSON('gpg_plans', [], Array.isArray),
+    ownPlan: readStoredJSON('gpg_own_plan', null, isPlainObject),
     profile: readStoredJSON('gpg_profile', null, isPlainObject),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
     dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject),
@@ -371,6 +374,8 @@ function savePersistedState() {
     localStorage.setItem('gpg_bag_default', snap.bagDefault ? '1' : '0');
     localStorage.setItem('gpg_friends', JSON.stringify(snap.friends));
     localStorage.setItem('gpg_plans', JSON.stringify(snap.plans));
+    if (snap.ownPlan) localStorage.setItem('gpg_own_plan', JSON.stringify(snap.ownPlan));
+    else localStorage.removeItem('gpg_own_plan');
     localStorage.setItem('gpg_profile', JSON.stringify(snap.profile));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));

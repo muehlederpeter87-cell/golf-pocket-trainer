@@ -1989,17 +1989,17 @@ function perfAreaCoachText(areaKey, verdict, isFocus, p) {
   const leaks = typeof coachLeaks === 'function' ? coachLeaks(p) : [];
   const pattern = leaks.find(l => l.key === areaKey);
   const lead = { strong: 'Deine Stärke.', even: 'Auf deinem Niveau.', weak: 'Etwas schwächer als dein Handicap.', focus: 'Deutlich schwächer als dein Handicap.' }[verdict] || '';
-  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Steht diese Woche in deinem Plan.`.replace(/\s+/g, ' ').trim();
+  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Dazu schlägt dir der Coach in der Übersicht eine Challenge oder einen Plan vor.`.replace(/\s+/g, ' ').trim();
   if (pattern) return `${lead} ${pattern.tip}`.trim();
   if (verdict === 'strong') return `${lead} So weitermachen.`;
-  if (verdict === 'weak' || verdict === 'focus') return `${lead} ${(COACH_DRILL[areaKey] || {}).text || ''}`.trim();
+  if (verdict === 'weak' || verdict === 'focus') return `${lead} Eine passende Challenge oder einen Plan schlägt dir der Coach in der Übersicht vor.`;
   return lead;
 }
 
 function perfScoreCoachText(agg, t) {
   const item = t ? t.items.find(i => i.key === 'toPar') : null;
   if (item && item.better) return `Der Trend stimmt: ${item.now} statt ${item.before} zu Par pro Runde.`;
-  if (item) return `Zuletzt ${item.now} statt ${item.before} zu Par pro Runde. Der Wochenplan in der Übersicht setzt beim größten Hebel an.`;
+  if (item) return `Zuletzt ${item.now} statt ${item.before} zu Par pro Runde. Der Vorschlag vom Coach in der Übersicht setzt beim größten Hebel an.`;
   if (agg.doubles18 !== null && agg.doubles18 >= 3) return `${coachFmt(agg.doubles18)} Doppel-Bogeys pro Runde. Nach einem Fehler lieber sicher zurück ins Spiel.`;
   return '';
 }
@@ -2037,7 +2037,7 @@ function renderRoundStatsHtml() {
   const ctx = refContext();
   const hi = typeof perfRefHcp === 'function' ? perfRefHcp() : (ctx ? ctx.hi : null);
   const p = coachProfile(rounds);
-  const plan = typeof coachWeekPlan === 'function' ? coachWeekPlan() : null;
+  const plan = typeof coachPlanTopicNow === 'function' ? coachPlanTopicNow() : null;
   const t = coachTrendsNow();
   const best = rounds.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes).sort((a, b) => a - b)[0];
   const chips = perfStatsRanges().map(([k, l]) => `<button type="button" class="md-filter-chip ${perfStatsRange === k ? 'selected' : ''}" aria-pressed="${perfStatsRange === k}" onclick="setPerfStatsRange('${k}')">${l}</button>`).join('');

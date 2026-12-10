@@ -4370,6 +4370,19 @@ div.pc-plan-text { cursor: default; }
 .pc-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pc-hero .md-filled-btn { background-color: var(--gpt-accent); color: var(--gpt-on-accent); }
 .pc-hero .md-outlined-btn { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.45); }
+.pc-reco li { padding: 0; }
+.pc-reco-row { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.65rem 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pc-reco-row:focus-visible { outline: 2px solid var(--gpt-accent); outline-offset: 2px; border-radius: 0.6rem; }
+.pc-reco-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.7rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.14); color: var(--gpt-accent); }
+.pc-reco-icon .material-symbols-rounded { font-size: 1.2rem; }
+.pc-plan-text .pc-reco-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gpt-accent); }
+.pc-reco-go { color: var(--md-sys-color-on-surface-variant); }
+.pc-reco-bar { display: block; height: 4px; margin-top: 0.3rem; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.pc-reco-bar b { display: block; height: 100%; background: var(--gpt-accent); }
+.pc-round-tip { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.82rem; line-height: 1.4; padding: 0.6rem 0.7rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.1); }
+.pc-round-tip .material-symbols-rounded { font-size: 18px; color: var(--gpt-accent); }
+.cal-own-slot { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.65rem 0.75rem; border-radius: 0.9rem; border: 1px solid var(--md-sys-color-outline-variant); }
+.cal-own-slot-head { display: flex; align-items: center; justify-content: space-between; min-height: 2rem; font-size: 0.86rem; }
 
 .pc-line { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.84rem; line-height: 1.4; padding: 0.55rem 0.65rem; border-radius: 0.8rem; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); text-align: left; }
 .pc-line-icon { width: 1.4rem; height: 1.4rem; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--md-sys-color-surface-container-lowest, #FFFFFF); color: var(--md-sys-color-primary); }

@@ -193,11 +193,13 @@ function todayAgendaItems() {
       // Schon als Check-in gestartet: steht unten als „Training läuft“
       if (calTrainingMatchesCheckin(ev, dailyCheckins[today])) return;
       const prep = calPrepInfo(ev);
+      const own = prep ? null : calOwnInfo(ev);
       const left = prep ? daysBetweenKeys(today, prep.target.date) : 0;
-      items.push({ tone: 'training', icon: prep ? 'model_training' : t.icon,
-        kicker: prep ? `${escRound(prep.target.title)} · ${left === 1 ? 'morgen' : `in ${left} Tagen`} · ${prep.num}/${prep.total}` : kicker,
+      items.push({ tone: 'training', icon: prep ? 'model_training' : own ? 'event_note' : t.icon,
+        kicker: prep ? `${escRound(prep.target.title)} · ${left === 1 ? 'morgen' : `in ${left} Tagen`} · ${prep.num}/${prep.total}`
+          : own ? `Heute · Eigener Plan · ${own.num}/${own.total}` : kicker,
         title: escRound(ev.title), meta: ev.plan ? escRound(calPlanSummary(ev.plan)) : escRound(ev.place || ''), btn: ev.plan ? 'Plan starten' : 'Training starten', btnIcon: 'play_arrow', action: `startPlannedTraining('${ev.id}')`,
-        progress: prep ? calPrepSessions(prep.target.id).filter(e => e.done).length / Math.max(1, prep.total) : undefined });
+        progress: prep ? calPrepSessions(prep.target.id).filter(e => e.done).length / Math.max(1, prep.total) : own ? own.done / Math.max(1, own.total) : undefined });
     } else if (!live) {
       items.push({ tone: ev.type, icon: t.icon, kicker, title: escRound(ev.title), meta: escRound(ev.place || ''), btn: 'Runde starten', btnIcon: 'play_arrow', action: `startRoundFromEvent('${ev.id}')` });
     }
@@ -576,7 +578,7 @@ function renderTodayRoundCard() {
     </div>
     ${hcpEditorOpen ? hcpEditorHtml() : ''}
     ${userHcp === null && hcpRound ? `<button type="button" class="md-game-hint" onclick="adoptRoundHcp(event)"><span class="material-symbols-rounded" aria-hidden="true">add_task</span><span>HCP ${formatHcp(hcpRound.hi)} aus deinen Runden als dein Handicap übernehmen</span></button>` : ''}
-    ${leak && leak.key ? `<button type="button" class="md-game-hint" onclick="event.stopPropagation(); openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" aria-hidden="true">${leak.icon}</span><span>Größtes Score-Leck: <strong>${escRound(leakName)}</strong> – passende Drills</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}
+    ${leak && leak.key ? `<button type="button" class="md-game-hint" onclick="event.stopPropagation(); switchMainTab('performance')"><span class="material-symbols-rounded" aria-hidden="true">${leak.icon}</span><span>Größtes Score-Leck: <strong>${escRound(leakName)}</strong> – Vorschlag vom Coach</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}
     <div class="md-home-btns">
       ${scoreBtn}
       <button type="button" class="md-tonal-btn" onclick="event.stopPropagation(); openRoundsPage('list')"><span class="material-symbols-rounded" style="font-size: 18px;">bar_chart</span><span>Alle ${done.length} Runden</span></button>

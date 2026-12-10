@@ -1,6 +1,7 @@
 /* Golf Pocket Trainer – Performance → Übersicht (v4.120.0, vorher v4.73.0).
    Der Coach führt durch die Seite:
-   1. Coach-Karte: Lage in einem Satz, Begründung, Wochenplan zum Abhaken (aus dem größten Hebel).
+   1. Coach-Karte: Lage in einem Satz, Begründung und ein Vorschlag zum größten Hebel: eine Challenge
+      oder ein eigener Plan (v4.122.0, vorher zwei Drills zum Abhaken). Läuft schon etwas, begleitet er das.
    2. Handicap mit Verlauf, Ziel und Prognose.
    3. Bereiche als 2×2-Kacheln in Handicap-Sprache, verglichen mit dem eigenen Handicap.
    4. Was dein Coach sieht: die Trends der letzten Wochen mit Begründung.
@@ -57,17 +58,6 @@ function perfAreaVerdict(level, hi) {
 // Welcher Drill-Rubrik ein Hebel des Coaches entspricht
 const COACH_PLAN_TOPIC = { putting: 'putting', tee: 'tee', approach: 'approach', short: 'short', penalty: 'course', doubles: 'course' };
 const COACH_PLAN_TITLE = { putting: 'Putten', tee: 'Abschlag', approach: 'Annäherung', short: 'Kurzspiel', course: 'Platz & Kopf', basics: 'Grundlagen' };
-
-// Zwei Drills der Rubrik: am längsten nicht geübte zuerst, bei Gleichstand je Woche rotiert.
-// lastDone: { drillId: 'YYYY-MM-DD' } (fehlend = nie geübt)
-function coachPlanPickDrills(drills, topic, lastDone, weekKey, n = 2) {
-  const list = (drills || []).filter(d => d.topic === topic);
-  if (!list.length) return [];
-  const seed = Number(String(weekKey || '').replace(/\D/g, '')) || 0;
-  const rot = list.map((d, i) => ({ d, k: (i + seed) % list.length, last: (lastDone && lastDone[d.id]) || '' }));
-  rot.sort((a, b) => (a.last === b.last ? a.k - b.k : a.last < b.last ? -1 : 1));
-  return rot.slice(0, n).map(x => x.d.id);
-}
 
 // Ein Satz zur Lage. ctx: { rounds, hcpDelta, since, perMonth, status, leakKey, better }
 const COACH_LEAK_NAME = { putting: 'die Putts', tee: 'die Abschläge', approach: 'die Schläge ins Grün', short: 'die kurzen Schläge', penalty: 'sichere Ziele', doubles: 'die großen Fehler' };
@@ -144,55 +134,88 @@ function coachPlanTopicNow() {
   return { topic: weakest && weakest.gap > 0 ? weakest.area.key : 'basics', leak: null, p };
 }
 
-function coachWeekPlan() {
-  const w = weekKeyOf(localDateKey());
+/* ---------- Vorschlag: Challenge oder eigener Plan (v4.122.0) ----------
+   Der Coach schlägt keine einzelnen Drills vor, sondern eine Challenge oder einen eigenen Plan
+   zum größten Hebel. Die Drills stecken in deren Einheiten. */
+const COACH_TOPIC_CHALLENGE = { putting: 'puttking', tee: 'fairway', approach: 'irons', short: 'shortgame', course: 'mental' };
+const COACH_TOPIC_FOCUS = { putting: 'putting', tee: 'driver', approach: 'irons', short: 'shortgame', course: 'course', basics: 'basics' };
+// Bereiche einer Challenge, die zu einem Hebel passen
+const COACH_TOPIC_CHAL_FOCUS = { putting: ['putting'], tee: ['driving', 'speed', 'longgame'], approach: ['irons', 'wedges', 'shaping', 'longgame'], short: ['shortgame', 'wedges', 'bunker'], course: ['course'], basics: ['basics'] };
+
+// Challenge zum Hebel; ohne passende Themen-Challenge die zum Handicap (recommendedKey), sonst Platzreife
+function coachPickChallenge(topic, recommendedKey) {
+  return COACH_TOPIC_CHALLENGE[topic] || recommendedKey || 'platzreife';
+}
+
+// Eigener Plan zum Hebel: 4 Wochen, dienstags und samstags am passenden Ort
+function coachPlanDefaults(topic) {
+  const f = COACH_TOPIC_FOCUS[topic] || 'basics';
+  const p = { putting: 'green', shortgame: 'green', course: 'both' }[f] || 'range';
+  return { f: [f], weeks: 4, slots: [{ wd: 1, p, m: 60 }, { wd: 5, p, m: 60 }] };
+}
+
+// Trainiert eine laufende Challenge den Hebel? program: Vorlage, focus: Bereiche der Challenge
+function coachChallengeFits(topic, program, focus) {
+  if (program && program === COACH_TOPIC_CHALLENGE[topic]) return true;
+  const want = COACH_TOPIC_CHAL_FOCUS[topic] || [];
+  return (focus || []).some(k => want.includes(k));
+}
+
+// Trainiert ein eigener Plan den Hebel? f: Schwerpunkte des Plans
+function coachPlanFits(topic, f) {
+  return (f || []).includes('mix') || (f || []).includes(COACH_TOPIC_FOCUS[topic]);
+}
+
+function coachRecommendation() {
   const now = coachPlanTopicNow();
-  let wp = coachState.wp;
-  const valid = wp && wp.w === w && Array.isArray(wp.ids) && wp.ids.every(id => TRAINING_DRILLS.some(d => d.id === id));
-  if (!valid) {
-    const lastDone = {};
-    TRAINING_DRILLS.forEach(d => { const ds = repDates('drill', d.id); if (ds.length) lastDone[d.id] = ds.slice().sort().pop(); });
-    const topic = TRAINING_DRILLS.some(d => d.topic === now.topic) ? now.topic : 'basics';
-    const tip = now.leak ? now.leak.tip : (COACH_DRILL[topic] || {}).text || 'Feste Routine vor jedem Schlag.';
-    wp = { w, topic, ids: coachPlanPickDrills(TRAINING_DRILLS, topic, lastDone, w), tip };
-    coachState.wp = wp;
-    saveCoachState();
+  const topic = now.topic;
+  const chalKey = coachPickChallenge(topic, typeof recommendedProgramKey === 'function' ? recommendedProgramKey() : null);
+  const today = localDateKey();
+  let chal = null;
+  if (challengeStatus !== 'none') {
+    const items = calendarChallengeItems();
+    const cfg = customChallenge ? customChallenge.config : null;
+    chal = {
+      name: challengeDisplayName(), done: items.filter(c => c.done).length, total: items.length,
+      next: items.find(c => !c.done) || null, paused: isChallengePaused(),
+      // Die klassische Challenge deckt alle Bereiche ab
+      fits: cfg ? coachChallengeFits(topic, cfg.program, cfg.focus) : true
+    };
   }
-  const inWeek = day => weekKeyOf(day) === w;
-  const items = wp.ids.map(id => {
-    const d = TRAINING_DRILLS.find(x => x.id === id);
-    return { kind: 'drill', id, title: d.title, sub: d.durationBalls || d.disciplineLabel || '', done: repDates('drill', id).some(inWeek) };
-  });
-  const roundDone = finishedRounds().some(r => inWeek(r.date));
-  items.push({ kind: 'round', title: 'Auf der nächsten Runde', sub: wp.tip, done: roundDone });
-  return { w, topic: wp.topic, title: COACH_PLAN_TITLE[wp.topic] || 'Training', items, done: items.filter(i => i.done).length };
+  let plan = null;
+  if (calOwnActive()) {
+    const list = calOwnSessions();
+    plan = { name: calOwnName(ownPlan), done: list.filter(e => e.done).length, total: list.length, next: list.find(e => !e.done && e.date >= today) || null, fits: coachPlanFits(topic, ownPlan.f) };
+  }
+  return {
+    topic, title: COACH_PLAN_TITLE[topic] || 'Training', chalKey, prog: challengeProgramOf(chalKey), chal, plan,
+    tip: now.leak ? now.leak.tip : 'Feste Routine vor jedem Schlag, egal wie der letzte lief.'
+  };
 }
 
-// Haken = Drill heute als trainiert eintragen (wie in der Drill-Liste). Ein Haken von einem
-// früheren Tag dieser Woche bleibt: zurücknehmen geht nur für heute.
-function toggleCoachPlanItem(id) {
-  const w = weekKeyOf(localDateKey());
-  if (!hasRepOn('drill', id) && repDates('drill', id).some(d => weekKeyOf(d) === w)) {
-    showToast('Diesen Drill hast du diese Woche schon trainiert.', 2600);
-    return;
-  }
-  toggleDrillCompleted(id);
-  renderPerformanceOverview();
+function openCoachChallenge(key) {
+  switchMainTab('challenge');
+  openChallengeSetup(key);
 }
 
-function openCoachPlanDrill(id) {
-  const d = TRAINING_DRILLS.find(x => x.id === id);
-  if (!d) return;
-  currentDrillPlace = 'any';
-  switchMainTab('drills');
-  setTrainingFilter(d.topic);
-  setTimeout(() => {
-    const el = document.getElementById(`drillcard-${id}`);
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    el.classList.add('drill-flash');
-    setTimeout(() => el.classList.remove('drill-flash'), 1600);
-  }, 120);
+function openCoachPlan(topic) {
+  const d = coachPlanDefaults(topic);
+  openOwnPlanForm(Object.assign({}, d, { from: `Schwerpunkt ${COACH_PLAN_TITLE[topic] || 'Training'}, 4 Wochen, 2 Einheiten pro Woche.` }));
+}
+
+function openCoachOwnPlanCard() {
+  switchMainTab('calendar');
+  setTimeout(() => document.getElementById('calOwnCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+// Zwei Knöpfe für Fazit, Monats- und Jahresreport: Challenge zum Hebel oder eigener Plan
+function coachRecoButtonsHtml(topic, inSheet) {
+  if (!topic) return '';
+  const close = inSheet ? 'closeCoachSheet(); ' : '';
+  const key = coachPickChallenge(topic, typeof recommendedProgramKey === 'function' ? recommendedProgramKey() : null);
+  const prog = challengeProgramOf(key);
+  return `<button type="button" class="md-filled-btn" onclick="${close}openCoachChallenge('${key}')"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${prog ? escRound(prog.title) : 'Challenge'}</span></button>
+    <button type="button" class="md-tonal-btn" onclick="${close}openCoachPlan('${topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>Eigener Plan</span></button>`;
 }
 
 /* ---------- Daten für die Seite ---------- */
@@ -231,17 +254,41 @@ function perfCoachLineHtml(html) {
   return `<div class="pc-line"><span class="pc-line-icon" aria-hidden="true"><span class="material-symbols-rounded">assignment</span></span><span>${html}</span></div>`;
 }
 
-function perfCoachHeroHtml(ctx, plan) {
-  const items = plan.items.map(it => {
-    const check = it.kind === 'drill'
-      ? `<button type="button" class="pc-check-btn" onclick="toggleCoachPlanItem('${it.id}')" aria-pressed="${it.done}" aria-label="${escRound(it.title)}: ${it.done ? 'erledigt' : 'heute als trainiert eintragen'}"><span class="pc-check ${it.done ? 'on' : ''}"><span class="material-symbols-rounded" aria-hidden="true">check</span></span></button>`
-      : `<span class="pc-check ${it.done ? 'on' : ''}" aria-hidden="true"><span class="material-symbols-rounded">check</span></span>`;
-    const body = it.kind === 'drill'
-      ? `<button type="button" class="pc-plan-text" onclick="openCoachPlanDrill('${it.id}')"><strong>${escRound(it.title)}</strong><span>${escRound(it.sub)}</span></button>`
-      : `<div class="pc-plan-text"><strong>${escRound(it.title)}</strong><span>${escRound(it.sub)}</span></div>`;
-    return `<li class="${it.done ? 'done' : ''}">${check}${body}</li>`;
-  }).join('');
+function perfCoachHeroHtml(ctx, reco) {
   const basis = ctx.rounds ? `aus ${ctx.rounds} ${ctx.rounds === 1 ? 'Runde' : 'Runden'} und deinem Training` : 'Dein Start';
+  const prog = reco.prog;
+  const row = (icon, kicker, title, sub, action, pct) => `<li><button type="button" class="pc-reco-row" onclick="${action}">
+      <span class="pc-reco-icon" aria-hidden="true"><span class="material-symbols-rounded">${icon}</span></span>
+      <span class="pc-plan-text"><span class="pc-reco-kicker">${kicker}</span><strong>${escRound(title)}</strong><span>${escRound(sub)}</span>${typeof pct === 'number' ? `<i class="pc-reco-bar"><b style="width: ${Math.round(pct * 100)}%;"></b></i>` : ''}</span>
+      <span class="material-symbols-rounded pc-reco-go" aria-hidden="true">chevron_right</span>
+    </button></li>`;
+  const nextTxt = (next, done, total) => `${done} von ${total} geschafft${next ? ` · nächste Einheit: ${calRelLabel(next.date)}` : ''}`;
+  const running = [];
+  if (reco.chal) running.push(row('flag', reco.chal.paused ? 'Challenge · pausiert' : 'Deine Challenge', reco.chal.name, nextTxt(reco.chal.next, reco.chal.done, reco.chal.total), "switchMainTab('challenge')", reco.chal.done / Math.max(1, reco.chal.total)));
+  if (reco.plan) running.push(row('event_note', 'Dein Plan', reco.plan.name, nextTxt(reco.plan.next, reco.plan.done, reco.plan.total), 'openCoachOwnPlanCard()', reco.plan.done / Math.max(1, reco.plan.total)));
+  const fits = (reco.chal && reco.chal.fits) || (reco.plan && reco.plan.fits);
+  let body;
+  if (!running.length) {
+    body = `<p class="pc-reason">Für ${escRound(reco.title)} hast du zwei Wege: eine fertige Challenge mit Eingangs- und Abschlusstest oder einen eigenen Plan mit festen Trainingstagen, den du anpasst.</p>
+    <ul class="pc-plan pc-reco">
+      ${prog ? row('flag', 'Challenge · 14 Tage · 3× pro Woche', prog.title, prog.pitch, `openCoachChallenge('${reco.chalKey}')`) : ''}
+      ${row('event_note', 'Eigener Plan · 4 Wochen · 2× pro Woche', `Plan ${reco.title}`, 'Tage, Orte, Dauer und Schwerpunkt passt du an.', `openCoachPlan('${reco.topic}')`)}
+    </ul>`;
+  } else {
+    const line = !ctx.rounds
+      ? 'Sobald du Runden scorest, sage ich dir, ob dein Training zu deinem größten Hebel passt.'
+      : fits
+      ? `Passt: ${reco.chal && reco.chal.fits ? 'Deine Challenge' : 'Dein Plan'} trainiert genau deinen größten Hebel. Dranbleiben!`
+      : `Dein größter Hebel ist gerade ${reco.title}. ${reco.chal ? `Nach der Challenge wäre „${prog ? prog.title : 'eine passende Challenge'}“ dran – oder du nimmst ${reco.title} in einen eigenen Plan.` : 'Passe deinen Plan an oder starte eine passende Challenge.'}`;
+    const extra = [];
+    if (!ctx.rounds) { /* ohne Runden kein Hebel: nichts Neues vorschlagen */ }
+    else if (!reco.plan) extra.push(`<button type="button" class="md-outlined-btn" onclick="openCoachPlan('${reco.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>${reco.chal && reco.chal.fits ? 'Zusätzlich eigener Plan' : `Plan ${escRound(reco.title)}`}</span></button>`);
+    else if (!reco.plan.fits) extra.push(`<button type="button" class="md-outlined-btn" onclick="openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Plan anpassen</span></button>`);
+    if (ctx.rounds && !reco.chal && !fits && prog) extra.push(`<button type="button" class="md-outlined-btn" onclick="openCoachChallenge('${reco.chalKey}')"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${escRound(prog.title)}</span></button>`);
+    body = `<ul class="pc-plan pc-reco">${running.join('')}</ul>
+    <p class="pc-reason">${escRound(line)}</p>
+    ${extra.length ? `<div class="pc-btns">${extra.join('')}</div>` : ''}`;
+  }
   return `<article class="pc-hero">
     <div class="pc-hero-head">
       <span class="pc-avatar" aria-hidden="true"><span class="material-symbols-rounded">assignment</span></span>
@@ -249,12 +296,9 @@ function perfCoachHeroHtml(ctx, plan) {
     </div>
     <h2 class="pc-headline">${escRound(ctx.headline)}</h2>
     ${ctx.reason ? `<p class="pc-reason">${escRound(ctx.reason)}</p>` : ''}
-    <div class="pc-kicker">Dein Plan für diese Woche · ${plan.title} · ${plan.done} von ${plan.items.length}</div>
-    <ul class="pc-plan">${items}</ul>
-    <div class="pc-btns">
-      <button type="button" class="md-filled-btn" onclick="switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Training planen</span></button>
-      <button type="button" class="md-outlined-btn" onclick="openDrillsForLeak('${plan.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>
-    </div>
+    <div class="pc-kicker">${running.length ? 'Dein Training' : 'Mein Vorschlag'} · ${escRound(reco.title)}</div>
+    ${body}
+    <div class="pc-round-tip"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span><strong>Auf der nächsten Runde:</strong> ${escRound(reco.tip)}</span></div>
   </article>`;
 }
 
@@ -295,7 +339,7 @@ function perfHcpCardHtml(f, ctx) {
   if (typeof f.goal !== 'number') line = 'Trag im Profil ein Ziel-Handicap ein, dann rechne ich dir aus, wann du es erreichst.';
   else if (ctx.saving && f.status !== 'reached') line = `Halbierst du ${ctx.leakKey === 'putting' ? 'die 3-Putts' : 'die Strafschläge'}, sparst du rund ${formatDec(ctx.saving)} ${ctx.saving === 1 ? 'Schlag' : 'Schläge'} pro Runde.`;
   else if (f.status === 'eta') line = `Bei deinem Tempo (${f.perMonth < 0 ? '−' : '+'}${formatDec(Math.abs(f.perMonth))} pro Monat) klappt das.`;
-  else if (f.status === 'flat' || f.status === 'rising') line = 'Mit dem jetzigen Tempo erreichst du das Ziel nicht. Der Wochenplan oben setzt beim größten Hebel an.';
+  else if (f.status === 'flat' || f.status === 'rising') line = 'Mit dem jetzigen Tempo erreichst du das Ziel nicht. Der Vorschlag oben setzt beim größten Hebel an.';
   else if (f.status === 'need-data') line = hcpForecastText(f).text;
   return `<article class="md-home-card pc-hcp" role="button" tabindex="0" onclick="switchMainTab('roundstats')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('roundstats');}" aria-label="Handicap ${formatHcp(cur)} – Prognose im Detail">
     <div class="pc-hcp-top">
@@ -419,7 +463,7 @@ function renderPerformanceOverview() {
   const root = document.getElementById('perfOverview');
   if (!root) return;
   const f = typeof hcpForecastNow === 'function' ? hcpForecastNow() : { index: [], status: 'need-data' };
-  const plan = coachWeekPlan();
+  const plan = coachRecommendation();
   const ctx = perfOverviewContext(f);
   root.innerHTML = `
     ${perfCoachHeroHtml(ctx, plan)}
@@ -431,5 +475,5 @@ function renderPerformanceOverview() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { perfAreaVerdict, coachPlanPickDrills, coachOverviewHeadline, coachOverviewReason, coachTrainingLine, COACH_PLAN_TOPIC };
+  module.exports = { perfAreaVerdict, coachPickChallenge, coachPlanDefaults, coachChallengeFits, coachPlanFits, coachOverviewHeadline, coachOverviewReason, coachTrainingLine, COACH_PLAN_TOPIC };
 }

@@ -255,7 +255,6 @@ function loadCoachState() {
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
       if (Array.isArray(raw.yr)) coachState.yr = raw.yr.filter(y => Number.isInteger(y)).slice(-10);
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
-      if (raw.wp && typeof raw.wp.w === 'string' && Array.isArray(raw.wp.ids)) coachState.wp = { w: raw.wp.w.slice(0, 10), topic: String(raw.wp.topic || 'basics').slice(0, 20), ids: raw.wp.ids.filter(x => typeof x === 'string').slice(0, 3), tip: String(raw.wp.tip || '').slice(0, 200) };
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
@@ -595,12 +594,9 @@ function coachDebriefHtml(round) {
     ${d.lines.map(l => `<div class="coach-line"><span class="coach-line-icon ${l.tone}"><span class="material-symbols-rounded" aria-hidden="true">${icon[l.tone]}</span></span><div><strong>${escRound(l.title)}</strong><p>${escRound(l.text)}</p></div></div>`).join('')}
     <div class="coach-next">
       <div class="coach-kicker">Nächster Schritt</div>
-      <strong>${escRound(d.drill.title)}</strong>
-      <p>${escRound(d.drill.text)}</p>
-      <div class="coach-next-btns">
-        <button type="button" class="md-filled-btn" onclick="openDrillsForLeak('${d.drill.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills ansehen</span></button>
-        <button type="button" class="md-tonal-btn" onclick="switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Einplanen</span></button>
-      </div>
+      <strong>Training: ${escRound(COACH_PLAN_TITLE[d.drill.topic] || 'Grundlagen')}</strong>
+      <p>Mit einer Challenge zu diesem Bereich oder einem eigenen Plan mit festen Trainingstagen.</p>
+      <div class="coach-next-btns">${coachRecoButtonsHtml(d.drill.topic, false)}</div>
     </div>
   </article>`;
 }
@@ -981,7 +977,7 @@ function coachYearReportHtml(year, live) {
   ${rep.goal ? `<div class="coach-next">
     <div class="coach-kicker">Nächstes Jahr</div>
     <strong>${escRound(rep.goal.text)}</strong>
-    ${rep.goal.topic ? `<div class="coach-next-btns"><button type="button" class="md-filled-btn" onclick="closeCoachSheet(); openDrillsForLeak('${rep.goal.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button></div>` : ''}
+    ${rep.goal.topic ? `<div class="coach-next-btns">${coachRecoButtonsHtml(rep.goal.topic, true)}</div>` : ''}
   </div>` : ''}`;
 }
 
@@ -1085,7 +1081,7 @@ function coachMonthReport(rounds, trainings, ym) {
   if (declined) lines.push({ tone: 'warn', title: `Baustelle: ${declined.label}`, text: `${declined.now} statt ${declined.before} ${declined.unit}.` });
   const next = coachMonthName(coachShiftMonth(ym, 1)).split(' ')[0];
   const goal = declined
-    ? { topic: declined.topic, text: `Fokus im ${next}: ${declined.label}. Zwei Einheiten dazu einplanen.` }
+    ? { topic: declined.topic, text: `Fokus im ${next}: ${declined.label}. Dafür eine Challenge oder einen eigenen Plan starten.` }
     : !cur.length ? { topic: null, text: `Im ${next} mindestens eine Runde spielen, dann vergleicht der Coach dein Spiel.` }
     : improved ? { topic: improved.topic, text: `Im ${next} dranbleiben: ${improved.label} auf diesem Niveau halten.` }
     : training.days < 4 ? { topic: null, text: `Im ${next} einmal pro Woche trainieren.` } : null;
@@ -1148,8 +1144,7 @@ function coachMonthReportHtml(ym) {
     <div class="coach-kicker">Nächster Monat</div>
     <strong>${escRound(rep.goal.text)}</strong>
     <div class="coach-next-btns">
-      ${rep.goal.topic ? `<button type="button" class="md-filled-btn" onclick="closeCoachSheet(); openDrillsForLeak('${rep.goal.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>` : ''}
-      <button type="button" class="md-tonal-btn" onclick="closeCoachSheet(); switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Training planen</span></button>
+      ${rep.goal.topic ? coachRecoButtonsHtml(rep.goal.topic, true) : `<button type="button" class="md-tonal-btn" onclick="closeCoachSheet(); openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>Eigener Plan</span></button>`}
     </div>
   </div>` : ''}
   <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachYearReport(${Number(ym.slice(0, 4))})"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport ${ym.slice(0, 4)}</span></button></div>`;

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { perfAreaVerdict, coachPlanPickDrills, coachOverviewHeadline, coachOverviewReason, coachTrainingLine } = require('../js/performance.js');
+const { perfAreaVerdict, coachPickChallenge, coachPlanDefaults, coachChallengeFits, coachPlanFits, coachOverviewHeadline, coachOverviewReason, coachTrainingLine } = require('../js/performance.js');
 
 test('Bereich gegen das eigene Handicap', () => {
   assert.equal(perfAreaVerdict(15, 20.4), 'strong');
@@ -11,14 +11,24 @@ test('Bereich gegen das eigene Handicap', () => {
   assert.equal(perfAreaVerdict(20, null), null);
 });
 
-test('Wochenplan: am längsten nicht geübte Drills zuerst, sonst je Woche rotiert', () => {
-  const drills = [{ id: 'a', topic: 'putting' }, { id: 'b', topic: 'putting' }, { id: 'c', topic: 'putting' }, { id: 'x', topic: 'tee' }];
-  assert.deepEqual(coachPlanPickDrills(drills, 'putting', { a: '2026-12-01', b: '2026-11-01' }, '2026-12-07'), ['c', 'b']);
-  const w1 = coachPlanPickDrills(drills, 'putting', {}, '2026-12-07');
-  const w2 = coachPlanPickDrills(drills, 'putting', {}, '2026-12-14');
-  assert.equal(w1.length, 2);
-  assert.notDeepEqual(w1, w2);
-  assert.deepEqual(coachPlanPickDrills(drills, 'short', {}, '2026-12-07'), []);
+test('Coach-Vorschlag (v4.122.0): Challenge oder eigener Plan zum größten Hebel', () => {
+  assert.equal(coachPickChallenge('putting', 'hcp18'), 'puttking');
+  assert.equal(coachPickChallenge('tee', null), 'fairway');
+  assert.equal(coachPickChallenge('course', null), 'mental');
+  assert.equal(coachPickChallenge('basics', 'hcp36'), 'hcp36'); // ohne Themen-Challenge: die zum Handicap
+  assert.equal(coachPickChallenge('basics', null), 'platzreife');
+  const d = coachPlanDefaults('short');
+  assert.deepEqual(d.f, ['shortgame']);
+  assert.equal(d.weeks, 4);
+  assert.deepEqual(d.slots.map(x => [x.wd, x.p]), [[1, 'green'], [5, 'green']]);
+  assert.equal(coachPlanDefaults('tee').slots[0].p, 'range');
+  assert.equal(coachChallengeFits('putting', 'puttking', ['putting']), true);
+  assert.equal(coachChallengeFits('tee', 'hcp18', ['shortgame', 'putting', 'course']), false);
+  assert.equal(coachChallengeFits('short', 'hcp18', ['shortgame', 'putting', 'course']), true);
+  assert.equal(coachChallengeFits('approach', 'fit18', ['endurance', 'strength']), false);
+  assert.equal(coachPlanFits('putting', ['putting', 'driver']), true);
+  assert.equal(coachPlanFits('tee', ['mix']), true);
+  assert.equal(coachPlanFits('tee', ['putting']), false);
 });
 
 test('Satz zur Lage', () => {

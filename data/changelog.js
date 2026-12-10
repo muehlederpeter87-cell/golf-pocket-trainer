@@ -3,10 +3,24 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.121.0',
+    version: 'v4.122.0',
     date: 'Aktuell',
-    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
+    title: 'Eigener Trainingsplan und Coach mit Challenge oder Plan',
     latest: true,
+    notes: [
+      'Neu im Kalender unter „Pläne“: dein eigener Trainingsplan, ganz ohne Runde oder Turnier. Du wählst Schwerpunkt, Dauer (2 bis 8 Wochen) und feste Trainingstage mit Ort und Dauer.',
+      'Der Plan läuft auch neben einer Challenge. Auf Wunsch bleiben Challenge-Tage frei: Eine Einheit an so einem Tag rutscht auf den nächsten freien Tag.',
+      'Jede Einheit steht im Kalender und auf „Heute“ und öffnet einen passenden Trainingsplan, dessen Übungen wechseln. Mit „Anpassen“ verteilst du die offenen Einheiten neu, erledigte bleiben.',
+      'Bereitest du dich auf ein Turnier vor, kannst du deinen Plan bis dahin aussetzen.',
+      'Der Coach schlägt keine einzelnen Drills mehr vor, sondern zu deinem größten Hebel eine passende Challenge oder einen eigenen Plan. Läuft schon etwas, zeigt er deinen Fortschritt und sagt, ob es zum Hebel passt.',
+      'Auch Fazit nach der Runde, Monats- und Jahresreport führen jetzt zu Challenge oder Plan.'
+    ]
+  },
+  {
+    version: 'v4.121.0',
+    date: 'Vorherige Version',
+    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
+    latest: false,
     notes: [
       'Neuer Ort „Fitnessstudio“: bei den Drills, im Tagestraining, im Kalender und in Challenges. Dort findest du sechs Laufband-Übungen und alle Fitness-Übungen.',
       'Neue Challenge „Fit für 18 Löcher“: 14 Tage, zwei Einheiten im Fitnessstudio und eine zuhause. Herzstück ist der Platz-Zirkel: 2 Minuten joggen, Puls runter, Rotation und Balance, dann Probeschwünge mit voller Routine.',
@@ -17,7 +31,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.120.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Performance neu: der Coach im Mittelpunkt',
     latest: false,
     notes: [
