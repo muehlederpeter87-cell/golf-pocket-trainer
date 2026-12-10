@@ -255,6 +255,7 @@ function loadCoachState() {
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
       if (Array.isArray(raw.yr)) coachState.yr = raw.yr.filter(y => Number.isInteger(y)).slice(-10);
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
+      if (raw.wp && typeof raw.wp.w === 'string' && Array.isArray(raw.wp.ids)) coachState.wp = { w: raw.wp.w.slice(0, 10), topic: String(raw.wp.topic || 'basics').slice(0, 20), ids: raw.wp.ids.filter(x => typeof x === 'string').slice(0, 3), tip: String(raw.wp.tip || '').slice(0, 200) };
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
@@ -697,31 +698,6 @@ function coachTrendPeriod(t) {
 
 function coachTrendsNow() {
   return coachTrends(coachHistory(), localDateKey());
-}
-
-// Karte auf der Statistik-Seite
-function coachTrendCardHtml() {
-  const t = coachTrendsNow();
-  if (!t) {
-    return coachYearsWithRounds().length || coachMonthsWithData().length ? `<div class="md-home-section">Coach</div>
-  <article class="md-home-card coach-debrief"><p class="sc-hint" style="margin: 0;">Trends zeigt der Coach ab 5 Runden.</p>
-    <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button><button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button></div></article>` : '';
-  }
-  const shown = t.items.slice(0, 4);
-  const worst = t.items.find(i => !i.better && i.topic);
-  return `<div class="md-home-section">Coach · Trend</div>
-  <article class="md-home-card coach-debrief coach-trend">
-    <div class="coach-head" style="padding-right: 0;">
-      <span class="coach-avatar small">${COACH_ICON}</span>
-      <span class="coach-why" style="flex: 1;">${coachTrendPeriod(t)}</span>
-    </div>
-    ${shown.length ? shown.map(i => `<div class="coach-line"><span class="coach-line-icon ${i.better ? 'good' : 'warn'}"><span class="material-symbols-rounded" aria-hidden="true">${i.better ? 'trending_up' : 'trending_down'}</span></span><div><strong>${escRound(i.title)}</strong><p>${escRound(i.text)}</p></div></div>`).join('')
-      : '<div class="coach-line"><span class="coach-line-icon mind"><span class="material-symbols-rounded" aria-hidden="true">trending_flat</span></span><div><strong>Stabil</strong><p>Keine deutlichen Veränderungen. Du spielst konstant auf deinem Niveau.</p></div></div>'}
-    <div class="coach-next-btns">
-      ${worst ? `<button type="button" class="md-tonal-btn" onclick="openDrillsForLeak('${worst.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills: ${escRound(worst.label)}</span></button>` : ''}
-      <button type="button" class="md-text-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button><button type="button" class="md-text-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button>
-    </div>
-  </article>`;
 }
 
 // Eine Zeile fürs Briefing: zuerst Rückenwind, sonst eine Warnung

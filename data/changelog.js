@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.119.0',
+    version: 'v4.120.0',
     date: 'Aktuell',
-    title: 'Handicap-Prognose',
+    title: 'Performance neu: der Coach im Mittelpunkt',
     latest: true,
+    notes: [
+      'Die Übersicht beginnt mit deinem Coach: Er fasst deine Lage in einem Satz zusammen, sagt warum und stellt dir einen Plan für die Woche zusammen. Zwei Drills zum größten Hebel und ein Fokus für die nächste Runde, zum Abhaken.',
+      'Darunter dein Handicap mit Verlauf, Ziel und Prognose, die vier Bereiche als Kacheln in Handicap-Sprache (Stärke, Auf Niveau, Etwas schwächer, Baustelle) und was dein Coach in den letzten Wochen sieht.',
+      'Training und letzte Runde haben je eine Coach-Zeile. Die frühere Karte „Dein Spiel“ ist darin aufgegangen.',
+      'Die Statistik ist nach Bereichen geordnet: Score, Abschlag, Annäherung, Kurzspiel und Putten, jeweils mit dem Vergleich zur HCP-Klasse in Worten und einer Einschätzung vom Coach. Den Zeitraum wählst du oben (letzte 5, letzte 10, dieses Jahr, alle).',
+      'Alle Verlaufsdiagramme zeigen die Zahlen jetzt gleich herum: größere Zahl oben. Ein Hinweis „besser ↓“ oder „besser ↑“ sagt, welche Richtung gut ist.'
+    ]
+  },
+  {
+    version: 'v4.119.0',
+    date: 'Vorherige Version',
+    title: 'Handicap-Prognose',
+    latest: false,
     notes: [
       'Neu in der Rundenstatistik: Die App schätzt aus deinem Verlauf, wann du dein Ziel-Handicap ungefähr erreichst, mit einer Spanne von schnell bis langsam.',
       'Grundlage sind die Score-Differentials deiner 18-Loch-Runden mit Abschlag aus dem letzten Jahr, oder der Handicap-Index der Runden, wenn er dabei ist. Einzelne Ausreißer-Runden kippen die Prognose nicht.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.118.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Backup-Erinnerung',
     latest: false,
     notes: [

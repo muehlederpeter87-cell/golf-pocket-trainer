@@ -383,7 +383,7 @@ function computeRoundStats(r) {
 
 // Kennzahlen über die letzten Runden, hochgerechnet auf 18 Loch
 function computeRoundsAggregate(rounds) {
-  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0, sgPutt: 0, sgHoles: 0, sgOtt: 0, sgApp: 0, sgArg: 0, sgPuttT: 0, sgTot: 0, trackedHoles: 0 };
+  const sum = { rounds: rounds.length, played: 0, toPar: 0, putts: 0, puttHoles: 0, fwHoles: 0, fwHit: 0, fwLeft: 0, fwRight: 0, eagles: 0, birdies: 0, pars: 0, bogeys: 0, girHoles: 0, gir: 0, pen: 0, doubles: 0, threePutts: 0, scrambleTry: 0, scrambleOk: 0, udOk: 0, sandHoles: 0, sand: 0, sandTry: 0, sandOk: 0, apHoles: 0, d1Holes: 0, d1Sum: 0, sgPutt: 0, sgHoles: 0, sgOtt: 0, sgApp: 0, sgArg: 0, sgPuttT: 0, sgTot: 0, trackedHoles: 0 };
   const ap = { green: 0, short: 0, long: 0, left: 0, right: 0 };
   const d1 = PUTT_DIST.map(() => ({ n: 0, one: 0, three: 0, putts: 0 }));
   rounds.forEach(r => {
@@ -400,6 +400,10 @@ function computeRoundsAggregate(rounds) {
     putts18: per18(sum.putts, sum.puttHoles),
     threePutts18: per18(sum.threePutts, sum.puttHoles),
     fwPct: sum.fwHoles ? (sum.fwHit / sum.fwHoles) * 100 : null,
+    fwLeft: sum.fwLeft,
+    fwRight: sum.fwRight,
+    // Ergebnisse pro Loch (v4.120.0), für die Verteilung in der Statistik
+    scoreMix: { birdie: sum.eagles + sum.birdies, par: sum.pars, bogey: sum.bogeys, double: sum.doubles },
     girPct: sum.girHoles ? (sum.gir / sum.girHoles) * 100 : null,
     pen18: per18(sum.pen, sum.played),
     doubles18: per18(sum.doubles, sum.played),

@@ -202,8 +202,7 @@ function hcpForecastCardHtml() {
   const f = hcpForecastNow();
   const txt = hcpForecastText(f);
   const icon = { 'need-data': 'hourglass_empty', reached: 'emoji_events', rising: 'trending_up', flat: 'trending_flat', 'no-goal': 'trending_down', far: 'flag', eta: 'flag' }[f.status];
-  const leak = (f.status === 'rising' || f.status === 'flat' || f.status === 'far' || f.status === 'eta') && typeof coachLeaks === 'function'
-    ? coachLeaks(coachProfile(typeof coachHistory === 'function' ? coachHistory() : []))[0] : null;
+  // v4.120.0: den größten Hebel zeigt der Coach in der Übersicht, hier nicht noch einmal
   const basis = f.status === 'need-data' ? '' : `<p class="sc-hint" style="margin: 0;">Schätzung aus ${f.n} ${f.source === 'hi' ? 'Runden mit Handicap-Index' : 'Score-Differentials'} im letzten Jahr${f.currentFrom === 'user' ? ', ausgehend von deinem eingetragenen Index' : ''}. Je tiefer das Handicap, desto langsamer geht es meist.</p>`;
   return `<div class="md-home-section">Handicap-Prognose</div>
   <article class="md-home-card hcpf-card">
@@ -216,7 +215,6 @@ function hcpForecastCardHtml() {
     </div>
     <p class="hcpf-text">${escRound(txt.text)}</p>
     ${f.status !== 'need-data' ? hcpForecastChartSvg(f) : ''}
-    ${leak ? `<div class="hcpf-leak"><span class="material-symbols-rounded" aria-hidden="true">bolt</span><span><b>Größter Hebel: ${escRound(leak.title.replace(/^Größtes Leck: /, ''))}.</b> ${escRound(leak.tip)}</span></div>` : ''}
     ${basis}
     ${typeof f.goal !== 'number' || f.status === 'reached' ? `<button type="button" class="md-text-btn" style="align-self: flex-start;" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Neues Ziel setzen' : 'Ziel-Handicap eintragen'}</span></button>` : ''}
   </article>`;
