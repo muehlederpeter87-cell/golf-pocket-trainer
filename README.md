@@ -41,6 +41,7 @@ js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
 js/coach.js           Coach auf der Runde (Briefing, Loch-Tipps, mentaler Reset, Turnier-Modus, Fazit) und im Training (Drill-Hinweise, Lob, Pause), Trends über Wochen, Jahresreport (wird am Jahresende gespeichert), Monatsreport
 js/backup-guard.js    Backup-Erinnerung auf „Heute“ und dauerhafter Browser-Speicher
+js/hcp-forecast.js    Handicap-Prognose: wann das Ziel-Handicap etwa erreicht ist (Trend aus Differentials bzw. HCP-Index)
 js/calendar.js        Plans → Kalender (Vorbereitung auf Runde/Turnier, Challenge-Karte, Challenge-Einheiten, geplante Trainings/Runden/Turniere, .ics-Export)
 js/today.js           Plans → Heute (was ansteht, Spontanes Training, Als Nächstes), Activity-Verlauf
 js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)

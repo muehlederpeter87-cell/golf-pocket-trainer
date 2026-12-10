@@ -2004,6 +2004,7 @@ function renderRoundStatsHtml() {
         </div>
       </div>` : '<p class="sc-hint">Ab 9 Löchern siehst du hier dein größtes Score-Leck.</p>'}
     </article>
+    ${typeof hcpForecastCardHtml === 'function' ? hcpForecastCardHtml() : ''}
     ${typeof coachTrendCardHtml === 'function' ? coachTrendCardHtml() : ''}
     ${sgCardHtml(done)}
     ${dispersionCardHtml(done)}` : '';

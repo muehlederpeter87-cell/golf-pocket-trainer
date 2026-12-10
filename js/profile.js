@@ -191,7 +191,8 @@ function profileGoalHtml() {
   if (userProfile.goal === null) return '';
   if (typeof userHcp !== 'number') return `<div class="pf-goal"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Ziel: HCP ${formatHcp(userProfile.goal)} – trag deinen aktuellen Handicap-Index ein, dann siehst du, wie weit es noch ist.</div>`;
   const diff = Math.round((userHcp - userProfile.goal) * 10) / 10;
-  const txt = diff <= 0 ? 'Ziel erreicht – Zeit für ein neues! 🎉' : `noch ${formatDec(diff, 1)} ${diff === 1 ? 'Schlag' : 'Schläge'} bis zum Ziel`;
+  const eta = diff > 0 && typeof hcpForecastShort === 'function' ? hcpForecastShort() : '';
+  const txt = diff <= 0 ? 'Ziel erreicht – Zeit für ein neues! 🎉' : `noch ${formatDec(diff, 1)} ${diff === 1 ? 'Schlag' : 'Schläge'} bis zum Ziel${eta ? `, ${eta}` : ''}`;
   return `<div class="pf-goal ${diff <= 0 ? 'reached' : ''}"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Ziel: HCP ${formatHcp(userProfile.goal)} · ${txt}</div>`;
 }
 
