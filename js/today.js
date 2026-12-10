@@ -286,6 +286,29 @@ function renderTodaySpontanCard() {
     <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>`;
 }
 
+// Runde spielen (v4.123.0): versteckt, wenn eine Runde läuft oder heute schon eine Runde/ein Turnier geplant ist
+function renderTodayRoundCard() {
+  const card = document.getElementById('todayRoundCard');
+  if (!card) return;
+  const today = localDateKey();
+  const planned = plannedEvents.some(e => e.date === today && e.type !== 'training' && !calEventIsDone(e));
+  const hide = !!activeScoredRound() || planned;
+  card.classList.toggle('hidden', hide);
+  if (hide) return;
+  const last = typeof finishedRounds === 'function' ? finishedRounds()[0] : null;
+  const sub = last && last.course ? `Platz wählen und scoren · zuletzt ${escRound(last.course)}` : 'Platz wählen, Loch für Loch scoren, der Coach ist dabei';
+  card.innerHTML = `
+    <span class="md-today-icon" aria-hidden="true"><span class="material-symbols-rounded filled">sports_golf</span></span>
+    <span class="md-today-text"><span class="td-spontan-title font-display">Runde spielen</span><span class="md-today-label">${sub}</span></span>
+    <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>`;
+}
+
+function startTodayRound() {
+  if (activeScoredRound()) { openRoundsPage('play'); return; }
+  openRoundsPage('auto');
+  openNewRoundForm();
+}
+
 // Die nächsten drei Punkte ab morgen: geplante Termine und Challenge-Einheiten
 function renderTodayUpcomingCard() {
   const card = document.getElementById('todayUpcomingCard');
@@ -487,105 +510,6 @@ function trendDayLabel(day) {
   return `${d}.${m}.`;
 }
 
-function gameSparkline(rounds) {
-  const pts = scoreTrendSeries(rounds);
-  if (pts.length < 3) return '';
-  const vals = pts.map(p => p.v);
-  const best = Math.min(...vals), worst = Math.max(...vals);
-  const W = 132, H = 44, padL = 26, padR = 4, padY = 6;
-  const span = Math.max(1, worst - best);
-  const y = v => padY + ((v - best) / span) * (H - 2 * padY);
-  const xy = pts.map((p, i) => [padL + (i * (W - padL - padR)) / (pts.length - 1), y(p.v)]);
-  const d = xy.map(([x, yy], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${yy.toFixed(1)}`).join(' ');
-  const [lx, ly] = xy[xy.length - 1];
-  const lbl = (v, yy) => `<text x="${padL - 4}" y="${yy.toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="9" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${formatToPar(Math.round(v))}</text>`;
-  const grid = (yy) => `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" stroke-dasharray="2 3"/>`;
-  return `<div class="md-game-spark-wrap">
-    <svg class="md-game-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score-Verlauf der letzten ${pts.length} Runden, über Par auf 18 Loch: beste ${formatToPar(Math.round(best))}, schlechteste ${formatToPar(Math.round(worst))}, zuletzt ${formatToPar(Math.round(pts[pts.length - 1].v))}. Oben ist besser.">
-      ${grid(padY)}${grid(H - padY)}${lbl(best, padY)}${lbl(worst, H - padY)}
-      <path d="${d}" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3" fill="var(--md-sys-color-primary)"/>
-    </svg>
-    <span class="md-game-spark-cap">über Par · ${pts.length} Runden</span>
-  </div>`;
-}
-
-function renderTodayRoundCard() {
-  const card = document.getElementById('todayRoundCard');
-  if (!card) return;
-  const current = roundLoggedToday();
-  const active = activeScoredRound();
-  if (active) {
-    const st = computeRoundStats(active);
-    card.onclick = () => openRoundsPage('play');
-    card.innerHTML = `
-    <div class="md-home-row">
-      <span class="md-today-icon"><span class="material-symbols-rounded filled">sports_golf</span></span>
-      <span class="md-today-text">
-        <span class="md-today-label">Runde läuft · ${escRound(active.course)}</span>
-        <span class="md-today-title">Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} Schläge (${formatToPar(st.toPar)})` : ''}</span>
-      </span>
-    </div>
-    <div class="md-home-btns"><button type="button" class="md-filled-btn" onclick="event.stopPropagation(); openRoundsPage('play')"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Weiter scoren</span></button></div>`;
-    return;
-  }
-  const done = finishedRounds();
-  const quickLog = `<div class="md-game-quick"><span>Ohne Scorekarte eintragen:</span>${[9, 18].map(h => `<button type="button" class="md-text-btn ${current === h ? 'on' : ''}" onclick="event.stopPropagation(); logRound(${h})">${current === h ? '✓ ' : ''}${h} Loch</button>`).join('')}</div>`;
-  const scoreBtn = `<button type="button" class="md-filled-btn" onclick="event.stopPropagation(); openRoundsPage('auto'); openNewRoundForm();"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde scoren</span></button>`;
-  if (!done.length) {
-    card.onclick = null;
-    card.innerHTML = `
-    <div class="md-home-row">
-      <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
-      <span class="md-today-text">
-        <span class="md-today-label">Runden & Scorekarte</span>
-        <span class="md-today-title">Score deine erste Runde – die App zeigt dir danach Schnitt, Trend und dein größtes Score-Leck.</span>
-      </span>
-    </div>
-    <div class="md-home-btns">${scoreBtn}</div>
-    ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
-    ${quickLog}`;
-    return;
-  }
-  card.onclick = () => openRoundsPage('list');
-  const last = done[0];
-  const ls = computeRoundStats(last);
-  const recent = done.slice(0, 10);
-  const agg = computeRoundsAggregate(recent);
-  const year = localDateKey().slice(0, 4);
-  const full18 = (rs) => rs.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes);
-  const yearBest = full18(done.filter(r => r.date.startsWith(year)));
-  const best = yearBest.length ? { v: Math.min(...yearBest), l: `Beste ${year}` } : (full18(done).length ? { v: Math.min(...full18(done)), l: 'Beste Runde' } : null);
-  const hcpRound = latestRoundHcp();
-  const hcpVal = typeof userHcp === 'number' ? formatHcp(userHcp) : hcpRound ? formatHcp(hcpRound.hi) : '–';
-  const leak = findBiggestLeak(agg);
-  const leakName = leak ? leak.title.split(' · ')[0] : '';
-  const daysAgo = daysBetweenKeys(last.date, localDateKey());
-  const when = daysAgo === 0 ? 'heute' : daysAgo === 1 ? 'gestern' : daysAgo < 60 ? `vor ${daysAgo} Tagen` : formatRoundDate(last.date);
-  card.innerHTML = `
-    <div class="md-game-head">
-      <div class="md-game-last">
-        <span class="md-today-label">Letzte Runde · ${when}</span>
-        <span class="md-game-score">${ls.strokes}<small>${formatToPar(ls.toPar)}${ls.played < last.holes ? ` · ${ls.played} Loch` : ''}</small></span>
-        <span class="md-home-meta md-game-course">${escRound(last.course)}</span>
-      </div>
-      ${gameSparkline(done)}
-    </div>
-    <div class="md-game-kpis">
-      <div><b>${agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18))}</b><span>Ø letzte ${recent.length}</span></div>
-      <div><b>${best ? best.v : '–'}</b><span>${best ? best.l : 'Beste Runde'}</span></div>
-      <button type="button" class="md-game-kpi-btn" onclick="openHcpEditor(event)" aria-label="Handicap-Index ${hcpVal === '–' ? 'eintragen' : `${hcpVal} ändern`}"><b>${hcpVal}</b><span>HCP-Index <span class="material-symbols-rounded" aria-hidden="true">edit</span></span></button>
-    </div>
-    ${hcpEditorOpen ? hcpEditorHtml() : ''}
-    ${userHcp === null && hcpRound ? `<button type="button" class="md-game-hint" onclick="adoptRoundHcp(event)"><span class="material-symbols-rounded" aria-hidden="true">add_task</span><span>HCP ${formatHcp(hcpRound.hi)} aus deinen Runden als dein Handicap übernehmen</span></button>` : ''}
-    ${leak && leak.key ? `<button type="button" class="md-game-hint" onclick="event.stopPropagation(); switchMainTab('performance')"><span class="material-symbols-rounded" aria-hidden="true">${leak.icon}</span><span>Größtes Score-Leck: <strong>${escRound(leakName)}</strong> – Vorschlag vom Coach</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}
-    <div class="md-home-btns">
-      ${scoreBtn}
-      <button type="button" class="md-tonal-btn" onclick="event.stopPropagation(); openRoundsPage('list')"><span class="material-symbols-rounded" style="font-size: 18px;">bar_chart</span><span>Alle ${done.length} Runden</span></button>
-    </div>
-    ${quickLog}`;
-}
-
 function renderTodayShortcuts() {
   // App bleibt über Nacht offen: nach dem Turnier läuft eine pausierte Challenge weiter
   if (challengeAutoResume()) updateChallengeMenuBadge();
@@ -593,6 +517,7 @@ function renderTodayShortcuts() {
   renderGolfFormHero();
   renderTodayFocusCard();
   renderTodaySpontanCard();
+  renderTodayRoundCard();
   renderTodayUpcomingCard();
   if (typeof renderBackupCard === 'function') renderBackupCard();
   if (typeof renderCoachYearCard === 'function') renderCoachYearCard();
@@ -600,7 +525,6 @@ function renderTodayShortcuts() {
   // Challenge-Karten stehen seit v4.107.0 im Kalender
   renderTodayChallengeCard();
   renderTodayPromoCard();
-  renderTodayRoundCard();
 }
 
 /* ========================================================================

@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.122.0',
+    version: 'v4.123.0',
     date: 'Aktuell',
-    title: 'Eigener Trainingsplan, Coach mit Challenge oder Plan, Coach mit Bild, Name und Verlauf',
+    title: 'Runde spielen direkt von „Heute“',
     latest: true,
+    notes: [
+      'Neu auf „Heute“: die Karte „Runde spielen“. Ein Tipp öffnet sofort das Formular für eine neue Runde, mit deinem letzten Platz vorausgefüllt.',
+      'Läuft schon eine Runde oder ist für heute eine Runde oder ein Turnier geplant, verschwindet die Karte – dann steht „Weiter scoren“ oder „Runde starten“ oben bei „Was steht heute an?“.'
+    ]
+  },
+  {
+    version: 'v4.122.0',
+    date: 'Vorherige Version',
+    title: 'Eigener Trainingsplan, Coach mit Challenge oder Plan, Coach mit Bild, Name und Verlauf',
+    latest: false,
     notes: [
       'Neu im Kalender unter „Pläne“: dein eigener Trainingsplan, ganz ohne Runde oder Turnier. Du wählst Schwerpunkt, Dauer (2 bis 8 Wochen) und feste Trainingstage mit Ort und Dauer.',
       'Der Plan läuft auch neben einer Challenge. Auf Wunsch bleiben Challenge-Tage frei: Eine Einheit an so einem Tag rutscht auf den nächsten freien Tag.',
@@ -21,7 +31,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.121.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
     latest: false,
     notes: [
