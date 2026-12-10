@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.106.0',
+    version: 'v4.107.0',
     date: 'Aktuell',
-    title: 'Aufgeräumte Statistik',
+    title: 'Neue Seite „Heute“',
     latest: true,
+    notes: [
+      '„Heute“ zeigt oben in einer Karte, was heute ansteht – eine laufende Runde, geplante Termine, dein Training oder die fällige Challenge-Einheit – mit genau einem Startknopf. Steht nichts an, bekommst du einen Vorschlag.',
+      '„Spontanes Training“ öffnet die Auswahl von Fokus, Ort und Dauer als Fenster; dein Plan steht sofort.',
+      '„Als Nächstes“ zeigt die nächsten drei Termine und Challenge-Einheiten, ein Tipp führt in den Kalender.',
+      'Die Golf-Form steht mit Zahl und Status oben rechts. Ein Tipp führt zu Level & Erfolge – dort steht jetzt die große Golf-Form-Karte mit Trend, Runden, Serie, Wochenziel und „Woche teilen“.',
+      'Die Challenge findest du jetzt unter Plans → Kalender.'
+    ]
+  },
+  {
+    version: 'v4.106.0',
+    date: 'Vorherige Version',
+    title: 'Aufgeräumte Statistik',
+    latest: false,
     notes: [
       'Die Statistik zeigt oben nur noch drei große Zahlen: Ø über Par, Ø Putts und deine beste Runde.',
       'Darunter stehen Fairways, Grüns, Strafschläge, Up & Down, Scrambling und Sand Save als Liste – mit Pfeil und Abstand zu deiner Handicap-Klasse.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.105.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Tagestraining mit Vorschau',
     latest: false,
     notes: [

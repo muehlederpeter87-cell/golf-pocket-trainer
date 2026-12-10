@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Startseite „Heute“ (Karten, Spruch, Verlauf).
+/* Golf Pocket Trainer – Startseite „Heute“ (was ansteht, Spontanes Training, Als Nächstes), Spruch, Verlauf.
    Klassisches Skript (global), geladen vor js/app.js. */
 
 /* --- Golfrunden eintragen (zählen als Training) --- */
@@ -64,8 +64,40 @@ function startWarmupFromHome(key) {
   startWarmupTimer();
 }
 
-function renderTodayFormHero() {
-  const el = document.getElementById('todayFormHero');
+/* --- Heute (v4.107.0): Kopf, „Was steht heute an?“, Spontanes Training, „Als Nächstes“ --- */
+const TD_MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const TD_WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+function todayGolfForm() {
+  return computeGolfForm(localDateKey(), dailyTrainingLoad(), golfFormRoundPoints());
+}
+
+// Kopf: Datum und Golf-Form (Zahl + Status) als kleiner Knopf, Details unter Level & Erfolge
+function renderTodayHeader() {
+  const el = document.getElementById('todayHeader');
+  if (!el) return;
+  const now = new Date();
+  const form = todayGolfForm();
+  const status = golfFormStatus(form.value, form.lastDay !== null);
+  const since = form.daysSince === null ? 'noch kein Training' : form.daysSince === 0 ? 'heute trainiert' : form.daysSince === 1 ? 'vor 1 Tag' : `vor ${form.daysSince} Tagen`;
+  const r = 14, c = 2 * Math.PI * r;
+  el.innerHTML = `
+    <div class="td-date">
+      <span class="td-date-sub">${TD_WEEKDAYS[now.getDay()]}, ${now.getDate()}. ${TD_MONTHS[now.getMonth()]}</span>
+      <h2 class="td-date-title font-display">Heute</h2>
+    </div>
+    <button type="button" class="td-form-pill" onclick="switchMainTab('progress')" aria-label="Golf-Form ${form.value} von 100, ${status}, ${since}. Details unter Level und Erfolge.">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle class="track" cx="17" cy="17" r="${r}" stroke-width="4" fill="none"/>
+        <circle class="value" cx="17" cy="17" r="${r}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - form.value / 100)).toFixed(1)}" transform="rotate(-90 17 17)"/>
+      </svg>
+      <span class="td-form-text"><span><strong>${form.value}</strong> ${status}</span><small>Golf-Form · ${since}</small></span>
+    </button>`;
+}
+
+// Golf-Form im Detail (bis v4.106.0 auf Heute, seit v4.107.0 oben auf Level & Erfolge)
+function renderGolfFormHero() {
+  const el = document.getElementById('progressFormHero');
   if (!el) return;
   const load = dailyTrainingLoad();
   const today = localDateKey();
@@ -73,7 +105,7 @@ function renderTodayFormHero() {
   const form = computeGolfForm(today, load, roundPoints);
   const before = computeGolfForm(shiftDayKey(today, -7), load, roundPoints).value;
   const trend = form.value - before;
-  const { currentLvl, nextLvl, xpRemaining, progressPct, totalXp, breakdown } = computeGamificationState();
+  const { breakdown } = computeGamificationState();
   const { streak } = computeActivityStreakAndDays();
   const w = breakdown.weeklyState;
   const done = completedChallengeDays.size;
@@ -101,8 +133,7 @@ function renderTodayFormHero() {
   const recordHtml = rec.form || rec.week || rec.streak ? ' <span class="md-form-record">🏆 Neuer Rekord diese Woche</span>' : '';
 
   const r = 72, c = 2 * Math.PI * r;
-  el.setAttribute('aria-label', `Golf-Form ${form.value} von 100, ${golfFormStatus(form.value, form.lastDay !== null)}. Level ${currentLvl.level}: ${currentLvl.name}. Zum Fortschritt.`);
-  el.innerHTML = `
+    el.innerHTML = `
     <div class="md-form-ring">
       <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
         <circle class="track" cx="84" cy="84" r="${r}" stroke-width="14" fill="none"/>
@@ -115,24 +146,166 @@ function renderTodayFormHero() {
       </div>
     </div>
     <div class="md-form-msg">${msg}${trendHtml}${recordHtml}</div>${roundsHtml}
-    <div class="md-level-pill">
-      <span class="material-symbols-rounded filled" aria-hidden="true">${currentLvl.icon || 'military_tech'}</span>
-      <span class="md-level-pill-text">
-        <span class="md-level-pill-title">Level ${currentLvl.level} · ${currentLvl.name}</span>
-        <span class="md-mini-bar"><i style="width: ${progressPct}%;"></i></span>
-        <span class="md-level-pill-sub">${nextLvl ? `${totalXp} XP · noch ${xpRemaining} XP bis Level ${nextLvl.level}` : `${totalXp} XP · höchstes Level erreicht`}</span>
-      </span>
-      <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);" aria-hidden="true">chevron_right</span>
-    </div>
     <div class="md-form-kpis">
       <div class="md-form-kpi"><strong>${streak > 0 ? '🔥 ' : ''}${streak}</strong><span>Tage Serie</span></div>
       <div class="md-form-kpi"><strong>${Math.min(w.currentWeekDays, w.target)}/${w.target}</strong><span>Wochenziel</span></div>
       <div class="md-form-kpi"><strong>${challengeStatus === 'none' ? '–' : `${done}/${total}`}</strong><span>${isChallengePaused() ? 'Challenge ⏸' : 'Challenge'}</span></div>
     </div>
-    <button type="button" class="md-tonal-btn md-form-share" onclick="shareWeek(event)" onkeydown="event.stopPropagation()">
+    <button type="button" class="md-tonal-btn md-form-share" onclick="shareWeek(event)">
       <span class="material-symbols-rounded" style="font-size: 18px;">ios_share</span><span>Woche teilen</span>
     </button>
     <div class="md-form-help">Aus Training (14 Tage) und Runden (6 Wochen)</div>`;
+}
+
+// Satz für einen freien Tag – derselbe Ton wie früher in der Golf-Form-Karte
+function todayFreeDayMessage(form) {
+  if (form.daysSince === null) return 'Starte dein erstes Training – jede Einheit und jede Runde hebt deine Form.';
+  if (form.daysSince === 0) return 'Heute schon trainiert – stark! Lust auf mehr? Starte spontan eine Einheit.';
+  if (form.daysSince <= 2) return `Zuletzt trainiert vor ${form.daysSince === 1 ? '1 Tag' : `${form.daysSince} Tagen`}. Eine kurze Einheit hält dich in Schwung.`;
+  if ([11, 12, 1, 2].includes(new Date().getMonth() + 1)) return `${form.daysSince} Tage Pause – Winterzeit: Drills für zuhause halten dich in Schwung.`;
+  return `${form.daysSince} Tage ohne Training – eine kurze Einheit reicht, um die Form zu halten.`;
+}
+
+// Stand des heutigen Check-ins: null ohne Plan, sonst Fokus, Minuten, erledigte Blöcke
+function todayCheckinState() {
+  const entry = dailyCheckins[localDateKey()];
+  if (!entry || !Array.isArray(entry.focusKeys)) return null;
+  const plan = buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle);
+  const total = plan.blocks.length;
+  const done = new Set(entry.done || []);
+  const doneCount = plan.blocks.filter((_, i) => done.has(i)).length;
+  return { label: checkinFocusLabel(entry.focusKeys), minutes: entry.minutes, total, done: doneCount, complete: total > 0 && doneCount >= total };
+}
+
+// Was heute ansteht, wichtigstes zuerst. Jeder Punkt: Symbol, Zeilen, Knopf und Aktion.
+function todayAgendaItems() {
+  const today = localDateKey();
+  const items = [];
+  const live = activeScoredRound();
+  if (live) {
+    const st = computeRoundStats(live);
+    items.push({ tone: 'round', icon: 'sports_golf', kicker: `Runde läuft · ${escRound(live.course)}`, title: `Weiter auf Loch ${live.cur + 1} von ${live.holes}`, meta: st.played ? `${st.strokes} Schläge (${formatToPar(st.toPar)})` : '', btn: 'Weiter scoren', btnIcon: 'scoreboard', action: "openRoundsPage('play')" });
+  }
+  plannedEvents.filter(e => e.date === today && !calEventIsDone(e)).forEach(ev => {
+    const t = CAL_TYPES[ev.type];
+    const kicker = ['Heute', ev.time ? `${ev.time} Uhr` : '', t.label].filter(Boolean).join(' · ');
+    if (ev.type === 'training') {
+      items.push({ tone: 'training', icon: t.icon, kicker, title: escRound(ev.title), meta: ev.plan ? escRound(calPlanSummary(ev.plan)) : escRound(ev.place || ''), btn: ev.plan ? 'Plan starten' : 'Training starten', btnIcon: 'play_arrow', action: `startPlannedTraining('${ev.id}')` });
+    } else if (!live) {
+      items.push({ tone: ev.type, icon: t.icon, kicker, title: escRound(ev.title), meta: escRound(ev.place || ''), btn: 'Runde starten', btnIcon: 'play_arrow', action: `startRoundFromEvent('${ev.id}')` });
+    }
+  });
+  const ck = todayCheckinState();
+  if (ck && !ck.complete) {
+    items.push({ tone: 'training', icon: 'fitness_center', kicker: `Training läuft · ${escRound(ck.label)} · ${ck.minutes} Min.`, title: `${ck.done} von ${ck.total} Blöcken erledigt`, meta: '', btn: 'Weiter trainieren', btnIcon: 'play_arrow', action: 'openSpontanSheet()', progress: ck.total ? ck.done / ck.total : 0 });
+  }
+  if (challengeStatus !== 'none' && !isChallengePaused()) {
+    const sessions = getChallengeSessions();
+    const next = sessions.find(s => !completedChallengeDays.has(s.day));
+    const iso = next ? getChallengeIsoForDay(challengeStartDate, next.day) : '';
+    if (next && iso && iso <= today) {
+      const title = next.custom ? `${challengePlaceOf(next.place).label} · ${next.focus}` : (next.levels[challengeLevel] || next.levels.beginner).title;
+      items.push({ tone: 'chal', icon: 'calendar_month', kicker: `${challengeDisplayName()} · ${iso === today ? 'heute fällig' : 'zum Nachholen'}`, title: escRound(title), meta: `Einheit ${next.sessionNum} von ${sessions.length} · ${next.duration}`, btn: 'Einheit starten', btnIcon: 'play_arrow', action: 'openTodayChallenge()', progress: completedChallengeDays.size / Math.max(1, sessions.length) });
+    }
+  }
+  return items;
+}
+
+function renderTodayFocusCard() {
+  const card = document.getElementById('todayFocusCard');
+  const more = document.getElementById('todayFocusMore');
+  if (!card) return;
+  const items = todayAgendaItems();
+  const main = items[0];
+  // Freier Tag oder Training läuft schon: die Karte oben ist selbst der Einstieg, kein zweiter Knopf
+  const ckRun = todayCheckinState();
+  document.getElementById('todaySpontanCard')?.classList.toggle('hidden', !main || !!(ckRun && !ckRun.complete));
+  if (!main) {
+    const form = todayGolfForm();
+    const ck = todayCheckinState();
+    card.className = 'td-focus free';
+    card.innerHTML = `
+      <span class="td-focus-icon" aria-hidden="true"><span class="material-symbols-rounded filled">${ck ? 'task_alt' : 'wb_sunny'}</span></span>
+      <h3 class="td-focus-title font-display">${ck ? 'Heute ist alles erledigt' : 'Heute ist nichts geplant'}</h3>
+      <p class="td-focus-text">${ck ? `${escRound(ck.label)} · ${ck.minutes} Min. geschafft – starkes Training! 💪` : todayFreeDayMessage(form)}</p>
+      <div class="td-focus-btns">
+        <button type="button" class="md-filled-btn" onclick="openSpontanSheet()"><span class="material-symbols-rounded" style="font-size: 18px;">bolt</span><span>Spontan trainieren</span></button>
+        <button type="button" class="md-tonal-btn" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Planen</span></button>
+      </div>`;
+  } else {
+    card.className = `td-focus ${main.tone}`;
+    card.innerHTML = `
+      <span class="td-focus-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">${main.icon}</span>${main.kicker}</span>
+      <h3 class="td-focus-title font-display">${main.title}</h3>
+      ${main.meta ? `<p class="td-focus-text">${main.meta}</p>` : ''}
+      ${typeof main.progress === 'number' ? `<div class="td-focus-bar" aria-hidden="true"><i style="width: ${Math.round(main.progress * 100)}%;"></i></div>` : ''}
+      <div class="td-focus-btns">
+        <button type="button" class="md-filled-btn td-focus-go" onclick="${main.action}"><span class="material-symbols-rounded" style="font-size: 18px;">${main.btnIcon}</span><span>${main.btn}</span></button>
+      </div>`;
+  }
+  if (!more) return;
+  const rest = items.slice(1);
+  more.classList.toggle('hidden', !rest.length);
+  more.innerHTML = rest.map(it => `
+    <button type="button" class="td-more-row" onclick="${it.action}">
+      <span class="td-more-icon ${it.tone}" aria-hidden="true"><span class="material-symbols-rounded filled">${it.icon}</span></span>
+      <span class="td-more-text"><strong>${it.title}</strong><span>${it.kicker}</span></span>
+      <span class="td-more-go">${it.btn}</span>
+    </button>`).join('');
+}
+
+function renderTodaySpontanCard() {
+  const card = document.getElementById('todaySpontanCard');
+  if (!card) return;
+  const ck = todayCheckinState();
+  const sub = !ck ? 'Fokus, Ort und Dauer wählen – dein Plan steht sofort'
+    : ck.complete ? `Heute erledigt: ${escRound(ck.label)} · ${ck.minutes} Min. – noch eine Einheit?`
+    : `${escRound(ck.label)} · ${ck.minutes} Min. · ${ck.done} von ${ck.total} erledigt`;
+  card.innerHTML = `
+    <span class="md-today-icon" aria-hidden="true"><span class="material-symbols-rounded filled">bolt</span></span>
+    <span class="md-today-text"><span class="td-spontan-title font-display">Spontanes Training</span><span class="md-today-label">${sub}</span></span>
+    <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>`;
+}
+
+// Die nächsten drei Punkte ab morgen: geplante Termine und Challenge-Einheiten
+function renderTodayUpcomingCard() {
+  const card = document.getElementById('todayUpcomingCard');
+  if (!card) return;
+  const today = localDateKey();
+  const map = calendarItemsInRange(calIsoAddDays(today, 1), calIsoAddDays(today, 60));
+  const rows = [];
+  [...map.keys()].sort().forEach(d => map.get(d).forEach(it => {
+    if (it.kind === 'event' && !calEventIsDone(it.ev)) rows.push({ d, it });
+    else if (it.kind === 'challenge' && !it.done && !it.paused) rows.push({ d, it });
+  }));
+  const top = rows.slice(0, 3);
+  card.innerHTML = top.length ? `
+    ${top.map(({ d, it }) => {
+      const isEv = it.kind === 'event';
+      const type = isEv ? it.ev.type : 'chal';
+      const title = isEv ? it.ev.title : `${challengeDisplayName()} · Einheit ${it.num}`;
+      const sub = isEv ? [it.ev.time ? `${it.ev.time} Uhr` : '', it.ev.place].filter(Boolean).join(' · ') : it.title;
+      const tag = isEv ? CAL_TYPES[it.ev.type].label : 'Challenge';
+      return `<button type="button" class="cal-up-row" onclick="openCalendarAt('${d}')">
+        <span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(d)]}</small>${Number(d.slice(8))}.${Number(d.slice(5, 7))}.</span>
+        <i class="cal-dot ${type}"></i>
+        <span class="cal-up-text"><strong>${escRound(title)}</strong>${sub ? `<span>${escRound(sub)}</span>` : ''}</span>
+        <span class="cal-up-rel">${tag}</span>
+      </button>`;
+    }).join('')}
+    <button type="button" class="md-text-btn td-upcoming-link" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Zum Kalender${rows.length > 3 ? ` · ${rows.length - 3} weitere` : ''}</span></button>`
+    : `<p class="sc-hint" style="margin: 0;">In den nächsten Wochen ist nichts geplant.</p>
+    <button type="button" class="md-text-btn td-upcoming-link" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Training, Runde oder Turnier planen</span></button>`;
+}
+
+function openSpontanSheet() {
+  if (currentMainTab !== 'stats') switchMainTab('stats');
+  renderDailyCheckinCard();
+  document.getElementById('spontanModal')?.classList.add('open');
+}
+
+function closeSpontanSheet() {
+  document.getElementById('spontanModal')?.classList.remove('open');
 }
 
 /* Werbung für eine neue Challenge, wenn keine aktiv ist (v4.42.0) */
@@ -183,7 +356,7 @@ function renderChallengePromo() {
 
 // Vorschlag-Karte bei pausierter Challenge (bei keiner Challenge übernimmt die Challenge-Karte den Vorschlag)
 function renderTodayPromoCard() {
-  const card = document.getElementById('todayPromoCard');
+  const card = document.getElementById('planPromoCard');
   if (!card) return;
   const show = isChallengePaused();
   card.classList.toggle('hidden', !show);
@@ -203,18 +376,18 @@ function startPromoChallenge(key) {
 function nextChallengePromo() {
   challengePromoOffset++;
   if (isChallengePaused()) { renderTodayPromoCard(); return; }
-  const card = document.getElementById('todayChallengeCard');
+  const card = document.getElementById('planChallengeCard');
   if (card) card.innerHTML = renderChallengePromo();
 }
 
 function renderTodayChallengeCard() {
-  const card = document.getElementById('todayChallengeCard');
+  const card = document.getElementById('planChallengeCard');
   if (!card) return false;
   card.classList.toggle('md-chal-promo', challengeStatus === 'none');
   card.classList.toggle('md-promo-compact', challengeStatus === 'none');
   if (challengeStatus === 'none') {
     card.innerHTML = renderChallengePromo();
-    return false; // Vorschlag steht unter dem Tagestraining
+    return false; // Vorschlag statt laufender Challenge
   }
   if (isChallengePaused()) {
     const doneP = completedChallengeDays.size;
@@ -394,39 +567,16 @@ function renderTodayRoundCard() {
     ${quickLog}`;
 }
 
-// Plans · Heute (v4.73.0): laufende Runde ganz oben, Tippen führt nach Play
-function renderTodayLiveRoundCard() {
-  const card = document.getElementById('todayLiveRoundCard');
-  if (!card) return;
-  const active = activeScoredRound();
-  card.classList.toggle('hidden', !active);
-  if (!active) { card.innerHTML = ''; return; }
-  const st = computeRoundStats(active);
-  card.innerHTML = `
-    <div class="md-home-row">
-      <span class="md-today-icon"><span class="material-symbols-rounded filled">sports_golf</span></span>
-      <span class="md-today-text">
-        <span class="md-today-label">Runde läuft · ${escRound(active.course)}</span>
-        <span class="md-today-title">Weiter auf Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} Schläge (${formatToPar(st.toPar)})` : ''}</span>
-      </span>
-      <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
-    </div>`;
-}
-
 function renderTodayShortcuts() {
-  renderTodayLiveRoundCard();
-  renderTodayFormHero();
-  const due = renderTodayChallengeCard();
+  renderTodayHeader();
+  renderGolfFormHero();
+  renderTodayFocusCard();
+  renderTodaySpontanCard();
+  renderTodayUpcomingCard();
+  // Challenge-Karten stehen seit v4.107.0 im Kalender
+  renderTodayChallengeCard();
   renderTodayPromoCard();
   renderTodayRoundCard();
-  // Fällige Challenge-Einheit steht vor dem Tagestraining
-  const stack = document.getElementById('todayTrainStack');
-  const ch = document.getElementById('todayChallengeCard');
-  const ck = document.getElementById('dailyCheckinCard');
-  if (stack && ch && ck) {
-    if (due && stack.firstElementChild !== ch) stack.insertBefore(ch, ck);
-    if (!due && stack.firstElementChild !== ck) stack.insertBefore(ck, ch);
-  }
 }
 
 /* ========================================================================
@@ -596,7 +746,6 @@ function exportStatsSummaryText() {
 function renderStatsView() {
   updateStatsMenuBadge();
   renderDailyCheckinCard();
-  renderTodayPlanCard();
   renderTodayProfileCard();
   renderTodayShortcuts();
   renderPersonalBestsCard();

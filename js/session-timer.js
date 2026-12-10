@@ -191,9 +191,7 @@ function openSessionTimerTarget() {
     switchMainTab('challenge');
     if (sessionTimer.day) selectChallengeDay(sessionTimer.day);
   } else {
-    switchMainTab('stats');
-    const card = document.getElementById('dailyCheckinCard');
-    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    openSpontanSheet();
   }
 }
 

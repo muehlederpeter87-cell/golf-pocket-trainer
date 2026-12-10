@@ -424,7 +424,7 @@ function deleteCalendarEvent(id) {
   if (calendarUi.form && drop.has(calendarUi.form.id)) calendarUi.form = null;
   savePersistedState();
   renderCalendarView();
-  renderTodayPlanCard();
+  renderTodayShortcuts();
 }
 
 function toggleCalendarEventDone(id) {
@@ -433,7 +433,7 @@ function toggleCalendarEventDone(id) {
   ev.done = !ev.done;
   savePersistedState();
   renderCalendarView();
-  renderTodayPlanCard();
+  renderTodayShortcuts();
   if (ev.done) showToast(`${ev.title} erledigt ✓`);
 }
 
@@ -585,9 +585,7 @@ function startPlannedTraining(id) {
     const same = entry && Array.isArray(entry.focusKeys) && entry.focusKeys.join() === ev.plan.f.join() && entry.place === ev.plan.p && entry.minutes === ev.plan.m;
     checkinUi.editing = !!(entry && Array.isArray(entry.focusKeys) && !same);
   }
-  switchMainTab('stats');
-  const card = document.getElementById('dailyCheckinCard');
-  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  openSpontanSheet();
 }
 
 /* ---------- Export in den Handy-Kalender (.ics) ---------- */
@@ -720,6 +718,8 @@ function calFormHtml() {
 function renderCalendarView() {
   const root = document.getElementById('calendarRoot');
   if (!root) return;
+  renderTodayChallengeCard();
+  renderTodayPromoCard();
   const today = localDateKey();
   if (!calendarUi.month) calendarUi.month = today.slice(0, 7);
   if (!calendarUi.sel) calendarUi.sel = today;
@@ -804,30 +804,4 @@ function renderCalendarView() {
     }).join('') : '<p class="sc-hint" style="margin: 0;">In den nächsten Wochen steht nichts an.</p>'}
     ${upcoming.length ? `<button type="button" class="md-text-btn cal-export" onclick="exportUpcomingCalendar()"><span class="material-symbols-rounded">ios_share</span>Alle kommenden in den Handy-Kalender</button>` : ''}
   </article>`;
-}
-
-/* ---------- Heute: nächster geplanter Termin ---------- */
-
-function renderTodayPlanCard() {
-  const card = document.getElementById('todayPlanCard');
-  if (!card) return;
-  const today = localDateKey();
-  const limit = calIsoAddDays(today, 7);
-  const next = plannedEvents.filter(e => e.date >= today && e.date <= limit && !calEventIsDone(e));
-  if (!next.length) { card.classList.add('hidden'); card.innerHTML = ''; return; }
-  const ev = next[0];
-  const t = CAL_TYPES[ev.type];
-  const more = next.length - 1;
-  card.classList.remove('hidden');
-  card.onclick = () => openCalendarAt(ev.date);
-  card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendarAt(ev.date); } };
-  card.innerHTML = `<div class="md-home-row">
-      <span class="md-today-icon cal-today-icon ${ev.type}"><span class="material-symbols-rounded filled">${t.icon}</span></span>
-      <span class="md-today-text">
-        <span class="md-today-label">${ev.date === today ? 'Heute geplant' : calRelLabel(ev.date)}${ev.time ? ` · ${ev.time} Uhr` : ''} · ${t.label}</span>
-        <span class="md-today-title">${escRound(ev.title)}${ev.place ? ` · ${escRound(ev.place)}` : ''}</span>
-      </span>
-      <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
-    </div>
-    ${more ? `<div class="md-home-meta">+ ${more} weitere${more === 1 ? 'r Termin' : ' Termine'} in den nächsten 7 Tagen</div>` : ''}`;
 }

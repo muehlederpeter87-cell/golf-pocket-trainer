@@ -344,7 +344,7 @@ function renderDailyCheckinCard() {
     const plan = buildTrainingPlan(checkinUi.focus, place.key, checkinUi.minutes);
     card.innerHTML = `
       <div class="ck-prev-top">
-        <h3 class="ck-prev-title font-display">Dein Tagestraining</h3>
+        <h3 class="ck-prev-title font-display">Dein Plan</h3>
         <span class="ck-prev-min">${checkinUi.minutes} Min.</span>
       </div>
       <div class="ck-prev-sub">
