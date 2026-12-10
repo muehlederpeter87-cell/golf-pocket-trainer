@@ -366,12 +366,34 @@ function cycleCoachCue(id) {
 }
 
 function toggleCoachAuto(id) {
-  coachState.auto = !coachState.auto;
-  saveCoachState();
-  showToast(coachState.auto ? 'Coach meldet sich wieder von selbst.' : 'Coach ist leise. Über das Coach-Symbol erreichst du ihn jederzeit.', 3000);
+  setCoachAuto(!coachState.auto);
+  showToast(coachState.auto ? 'Coach meldet sich wieder von selbst.' : 'Coach ist leise. Über das Coach-Symbol oder Menü ⋮ → Coach-Hinweise schaltest du ihn wieder an.', 3500);
   const round = scoredRounds.find(r => r.id === id);
   if (round) coachSheetOpen(coachBriefingHtml(round));
-  if (round && round.status === 'active') renderRoundsView();
+}
+
+/* Menü ⋮ → Einstellungen: Coach-Hinweise an/aus (v4.113.0) */
+function updateCoachMenu() {
+  const icon = document.getElementById('coachMenuIcon');
+  const badge = document.getElementById('coachMenuBadge');
+  if (icon) icon.textContent = coachState.auto ? 'assignment' : 'assignment_late';
+  if (badge) badge.textContent = coachState.auto ? 'An' : 'Aus';
+}
+
+function setCoachAuto(on) {
+  coachState.auto = !!on;
+  saveCoachState();
+  updateCoachMenu();
+  const round = typeof activeScoredRound === 'function' ? activeScoredRound() : null;
+  if (round && typeof renderRoundsView === 'function' && typeof ROUND_TABS !== 'undefined' && ROUND_TABS.includes(currentMainTab)) renderRoundsView();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+}
+
+function toggleCoachFromMenu() {
+  setCoachAuto(!coachState.auto);
+  showToast(coachState.auto
+    ? 'Coach-Hinweise sind an: Briefing, Loch-Tipps, Reset und Tipps im Training.'
+    : 'Coach-Hinweise sind aus. Einschalten jederzeit über Menü ⋮ → Coach-Hinweise.', 3500);
 }
 
 /* Gleich nach dem Start einer Runde */
@@ -699,10 +721,14 @@ function dismissCoachTrainingTip(tag, ev) {
 
 function muteCoachTraining(ev) {
   if (ev) ev.stopPropagation();
-  coachState.auto = false;
-  saveCoachState();
-  showToast('Coach ist leise. Auf der Runde erreichst du ihn über das Coach-Symbol, dort schaltest du ihn auch wieder an.', 4000);
-  renderDailyCheckinCard();
+  setCoachAuto(false);
+  showToast('Coach ist leise. Wieder einschalten: Menü ⋮ → Coach-Hinweise oder unten im Trainingsplan.', 4000);
+}
+
+// Im Trainingsplan, wenn der Coach leise ist: kleiner Knopf zum Wiedereinschalten
+function coachTrainingOffHtml() {
+  if (coachState.auto) return '';
+  return `<button type="button" class="md-text-btn coach-on-btn" onclick="event.stopPropagation(); setCoachAuto(true); showToast('Coach-Hinweise sind wieder an.', 2500)"><span class="material-symbols-rounded" style="font-size: 18px;">assignment</span><span>Coach-Tipps einschalten</span></button>`;
 }
 
 // Vom Trainingsplan: ein Block wurde abgehakt (oder wieder geöffnet)

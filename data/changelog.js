@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.112.0',
+    version: 'v4.113.0',
     date: 'Aktuell',
-    title: 'Coach im Training',
+    title: 'Coach wieder einschalten',
     latest: true,
+    notes: [
+      'Neu im Menü ⋮ unter Einstellungen: „Coach-Hinweise“ schaltet den Coach an oder aus.',
+      'Ist der Coach leise, steht unten im Trainingsplan ein Knopf „Coach-Tipps einschalten“.',
+      'Die Hinweise beim Abschalten sagen jetzt, wo du den Coach wieder anschaltest.'
+    ]
+  },
+  {
+    version: 'v4.112.0',
+    date: 'Vorherige Version',
+    title: 'Coach im Training',
+    latest: false,
     notes: [
       'Der Coach begleitet jetzt auch dein Training: Im Trainingsplan steht ein kurzer Hinweis zur nächsten Übung, wo möglich aus deiner Rundenstatistik (z. B. 3-Putts beim Putt-Drill, Abschlagrichtung beim Driver-Drill).',
       'Nach erledigten Blöcken gibt es ein kurzes Lob mit deinem Fortschritt, vor dem Abschluss-Test einen Hinweis zur Routine.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.111.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Dein Coach auf der Runde',
     latest: false,
     notes: [
