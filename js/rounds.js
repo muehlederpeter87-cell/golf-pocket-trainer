@@ -263,37 +263,42 @@ function clubApproachHtml(rounds, scopeLabel) {
 }
 
 // Auswertung Sand, Schlag ins Grün und erster Putt (Rundenliste)
-function shortGameStatsHtml(agg, allRounds) {
+// v4.120.0: Blöcke einzeln, damit die Statistik sie den Bereichen zuordnen kann
+function approachBlockHtml(agg, allRounds) {
   const parts = [];
-  const clubs = allRounds ? clubApproachHtml(allRounds, `alle ${allRounds.length} Runden`) : '';
+  const clubs = allRounds ? clubApproachHtml(allRounds, `${allRounds.length} ${allRounds.length === 1 ? 'Runde' : 'Runden'}`) : '';
   if (clubs) parts.push(clubs);
   if (agg.apHoles) {
     const total = agg.apHoles;
     const pct = k => Math.round((agg.ap[k] / total) * 100);
-    const miss = approachMissPattern(agg);
     parts.push(`<div class="sc-sg">
       <div class="sc-sg-head"><strong>Schlag ins Grün</strong><span>${agg.ap.green} von ${total} getroffen · ${pct('green')} %</span>${metricLink('ap')}</div>
       <div class="sc-ap-bar" role="img" aria-label="${APPROACH_OPTS.map(([k, l]) => `${l} ${pct(k)} %`).join(', ')}">
         ${APPROACH_OPTS.filter(([k]) => agg.ap[k]).map(([k]) => `<i class="ap-${k}" style="width: ${(agg.ap[k] / total) * 100}%;"></i>`).join('')}
       </div>
       <div class="sc-ap-legend">${APPROACH_OPTS.map(([k, l]) => `<span><i class="ap-${k}"></i>${l} ${agg.ap[k]}×</span>`).join('')}</div>
-      ${miss ? `<span class="sc-hint">Meist verfehlt: <strong>${miss.label.toLowerCase()}</strong> (${miss.pct} % der Fehlschläge)</span>` : ''}
       <span class="sc-hint">${APPROACH_DEFINITION}</span>
     </div>`);
   }
-  if (agg.sandHoles) {
-    parts.push(`<div class="sc-sg">
+  return parts.join('');
+}
+
+function sandBlockHtml(agg) {
+  if (!agg.sandHoles) return '';
+  return `<div class="sc-sg">
       <div class="sc-sg-head"><strong>Bunker</strong><span>${agg.sandHoles} Loch erfasst</span>${metricLink('sand')}</div>
       <div class="sc-kpis">
         <div class="sc-kpi"><b>${formatDec(agg.sand18)}</b><span>Sandschläge / 18 Loch</span></div>
         <div class="sc-kpi"><b>${agg.sandTry ? `${Math.round((agg.sandOk / agg.sandTry) * 100)} %` : '–'}</b><span>Sand Save${agg.sandTry ? ` (${agg.sandOk}/${agg.sandTry})` : ''}</span></div>
       </div>
       <span class="sc-hint">Sand Save = nach einem Bunkerschlag trotzdem Par oder besser.</span>
-    </div>`);
-  }
-  if (agg.d1Holes) {
-    const rows = PUTT_DIST.map((b, i) => ({ b, x: agg.d1[i] })).filter(({ x }) => x.n);
-    parts.push(`<div class="sc-sg">
+    </div>`;
+}
+
+function puttDistBlockHtml(agg) {
+  if (!agg.d1Holes) return '';
+  const rows = PUTT_DIST.map((b, i) => ({ b, x: agg.d1[i] })).filter(({ x }) => x.n);
+  return `<div class="sc-sg">
       <div class="sc-sg-head"><strong>Abstand zur Fahne · erster Putt</strong><span>Ø ca. ${formatDec(agg.d1Avg)} m · ${agg.d1Holes} Grüns</span>${metricLink('d1')}</div>
       <div class="sc-sg-row">
         ${metricKpi('sgPutt', agg.sgPutt18 === null ? '–' : formatSigned(agg.sgPutt18), agg.sgPutt18 === null ? 'SG Putten / 18 (ab 9 Grüns)' : 'SG Putten / 18 Loch')}
@@ -303,10 +308,7 @@ function shortGameStatsHtml(agg, allRounds) {
         <tr><th>Abstand</th><th>Grüns</th><th>1-Putt</th><th>3-Putt</th><th title="Strokes Gained je Grün gegenüber Tour-Profi">SG/Grün</th></tr>
         ${rows.map(({ b, x }) => `<tr><td>${b.long}</td><td>${x.n}</td><td>${Math.round((x.one / x.n) * 100)} %</td><td>${Math.round((x.three / x.n) * 100)} %</td><td>${formatSigned(PUTT_DIST_EXPECTED[PUTT_DIST.indexOf(b)] - x.putts / x.n, 2)}</td></tr>`).join('')}
       </table></div>
-    </div>`);
-  }
-  if (!parts.length) return '';
-  return `<div class="md-today-label" style="margin-top: 0.2rem;">Annäherung, Bunker & Putten</div>${parts.join('')}`;
+    </div>`;
 }
 
 function syncRoundCreditForDay(day, keepManual) {
@@ -1718,8 +1720,8 @@ function metricTrendSvg(pts, key, hl, ref, refShort, refLong) {
   ticks = ticks.filter(t => t >= lo - 1e-9 && t <= hi + 1e-9);
   const W = 320, H = 176, padL = 38, padR = 12, padT = 14, padB = 26;
   const plotW = W - padL - padR, plotH = H - padT - padB;
-  // Besser = oben
-  const y = v => padT + (m.better === 'low' ? (v - lo) / (hi - lo) : (hi - v) / (hi - lo)) * plotH;
+  // v4.120.0: natürliche Achse wie in allen Diagrammen (größere Zahl oben); die Legende sagt, wo „besser“ ist
+  const y = v => padT + ((hi - v) / (hi - lo)) * plotH;
   const n = pts.length;
   const x = i => padL + (n === 1 ? plotW / 2 : (i * plotW) / (n - 1));
   const line = key2 => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key2]).toFixed(1)}`).join(' ');
@@ -1750,7 +1752,7 @@ function metricTrendSvg(pts, key, hl, ref, refShort, refLong) {
     <span><i class="dash"></i>Ø ${formatMetric(key, avg)}</span>
     ${ref !== null && ref !== undefined ? `<span><i class="ref"></i>${refLong}</span>` : ''}
     ${hlIdx >= 0 ? '<span><i class="ring"></i>diese Runde</span>' : ''}
-    <span>· oben = besser</span>
+    <span>· besser ${m.better === 'low' ? '↓' : '↑'}</span>
   </div>`;
 }
 
@@ -1855,8 +1857,8 @@ function roundsTrendSvg(rounds) {
   const { lo, hi, ticks } = scoreTrendScale(vals);
   const W = 320, H = 168, padL = 34, padR = 12, padT = 12, padB = 26;
   const plotW = W - padL - padR, plotH = H - padT - padB;
-  // Weniger über Par = besser = oben
-  const y = v => padT + ((v - lo) / (hi - lo)) * plotH;
+  // v4.120.0: natürliche Achse (weniger über Par = weiter unten), wie Handicap-Prognose und Kennzahl-Verläufe
+  const y = v => padT + ((hi - v) / (hi - lo)) * plotH;
   const x = i => padL + (pts.length === 1 ? plotW / 2 : (i * plotW) / (pts.length - 1));
   const xy = pts.map((p, i) => [x(i), y(p.v)]);
   const path = xy.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
@@ -1867,7 +1869,7 @@ function roundsTrendSvg(rounds) {
   const last = xy[n - 1];
   const fmt = v => formatToPar(Math.round(v));
   return `<div>
-    <div class="md-home-meta" style="margin-bottom: 0.25rem;">Letzte ${n} Runden · über Par je 18 Loch</div>
+    <div class="md-home-meta" style="margin-bottom: 0.25rem; display: flex; justify-content: space-between;"><span>Letzte ${n} Runden · über Par je 18 Loch</span><span>besser ↓</span></div>
     <svg class="sc-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score-Verlauf: ${pts.map(p => `${trendDayLabel(p.date)} ${fmt(p.v)}`).join(', ')}. Durchschnitt ${fmt(avg)}.">
       ${ticks.map(t => `<line x1="${padL}" y1="${y(t).toFixed(1)}" x2="${W - padR}" y2="${y(t).toFixed(1)}" stroke="var(--md-sys-color-outline-variant)" stroke-width="1" />
       <text x="${padL - 6}" y="${y(t).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="700" fill="var(--md-sys-color-on-surface-variant)">${formatToPar(t)}</text>`).join('')}
@@ -1946,69 +1948,79 @@ function renderRoundsStartHtml(active) {
   return `${top}${warmup}${lastHtml}`;
 }
 
-// Statistik-Karte (v4.106.0): drei Kernzahlen groß, darunter eine Liste mit dem Abstand zur HCP-Klasse.
-// Jede Zahl und jede Zeile öffnet den Verlauf der Kennzahl.
-function statsSummaryHtml(agg, best, bestLabel) {
-  const ctx = refContext();
-  const big = (key, value, label) => `<button type="button" class="st-big" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${label}: ${value}`)} – Verlauf anzeigen"><b>${value}</b><span>${label}</span></button>`;
-  const rows = [
-    ['fw', 'Fairways', agg.fwPct],
-    ['gir', 'Grüns in Reg.', agg.girPct],
-    ['pen', 'Ø Strafschläge / 18', agg.pen18],
-    ['ud', 'Up & Down', agg.udPct],
-    ['scr', 'Scrambling', agg.scramblePct],
-    ['sand', 'Sand Save', agg.sandTry ? (agg.sandOk / agg.sandTry) * 100 : null]
-  ].filter(x => x[2] !== null && x[2] !== undefined);
-  const fmt = (key, v) => ROUND_METRICS[key].unit === 'pct' ? `${Math.round(v)} %` : formatDec(v);
-  const row = ([key, label, v]) => {
-    const ref = ctx ? hcpClassReference(ctx.cls, key) : null;
-    const cmp = ref !== null ? compareToReference(key, v, ref) : null;
-    const diff = ref !== null ? fmt(key, Math.abs(v - ref)) : '';
-    const delta = !ctx ? '' : !cmp ? '<span class="st-d">–</span>'
-      : cmp === 'same' ? '<span class="st-d">≈ gleich</span>'
-      : `<span class="st-d ${cmp}"><span class="material-symbols-rounded" aria-hidden="true">${cmp === 'better' ? 'arrow_upward' : 'arrow_downward'}</span>${diff}</span>`;
-    const said = !cmp ? '' : cmp === 'same' ? ` – etwa wie Handicap-Klasse ${ctx.cls.n}` : ` – ${diff} ${cmp === 'better' ? 'besser' : 'schlechter'} als Handicap-Klasse ${ctx.cls.n} (${fmt(key, ref)})`;
-    return `<li><button type="button" class="st-row" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${label}: ${fmt(key, v)}${said}`)} – Verlauf anzeigen"><span>${label}</span><b>${fmt(key, v)}</b>${delta}</button></li>`;
-  };
-  return `
-      <div class="st-bigs">
-        ${big('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par')}
-        ${big('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts')}
-        ${big('toPar', best ? best.strokes : '–', bestLabel)}
-      </div>
-      ${rows.length ? `<div class="st-head"><span>${ctx ? `Im Vergleich zu HCP-Klasse ${ctx.cls.n} (${ctx.cls.range})` : 'Mit Handicap-Index siehst du den Vergleich zu deiner Klasse.'}</span>${ctx ? `<span class="st-key">↑ besser</span>` : ''}</div>
-      <ul class="st-list${ctx ? '' : ' noref'}">${rows.map(row).join('')}</ul>` : ''}`;
+/* Performance → Statistik (v4.120.0): die Zahlen im Detail, nach Bereichen.
+   Zeitraum oben wählbar; jede Kennzahl mit Vergleich zur HCP-Klasse in Worten und einer Einschätzung vom Coach. */
+let perfStatsRange = 'r10';
+
+function perfStatsRanges() {
+  const y = localDateKey().slice(0, 4);
+  return [['r5', 'Letzte 5'], ['r10', 'Letzte 10'], ['year', y], ['all', 'Alle']];
 }
 
-// Performance → Statistik: Kennzahlen, Trend, Kurzspiel, Score-Leck
+function setPerfStatsRange(key) {
+  perfStatsRange = perfStatsRanges().some(r => r[0] === key) ? key : 'r10';
+  renderRoundsView();
+}
+
+function perfStatsRounds(done) {
+  const y = localDateKey().slice(0, 4);
+  if (perfStatsRange === 'r5') return { rounds: done.slice(0, 5), label: `Letzte ${Math.min(5, done.length)} ${done.length === 1 ? 'Runde' : 'Runden'}` };
+  if (perfStatsRange === 'year') { const rs = done.filter(r => r.date.startsWith(y)); return { rounds: rs, label: `${rs.length} ${rs.length === 1 ? 'Runde' : 'Runden'} ${y}` }; }
+  if (perfStatsRange === 'all') return { rounds: done, label: `Alle ${done.length} ${done.length === 1 ? 'Runde' : 'Runden'}` };
+  return { rounds: done.slice(0, 10), label: `Letzte ${Math.min(10, done.length)} ${done.length === 1 ? 'Runde' : 'Runden'}` };
+}
+
+// Eine Kennzahl als Zeile: Wert, Klassen-Wert, Urteil in Worten. Öffnet den Verlauf.
+function perfStatRowHtml(key, label, v, ctx, fmtOverride) {
+  if (v === null || v === undefined) return '';
+  const fmt = fmtOverride || (x => (ROUND_METRICS[key] && ROUND_METRICS[key].unit === 'pct' ? `${Math.round(x)} %` : formatDec(x)));
+  const ref = ctx && ROUND_METRICS[key] ? hcpClassReference(ctx.cls, key) : null;
+  const cmp = ref !== null ? compareToReference(key, v, ref) : null;
+  const word = { better: 'besser', same: 'gleich', worse: 'schwächer' }[cmp];
+  const sub = ref !== null ? `Klasse ${ctx.cls.n}: ${fmt(ref)}` : '';
+  const inner = `<span class="ps-row-text"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</span><b>${fmt(v)}</b>${word ? `<span class="pc-badge ${cmp === 'better' ? 'strong' : cmp === 'same' ? 'even' : 'weak'}">${word}</span>` : ''}`;
+  return ROUND_METRICS[key]
+    ? `<button type="button" class="ps-row" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${label}: ${fmt(v)}${word ? `, ${word} als Handicap-Klasse ${ctx.cls.n}` : ''}`)} – Verlauf anzeigen">${inner}</button>`
+    : `<div class="ps-row">${inner}</div>`;
+}
+
+// Einschätzung des Coaches zu einem Bereich
+function perfAreaCoachText(areaKey, verdict, isFocus, p) {
+  const leaks = typeof coachLeaks === 'function' ? coachLeaks(p) : [];
+  const pattern = leaks.find(l => l.key === areaKey);
+  const lead = { strong: 'Deine Stärke.', even: 'Auf deinem Niveau.', weak: 'Etwas schwächer als dein Handicap.', focus: 'Deutlich schwächer als dein Handicap.' }[verdict] || '';
+  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Steht diese Woche in deinem Plan.`.replace(/\s+/g, ' ').trim();
+  if (pattern) return `${lead} ${pattern.tip}`.trim();
+  if (verdict === 'strong') return `${lead} So weitermachen.`;
+  if (verdict === 'weak' || verdict === 'focus') return `${lead} ${(COACH_DRILL[areaKey] || {}).text || ''}`.trim();
+  return lead;
+}
+
+function perfScoreCoachText(agg, t) {
+  const item = t ? t.items.find(i => i.key === 'toPar') : null;
+  if (item && item.better) return `Der Trend stimmt: ${item.now} statt ${item.before} zu Par pro Runde.`;
+  if (item) return `Zuletzt ${item.now} statt ${item.before} zu Par pro Runde. Der Wochenplan in der Übersicht setzt beim größten Hebel an.`;
+  if (agg.doubles18 !== null && agg.doubles18 >= 3) return `${coachFmt(agg.doubles18)} Doppel-Bogeys pro Runde. Nach einem Fehler lieber sicher zurück ins Spiel.`;
+  return '';
+}
+
+function perfScoreMixHtml(agg) {
+  const m = agg.scoreMix;
+  const total = m.birdie + m.par + m.bogey + m.double;
+  if (!total) return '';
+  const per = n => formatDec((n / total) * 18);
+  const parts = [['birdie', 'Birdie+', m.birdie], ['par', 'Par', m.par], ['bogey', 'Bogey', m.bogey], ['double', 'Doppel+', m.double]];
+  return `<div class="ps-mix">
+    <div class="ps-mix-bar" role="img" aria-label="Pro Runde: ${parts.map(([, l, n]) => `${l} ${per(n)}`).join(', ')}">${parts.filter(x => x[2]).map(([k, , n]) => `<i class="mix-${k}" style="width: ${(n / total) * 100}%;"></i>`).join('')}</div>
+    <div class="ps-mix-legend">${parts.map(([k, l, n]) => `<span><i class="mix-${k}"></i>${l} ${per(n)}</span>`).join('')}</div>
+    <span class="sc-hint" style="margin: 0;">Löcher pro 18-Loch-Runde</span>
+  </div>`;
+}
+
 function renderRoundStatsHtml() {
   const done = statRounds();
-  const recent = done.slice(0, 10);
-  const agg = computeRoundsAggregate(recent);
-  const leak = findBiggestLeak(agg);
-  const best = (holes) => done.filter(r => r.holes === holes && r.h.every(x => x.s !== null))
-    .map(r => computeRoundStats(r)).sort((a, b) => a.toPar - b.toPar)[0];
-  const best18 = best(18), best9 = best(9);
-  const stats = done.length ? `
-    <div class="md-home-section">Deine Statistik · letzte ${recent.length === 1 ? 'Runde' : `${recent.length} Runden`}</div>
-    <article class="md-home-card">
-      ${statsSummaryHtml(agg, best18 || best9, best18 ? 'Beste Runde' : best9 ? 'Beste 9 Loch' : 'Beste Runde')}
-      ${roundsTrendSvg(done)}
-      ${shortGameStatsHtml(agg, done)}
-      ${leak ? `<div class="sc-leak">
-        <span class="material-symbols-rounded filled" aria-hidden="true">${leak.icon}</span>
-        <div style="display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;">
-          <strong>Größtes Score-Leck: ${leak.title}</strong>
-          <span>${leak.text}</span>
-          <button type="button" class="md-filled-btn" style="align-self: flex-start;" onclick="openDrillsForLeak('${leak.key}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>
-        </div>
-      </div>` : '<p class="sc-hint">Ab 9 Löchern siehst du hier dein größtes Score-Leck.</p>'}
-    </article>
-    ${typeof hcpForecastCardHtml === 'function' ? hcpForecastCardHtml() : ''}
-    ${typeof coachTrendCardHtml === 'function' ? coachTrendCardHtml() : ''}
-    ${sgCardHtml(done)}
-    ${dispersionCardHtml(done)}` : '';
-  return stats || `<article class="md-home-card">
+  if (!done.length) {
+    return `<article class="md-home-card">
       <div class="md-home-row">
         <span class="md-today-icon"><span class="material-symbols-rounded filled">insights</span></span>
         <span class="md-today-text">
@@ -2018,6 +2030,74 @@ function renderRoundStatsHtml() {
       </div>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
     </article>`;
+;
+  }
+  const { rounds, label } = perfStatsRounds(done);
+  const agg = computeRoundsAggregate(rounds);
+  const ctx = refContext();
+  const hi = typeof perfRefHcp === 'function' ? perfRefHcp() : (ctx ? ctx.hi : null);
+  const p = coachProfile(rounds);
+  const plan = typeof coachWeekPlan === 'function' ? coachWeekPlan() : null;
+  const t = coachTrendsNow();
+  const best = rounds.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes).sort((a, b) => a - b)[0];
+  const chips = perfStatsRanges().map(([k, l]) => `<button type="button" class="md-filter-chip ${perfStatsRange === k ? 'selected' : ''}" aria-pressed="${perfStatsRange === k}" onclick="setPerfStatsRange('${k}')">${l}</button>`).join('');
+  const big = (key, value, lbl) => `<button type="button" class="st-big" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${lbl}: ${value}`)} – Verlauf anzeigen"><b>${value}</b><span>${lbl}</span></button>`;
+  const coach = txt => (txt && typeof perfCoachLineHtml === 'function' ? perfCoachLineHtml(escRound(txt)) : '');
+  if (!rounds.length) {
+    return `<div class="ps-chips" role="group" aria-label="Zeitraum">${chips}</div>
+    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">In diesem Zeitraum gibt es noch keine Runden.</p></article>`;
+  }
+  const areaSection = (area, rows, extra) => {
+    const value = { fw: agg.fwPct, gir: agg.girPct, ud: agg.udPct, putts: agg.putts18 }[area.metric];
+    const level = value === null || value === undefined ? null : hcpLevelForMetric(area.metric, value);
+    const verdict = typeof perfAreaVerdict === 'function' ? perfAreaVerdict(level, hi) : null;
+    const body = rows.filter(Boolean).join('');
+    if (!body && !extra) return '';
+    const focus = plan && plan.topic === area.key;
+    return `<div class="pc-section ps-section"><span>${area.label}</span><span>${level === null ? '' : `Niveau ≈ HCP ${Math.round(level)}`}</span></div>
+    <article class="md-home-card ps-card">
+      ${body ? `<div class="ps-rows">${body}</div>` : ''}
+      ${extra || ''}
+      ${coach(perfAreaCoachText(area.key, verdict, focus, p))}
+    </article>`;
+  };
+  const A = k => PERF_AREAS.find(a => a.key === k);
+  const fwMiss = agg.fwLeft + agg.fwRight;
+  const teeExtra = fwMiss >= 4 ? `<p class="ps-extra">Verfehlte Fairways: ${Math.round((agg.fwRight / fwMiss) * 100)} % rechts, ${Math.round((agg.fwLeft / fwMiss) * 100)} % links</p>` : '';
+  const miss = approachMissPattern(agg);
+  const approachExtra = `${miss ? `<p class="ps-extra">Verfehlt meist ${miss.label.toLowerCase()} (${miss.pct} % der Fehlschläge)</p>` : ''}${approachBlockHtml(agg, rounds)}`;
+  const tracked = agg.trackedHoles > 0;
+  return `
+    <div class="ps-chips" role="group" aria-label="Zeitraum">${chips}</div>
+    <article class="md-home-card ps-card">
+      <div class="st-bigs">
+        ${big('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par')}
+        ${big('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts')}
+        ${big('toPar', best !== undefined ? best : '–', 'Beste Runde')}
+      </div>
+      <p class="sc-hint" style="margin: 0;">${label} · ${ctx ? `Vergleich mit HCP-Klasse ${ctx.cls.n} (${ctx.cls.range})` : 'Mit Handicap-Index siehst du den Vergleich zu deiner Klasse.'}</p>
+    </article>
+
+    <div class="pc-section ps-section"><span>Score</span><span></span></div>
+    <article class="md-home-card ps-card">
+      ${roundsTrendSvg(rounds)}
+      ${perfScoreMixHtml(agg)}
+      ${coach(perfScoreCoachText(agg, t))}
+    </article>
+
+    ${areaSection(A('tee'), [perfStatRowHtml('fw', 'Fairways', agg.fwPct, ctx), perfStatRowHtml('pen', 'Strafschläge pro Runde', agg.pen18, ctx)], teeExtra)}
+    ${areaSection(A('approach'), [perfStatRowHtml('gir', 'Grüns getroffen', agg.girPct, ctx)], approachExtra)}
+    ${areaSection(A('short'), [perfStatRowHtml('ud', 'Up & Down', agg.udPct, ctx), perfStatRowHtml('scr', 'Scrambling', agg.scramblePct, ctx), agg.sandTry ? perfStatRowHtml('sand', 'Sand Save', (agg.sandOk / agg.sandTry) * 100, ctx) : ''], sandBlockHtml(agg))}
+    ${areaSection(A('putting'), [perfStatRowHtml('putts', 'Putts pro Runde', agg.putts18, ctx), agg.threePutts18 !== null ? perfStatRowHtml('threePutts', '3-Putts pro Runde', agg.threePutts18, null) : ''], puttDistBlockHtml(agg))}
+
+    ${typeof hcpForecastCardHtml === 'function' ? hcpForecastCardHtml() : ''}
+    ${tracked ? sgCardHtml(done) : ''}
+    ${dispersionCardHtml(done)}
+    <div class="ps-reports">
+      <button type="button" class="md-tonal-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button>
+      <button type="button" class="md-tonal-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button>
+    </div>
+    ${tracked ? '' : '<p class="sc-hint" style="margin: 0 0.25rem;">Strokes Gained erscheinen hier, sobald du Schläge per GPS trackst.</p>'}`;
 }
 
 // Jahreswertung (v4.84.0): alle Runden mit Mitspielern eines Jahres – Sieg 1 Punkt, geteilt ½

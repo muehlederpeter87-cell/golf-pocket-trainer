@@ -631,7 +631,7 @@ function renderDrillsView() {
       ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
       : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
     return `
-      <article class="md-drill-card ${isDone ? 'completed' : ''}">
+      <article id="drillcard-${d.id}" class="md-drill-card ${isDone ? 'completed' : ''}">
         <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
           <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;">
             <div>

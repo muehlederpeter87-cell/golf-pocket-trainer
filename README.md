@@ -44,7 +44,7 @@ js/backup-guard.js    Backup-Erinnerung auf „Heute“ und dauerhafter Browser-
 js/hcp-forecast.js    Handicap-Prognose: wann das Ziel-Handicap etwa erreicht ist (Trend aus Differentials bzw. HCP-Index)
 js/calendar.js        Plans → Kalender (Vorbereitung auf Runde/Turnier, Challenge-Karte, Challenge-Einheiten, geplante Trainings/Runden/Turniere, .ics-Export)
 js/today.js           Plans → Heute (was ansteht, Spontanes Training, Als Nächstes), Activity-Verlauf
-js/performance.js     Performance → Übersicht (Trainingsdisziplin, Bereiche)
+js/performance.js     Performance → Übersicht: Coach mit Wochenplan, Handicap, Bereiche als Kacheln, Trends, Training, letzte Runde
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen
