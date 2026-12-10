@@ -465,5 +465,6 @@ function renderDailyCheckinCard() {
     <div class="ck-actions">
       <button type="button" class="md-text-btn" onclick="editDailyCheckin()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Anpassen</span></button>
       <button type="button" class="md-tonal-btn" onclick="reshuffleTodayPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">shuffle</span><span>Neu mischen</span></button>
-    </div>`;
+    </div>
+    ${typeof coachTrainingOffHtml === 'function' ? coachTrainingOffHtml() : ''}`;
 }
