@@ -628,6 +628,9 @@ function closeChallengeLibrary() {
 /* --- Status: aktiv, pausiert oder keine Challenge (v4.41.0) --- */
 let challengeStatus = 'none';
 let challengePausedOn = '';
+// Geplante Pause für eine Turniervorbereitung (v4.109.0): läuft am Tag nach challengePauseUntil weiter
+let challengePauseUntil = '';
+let challengePauseFor = '';   // ID des Termins (Runde/Turnier)
 
 function isChallengePaused() {
   return challengeStatus === 'paused';
@@ -637,22 +640,57 @@ function pauseChallenge() {
   if (challengeStatus !== 'active') return;
   challengeStatus = 'paused';
   challengePausedOn = localDateKey();
+  challengePauseUntil = '';
+  challengePauseFor = '';
   savePersistedState();
   renderChallenge40View();
   showToast('Challenge pausiert. Beim Fortsetzen verschieben sich die offenen Einheiten um die Pausentage.', 3800);
 }
 
 // silent: ohne Hinweis (z. B. wenn während der Pause eine Einheit abgehakt wird)
-function resumeChallenge(silent) {
+// onDate: Tag, an dem es weitergeht (sonst heute) – für das automatische Fortsetzen nach dem Turnier
+function resumeChallenge(silent, onDate) {
   if (challengeStatus !== 'paused') return;
-  const today = localDateKey();
+  const today = isValidIsoDate(onDate) ? onDate : localDateKey();
   const days = isValidIsoDate(challengePausedOn) ? Math.max(0, daysBetweenKeys(challengePausedOn, today)) : 0;
   if (days > 0) challengeStartDate = getChallengeIsoForDay(challengeStartDate, days + 1);
   challengeStatus = 'active';
   challengePausedOn = '';
+  challengePauseUntil = '';
+  challengePauseFor = '';
   savePersistedState();
   renderChallenge40View();
   if (!silent) showToast(days > 0 ? `Weiter geht's! Deine offenen Einheiten sind um ${days} ${days === 1 ? 'Tag' : 'Tage'} verschoben.` : "Weiter geht's!", 3500);
+}
+
+// Pause bis nach einem Termin (Turniervorbereitung). Läuft die Challenge schon pausiert, wird nur das Ende gesetzt.
+function pauseChallengeUntil(untilIso, eventId) {
+  if (challengeStatus === 'none' || !isValidIsoDate(untilIso)) return false;
+  if (challengeStatus === 'active') {
+    challengeStatus = 'paused';
+    challengePausedOn = localDateKey();
+  }
+  challengePauseUntil = untilIso;
+  challengePauseFor = eventId || '';
+  savePersistedState();
+  return true;
+}
+
+// Nach dem Termin automatisch weiter – verschoben um genau die Pausentage bis zum Tag danach
+function challengeAutoResume() {
+  if (!isChallengePaused() || !isValidIsoDate(challengePauseUntil)) return false;
+  const resumeOn = getChallengeIsoForDay(challengePauseUntil, 2);
+  if (localDateKey() < resumeOn) return false;
+  resumeChallenge(true, resumeOn);
+  showToast(`${challengeDisplayName()} läuft wieder – viel Erfolg weiterhin! 💪`, 3500);
+  return true;
+}
+
+function challengePauseLabel() {
+  if (!isChallengePaused() || !isValidIsoDate(challengePauseUntil)) return '';
+  const ev = typeof plannedEvents !== 'undefined' ? plannedEvents.find(e => e.id === challengePauseFor) : null;
+  const d = challengePauseUntil.split('-').reverse().slice(0, 2).join('.');
+  return ev ? `bis nach ${ev.title} (${d}.)` : `bis ${d}.`;
 }
 
 function toggleChallengePause() {
@@ -671,6 +709,8 @@ function stopChallenge() {
   customChallenge = null;
   challengeStatus = 'none';
   challengePausedOn = '';
+  challengePauseUntil = '';
+  challengePauseFor = '';
   challengeSetupUi = null;
   challengeLibraryOpen = true;
   challengeStartDate = localDateKey();
@@ -853,6 +893,8 @@ function startCustomChallenge() {
   if (isValidIsoDate(challengeSetupUi.start)) challengeStartDate = challengeSetupUi.start;
   challengeStatus = 'active';
   challengePausedOn = '';
+  challengePauseUntil = '';
+  challengePauseFor = '';
   challengeLevel = cfg.level;
   challengeSetupUi = null;
   selectedChallengeDay = getChallengeSessions()[0].day;
@@ -868,6 +910,8 @@ function switchToClassicChallenge() {
   challengeStartDate = localDateKey();
   challengeStatus = 'active';
   challengePausedOn = '';
+  challengePauseUntil = '';
+  challengePauseFor = '';
   challengeSetupUi = null;
   challengeLibraryOpen = false;
   selectedChallengeDay = 1;
@@ -1270,7 +1314,9 @@ function renderChallenge40View() {
   const nextBannerText = document.getElementById('challengeNextWorkoutText');
   if (nextBannerText) {
     if (paused) {
-      nextBannerText.innerHTML = `<strong>Pausiert seit ${challengePausedOn.split('-').reverse().join('.')}</strong> – beim Fortsetzen verschieben sich die offenen Einheiten um die Pausentage.`;
+      nextBannerText.innerHTML = challengePauseLabel()
+        ? `<strong>Pausiert ${escRound(challengePauseLabel())}</strong> – danach geht es automatisch weiter, die offenen Einheiten verschieben sich um die Pausentage.`
+        : `<strong>Pausiert seit ${challengePausedOn.split('-').reverse().join('.')}</strong> – beim Fortsetzen verschieben sich die offenen Einheiten um die Pausentage.`;
     } else if (!nextSession) {
       nextBannerText.innerHTML = `<strong>Glückwunsch!</strong> Du hast alle ${total} Einheiten deiner Challenge abgeschlossen!`;
     } else {
