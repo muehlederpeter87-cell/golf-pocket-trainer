@@ -134,3 +134,43 @@ test('Vorschlag ohne Runden: nach Training', () => {
   assert.equal(s.primary.key, 'short');
   assert.deepEqual(s.plan.f[0], 'shortgame');
 });
+
+test('Vorbereitung auf ein Turnier: Phasen rückwärts vom Termin', () => {
+  const weak = { f: ['irons'], p: 'range' };
+  // Turnier am Samstag, 19.12.; heute 10.12.; 14 Tage gewünscht, aber erst ab heute möglich
+  const plan = C.calBuildPrepPlan('2026-12-19', '2026-12-10', 14, 3, weak);
+  assert.ok(plan.length >= 3);
+  assert.equal(plan[plan.length - 1].date, '2026-12-18');
+  assert.equal(plan[plan.length - 1].phase, 'final');
+  assert.equal(plan[plan.length - 1].plan.m, 30);
+  assert.ok(plan.every(x => x.date >= '2026-12-10' && x.date < '2026-12-19'));
+  assert.equal(new Set(plan.map(x => x.date)).size, plan.length);
+  assert.deepEqual(plan.map(x => x.date), [...plan.map(x => x.date)].sort());
+  // Mehr als 7 Tage vorher: Schwächen, sonst Kurzspiel
+  plan.forEach(x => {
+    if (x.date <= '2026-12-11') assert.equal(x.phase, 'tech');
+    else if (x.date < '2026-12-18') assert.equal(x.phase, 'short');
+  });
+  assert.deepEqual(plan.find(x => x.phase === 'tech').plan, { f: ['irons'], p: 'range', m: 60 });
+});
+
+test('Vorbereitung: Anzahl nach Zeitraum und Einheiten pro Woche', () => {
+  const full = C.calBuildPrepPlan('2027-01-30', '2027-01-01', 21, 3, null);
+  assert.equal(full.length, 9);
+  assert.equal(full[0].date >= '2027-01-09', true);
+  assert.equal(full.filter(x => x.phase === 'tech').length > 0, true);
+  assert.deepEqual(full[0].plan.f, ['mix']); // ohne Schwächen: Allround
+  assert.equal(C.calBuildPrepPlan('2027-01-30', '2027-01-01', 7, 2, null).length, 2);
+  // Termin morgen: nur noch heute locker; Termin heute oder vorbei: nichts
+  assert.deepEqual(C.calBuildPrepPlan('2027-01-02', '2027-01-01', 14, 3, null).map(x => x.phase), ['final']);
+  assert.deepEqual(C.calBuildPrepPlan('2027-01-01', '2027-01-01', 14, 3, null), []);
+});
+
+test('Termine bereinigen: Vorbereitung nur bei Training', () => {
+  const list = C.sanitizePlannedEvents([
+    { id: 'ea1', date: '2026-12-18', type: 'training', prep: 'eturnier' },
+    { id: 'ea2', date: '2026-12-18', type: 'round', prep: 'eturnier' },
+    { id: 'ea3', date: '2026-12-18', type: 'training', prep: 'kaputt!' }
+  ]);
+  assert.deepEqual(list.map(e => e.prep), ['eturnier', '', '']);
+});

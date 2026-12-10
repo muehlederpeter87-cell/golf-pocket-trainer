@@ -20,6 +20,14 @@ const CAL_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const CAL_PLAN_FOCUS = ['driver', 'irons', 'shortgame', 'putting', 'basics', 'shaping', 'course', 'fitness', 'mix'];
 const CAL_PLAN_PLACES = ['both', 'range', 'green', 'home'];
 const CAL_PLAN_MINUTES = [15, 30, 45, 60, 90];
+// Vorbereitung auf Runde/Turnier (v4.108.0): Zeitraum in Tagen und Einheiten pro Woche
+const CAL_PREP_DAYS = [7, 14, 21];
+const CAL_PREP_PER_WEEK = [2, 3, 4];
+const CAL_PREP_PHASES = {
+  tech: { label: 'Technik & Schwächen', short: 'Technik', desc: 'An deinen größten Hebeln arbeiten, solange noch Zeit ist' },
+  short: { label: 'Kurzspiel & Putten', short: 'Kurzspiel', desc: 'Die letzte Woche gehört den Schlägen rund ums Grün' },
+  final: { label: 'Locker bleiben', short: 'Locker', desc: 'Kurz, leicht, mit Platzstrategie – Kraft sparen für morgen' }
+};
 // Performance-Bereich → Fokus im Trainingsplan
 const CAL_AREA_FOCUS = { tee: 'driver', approach: 'irons', short: 'shortgame', putting: 'putting' };
 
@@ -92,7 +100,8 @@ function sanitizePlannedEvents(raw) {
       note: calCleanText(e.note, 200),
       done: e.done === true,
       series: typeof e.series === 'string' && /^s[a-z0-9]{1,30}$/.test(e.series) ? e.series : '',
-      plan: e.type === 'training' ? calSanitizePlan(e.plan) : null
+      plan: e.type === 'training' ? calSanitizePlan(e.plan) : null,
+      prep: e.type === 'training' && typeof e.prep === 'string' && /^e[a-z0-9]{1,30}$/.test(e.prep) ? e.prep : ''
     });
   });
   return calSortEvents(out).slice(-CAL_MAX_EVENTS);
@@ -147,6 +156,39 @@ function calSuggestTraining(areas, hcp) {
   };
 }
 
+/* Vorbereitung auf eine Runde oder ein Turnier (v4.108.0), rückwärts vom Termin geplant.
+   eventDate: Tag des Termins, today: heute, days: Zeitraum (7/14/21), perWeek: Einheiten je Woche,
+   weak: Trainingsplan für die Schwächen ({ f, p }), z. B. aus calSuggestTraining.
+   Phasen nach Abstand zum Termin: mehr als 7 Tage Technik & Schwächen, ab 7 Tagen Kurzspiel & Putten,
+   am Tag davor locker bleiben. Ergebnis: [{ date, phase, plan: { f, p, m } }], ältestes zuerst. */
+function calBuildPrepPlan(eventDate, today, days, perWeek, weak) {
+  const first = calIsoAddDays(eventDate, -Math.max(1, days));
+  const start = first > today ? first : today;
+  const dayBefore = calIsoAddDays(eventDate, -1);
+  if (start > dayBefore) return [];
+  let windowLen = 0;
+  for (let d = start; d <= dayBefore; d = calIsoAddDays(d, 1)) windowLen++;
+  const total = Math.min(windowLen, Math.max(1, Math.round(perWeek * windowLen / 7)));
+  // Tag davor ist immer dabei, die übrigen Einheiten gleichmäßig davor verteilt
+  const dates = [dayBefore];
+  const span = windowLen - 1;
+  const rest = Math.min(total - 1, span);
+  for (let i = 0; i < rest; i++) dates.push(calIsoAddDays(start, Math.floor((i + 0.5) * span / rest)));
+  dates.sort();
+  const weakPlan = weak && Array.isArray(weak.f) && weak.f.length ? weak : { f: ['mix'], p: 'both' };
+  let shortN = 0;
+  return dates.map(date => {
+    let before = 0;
+    for (let d = date; d < eventDate; d = calIsoAddDays(d, 1)) before++;
+    if (before <= 1) return { date, phase: 'final', plan: { f: ['course', 'putting'], p: 'green', m: 30 } };
+    if (before <= 7) {
+      const f = [['shortgame'], ['putting'], ['shortgame', 'putting']][shortN++ % 3];
+      return { date, phase: 'short', plan: { f, p: 'green', m: 45 } };
+    }
+    return { date, phase: 'tech', plan: { f: weakPlan.f.slice(0, 2), p: weakPlan.p || 'both', m: 60 } };
+  });
+}
+
 function calSortEvents(list) {
   return [...list].sort((a, b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
 }
@@ -197,13 +239,13 @@ function calIcsText(items, stamp) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
+  module.exports = { calBuildPrepPlan, calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
 }
 
 /* ---------- App-Teil ---------- */
 
 let plannedEvents = [];   // { id, date, time, type, title, place, note, done, series }
-let calendarUi = { month: '', sel: '', form: null };
+let calendarUi = { month: '', sel: '', form: null, prep: null };
 
 function calNewId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -333,6 +375,7 @@ function calendarSelectDay(iso) {
 function openCalendarForm(type, date) {
   const t = CAL_TYPES[type] ? type : 'training';
   const d = isValidIsoDate(date) ? date : (calendarUi.sel || localDateKey());
+  calendarUi.prep = null;
   calendarUi.form = { id: null, type: t, date: d, time: '', title: '', place: '', note: '', repeat: 0, plan: null, planOff: false };
   if (t === 'training') calendarUi.form.plan = calTrainingSuggestion().res.plan;
   calendarUi.sel = d;
@@ -419,7 +462,9 @@ function deleteCalendarEvent(id) {
   if (!window.confirm(`„${ev.title}“ am ${calDayShort(ev.date)} löschen?`)) return;
   const later = ev.series ? plannedEvents.filter(e => e.series === ev.series && e.id !== ev.id && e.date > ev.date) : [];
   const alsoLater = later.length && window.confirm(`Auch die ${later.length} weiteren Termine dieser Serie löschen?`);
-  const drop = new Set([ev.id, ...(alsoLater ? later.map(e => e.id) : [])]);
+  const prepOpen = calPrepSessions(ev.id).filter(e => !e.done);
+  const alsoPrep = prepOpen.length && window.confirm(`Auch die ${prepOpen.length} offenen Vorbereitungs-Einheiten löschen?`);
+  const drop = new Set([ev.id, ...(alsoLater ? later.map(e => e.id) : []), ...(alsoPrep ? prepOpen.map(e => e.id) : [])]);
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
   if (calendarUi.form && drop.has(calendarUi.form.id)) calendarUi.form = null;
   savePersistedState();
@@ -452,6 +497,212 @@ function openCalendarChallenge(day) {
 
 function openCalendarRound(id) {
   setRoundsMode('detail', id);
+}
+
+/* ---------- Vorbereitung auf Runde/Turnier (v4.108.0) ---------- */
+
+// Trainingseinheiten, die zur Vorbereitung eines Termins gehören, ältestes zuerst
+function calPrepSessions(eventId) {
+  return plannedEvents.filter(e => e.type === 'training' && e.prep === eventId).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Kommende Runden und Turniere (ab morgen, 10 Wochen), für die man sich vorbereiten kann
+function calPrepCandidates() {
+  const today = localDateKey();
+  const limit = calIsoAddDays(today, 70);
+  return plannedEvents.filter(e => (e.type === 'round' || e.type === 'tournament') && e.date > today && e.date <= limit && !calEventIsDone(e));
+}
+
+function calDaysUntil(iso) {
+  return daysBetweenKeys(localDateKey(), iso);
+}
+
+function openPrepForm(id) {
+  const ev = plannedEvents.find(e => e.id === id);
+  if (!ev) return;
+  const left = calDaysUntil(ev.date);
+  calendarUi.form = null;
+  calendarUi.prep = { id, days: left > 14 ? 21 : left > 7 ? 14 : 7, perWeek: 3 };
+  if (currentMainTab !== 'calendar') switchMainTab('calendar');
+  else renderCalendarView();
+  const card = document.getElementById('calPrepForm');
+  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+}
+
+function closePrepForm() {
+  calendarUi.prep = null;
+  renderCalendarView();
+}
+
+function setPrepField(field, value) {
+  const f = calendarUi.prep;
+  if (!f) return;
+  const n = Number(value);
+  if (field === 'days' && CAL_PREP_DAYS.includes(n)) f.days = n;
+  if (field === 'perWeek' && CAL_PREP_PER_WEEK.includes(n)) f.perWeek = n;
+  renderCalendarView();
+}
+
+function calPrepPreview() {
+  const f = calendarUi.prep;
+  const ev = f && plannedEvents.find(e => e.id === f.id);
+  if (!ev) return null;
+  const sug = calTrainingSuggestion();
+  return { ev, sug, list: calBuildPrepPlan(ev.date, localDateKey(), f.days, f.perWeek, sug.res.plan) };
+}
+
+function savePrepPlan() {
+  const pv = calPrepPreview();
+  if (!pv || !pv.list.length) { closePrepForm(); return; }
+  const { ev, list } = pv;
+  const old = calPrepSessions(ev.id).filter(e => !e.done);
+  if (plannedEvents.length - old.length + list.length > CAL_MAX_EVENTS) { showToast(`Höchstens ${CAL_MAX_EVENTS} Termine – lösche zuerst alte.`, 3200); return; }
+  const drop = new Set(old.map(e => e.id));
+  plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
+  const kind = CAL_TYPES[ev.type].label;
+  list.forEach((x, i) => {
+    const plan = calSanitizePlan(x.plan);
+    plannedEvents.push({
+      id: `e${calNewId()}${i.toString(36)}`,
+      date: x.date,
+      time: '',
+      type: 'training',
+      title: `${CAL_PREP_PHASES[x.phase].label}`.slice(0, 60),
+      place: (CHECKIN_PLACES.find(p => p.key === plan.p) || CHECKIN_PLACES[0]).label,
+      note: `Vorbereitung auf ${ev.title} (${kind}) am ${calDayShort(ev.date)}`.slice(0, 200),
+      done: false,
+      series: '',
+      plan,
+      prep: ev.id
+    });
+  });
+  plannedEvents = calSortEvents(plannedEvents);
+  calendarUi.prep = null;
+  calendarUi.sel = list[0].date;
+  calendarUi.month = list[0].date.slice(0, 7);
+  savePersistedState();
+  renderCalendarView();
+  renderTodayShortcuts();
+  showToast(`${list.length} Einheiten bis ${ev.title} geplant 💪`, 3200);
+  const card = document.getElementById('calPrepCard-' + ev.id);
+  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
+}
+
+// Offene Einheiten eines Vorbereitungsplans löschen (erledigte bleiben im Kalender)
+function deletePrepPlan(eventId) {
+  const open = calPrepSessions(eventId).filter(e => !e.done);
+  if (!open.length) return;
+  if (!window.confirm(`Vorbereitungsplan löschen? Die ${open.length} offenen Einheiten werden aus dem Kalender entfernt.`)) return;
+  const drop = new Set(open.map(e => e.id));
+  plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
+  savePersistedState();
+  renderCalendarView();
+  renderTodayShortcuts();
+}
+
+// Info für eine Einheit: zu welchem Termin, Nummer im Plan
+function calPrepInfo(ev) {
+  if (!ev || !ev.prep) return null;
+  const target = plannedEvents.find(e => e.id === ev.prep);
+  if (!target) return null;
+  const list = calPrepSessions(ev.prep);
+  return { target, num: list.findIndex(e => e.id === ev.id) + 1, total: list.length };
+}
+
+function calPrepFormHtml() {
+  const pv = calPrepPreview();
+  if (!pv) return '';
+  const { ev, sug, list } = pv;
+  const f = calendarUi.prep;
+  const left = calDaysUntil(ev.date);
+  const t = CAL_TYPES[ev.type];
+  const weakTxt = checkinFocusLabel(sug.res.plan.f);
+  const basis = sug.res.basis === 'sg' ? 'den Strokes Gained deiner getrackten Schläge' : sug.res.basis === 'rounds' ? (sug.rounds === 1 ? 'deiner letzten Runde' : `deinen letzten ${sug.rounds} Runden`) : 'deinem Training der letzten Wochen';
+  const old = calPrepSessions(ev.id).filter(e => !e.done).length;
+  return `<article id="calPrepForm" class="md-home-card cal-form cal-prep-form">
+    <div class="cal-form-head">
+      <strong>Vorbereitung planen</strong>
+      <button type="button" class="md-icon-btn" aria-label="Schließen" onclick="closePrepForm()"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="cal-prep-target">
+      <span class="md-today-icon cal-today-icon ${ev.type}" aria-hidden="true"><span class="material-symbols-rounded filled">${t.icon}</span></span>
+      <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>${t.label} · ${calDayLong(ev.date)} · in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span></span>
+    </div>
+    <div class="cal-field"><span>Zeitraum</span>
+      <div class="sc-chips" role="radiogroup" aria-label="Zeitraum">${CAL_PREP_DAYS.map(d => `<button type="button" role="radio" class="sc-chip ${f.days === d ? 'on' : ''}" aria-checked="${f.days === d}" onclick="setPrepField('days', ${d})">${d} Tage</button>`).join('')}</div>
+      ${f.days > left ? `<span class="sc-hint">Bis zum Termin sind es nur noch ${left} ${left === 1 ? 'Tag' : 'Tage'} – geplant wird ab heute.</span>` : ''}
+    </div>
+    <div class="cal-field"><span>Einheiten pro Woche</span>
+      <div class="sc-chips" role="radiogroup" aria-label="Einheiten pro Woche">${CAL_PREP_PER_WEEK.map(n => `<button type="button" role="radio" class="sc-chip ${f.perWeek === n ? 'on' : ''}" aria-checked="${f.perWeek === n}" onclick="setPrepField('perWeek', ${n})">${n}×</button>`).join('')}</div>
+    </div>
+    <div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span><span>Schwerpunkt der ersten Phase: <strong>${escRound(weakTxt)}</strong> – aus ${basis}.</span></div>
+    ${list.length ? `<ol class="cal-prep-list">${list.map(x => `<li class="${x.phase}">
+        <span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(x.date)]}</small>${Number(x.date.slice(8))}.${Number(x.date.slice(5, 7))}.</span>
+        <span class="cal-up-text"><strong>${CAL_PREP_PHASES[x.phase].label}</strong><span>${escRound(checkinFocusLabel(x.plan.f))} · ${x.plan.m} Min.</span></span>
+      </li>`).join('')}
+      <li class="event"><span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(ev.date)]}</small>${Number(ev.date.slice(8))}.${Number(ev.date.slice(5, 7))}.</span>
+        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>Warm-up vorher · Range-Checkliste</span></span></li>
+    </ol>` : '<p class="sc-hint" style="margin: 0;">Bis zum Termin bleibt keine Zeit mehr für eine Vorbereitung.</p>'}
+    ${old ? `<p class="sc-hint" style="margin: 0;">Ersetzt die ${old} offenen Einheiten des bisherigen Plans.</p>` : ''}
+    <div class="cal-form-actions">
+      <button type="button" class="md-text-btn" onclick="closePrepForm()">Abbrechen</button>
+      ${list.length ? `<button type="button" class="md-filled-btn" onclick="savePrepPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">event_available</span><span>${list.length} ${list.length === 1 ? 'Einheit' : 'Einheiten'} planen</span></button>` : ''}
+    </div>
+  </article>`;
+}
+
+// Karte „Vorbereitung“: aktive Pläne mit Fortschritt, darunter Termine ohne Plan
+function calPrepSectionHtml() {
+  const today = localDateKey();
+  const cands = calPrepCandidates();
+  const withPlan = plannedEvents.filter(e => (e.type === 'round' || e.type === 'tournament') && e.date >= today && !calEventIsDone(e) && calPrepSessions(e.id).length);
+  const without = cands.filter(e => !calPrepSessions(e.id).length);
+  if (!withPlan.length && !without.length) {
+    return `<article class="md-home-card cal-prep-empty">
+      <p class="sc-hint" style="margin: 0;">Trag ein Turnier oder eine Runde ein – die App stellt dir dann die Vorbereitung bis zum Termin zusammen.</p>
+      <button type="button" class="md-text-btn" onclick="openCalendarForm('tournament')"><span class="material-symbols-rounded" style="font-size: 18px;">emoji_events</span><span>Turnier planen</span></button>
+    </article>`;
+  }
+  const plans = withPlan.map(ev => {
+    const list = calPrepSessions(ev.id);
+    const done = list.filter(e => e.done).length;
+    const left = calDaysUntil(ev.date);
+    const t = CAL_TYPES[ev.type];
+    const nextOpen = list.find(e => !e.done && e.date >= today);
+    return `<article id="calPrepCard-${ev.id}" class="md-home-card cal-prep-card">
+      <div class="cal-prep-target">
+        <span class="md-today-icon cal-today-icon ${ev.type}" aria-hidden="true"><span class="material-symbols-rounded filled">${t.icon}</span></span>
+        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>${t.label} · ${calDayShort(ev.date)} · ${left === 0 ? 'heute' : left === 1 ? 'morgen' : `in ${left} Tagen`}</span></span>
+        <span class="cal-prep-count">${done}/${list.length}</span>
+      </div>
+      <div class="td-focus-bar cal-prep-bar" aria-hidden="true"><i style="width: ${Math.round(done / Math.max(1, list.length) * 100)}%;"></i></div>
+      <ol class="cal-prep-list">${list.map(e => {
+        const phase = Object.keys(CAL_PREP_PHASES).find(k => CAL_PREP_PHASES[k].label === e.title);
+        const missed = !e.done && e.date < today;
+        return `<li class="${phase || 'tech'} ${e.done ? 'is-done' : ''} ${e === nextOpen ? 'next' : ''}"><button type="button" onclick="calendarSelectDay('${e.date}')">
+          <span class="cal-up-date ${e.date === today ? 'today' : ''}"><small>${CAL_WEEKDAYS[calWeekdayIdx(e.date)]}</small>${Number(e.date.slice(8))}.${Number(e.date.slice(5, 7))}.</span>
+          <span class="cal-up-text"><strong>${escRound(e.title)}</strong><span>${e.plan ? escRound(`${checkinFocusLabel(e.plan.f)} · ${e.plan.m} Min.`) : ''}${missed ? ' · verpasst' : ''}</span></span>
+          <span class="material-symbols-rounded cal-prep-mark" aria-label="${e.done ? 'erledigt' : 'offen'}">${e.done ? 'check_circle' : e.date === today ? 'play_circle' : 'radio_button_unchecked'}</span>
+        </button></li>`;
+      }).join('')}</ol>
+      <div class="cal-prep-actions">
+        <button type="button" class="md-text-btn" onclick="openPrepForm('${ev.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Neu planen</span></button>
+        ${list.some(e => !e.done) ? `<button type="button" class="md-text-btn md-text-btn-quiet" onclick="deletePrepPlan('${ev.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Plan löschen</span></button>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+  const rows = without.length ? `<article class="md-home-card cal-upcoming">
+    ${without.map(ev => {
+      const left = calDaysUntil(ev.date);
+      return `<button type="button" class="cal-up-row" onclick="openPrepForm('${ev.id}')">
+        <span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(ev.date)]}</small>${Number(ev.date.slice(8))}.${Number(ev.date.slice(5, 7))}.</span>
+        <i class="cal-dot ${ev.type}"></i>
+        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>${CAL_TYPES[ev.type].label} in ${left} ${left === 1 ? 'Tag' : 'Tagen'} · noch kein Plan</span></span>
+        <span class="cal-up-rel cal-prep-go">Vorbereiten</span>
+      </button>`;
+    }).join('')}
+  </article>` : '';
+  return plans + rows;
 }
 
 /* ---------- Trainingsvorschlag aus der Performance (v4.82.0) ---------- */
@@ -573,6 +824,23 @@ function calSuggestionHtml(f) {
   </div>`;
 }
 
+// Passt der heutige Check-in zum Plan eines Trainingstermins? (ohne Plan: jedes Training)
+function calTrainingMatchesCheckin(ev, entry) {
+  if (!entry || !Array.isArray(entry.focusKeys)) return false;
+  if (!ev.plan) return true;
+  return entry.focusKeys.join() === ev.plan.f.join() && entry.place === ev.plan.p && entry.minutes === ev.plan.m;
+}
+
+// Check-in komplett: passende Trainingstermine von heute als erledigt markieren (v4.108.0)
+function calMarkTrainingDoneFromCheckin(entry) {
+  const today = localDateKey();
+  const open = plannedEvents.filter(e => e.type === 'training' && e.date === today && !e.done);
+  const match = open.filter(e => e.plan && calTrainingMatchesCheckin(e, entry));
+  const marked = match.length ? match : open.filter(e => !e.plan);
+  marked.forEach(e => { e.done = true; });
+  return marked;
+}
+
 // Geplantes Training heute: Tagestraining mit Fokus, Ort und Dauer des Termins öffnen
 function startPlannedTraining(id) {
   const ev = plannedEvents.find(e => e.id === id);
@@ -658,12 +926,14 @@ function calItemHtml(it, date) {
   const done = calEventIsDone(ev);
   const played = (ev.type === 'round' || ev.type === 'tournament') && calPlayedRoundOn(ev.date);
   const canStart = (ev.type === 'round' || ev.type === 'tournament') && ev.date === today && !played;
-  const meta = [t.label, ev.time ? `${ev.time} Uhr` : '', ev.series ? 'wöchentlich' : '', done ? (played && !ev.done ? 'gespielt ✓' : 'erledigt ✓') : ''].filter(Boolean).join(' · ');
+  const prepInfo = calPrepInfo(ev);
+  const meta = [prepInfo ? `Vorbereitung ${prepInfo.num}/${prepInfo.total}` : t.label, ev.time ? `${ev.time} Uhr` : '', ev.series ? 'wöchentlich' : '', done ? (played && !ev.done ? 'gespielt ✓' : 'erledigt ✓') : ''].filter(Boolean).join(' · ');
   return `<div class="cal-item ${ev.type} ${done ? 'is-done' : ''}">
     <span class="cal-item-icon"><span class="material-symbols-rounded filled">${t.icon}</span></span>
     <span class="cal-item-text"><span class="cal-item-meta">${meta}</span><strong>${escRound(ev.title)}</strong>${ev.place ? `<span class="cal-item-sub"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>${escRound(ev.place)}</span>` : ''}${ev.note ? `<span class="cal-item-note">${escRound(ev.note)}</span>` : ''}${ev.plan ? (() => { const dr = calPlanDrills(ev.plan); return `<span class="cal-item-plan"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span><span>${escRound(calPlanSummary(ev.plan))}${dr.length ? `<br><small>${dr.length} Übungen: ${escRound(dr.map(d => d.title).join(', '))}</small>` : ''}</span></span>`; })() : ''}
       <span class="cal-item-actions">
         ${canStart ? `<button type="button" class="cal-act primary" onclick="startRoundFromEvent('${ev.id}')"><span class="material-symbols-rounded">play_arrow</span>Runde starten</button>` : ''}
+        ${(ev.type === 'round' || ev.type === 'tournament') && ev.date > today && !done ? `<button type="button" class="cal-act ${calPrepSessions(ev.id).length ? '' : 'primary'}" onclick="openPrepForm('${ev.id}')"><span class="material-symbols-rounded">model_training</span>${calPrepSessions(ev.id).length ? `Vorbereitung ${calPrepSessions(ev.id).filter(e => e.done).length}/${calPrepSessions(ev.id).length}` : 'Vorbereiten'}</button>` : ''}
         ${ev.type === 'training' && ev.date === today && !ev.done ? `<button type="button" class="cal-act primary" onclick="startPlannedTraining('${ev.id}')"><span class="material-symbols-rounded">play_arrow</span>${ev.plan ? 'Plan starten' : 'Tagestraining'}</button>` : ''}
         ${!played && ev.date <= today ? `<button type="button" class="cal-act" aria-pressed="${ev.done}" onclick="toggleCalendarEventDone('${ev.id}')"><span class="material-symbols-rounded">${ev.done ? 'undo' : 'check'}</span>${ev.done ? 'Offen' : 'Erledigt'}</button>` : ''}
         <button type="button" class="cal-act" onclick="editCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">edit</span>Ändern</button>
@@ -773,7 +1043,7 @@ function renderCalendarView() {
     </div>
   </article>
 
-  ${calendarUi.form ? calFormHtml() : `
+  ${calendarUi.prep ? calPrepFormHtml() : calendarUi.form ? calFormHtml() : `
   <div class="cal-quick" role="group" aria-label="Termin planen">
     ${Object.entries(CAL_TYPES).map(([k, x]) => `<button type="button" class="cal-quick-btn ${k}" onclick="openCalendarForm('${k}', '${sel}')"><span class="material-symbols-rounded">${x.icon}</span><span>${x.label}<small>planen</small></span></button>`).join('')}
   </div>`}
@@ -787,6 +1057,9 @@ function renderCalendarView() {
       <span class="material-symbols-rounded cal-item-chev" aria-hidden="true">chevron_right</span></button>` : ''}
     ${!selItems.length && !selActive.length ? `<p class="sc-hint cal-empty">${sel < today ? 'An diesem Tag ist nichts eingetragen.' : 'Noch nichts geplant – tippe oben auf Training, Runde oder Turnier.'}</p>` : ''}
   </div>
+
+  <div class="md-home-section">Vorbereitung auf Runde & Turnier</div>
+  ${calPrepSectionHtml()}
 
   <div class="md-home-section">Demnächst</div>
   <article class="md-home-card cal-upcoming">

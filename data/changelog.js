@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.107.0',
+    version: 'v4.108.0',
     date: 'Aktuell',
-    title: 'Neue Seite „Heute“',
+    title: 'Vorbereitung auf Runde & Turnier',
     latest: true,
+    notes: [
+      'Bei jedem geplanten Turnier und jeder Runde gibt es im Kalender jetzt „Vorbereiten“: Zeitraum (7, 14 oder 21 Tage) und Einheiten pro Woche wählen – die App plant rückwärts vom Termin.',
+      'Erst Technik & Schwächen (aus deiner Performance), in der letzten Woche Kurzspiel & Putten, am Tag davor locker bleiben mit Platzstrategie.',
+      'Die Einheiten stehen als Trainings mit fertigem Plan im Kalender und auf „Heute“ – mit Countdown und Fortschritt. Ist dein Training komplett, wird die Einheit automatisch abgehakt.',
+      'Unter Plans → Kalender zeigt „Vorbereitung auf Runde & Turnier“ deine Pläne und Termine, für die es noch keinen gibt.'
+    ]
+  },
+  {
+    version: 'v4.107.0',
+    date: 'Vorherige Version',
+    title: 'Neue Seite „Heute“',
+    latest: false,
     notes: [
       '„Heute“ zeigt oben in einer Karte, was heute ansteht – eine laufende Runde, geplante Termine, dein Training oder die fällige Challenge-Einheit – mit genau einem Startknopf. Steht nichts an, bekommst du einen Vorschlag.',
       '„Spontanes Training“ öffnet die Auswahl von Fokus, Ort und Dauer als Fenster; dein Plan steht sofort.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.106.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aufgeräumte Statistik',
     latest: false,
     notes: [
