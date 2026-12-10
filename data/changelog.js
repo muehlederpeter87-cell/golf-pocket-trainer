@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.120.0',
+    version: 'v4.121.0',
     date: 'Aktuell',
-    title: 'Performance neu: der Coach im Mittelpunkt',
+    title: 'Ausdauer am Laufband',
     latest: true,
+    notes: [
+      'Neuer Ort bei den Drills: „Fitnessstudio“. Dort findest du fünf Laufband-Übungen in der Rubrik Fitness.',
+      'Grundlagenausdauer in Zone 2 und Steigungsgehen halten dich auf den letzten Löchern frisch, auch auf hügeligen Plätzen.',
+      'Puls-Recovery „Vom Fairway zum Schlag“: kurz zügig laufen, dann mit Atmung und Pre-Shot-Routine den Puls senken. Das Ziel ist messbar: mindestens 20 Schläge weniger in 60 Sekunden.',
+      'Dazu Seitwärtsgehen für eine stabile Hüfte gegen das seitliche Wegrutschen im Schwung und ein Einlaufen vor dem Fitness-Training.',
+      'Laufband-Übungen kommen nicht in Trainingspläne für zu Hause.'
+    ]
+  },
+  {
+    version: 'v4.120.0',
+    date: 'Vorherige Version',
+    title: 'Performance neu: der Coach im Mittelpunkt',
+    latest: false,
     notes: [
       'Die Übersicht beginnt mit deinem Coach: Er fasst deine Lage in einem Satz zusammen, sagt warum und stellt dir einen Plan für die Woche zusammen. Zwei Drills zum größten Hebel und ein Fokus für die nächste Runde, zum Abhaken.',
       'Darunter dein Handicap mit Verlauf, Ziel und Prognose, die vier Bereiche als Kacheln in Handicap-Sprache (Stärke, Auf Niveau, Etwas schwächer, Baustelle) und was dein Coach in den letzten Wochen sieht.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.119.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Handicap-Prognose',
     latest: false,
     notes: [

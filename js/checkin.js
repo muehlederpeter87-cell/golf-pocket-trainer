@@ -129,8 +129,9 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
     const f = CHECKIN_FOCUS.find(x => x.key === fk);
     let list;
     if (fk === 'fitness') {
-      // Fitness geht überall, wo Platz für eine Matte ist – unabhängig vom gewählten Ort
-      list = TRAINING_DRILLS.filter(d => d.topic === 'fitness');
+      // Fitness geht überall, wo Platz für eine Matte ist – unabhängig vom gewählten Ort.
+      // Ausnahme (v4.121.0): Laufband-Drills, die nur im Fitnessstudio gehen
+      list = TRAINING_DRILLS.filter(d => d.topic === 'fitness' && drillPlaces(d).some(p => p !== 'gym'));
     } else if (placeKey === 'home') {
       list = TRAINING_DRILLS.filter(d => d.discipline === 'indoor' && (INDOOR_FOCUS[d.id] || []).includes(fk));
     } else {

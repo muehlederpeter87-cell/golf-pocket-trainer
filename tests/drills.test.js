@@ -36,3 +36,18 @@ test('Orte sind bekannt, Drills für zu Hause sind auf alle Themen verteilt', ()
   const homeTopics = new Set(TRAINING_DRILLS.filter(d => d.discipline === 'indoor').map(d => d.topic));
   assert.ok(homeTopics.size >= 5);
 });
+
+test('Fitnessstudio (v4.121.0): Laufband-Drills mit Material, nicht im Plan für zu Hause', () => {
+  const gym = TRAINING_DRILLS.filter(d => (d.places || []).includes('gym'));
+  assert.ok(gym.length >= 5);
+  const gearCode = `${code}\n;({ DRILL_GEAR, GOLF_GEAR })`;
+  const { DRILL_GEAR, GOLF_GEAR } = vm.runInNewContext(gearCode);
+  for (const d of gym) {
+    assert.equal(d.topic, 'fitness', `${d.id}: Rubrik`);
+    assert.ok(d.videoId, `${d.id}: Video`);
+    assert.ok((DRILL_GEAR[d.id] || []).length, `${d.id}: Material`);
+    for (const g of DRILL_GEAR[d.id]) assert.ok(GOLF_GEAR[g], `${d.id}: Material ${g}`);
+  }
+  const checkin = fs.readFileSync(path.join(root, 'js/checkin.js'), 'utf8');
+  assert.match(checkin, /d\.topic === 'fitness' && drillPlaces\(d\)\.some\(p => p !== 'gym'\)/);
+});

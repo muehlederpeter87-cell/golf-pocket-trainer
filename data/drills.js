@@ -14,14 +14,15 @@ const DRILL_TOPICS = [
   { key: 'putting', label: 'Putten', icon: 'adjust', heading: 'Putten: Startlinie und Tempo' },
   { key: 'basics', label: 'Grundlagen', icon: 'foundation', heading: 'Grundlagen: Setup, Griff und Schwungablauf' },
   { key: 'course', label: 'Platz & Kopf', icon: 'psychology', heading: 'Platz & Kopf: Drucktraining, Routine und Entscheidungen' },
-  { key: 'fitness', label: 'Fitness', icon: 'fitness_center', heading: 'Fitness: Beweglichkeit, Kraft und Stabilität' }
+  { key: 'fitness', label: 'Fitness', icon: 'fitness_center', heading: 'Fitness: Beweglichkeit, Kraft, Stabilität und Ausdauer' }
 ];
 // Orte (wie im Tagestraining): ein Drill kann an mehreren Orten gehen
 const DRILL_PLACES = [
   { key: 'any', label: 'Überall', icon: 'public' },
   { key: 'range', label: 'Range', icon: 'sports_golf' },
   { key: 'green', label: 'Übungsgrün', icon: 'flag' },
-  { key: 'home', label: 'Zuhause', icon: 'home' }
+  { key: 'home', label: 'Zuhause', icon: 'home' },
+  { key: 'gym', label: 'Fitnessstudio', icon: 'fitness_center' }
 ];
 
 const TRAINING_DRILLS = [
@@ -1520,6 +1521,107 @@ const TRAINING_DRILLS = [
     videoTitle: 'Golf&Fitness: Übung 3.4 Liegestütz (Stabilitäts-Training)',
     videoChannel: 'Deutscher Golf Verband',
     videoDuration: '02:24'
+  },
+  /* ===== AUSDAUER AM LAUFBAND (v4.121.0) – Ort „Fitnessstudio“ ===== */
+  {
+    id: 'drill-run-zone2',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer',
+    title: 'Grundlagenausdauer „18 Löcher“ (Zone 2)',
+    durationBalls: '1 Einheit · ca. 40 Min.',
+    setupMaterial: 'Laufband, Pulsuhr oder Brustgurt (ohne Pulsmesser geht der Sprechtest)',
+    places: ['gym'],
+    steps: [
+      '5 Minuten zügig gehen. Grob gerechnet liegt dein Maximalpuls bei 220 minus Alter, Zone 2 bei 60–70 % davon.',
+      '30–40 Minuten locker laufen oder schnell gehen, sodass der Puls in Zone 2 bleibt. Sprechtest: Du kannst noch ganze Sätze sprechen. Steigt der Puls darüber, gehst du ein Stück, statt zu laufen.',
+      '5 Minuten langsam auslaufen. Eine Runde mit 18 Löchern sind 8–10 km zu Fuß über 4–5 Stunden: Diese Grundlage hält dich auf den letzten Löchern konzentriert.'
+    ],
+    successGoal: '40 Minuten am Stück in Zone 2, ohne darüber zu kommen. 1–2-mal pro Woche reichen.',
+    videoId: 'lYYRY95J_JY',
+    videoTitle: 'Das EINZIGE VIDEO, welches du zu ZONE 2 TRAINING brauchst',
+    videoChannel: 'Doc Golo | Dr. med. Golo Röhrken',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-incline',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer',
+    title: 'Steigungsgehen „Hügeliger Platz“',
+    durationBalls: '1 Einheit · ca. 25 Min.',
+    setupMaterial: 'Laufband mit Steigung, optional leichter Rucksack (5–8 kg) als „Bag“',
+    places: ['gym'],
+    steps: [
+      '3 Minuten flach einlaufen, dann die Steigung auf 8–12 % stellen und mit 5–5,5 km/h gehen.',
+      'Aufrecht gehen und den Handlauf loslassen: Festhalten nimmt den Beinen die Arbeit ab. Ganzer Fuß auf dem Band, Schritte ruhig und gleichmäßig.',
+      '20 Minuten halten, zum Schluss 2 Minuten flach ausgehen. Wer mag, trägt einen leichten Rucksack wie ein Tragebag.'
+    ],
+    successGoal: '20 Minuten bei mindestens 10 % Steigung, ohne dich festzuhalten. Bergauf-Löcher kosten danach spürbar weniger Kraft.',
+    videoId: 'l3DATpSv2EQ',
+    videoTitle: 'Vermeide diesen Fehler auf dem Laufband',
+    videoChannel: 'Gino Singh',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-recovery',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer & Kopf',
+    title: 'Puls-Recovery „Vom Fairway zum Schlag“',
+    durationBalls: '6–8 Runden · ca. 20 Min.',
+    setupMaterial: 'Laufband, Pulsuhr oder Brustgurt',
+    places: ['gym'],
+    steps: [
+      '5 Minuten einlaufen. Dann 1 Minute zügig laufen, sodass du deutlich schneller atmest.',
+      'Auf die Seitenleisten des Laufbands steigen (oder das Band stoppen) und 60 Sekunden ruhig atmen: 4 Sekunden ein, 6 Sekunden aus. Dabei gehst du deine Pre-Shot-Routine im Kopf durch: Ziel wählen, Probeschwung spüren, Ball ansprechen.',
+      'Puls am Anfang und am Ende der 60 Sekunden ablesen und den Unterschied merken. 6–8 Runden, danach locker auslaufen.'
+    ],
+    successGoal: 'Der Puls fällt in den 60 Sekunden um mindestens 20 Schläge. So kommst du am Platz auch nach Bergauf-Wegen oder Ärger ruhig an den Ball.',
+    videoId: 'hNmrgFp7ZbY',
+    videoTitle: 'Golf- richtig atmen lernen (Pre- Shot Routine)',
+    videoChannel: 'EINFACH BESSER GOLFEN',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-lateral',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Seitwärtsgehen für eine stabile Hüfte',
+    durationBalls: '3 × 1 Min. je Seite · ca. 10 Min.',
+    setupMaterial: 'Laufband mit Sicherheitsclip, optional ein Miniband um die Oberschenkel',
+    places: ['gym'],
+    steps: [
+      'Sicherheitsclip anlegen, Band auf 1,5–2,5 km/h stellen und erst dann seitlich draufstellen. Eine Hand bleibt locker am Handlauf.',
+      'In leichter Kniebeuge seitlich gehen, wie in der Ansprechhaltung: Füße setzen nach, aber überkreuzen nicht. Die Hüfte bleibt auf gleicher Höhe und schiebt nicht zur Seite.',
+      '1 Minute pro Seite, 3 Durchgänge. Unsicher am Band? Mach die gleiche Bewegung auf dem Boden mit Miniband (siehe Video).'
+    ],
+    successGoal: 'Alle Durchgänge ohne Festklammern und mit ruhiger Hüfte. Stärkt die seitliche Gesäßmuskulatur, die im Schwung das seitliche Wegrutschen (Sway) verhindert.',
+    videoId: 'aZ2ABzWPBoE',
+    videoTitle: 'Miniband Side Steps - Mehr Stabilität für Schulter, Hüfte und Knie',
+    videoChannel: 'Christian Roller | Bewusst Achtsam Leben',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-warmup',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Aufwärmen',
+    title: 'Einlaufen vor dem Golf-Fitness-Training',
+    durationBalls: '1 Einheit · ca. 10 Min.',
+    setupMaterial: 'Laufband, ein Schläger (oder ein Stab)',
+    places: ['gym'],
+    steps: [
+      '5–8 Minuten am Laufband, erst gehen, dann locker traben, bis dir warm ist und du leicht schwitzt.',
+      'Danach mit dem Schläger quer hinter den Schultern 10 Drehungen in Golfhaltung, dazu 10 Ausfallschritte mit Oberkörperdrehung.',
+      'Erst dann Kraft- oder Stabilitätsübungen. Warme Muskeln senken das Verletzungsrisiko, und die Drehung ist von Anfang an freier.'
+    ],
+    successGoal: 'Vor jedem Fitness-Training aufgewärmt: warm, leicht außer Atem und ohne Steifheit in Rücken und Hüfte.',
+    videoId: 'y2smq_zwXdw',
+    videoTitle: 'AUFWÄRMEN VOR DER GOLFRUNDE - GOLF FITNESS',
+    videoChannel: 'Florian Raggl Golf',
+    videoDuration: ''
   }
 ];
 
@@ -1579,7 +1681,11 @@ const GOLF_GEAR = {
   band: { group: 'aid', label: 'Widerstandsband (Theraband) mit Türanker' },
   weight: { group: 'aid', label: 'Kurzhantel, Kettlebell oder Wasserflasche' },
   step: { group: 'aid', label: 'Stabile Stufe, Bank oder Treppe' },
-  chair: { group: 'aid', label: 'Stuhl' }
+  chair: { group: 'aid', label: 'Stuhl' },
+  treadmill: { group: 'place', label: 'Laufband (Fitnessstudio oder zu Hause)' },
+  hrmonitor: { group: 'aid', label: 'Pulsuhr oder Brustgurt' },
+  backpack: { group: 'aid', label: 'Leichter Rucksack (5–8 kg), optional' },
+  miniband: { group: 'aid', label: 'Miniband (Fitnessband als Schlaufe), optional' }
 };
 
 // Material je Drill (Schlüssel aus GOLF_GEAR)
@@ -1660,5 +1766,10 @@ const DRILL_GEAR = {
   'drill-fit-lastheben': ['weight'],
   'drill-fit-rudern': ['weight'],
   'drill-fit-rdl': ['weight'],
-  'drill-fit-liegestuetz': ['fitmat']
+  'drill-fit-liegestuetz': ['fitmat'],
+  'drill-run-zone2': ['treadmill', 'hrmonitor'],
+  'drill-run-incline': ['treadmill', 'backpack'],
+  'drill-run-recovery': ['treadmill', 'hrmonitor'],
+  'drill-run-lateral': ['treadmill', 'miniband'],
+  'drill-run-warmup': ['treadmill', 'anyclub']
 };
