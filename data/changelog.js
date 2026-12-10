@@ -3,10 +3,35 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.113.0',
+    version: 'v4.115.0',
     date: 'Aktuell',
-    title: 'Coach wieder einschalten',
+    title: 'Jahresreport vom Coach',
     latest: true,
+    notes: [
+      'Im Dezember und Januar erscheint auf „Heute“ dein Jahresreport: Runden, Schnitt zu Par, beste Runde und Birdies des Jahres.',
+      'Jahresvergleich: Score, Putten, 3-Putts, Abschlag, Annäherung, Kurzspiel und Strafschläge gegen das Vorjahr, pro 18 Loch und mit Trend-Symbol.',
+      'Monatsvergleich: Runden pro Monat als Balken (das Vorjahr daneben) und eine Tabelle mit Schnitt zu Par je Monat gegenüber dem Vorjahresmonat.',
+      'Der Coach fasst zusammen: Vergleich zum Vorjahr, größter Fortschritt, bester Monat, Baustelle. Dazu kommt ein Ziel fürs nächste Jahr mit passenden Drills.',
+      'Jederzeit erreichbar über „Jahresreport“ in der Rundenstatistik, auch für frühere Jahre.'
+    ]
+  },
+  {
+    version: 'v4.114.0',
+    date: 'Vorherige Version',
+    title: 'Coach erkennt Trends',
+    latest: false,
+    notes: [
+      'Neue Karte „Coach · Trend“ in der Rundenstatistik: Der Coach vergleicht deine Runden der letzten 4 Wochen mit den Runden davor und zeigt, was besser wird und was nachlässt.',
+      'Bewertet werden Score, Putten, 3-Putts, Abschlag (Fairways), Annäherung (Grüns in Regulation), Kurzspiel (Scrambling) und Strafschläge. Gezeigt wird nur, was sich deutlich verändert hat.',
+      'Lässt ein Bereich nach, führt ein Knopf direkt zu passenden Drills. Ohne genug Runden in den 4 Wochen vergleicht der Coach deine letzten 3 Runden mit den Runden davor.',
+      'Im Briefing vor der Runde steht zusätzlich ein Trend: zuerst Rückenwind, sonst eine Warnung. Ein Bereich, der schon als Baustelle genannt ist, wird dabei übersprungen.'
+    ]
+  },
+  {
+    version: 'v4.113.0',
+    date: 'Ältere Version',
+    title: 'Coach wieder einschalten',
+    latest: false,
     notes: [
       'Neu im Menü ⋮ unter Einstellungen: „Coach-Hinweise“ schaltet den Coach an oder aus.',
       'Ist der Coach leise, steht unten im Trainingsplan ein Knopf „Coach-Tipps einschalten“.',
@@ -15,7 +40,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.112.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Coach im Training',
     latest: false,
     notes: [

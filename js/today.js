@@ -592,6 +592,7 @@ function renderTodayShortcuts() {
   renderTodayFocusCard();
   renderTodaySpontanCard();
   renderTodayUpcomingCard();
+  if (typeof renderCoachYearCard === 'function') renderCoachYearCard();
   // Challenge-Karten stehen seit v4.107.0 im Kalender
   renderTodayChallengeCard();
   renderTodayPromoCard();

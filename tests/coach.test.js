@@ -153,3 +153,66 @@ test('Training: Vorbereitung und Drill-Hinweis aus der Statistik', () => {
   assert.match(fromStats.why, /letzten 3 Runden/);
   assert.equal(C.coachTrainingTip({ ...ctx, seen: ['drill1'] }), null);
 });
+
+test('Trends: letzte 4 Wochen gegen die Runden davor', () => {
+  const old = [1, 2, 3, 4].map(k => evenRound(`ro${k}`, `2026-10-0${k}`, { 0: [1, 3, 'left'], 1: [1, 3, 'right'], 4: [0, 2, 'left'], 5: [0, 2, 'left'] }));
+  const fresh = [1, 2].map(k => evenRound(`rn${k}`, `2026-12-0${k}`, { 0: [0, 2, 'left'], 1: [0, 2, 'left'], 4: [0, 2, 'left'], 5: [0, 2, 'left'], 7: [0, 2, 'left'], 9: [0, 2, 'right'] }));
+  const t = C.coachTrends([...fresh, ...old], '2026-12-10');
+  assert.equal(t.byDate, true);
+  assert.equal(t.recentN, 2);
+  assert.equal(t.baseN, 4);
+  const putts = t.items.find(i => i.key === 'putts');
+  assert.equal(putts.better, true);
+  assert.equal(putts.text, '36 statt 38 Putts pro Runde.');
+  assert.equal(t.items.find(i => i.key === 'threePutts').title, 'Weniger 3-Putts');
+  assert.equal(t.items.find(i => i.key === 'toPar').text, '±0 statt +2 zu Par pro Runde.');
+  const fw = t.items.find(i => i.key === 'fw');
+  assert.equal(fw.better, false);
+  assert.equal(fw.title, 'Abschlag lässt nach');
+  const brief = C.coachTrendBriefingItem(t);
+  assert.equal(brief.better, true);
+  assert.match(brief.title, /^Trend: /);
+  // Putten ist schon Baustelle im Briefing: dann kommt der nächste Trend (hier die Warnung zum Abschlag)
+  const other = C.coachTrendBriefingItem(t, ['putting']);
+  assert.equal(other.title, 'Trend: Abschlag lässt nach');
+  assert.match(other.text, /auf Sicherheit/);
+});
+
+test('Trends: Rückfall auf die letzten 3 Runden und zu wenig Daten', () => {
+  const rounds = [1, 2, 3, 4, 5, 6].map(k => evenRound(`r${k}`, `2026-0${k}-01`));
+  const t = C.coachTrends(rounds, '2026-12-10');
+  assert.equal(t.byDate, false);
+  assert.equal(t.recentN, 3);
+  assert.deepEqual(t.items, []);
+  assert.equal(C.coachTrendBriefingItem(t), null);
+  assert.equal(C.coachTrends(rounds.slice(0, 4), '2026-12-10'), null);
+  assert.equal(C.coachIsoAddDays('2026-12-10', -28), '2026-11-12');
+});
+
+test('Jahresreport: Jahr gegen Vorjahr und Monate', () => {
+  const y25 = [['2025-05-10', 3], ['2025-06-12', 2], ['2025-06-20', 2]].map(([d, extra], k) => evenRound(`ra${k}`, d, Object.fromEntries([...Array(extra * 3).keys()].map(i => [i, [1, 3, 'left']]))));
+  const y26 = [['2026-05-03', 1], ['2026-06-08', 1], ['2026-07-15', 0], ['2026-07-30', 0]].map(([d, extra], k) => evenRound(`rb${k}`, d, Object.fromEntries([...Array(extra * 3).keys()].map(i => [i, [1, 2, 'hit']]))));
+  const rep = C.coachYearReport([...y26, ...y25], 2026);
+  assert.equal(rep.rounds, 4);
+  assert.equal(rep.prevRounds, 3);
+  assert.equal(rep.best.toPar, 0);
+  assert.equal(rep.months[6].rounds, 2);
+  assert.equal(rep.months[5].prevRounds, 2);
+  assert.equal(rep.months[4].toPar, 3);
+  assert.equal(rep.months[4].prevToPar, 9);
+  assert.equal(rep.bestMonth.name, 'Juli');
+  assert.equal(rep.busiest.name, 'Juli');
+  assert.equal(rep.lines[0].title, 'Besser als im Vorjahr');
+  assert.ok(rep.compare.find(c => c.key === 'putts').better);
+  assert.match(rep.goal.text, /^Ziel für 2027/);
+  assert.equal(C.coachYearReport(y26, 2024), null);
+  const solo = C.coachYearReport(y26, 2026);
+  assert.equal(solo.was, null);
+  assert.deepEqual(solo.compare, []);
+});
+
+test('Jahresreport ist im Dezember und Januar fällig', () => {
+  assert.equal(C.coachYearReportDue('2026-12-10'), 2026);
+  assert.equal(C.coachYearReportDue('2027-01-20'), 2026);
+  assert.equal(C.coachYearReportDue('2026-11-30'), null);
+});
