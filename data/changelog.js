@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.111.0',
+    version: 'v4.112.0',
     date: 'Aktuell',
-    title: 'Dein Coach auf der Runde',
+    title: 'Coach im Training',
     latest: true,
+    notes: [
+      'Der Coach begleitet jetzt auch dein Training: Im Trainingsplan steht ein kurzer Hinweis zur nächsten Übung, wo möglich aus deiner Rundenstatistik (z. B. 3-Putts beim Putt-Drill, Abschlagrichtung beim Driver-Drill).',
+      'Nach erledigten Blöcken gibt es ein kurzes Lob mit deinem Fortschritt, vor dem Abschluss-Test einen Hinweis zur Routine.',
+      'Nach 45 Minuten mit laufendem Timer erinnert dich der Coach an eine kurze Pause, auch wenn der Plan gerade nicht offen ist.',
+      'Gehört die Einheit zu einer Turniervorbereitung, zeigt er, die wievielte es ist und wie viele Tage noch bleiben.',
+      'Jeder Hinweis lässt sich mit „Danke“ wegklicken, „Coach leise“ schaltet ihn ganz ab.'
+    ]
+  },
+  {
+    version: 'v4.111.0',
+    date: 'Vorherige Version',
+    title: 'Dein Coach auf der Runde',
+    latest: false,
     notes: [
       'Beim Start einer Runde gibt dir der Coach ein kurzes Briefing: deine größte Baustelle und dein Fehlermuster aus den letzten Runden, ein Aufwärmprogramm und dein Wort für heute.',
       'Auf der Scorekarte meldet er sich höchstens einmal pro Loch mit einem Tipp aus deinen früheren Runden auf diesem Platz. Jeder Tipp sagt dazu, woher er kommt.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.110.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Rückblick nach dem Turnier',
     latest: false,
     notes: [

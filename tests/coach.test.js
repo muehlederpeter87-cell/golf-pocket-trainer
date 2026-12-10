@@ -118,3 +118,38 @@ test('Fazit braucht mindestens sechs gespielte Löcher', () => {
   const r = round('r1', '2026-12-10', [[0], [0], [0], [0], [0], null, null, null, null]);
   assert.equal(C.coachDebrief(r, null), null);
 });
+
+test('Training: Pause nach 45 Minuten hat Vorrang', () => {
+  const base = { elapsedMin: 47, running: true, total: 6, doneCount: 3, justDone: 2, next: { idx: 3, discipline: 'putting', title: 'Lag-Leiter' }, prep: null, profile: null, seen: [] };
+  const t = C.coachTrainingTip(base);
+  assert.equal(t.tag, 'pause');
+  assert.match(t.text, /47 Minuten/);
+  // Ohne laufenden Timer oder wenn alles erledigt ist: keine Pause
+  assert.notEqual(C.coachTrainingTip({ ...base, running: false }).tag, 'pause');
+  assert.equal(C.coachTrainingTip({ ...base, doneCount: 6, justDone: null, next: null }), null);
+  // Weggeklickt: als Nächstes kommt das Lob
+  assert.equal(C.coachTrainingTip({ ...base, seen: ['pause'] }).tag, 'done2');
+});
+
+test('Training: Lob passt zum Fortschritt', () => {
+  const ctx = { elapsedMin: 10, running: true, total: 6, next: { idx: 5, discipline: 'putting', title: 'Test', finisher: true }, seen: [] };
+  assert.match(C.coachTrainingTip({ ...ctx, doneCount: 1, justDone: 0 }).text, /Guter Start/);
+  assert.match(C.coachTrainingTip({ ...ctx, doneCount: 3, justDone: 2 }).text, /Halbzeit: 3 von 6/);
+  assert.match(C.coachTrainingTip({ ...ctx, doneCount: 4, justDone: 3 }).text, /4 von 6 Blöcken erledigt. Noch 2/);
+  assert.match(C.coachTrainingTip({ ...ctx, doneCount: 5, justDone: 4 }).text, /Abschluss-Test/);
+});
+
+test('Training: Vorbereitung und Drill-Hinweis aus der Statistik', () => {
+  const ctx = { elapsedMin: 5, running: true, total: 5, doneCount: 0, justDone: null, seen: [], next: { idx: 1, discipline: 'putting', title: 'Lag-Leiter' } };
+  const prep = C.coachTrainingTip({ ...ctx, prep: { days: 1, title: 'Clubmeisterschaft', num: 5, total: 6 } });
+  assert.equal(prep.title, 'Vorbereitung 5 von 6');
+  assert.match(prep.text, /Clubmeisterschaft ist morgen/);
+  const general = C.coachTrainingTip(ctx);
+  assert.equal(general.tag, 'drill1');
+  assert.match(general.text, /Tempo vor Linie/);
+  const rounds = [1, 2, 3].map(k => evenRound(`r${k}`, `2026-11-0${k}`, { 0: [1, 3], 1: [1, 3] }));
+  const fromStats = C.coachTrainingTip({ ...ctx, profile: C.coachProfile(rounds) });
+  assert.match(fromStats.text, /2-mal pro Runde einen 3-Putt/);
+  assert.match(fromStats.why, /letzten 3 Runden/);
+  assert.equal(C.coachTrainingTip({ ...ctx, seen: ['drill1'] }), null);
+});

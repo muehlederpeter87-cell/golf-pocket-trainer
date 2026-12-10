@@ -4275,3 +4275,4 @@ body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 .coach-next .coach-kicker { color: inherit; }
 .coach-next-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .coach-next-btns .md-filled-btn, .coach-next-btns .md-tonal-btn { white-space: nowrap; }
+.coach-tip-training { margin: 0.25rem 0 0.5rem; }
