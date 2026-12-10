@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.108.0';
+const APP_VERSION = 'v4.109.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -154,6 +154,8 @@ function applyStateSnapshot(snap) {
     : (customChallenge || completedChallengeDays.size ? 'active' : 'none');
   if (challengeStatus === 'none') customChallenge = null;
   challengePausedOn = challengeStatus === 'paused' ? (isValidIsoDate(data.challengePausedOn) ? data.challengePausedOn : localDateKey()) : '';
+  challengePauseUntil = challengeStatus === 'paused' && isValidIsoDate(data.challengePauseUntil) ? data.challengePauseUntil : '';
+  challengePauseFor = challengePauseUntil && typeof data.challengePauseFor === 'string' && /^e[a-z0-9]{1,30}$/.test(data.challengePauseFor) ? data.challengePauseFor : '';
   challengeArchivedSessions = Number.isFinite(Number(data.challengeArchived)) ? Math.max(0, Math.round(Number(data.challengeArchived))) : 0;
   scoredRounds = sanitizeScoredRounds(data.rounds);
   savedCourses = sanitizeSavedCourses(data.courses);
@@ -266,6 +268,8 @@ function buildStateSnapshot() {
     challengeHistory,
     challengeStatus,
     challengePausedOn,
+    challengePauseUntil,
+    challengePauseFor,
     challengePlan: CHALLENGE_PLAN_VERSION,
     rounds: scoredRounds,
     courses: savedCourses,
@@ -306,6 +310,8 @@ function loadPersistedState() {
     challengeHistory: readStoredJSON('gpg_chal_history', [], Array.isArray),
     challengeStatus: readStoredString('gpg_chal_status'),
     challengePausedOn: readStoredString('gpg_chal_paused'),
+    challengePauseUntil: readStoredString('gpg_chal_pause_until'),
+    challengePauseFor: readStoredString('gpg_chal_pause_for'),
     challengePlan: readStoredString('gpg_chal_plan'),
     rounds: readStoredJSON('gpg_rounds', [], Array.isArray),
     courses: readStoredJSON('gpg_courses', [], Array.isArray),
@@ -346,6 +352,10 @@ function savePersistedState() {
     localStorage.setItem('gpg_chal_plan', String(snap.challengePlan));
     if (snap.challengePausedOn) localStorage.setItem('gpg_chal_paused', snap.challengePausedOn);
     else localStorage.removeItem('gpg_chal_paused');
+    if (snap.challengePauseUntil) localStorage.setItem('gpg_chal_pause_until', snap.challengePauseUntil);
+    else localStorage.removeItem('gpg_chal_pause_until');
+    if (snap.challengePauseFor) localStorage.setItem('gpg_chal_pause_for', snap.challengePauseFor);
+    else localStorage.removeItem('gpg_chal_pause_for');
     if (snap.hcp === null) localStorage.removeItem('gpg_hcp');
     else localStorage.setItem('gpg_hcp', String(snap.hcp));
     localStorage.setItem('gpg_rounds', JSON.stringify(snap.rounds));
@@ -1051,6 +1061,7 @@ document.addEventListener('keydown', (e) => {
    ======================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
+  challengeAutoResume();
   initSessionTimer();
   updateSuccessSoundMenu();
   updateChecklistBadges();

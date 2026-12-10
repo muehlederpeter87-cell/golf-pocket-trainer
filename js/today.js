@@ -404,7 +404,7 @@ function renderTodayChallengeCard() {
       <span class="md-today-text"><span class="md-today-label">${challengeDisplayName()} · pausiert</span><span class="md-today-title">Öffnen und fortsetzen</span></span>
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span></div>
       <div class="md-mini-bar"><i style="width: ${Math.round((doneP / Math.max(1, totalP)) * 100)}%;"></i></div>
-      <div class="md-home-meta">${doneP} von ${totalP} Einheiten geschafft · pausiert seit ${challengePausedOn.split('-').reverse().join('.')}</div>`;
+      <div class="md-home-meta">${doneP} von ${totalP} Einheiten geschafft · ${challengePauseLabel() ? `pausiert ${escRound(challengePauseLabel())}, danach geht es automatisch weiter` : `pausiert seit ${challengePausedOn.split('-').reverse().join('.')}`}</div>`;
     return false;
   }
   const sessions = getChallengeSessions();
@@ -575,6 +575,8 @@ function renderTodayRoundCard() {
 }
 
 function renderTodayShortcuts() {
+  // App bleibt über Nacht offen: nach dem Turnier läuft eine pausierte Challenge weiter
+  if (challengeAutoResume()) updateChallengeMenuBadge();
   renderTodayHeader();
   renderGolfFormHero();
   renderTodayFocusCard();

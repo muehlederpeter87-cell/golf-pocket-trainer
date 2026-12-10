@@ -275,7 +275,10 @@ function calendarChallengeItems() {
   if (challengeStatus === 'none') return [];
   const today = localDateKey();
   const paused = isChallengePaused();
-  const shift = paused && isValidIsoDate(challengePausedOn) ? Math.max(0, daysBetweenKeys(challengePausedOn, today)) : 0;
+  // Pause mit festem Ende (Turniervorbereitung): offene Einheiten ab dem Tag nach dem Termin
+  const planned = paused && isValidIsoDate(challengePauseUntil) ? calIsoAddDays(challengePauseUntil, 1) : '';
+  const resumeOn = planned && planned > today ? planned : today;
+  const shift = paused && isValidIsoDate(challengePausedOn) ? Math.max(0, daysBetweenKeys(challengePausedOn, resumeOn)) : 0;
   return getChallengeSessions().map(s => {
     const done = completedChallengeDays.has(s.day);
     const doneOn = done && customChallenge ? customChallenge.doneOn[s.day] : '';
@@ -283,7 +286,7 @@ function calendarChallengeItems() {
     let title;
     if (s.custom) title = `${challengePlaceOf(s.place).label} · ${s.focus}`;
     else title = (s.levels[challengeLevel] || s.levels.beginner).title;
-    return { kind: 'challenge', date, day: s.day, num: s.sessionNum, total: getChallengeSessions().length, title, duration: s.duration, done, paused, overdue: !done && date < today };
+    return { kind: 'challenge', date, day: s.day, num: s.sessionNum, total: getChallengeSessions().length, title, duration: s.duration, done, paused: paused && !planned, overdue: !done && date < today };
   }).filter(x => x.date);
 }
 
@@ -441,6 +444,8 @@ function saveCalendarForm() {
     const ev = plannedEvents.find(e => e.id === f.id);
     if (!ev) { closeCalendarForm(); return; }
     Object.assign(ev, base, { done: ev.done && ev.date === base.date });
+    // Challenge ist für diesen Termin pausiert: Ende mitverschieben
+    if (isChallengePaused() && challengePauseFor === ev.id) challengePauseUntil = ev.date;
     showToast('Termin gespeichert.');
   } else {
     const created = calExpandSeries(base, f.repeat, calNewId);
@@ -468,6 +473,7 @@ function deleteCalendarEvent(id) {
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
   if (calendarUi.form && drop.has(calendarUi.form.id)) calendarUi.form = null;
   savePersistedState();
+  calEndChallengePauseFor(ev.id);
   renderCalendarView();
   renderTodayShortcuts();
 }
@@ -522,11 +528,29 @@ function openPrepForm(id) {
   if (!ev) return;
   const left = calDaysUntil(ev.date);
   calendarUi.form = null;
-  calendarUi.prep = { id, days: left > 14 ? 21 : left > 7 ? 14 : 7, perWeek: 3 };
+  calendarUi.prep = { id, days: left > 14 ? 21 : left > 7 ? 14 : 7, perWeek: 3, pauseChal: calPrepCanPauseChallenge() };
   if (currentMainTab !== 'calendar') switchMainTab('calendar');
   else renderCalendarView();
   const card = document.getElementById('calPrepForm');
   if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+}
+
+// Challenge für die Vorbereitung pausierbar: läuft oder ist schon für einen Termin pausiert (nicht von Hand)
+function calPrepCanPauseChallenge() {
+  return challengeStatus === 'active' || (isChallengePaused() && !!challengePauseUntil);
+}
+
+function togglePrepPauseChallenge() {
+  if (!calendarUi.prep) return;
+  calendarUi.prep.pauseChal = !calendarUi.prep.pauseChal;
+  renderCalendarView();
+}
+
+// Termin weg oder Plan gelöscht: eine Pause für diesen Termin endet sofort
+function calEndChallengePauseFor(eventId) {
+  if (!isChallengePaused() || !challengePauseFor || challengePauseFor !== eventId) return;
+  resumeChallenge(true);
+  showToast(`${challengeDisplayName()} läuft wieder.`, 3000);
 }
 
 function closePrepForm() {
@@ -577,13 +601,19 @@ function savePrepPlan() {
     });
   });
   plannedEvents = calSortEvents(plannedEvents);
+  const pauseChal = calendarUi.prep.pauseChal && calPrepCanPauseChallenge();
+  if (pauseChal) {
+    const until = isChallengePaused() && challengePauseUntil > ev.date ? challengePauseUntil : ev.date;
+    pauseChallengeUntil(until, until === ev.date ? ev.id : challengePauseFor);
+    updateChallengeMenuBadge();
+  }
   calendarUi.prep = null;
   calendarUi.sel = list[0].date;
   calendarUi.month = list[0].date.slice(0, 7);
   savePersistedState();
   renderCalendarView();
   renderTodayShortcuts();
-  showToast(`${list.length} Einheiten bis ${ev.title} geplant 💪`, 3200);
+  showToast(`${list.length} Einheiten bis ${ev.title} geplant${pauseChal ? ' – Challenge pausiert bis danach' : ''} 💪`, 3600);
   const card = document.getElementById('calPrepCard-' + ev.id);
   if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
 }
@@ -596,6 +626,7 @@ function deletePrepPlan(eventId) {
   const drop = new Set(open.map(e => e.id));
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
   savePersistedState();
+  calEndChallengePauseFor(eventId);
   renderCalendarView();
   renderTodayShortcuts();
 }
@@ -643,6 +674,10 @@ function calPrepFormHtml() {
       <li class="event"><span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(ev.date)]}</small>${Number(ev.date.slice(8))}.${Number(ev.date.slice(5, 7))}.</span>
         <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>Warm-up vorher · Range-Checkliste</span></span></li>
     </ol>` : '<p class="sc-hint" style="margin: 0;">Bis zum Termin bleibt keine Zeit mehr für eine Vorbereitung.</p>'}
+    ${calPrepCanPauseChallenge() && list.length ? `<label class="cal-prep-pause">
+      <input type="checkbox" ${f.pauseChal ? 'checked' : ''} onchange="togglePrepPauseChallenge()" />
+      <span><strong>${escRound(challengeDisplayName())} pausieren</strong><small>Bis nach dem ${CAL_TYPES[ev.type].label.toLowerCase() === 'turnier' ? 'Turnier' : 'Termin'} – danach geht es automatisch weiter, die offenen Einheiten verschieben sich um die Pausentage.</small></span>
+    </label>` : ''}
     ${old ? `<p class="sc-hint" style="margin: 0;">Ersetzt die ${old} offenen Einheiten des bisherigen Plans.</p>` : ''}
     <div class="cal-form-actions">
       <button type="button" class="md-text-btn" onclick="closePrepForm()">Abbrechen</button>
@@ -685,6 +720,7 @@ function calPrepSectionHtml() {
           <span class="material-symbols-rounded cal-prep-mark" aria-label="${e.done ? 'erledigt' : 'offen'}">${e.done ? 'check_circle' : e.date === today ? 'play_circle' : 'radio_button_unchecked'}</span>
         </button></li>`;
       }).join('')}</ol>
+      ${isChallengePaused() && challengePauseFor === ev.id ? `<div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">pause_circle</span><span>${escRound(challengeDisplayName())} pausiert bis nach dem Termin und läuft am ${calDayShort(calIsoAddDays(ev.date, 1))} weiter.</span></div>` : ''}
       <div class="cal-prep-actions">
         <button type="button" class="md-text-btn" onclick="openPrepForm('${ev.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Neu planen</span></button>
         ${list.some(e => !e.done) ? `<button type="button" class="md-text-btn md-text-btn-quiet" onclick="deletePrepPlan('${ev.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Plan löschen</span></button>` : ''}

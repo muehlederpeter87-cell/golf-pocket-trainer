@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.108.0',
+    version: 'v4.109.0',
     date: 'Aktuell',
-    title: 'Vorbereitung auf Runde & Turnier',
+    title: 'Challenge-Pause fürs Turnier',
     latest: true,
+    notes: [
+      'Beim Planen einer Vorbereitung kannst du deine laufende Challenge bis nach dem Turnier pausieren – so kommen sich Vorbereitung und Challenge nicht in die Quere.',
+      'Am Tag nach dem Termin läuft die Challenge automatisch weiter; die offenen Einheiten verschieben sich genau um die Pausentage und stehen schon vorher richtig im Kalender.',
+      'Verschiebst du den Termin, wandert das Pausen-Ende mit. Löschst du den Termin oder den Plan, geht die Challenge sofort weiter.'
+    ]
+  },
+  {
+    version: 'v4.108.0',
+    date: 'Vorherige Version',
+    title: 'Vorbereitung auf Runde & Turnier',
+    latest: false,
     notes: [
       'Bei jedem geplanten Turnier und jeder Runde gibt es im Kalender jetzt „Vorbereiten“: Zeitraum (7, 14 oder 21 Tage) und Einheiten pro Woche wählen – die App plant rückwärts vom Termin.',
       'Erst Technik & Schwächen (aus deiner Performance), in der letzten Woche Kurzspiel & Putten, am Tag davor locker bleiben mit Platzstrategie.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.107.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Seite „Heute“',
     latest: false,
     notes: [
