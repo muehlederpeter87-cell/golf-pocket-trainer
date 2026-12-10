@@ -4079,17 +4079,18 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
    Spontanes Training als Fenster, „Als Nächstes“
    ========================================================================== */
 .td-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.1rem 0.2rem 0; }
-.td-date { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
-.td-date-sub { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+.td-date { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; flex: 1 1 auto; }
+.td-date-sub { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .td-date-title { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
-.td-form-pill { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.2rem 0.85rem 0.2rem 0.3rem; border-radius: 999px; border: 1px solid var(--gpt-card-border, var(--md-sys-color-outline-variant)); background-color: var(--gpt-card-bg, var(--md-sys-color-surface-container-lowest)); box-shadow: var(--gpt-card-shadow, none); color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; flex-shrink: 0; }
+.td-form-pill { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.2rem 0.85rem 0.2rem 0.3rem; border-radius: 999px; border: 1px solid var(--gpt-card-border, var(--md-sys-color-outline-variant)); background-color: var(--gpt-card-bg, var(--md-sys-color-surface-container-lowest)); box-shadow: var(--gpt-card-shadow, none); color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; flex: 0 1 auto; min-width: 0; max-width: 58%; }
 .td-form-pill:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 .td-form-pill .track { stroke: var(--md-sys-color-surface-container-high); }
 .td-form-pill .value { stroke: var(--md-sys-color-primary); }
-.td-form-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-.td-form-text > span { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.td-form-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+.td-form-pill svg { flex-shrink: 0; }
+.td-form-text > span { max-width: 100%; font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .td-form-text strong { font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.td-form-text small { font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.td-form-text small { max-width: 100%; font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .td-focus { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1.15rem 1.15rem 1.1rem; border-radius: 1.5rem; }
 .td-focus.free { background-color: var(--gpt-card-bg, var(--md-sys-color-surface-container)); border: 1px solid var(--gpt-card-border, var(--md-sys-color-outline-variant)); box-shadow: var(--gpt-card-shadow, none); }
@@ -4137,3 +4138,29 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
   .td-sheet .md-dialog-header { padding: 1.1rem 1.1rem 0.75rem; }
   .td-sheet .md-dialog-body { padding: 0 0.85rem 1rem; }
 }
+
+/* Vorbereitung auf Runde & Turnier (v4.108.0) */
+.cal-prep-target { display: flex; align-items: center; gap: 0.75rem; }
+.cal-prep-target .cal-up-text { flex: 1; }
+.cal-prep-target .cal-up-text strong { font-size: 0.98rem; }
+.cal-prep-count { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--md-sys-color-primary); }
+.cal-prep-why { display: flex; gap: 0.45rem; align-items: flex-start; padding: 0.6rem 0.75rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); font-size: 0.8rem; line-height: 1.45; }
+.cal-prep-why .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); flex-shrink: 0; }
+.cal-prep-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cal-prep-list > li { --cal-phase: var(--cal-training); position: relative; display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.3rem 0.4rem 0.3rem 0; border-left: 3px solid var(--cal-phase); padding-left: 0.5rem; }
+.cal-prep-list > li + li { margin-top: 2px; }
+.cal-prep-list > li.short { --cal-phase: var(--cal-chal); }
+.cal-prep-list > li.final { --cal-phase: var(--cal-round); }
+.cal-prep-list > li.event { --cal-phase: var(--cal-tournament); }
+.cal-prep-list > li > button { grid-column: 1 / -1; display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; border-radius: 0.6rem; }
+.cal-prep-list > li > button:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cal-prep-list > li.is-done .cal-up-text strong { text-decoration: line-through; color: var(--md-sys-color-on-surface-variant); }
+.cal-prep-list > li.next { background-color: color-mix(in srgb, var(--cal-phase) 10%, transparent); border-radius: 0 0.6rem 0.6rem 0; }
+.cal-prep-mark { font-size: 22px; color: var(--md-sys-color-outline); }
+.cal-prep-list > li.is-done .cal-prep-mark { color: var(--md-sys-color-primary); }
+.cal-prep-card { gap: 0.65rem; }
+.cal-prep-bar { margin: 0; }
+.cal-prep-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; }
+.cal-prep-go { color: var(--md-sys-color-primary); }
+.cal-prep-empty { gap: 0.4rem; }
+.cal-prep-empty .md-text-btn { align-self: flex-start; }

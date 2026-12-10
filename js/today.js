@@ -66,7 +66,7 @@ function startWarmupFromHome(key) {
 
 /* --- Heute (v4.107.0): Kopf, „Was steht heute an?“, Spontanes Training, „Als Nächstes“ --- */
 const TD_MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const TD_WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const TD_WEEKDAYS = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 
 function todayGolfForm() {
   return computeGolfForm(localDateKey(), dailyTrainingLoad(), golfFormRoundPoints());
@@ -79,7 +79,7 @@ function renderTodayHeader() {
   const now = new Date();
   const form = todayGolfForm();
   const status = golfFormStatus(form.value, form.lastDay !== null);
-  const since = form.daysSince === null ? 'noch kein Training' : form.daysSince === 0 ? 'heute trainiert' : form.daysSince === 1 ? 'vor 1 Tag' : `vor ${form.daysSince} Tagen`;
+  const since = form.daysSince === null ? 'neu' : form.daysSince === 0 ? 'heute trainiert' : form.daysSince === 1 ? 'vor 1 Tag' : `vor ${form.daysSince} Tagen`;
   const r = 14, c = 2 * Math.PI * r;
   el.innerHTML = `
     <div class="td-date">
@@ -190,7 +190,14 @@ function todayAgendaItems() {
     const t = CAL_TYPES[ev.type];
     const kicker = ['Heute', ev.time ? `${ev.time} Uhr` : '', t.label].filter(Boolean).join(' · ');
     if (ev.type === 'training') {
-      items.push({ tone: 'training', icon: t.icon, kicker, title: escRound(ev.title), meta: ev.plan ? escRound(calPlanSummary(ev.plan)) : escRound(ev.place || ''), btn: ev.plan ? 'Plan starten' : 'Training starten', btnIcon: 'play_arrow', action: `startPlannedTraining('${ev.id}')` });
+      // Schon als Check-in gestartet: steht unten als „Training läuft“
+      if (calTrainingMatchesCheckin(ev, dailyCheckins[today])) return;
+      const prep = calPrepInfo(ev);
+      const left = prep ? daysBetweenKeys(today, prep.target.date) : 0;
+      items.push({ tone: 'training', icon: prep ? 'model_training' : t.icon,
+        kicker: prep ? `${escRound(prep.target.title)} · ${left === 1 ? 'morgen' : `in ${left} Tagen`} · ${prep.num}/${prep.total}` : kicker,
+        title: escRound(ev.title), meta: ev.plan ? escRound(calPlanSummary(ev.plan)) : escRound(ev.place || ''), btn: ev.plan ? 'Plan starten' : 'Training starten', btnIcon: 'play_arrow', action: `startPlannedTraining('${ev.id}')`,
+        progress: prep ? calPrepSessions(prep.target.id).filter(e => e.done).length / Math.max(1, prep.total) : undefined });
     } else if (!live) {
       items.push({ tone: ev.type, icon: t.icon, kicker, title: escRound(ev.title), meta: escRound(ev.place || ''), btn: 'Runde starten', btnIcon: 'play_arrow', action: `startRoundFromEvent('${ev.id}')` });
     }

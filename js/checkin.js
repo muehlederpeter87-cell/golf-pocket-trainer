@@ -292,6 +292,7 @@ function toggleCheckinBlockDone(i, ev) {
   if (done.has(i)) {
     const total = buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle).blocks.length;
     if (total && done.size >= total) {
+      if (calMarkTrainingDoneFromCheckin(entry).length) { savePersistedState(); renderStatsView(); }
       const min = isSessionTimerRunning('checkin', `checkin-${entry.date}`) ? stopSessionTimer({ reason: 'done' }) : 0;
       celebrate('Training abgeschlossen!', `Alle ${total} Blöcke erledigt${min >= 1 ? ` in ${min} Min.` : ''} – starkes Training! 💪`, { icon: 'fitness_center' });
     }
