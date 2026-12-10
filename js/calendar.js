@@ -18,7 +18,7 @@ const CAL_ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CAL_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 // Trainingsplan eines Termins (v4.82.0): dieselben Schlüssel wie der Check-in (js/checkin.js)
 const CAL_PLAN_FOCUS = ['driver', 'irons', 'shortgame', 'putting', 'basics', 'shaping', 'course', 'fitness', 'mix'];
-const CAL_PLAN_PLACES = ['both', 'range', 'green', 'home'];
+const CAL_PLAN_PLACES = ['both', 'range', 'green', 'home', 'gym'];
 const CAL_PLAN_MINUTES = [15, 30, 45, 60, 90];
 // Vorbereitung auf Runde/Turnier (v4.108.0): Zeitraum in Tagen und Einheiten pro Woche
 const CAL_PREP_DAYS = [7, 14, 21];
@@ -946,7 +946,7 @@ function setCalendarPlan(field, value) {
       if (!list.length) list = ['mix'];
     }
     f.plan.f = list;
-    if (list.length === 1 && list[0] === 'fitness') f.plan.p = 'home';
+    if (list.length === 1 && list[0] === 'fitness' && f.plan.p !== 'gym') f.plan.p = 'home';
   } else if (field === 'place' && CAL_PLAN_PLACES.includes(value)) f.plan.p = value;
   else if (field === 'minutes' && CAL_PLAN_MINUTES.includes(Number(value))) f.plan.m = Number(value);
   renderCalendarView();

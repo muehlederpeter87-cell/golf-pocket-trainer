@@ -50,6 +50,7 @@ const CHALLENGE_ART_PALETTES = {
   fairway: { sky: ['#E2EEFB', '#B7D2F2'], hill: '#93C79C', ground: '#4B9C5D', green: '#7BCB88' },
   shaping: { sky: ['#F1E8FB', '#D6C4F0'], hill: '#9CC7A5', ground: '#509F62', green: '#7DCB8A' },
   fitness: { sky: ['#FFEDE6', '#F8C9B8'], hill: '#E7B9A6', ground: '#6EA67A', green: '#8ACB98', sun: '#FF8F6B' },
+  fit18: { sky: ['#E3F4F1', '#B9E2DA'], hill: '#93CDB0', ground: '#4FA36A', green: '#7ACF8C', sun: '#FFB347' },
   turnier: { sky: ['#FFF3D6', '#F5D48E'], hill: '#A5CE8A', ground: '#52A45C', green: '#7ED089' },
   custom: { sky: ['#E8F6EC', '#C6E9D0'], hill: '#9DD2A8', ground: '#56AE69', green: '#7FD28E' },
   classic: { sky: ['#EEF5E8', '#D3E8C2'], hill: '#A3D193', ground: '#5DAE63', green: '#82D38B' }
@@ -139,6 +140,12 @@ function challengeArt(key, extraClass) {
       <rect x="-44" y="-13" width="10" height="26" rx="3" fill="#2F333B"/><rect x="34" y="-13" width="10" height="26" rx="3" fill="#2F333B"/>
       <rect x="-54" y="-9" width="8" height="18" rx="3" fill="#2F333B"/><rect x="46" y="-9" width="8" height="18" rx="3" fill="#2F333B"/></g>
       ${ball(60, 100)}`,
+    // v4.121.0: Laufband mit Pulskurve, dahinter die Fahne
+    fit18: () => `<circle cx="276" cy="40" r="15" fill="${p.sun}" fill-opacity="0.8"/>
+      <path d="M70 98 L92 62 L102 62" stroke="#2F333B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="64" y="94" width="112" height="9" rx="4.5" fill="#2F333B"/><circle cx="70" cy="98.5" r="3" fill="#8A93A3"/><circle cx="170" cy="98.5" r="3" fill="#8A93A3"/>
+      <path d="M110 46 H128 L134 32 L142 60 L148 40 L152 46 H176" stroke="#E5484D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dash('M184 90 Q214 72 240 86')}${greenPad(252, 93, 30, 6)}${flag(254, 93)}`,
     turnier: () => {
       const board = [0, 1, 2].map(r => `<rect x="182" y="${40 + r * 14}" width="70" height="10" rx="2" fill="#FFFFFF" fill-opacity="${0.85 - r * 0.15}"/><rect x="236" y="${40 + r * 14}" width="16" height="10" rx="2" fill="${r === 0 ? '#E5484D' : '#1F8A4C'}" fill-opacity="0.9"/>`).join('');
       return `<rect x="176" y="28" width="82" height="58" rx="6" fill="#1F4D33" fill-opacity="0.85"/>${board}
@@ -203,9 +210,10 @@ function drillGear(id) {
 
 // Welches Warm-up passt? 'both' = Range & Kurzspiel: Range, außer es geht nur um Kurzspiel/Putten.
 // Nur Fitness-Bereiche (v4.96.1): Aufwärmen ohne Schläger
-const FITNESS_FOCUS = ['mobility', 'strength'];
+const FITNESS_FOCUS = ['mobility', 'strength', 'endurance'];
 
 function golfWarmupKey(placeKey, focusKeys) {
+  if (placeKey === 'gym') return 'gym';
   if (placeKey === 'home' && (focusKeys || []).length && focusKeys.every(k => FITNESS_FOCUS.includes(k))) return 'homeFit';
   if (placeKey === 'home') return (focusKeys || []).length && focusKeys.every(k => k === 'putting') ? 'homePutt' : 'home';
   if (placeKey === 'green' || placeKey === 'range') return placeKey;
@@ -449,7 +457,8 @@ function buildCustomChallengeSessions(rawConfig) {
         set = [...pressure, ...pool.slice(0, coreSize + 2).filter(d => !pressure.includes(d))];
       }
       active[fk] = set;
-      if (!pool.length) notes.push(`${CHALLENGE_FOCUS.find(f => f.key === fk).label} lässt sich am Ort „${place.label}“ nicht trainieren – die Einheit konzentriert sich auf deine anderen Bereiche.`);
+      const quiet = (CHALLENGE_FOCUS.find(f => f.key === fk).quietAt || []).includes(placeKey);
+      if (!pool.length && !quiet) notes.push(`${CHALLENGE_FOCUS.find(f => f.key === fk).label} lässt sich am Ort „${place.label}“ nicht trainieren – die Einheit konzentriert sich auf deine anderen Bereiche.`);
     });
     let focusOrder = cfg.focus.filter(fk => active[fk].length);
     if (!focusOrder.length) {

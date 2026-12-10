@@ -49,5 +49,5 @@ test('Fitnessstudio (v4.121.0): Laufband-Drills mit Material, nicht im Plan für
     for (const g of DRILL_GEAR[d.id]) assert.ok(GOLF_GEAR[g], `${d.id}: Material ${g}`);
   }
   const checkin = fs.readFileSync(path.join(root, 'js/checkin.js'), 'utf8');
-  assert.match(checkin, /d\.topic === 'fitness' && drillPlaces\(d\)\.some\(p => p !== 'gym'\)/);
+  assert.match(checkin, /d\.topic === 'fitness' && \(placeKey === 'gym' \|\| drillPlaces\(d\)\.some\(p => p !== 'gym'\)\)/);
 });

@@ -141,6 +141,17 @@ const GOLF_WARMUPS = {
     videoTitle: 'Rhythmus beim Putten – Golf zu Hause trainieren',
     videoChannel: 'GOLFSTUN.DE'
   },
+  // v4.121.0: im Fitnessstudio – Einlaufen am Laufband, ohne Schläger
+  gym: {
+    title: 'Laufband-Warm-up',
+    meta: 'Am Laufband · ca. 5 Min.',
+    gear: ['treadmill'],
+    steps: [
+      '2 Minuten zügig gehen, dann 2–3 Minuten locker joggen, bis dir warm ist.',
+      '10 Armkreise vorwärts und 10 rückwärts, danach 10 Hüftkreise in jede Richtung.',
+      '10 Rumpfdrehungen im Stand: Arme vor der Brust verschränkt, die Hüfte bleibt ruhig, nur die Schultern drehen.'
+    ]
+  },
   // v4.96.1: für Fitness-Einheiten (Beweglichkeit, Kraft & Stabilität) – ohne Schläger
   homeFit: {
     title: 'Fitness-Warm-up',

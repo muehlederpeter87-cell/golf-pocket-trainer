@@ -64,3 +64,16 @@ test('Aufwärmen: nur vorhandenes Material, Fitness ohne Schläger', () => {
   assert.ok(W.GOLF_WARMUPS.homeFit, 'Fitness-Warm-up fehlt');
   assert.ok(!W.GOLF_WARMUPS.homeFit.gear.some(g => clubs.includes(g)), 'Fitness-Warm-up braucht keinen Schläger');
 });
+
+test('Fit für 18 Löcher (v4.121.0): Fitnessstudio zuerst, Tests für beide Bereiche, Laufband-Drills nur im Studio', () => {
+  const p = C.CHALLENGE_PROGRAMS.find(x => x.key === 'fit18');
+  assert.ok(p, 'Challenge fehlt');
+  assert.equal(p.slots[0], 'gym');
+  for (const fk of p.focus) assert.ok(p.tests[fk] && p.tests[fk].out, `Test für ${fk}`);
+  const endurance = C.CHALLENGE_FOCUS.find(f => f.key === 'endurance');
+  for (const id of endurance.drills.out) {
+    const d = D.TRAINING_DRILLS.find(x => x.id === id);
+    assert.deepEqual(d.places, ['gym'], id);
+  }
+  assert.ok(W.GOLF_WARMUPS.gym, 'Warm-up fürs Fitnessstudio fehlt');
+});

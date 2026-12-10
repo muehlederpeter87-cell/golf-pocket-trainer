@@ -23,7 +23,8 @@ const CHECKIN_PLACES = [
   { key: 'both', icon: '🏞️', label: 'Range & Kurzspiel', places: ['range', 'green'] },
   { key: 'range', icon: '🏌️', label: 'Nur Range', places: ['range'] },
   { key: 'green', icon: '🟢', label: 'Übungsgrün', places: ['green'] },
-  { key: 'home', icon: '🏠', label: 'Zuhause', places: ['home'] }
+  { key: 'home', icon: '🏠', label: 'Zuhause', places: ['home'] },
+  { key: 'gym', icon: '🏋️', label: 'Fitnessstudio', places: ['gym'] }
 ];
 
 const CHECKIN_MINUTES = [15, 30, 45, 60, 90];
@@ -130,8 +131,8 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
     let list;
     if (fk === 'fitness') {
       // Fitness geht überall, wo Platz für eine Matte ist – unabhängig vom gewählten Ort.
-      // Ausnahme (v4.121.0): Laufband-Drills, die nur im Fitnessstudio gehen
-      list = TRAINING_DRILLS.filter(d => d.topic === 'fitness' && drillPlaces(d).some(p => p !== 'gym'));
+      // Ausnahme (v4.121.0): Laufband-Drills gibt es nur im Fitnessstudio
+      list = TRAINING_DRILLS.filter(d => d.topic === 'fitness' && (placeKey === 'gym' || drillPlaces(d).some(p => p !== 'gym')));
     } else if (placeKey === 'home') {
       list = TRAINING_DRILLS.filter(d => d.discipline === 'indoor' && (INDOOR_FOCUS[d.id] || []).includes(fk));
     } else {
@@ -150,7 +151,7 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
 
   // Abschluss-Drucktest (ab 45 Min.)
   let finisher = null;
-  if (minutes >= 45 && placeKey !== 'home' && !focusKeys.includes('course') && !fitnessOnly) {
+  if (minutes >= 45 && placeKey !== 'home' && placeKey !== 'gym' && !focusKeys.includes('course') && !fitnessOnly) {
     const shortOnly = focusKeys.every(k => k === 'shortgame' || k === 'putting');
     const candidates = (placeKey === 'green' || (shortOnly && placeKey === 'both'))
       ? TRAINING_DRILLS.filter(d => d.id === 'drill-putt-pressure')
@@ -218,7 +219,7 @@ function toggleCheckinFocus(key) {
   }
   checkinUi.focus = f;
   // Nur Fitness: Ort auf „Zuhause“ – geht aber auch anderswo
-  if (f.length === 1 && f[0] === 'fitness') checkinUi.place = 'home';
+  if (f.length === 1 && f[0] === 'fitness' && checkinUi.place !== 'gym') checkinUi.place = 'home';
   renderDailyCheckinCard();
 }
 

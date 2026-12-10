@@ -5,13 +5,13 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.121.0',
     date: 'Aktuell',
-    title: 'Ausdauer am Laufband',
+    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
     latest: true,
     notes: [
-      'Neuer Ort bei den Drills: „Fitnessstudio“. Dort findest du fünf Laufband-Übungen in der Rubrik Fitness.',
-      'Grundlagenausdauer in Zone 2 und Steigungsgehen halten dich auf den letzten Löchern frisch, auch auf hügeligen Plätzen.',
-      'Puls-Recovery „Vom Fairway zum Schlag“: kurz zügig laufen, dann mit Atmung und Pre-Shot-Routine den Puls senken. Das Ziel ist messbar: mindestens 20 Schläge weniger in 60 Sekunden.',
-      'Dazu Seitwärtsgehen für eine stabile Hüfte gegen das seitliche Wegrutschen im Schwung und ein Einlaufen vor dem Fitness-Training.',
+      'Neuer Ort „Fitnessstudio“: bei den Drills, im Tagestraining, im Kalender und in Challenges. Dort findest du sechs Laufband-Übungen und alle Fitness-Übungen.',
+      'Neue Challenge „Fit für 18 Löcher“: 14 Tage, zwei Einheiten im Fitnessstudio und eine zuhause. Herzstück ist der Platz-Zirkel: 2 Minuten joggen, Puls runter, Rotation und Balance, dann Probeschwünge mit voller Routine.',
+      'Eingangs- und Abschlusstest der Challenge: wie schnell dein Puls nach 3 Minuten Joggen fällt und wie viele von 10 Probeschwüngen danach ein ruhiges Finish haben.',
+      'Die Laufband-Drills: lockerer Dauerlauf in Zone 2, Steigungsgehen, Puls-Recovery mit Pre-Shot-Routine, Seitwärtsgehen für eine stabile Hüfte und Einlaufen vor dem Fitness-Training.',
       'Laufband-Übungen kommen nicht in Trainingspläne für zu Hause.'
     ]
   },

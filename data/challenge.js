@@ -489,12 +489,19 @@ const CHALLENGE_FOCUS = [
   { key: 'mobility', icon: '🤸', label: 'Beweglichkeit', checkin: [],
     drills: {
       home: ['drill-fit-hip-mobility', 'drill-fit-bws-mobility', 'drill-fit-shoulder-er', 'drill-fit-trapez-rotation', 'drill-fit-schulterzug', 'drill-fit-vorbeuge'],
-      out: []
+      // v4.121.0: auch im Fitnessstudio (andere Orte fallen über die Orte der Drills weg)
+      out: ['drill-fit-hip-mobility', 'drill-fit-bws-mobility', 'drill-fit-shoulder-er', 'drill-fit-trapez-rotation', 'drill-fit-schulterzug', 'drill-fit-vorbeuge']
     } },
   { key: 'strength', icon: '💪', label: 'Kraft & Stabilität', checkin: [],
     drills: {
       home: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl', 'drill-fit-rudern', 'drill-fit-stepup-rotation', 'drill-fit-resisted-rotation', 'drill-fit-lastheben', 'drill-fit-liegestuetz'],
-      out: []
+      out: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl', 'drill-fit-rudern', 'drill-fit-stepup-rotation', 'drill-fit-resisted-rotation', 'drill-fit-lastheben', 'drill-fit-liegestuetz']
+    } },
+  // v4.121.0: Ausdauer am Laufband – nur im Fitnessstudio. Zuhause gibt es dafür keine Übungen, ohne Hinweis (quietAt).
+  { key: 'endurance', icon: '🏃', label: 'Ausdauer', checkin: [], quietAt: ['home'],
+    drills: {
+      home: [],
+      out: ['drill-run-circuit', 'drill-run-recovery', 'drill-run-zone2', 'drill-run-incline', 'drill-run-lateral']
     } }
 ];
 
@@ -631,6 +638,26 @@ const CHALLENGE_PROGRAMS = [
     note: 'Langsam beginnen und sauber ausführen. Bei Schmerzen sofort aufhören. Wenn du Beschwerden hast, sprich vorher mit deinem Arzt oder Physiotherapeuten.',
     focus: ['mobility', 'strength'], level: 'beginner', perWeek: 3, slots: ['home', 'home', 'home'], minutes: 30
   },
+  // v4.121.0: Laufband und Golf-Fitness kombiniert
+  {
+    key: 'fit18', kind: 'theme', icon: '🏃', title: 'Fit für 18 Löcher', range: 'Für jedes Handicap · Fitnessstudio & zuhause',
+    pitch: 'Joggen, Puls runter, Rotation, Schwung: So schlägst du auf den letzten Löchern so ruhig wie auf den ersten.',
+    goals: ['Ausdauer für 4–5 Stunden auf dem Platz', 'Puls vor dem Schlag schnell senken', 'Stabiles Finish auch mit müden Beinen'],
+    note: 'Zwei Einheiten pro Woche im Fitnessstudio (ein Laufband zu Hause zählt auch), eine zuhause für Kraft und Stabilität. Herzstück ist der Platz-Zirkel. Langsam steigern und bei Schmerzen aufhören. Bei Herz-Kreislauf-Beschwerden vorher mit dem Arzt sprechen.',
+    focus: ['endurance', 'strength'], level: 'intermediate', perWeek: 3, slots: ['gym', 'home', 'gym'], minutes: 45,
+    core: {
+      endurance: { out: ['drill-run-circuit', 'drill-run-recovery', 'drill-run-zone2'] },
+      strength: { out: ['drill-fit-stork-turns', 'drill-fit-resisted-rotation', 'drill-fit-stepup-rotation'] }
+    },
+    tests: {
+      endurance: {
+        out: { title: 'Puls-Test: Erholung nach 3 Minuten Joggen', how: '3 Minuten joggen mit festem Tempo, z. B. 9 km/h bei 1 % Steigung. Wähle ein Tempo, das dich fordert, und notiere es: Beim Abschlusstest läufst du genau gleich. Dann absteigen, Puls ablesen, 60 Sekunden ruhig atmen (4 Sekunden ein, 6 aus) und wieder ablesen. Trage ein, um wie viele Schläge der Puls gefallen ist.', max: 80, unit: 'Schläge', gear: ['treadmill', 'hrmonitor'] }
+      },
+      strength: {
+        out: { title: 'Balance-Test: 10 Probeschwünge nach Belastung', how: 'Direkt nach dem Puls-Test: 10 Probeschwünge mit voller Routine, ohne Pause dazwischen. Zähle die Schwünge, nach denen du das Finish 3 Sekunden ruhig hältst, ohne nachzusetzen.', max: 10, gear: ['anyclub'] }
+      }
+    }
+  },
   {
     key: 'turnier', kind: 'theme', icon: '🏁', title: 'Turnier-Vorbereitung', range: 'Für jedes Handicap',
     pitch: 'Die 14 Tage vor deinem Turnier: Training unter Wettkampfbedingungen statt Bälle-Kloppen.',
@@ -715,7 +742,8 @@ const CHALLENGE_CORE = {
   wedges: { home: ['drill-indoor-halfswing', 'drill-indoor-chip-towels'], out: ['drill-wedge-clock', 'drill-wedge-onehand', 'drill-wedge-towel'] },
   driving: { home: ['drill-indoor-pump', 'drill-indoor-towelarms', 'drill-indoor-metronome'], out: ['drill-driver-headcover', 'drill-driver-tempo', 'drill-driver-teeheight', 'drill-driver-fairway'] },
   mobility: { home: ['drill-fit-hip-mobility', 'drill-fit-bws-mobility', 'drill-fit-shoulder-er'] },
-  strength: { home: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl'] }
+  strength: { home: ['drill-fit-stork-turns', 'drill-fit-pallof', 'drill-fit-rdl'] },
+  endurance: { out: ['drill-run-circuit', 'drill-run-recovery'] }
 };
 
 /* Klassische Challenge: Material je Einheit & Stufe sowie passende Drills (Schritt für Schritt) je Übung */
