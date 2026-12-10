@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.110.0',
+    version: 'v4.111.0',
     date: 'Aktuell',
-    title: 'Rückblick nach dem Turnier',
+    title: 'Dein Coach auf der Runde',
     latest: true,
+    notes: [
+      'Beim Start einer Runde gibt dir der Coach ein kurzes Briefing: deine größte Baustelle und dein Fehlermuster aus den letzten Runden, ein Aufwärmprogramm und dein Wort für heute.',
+      'Auf der Scorekarte meldet er sich höchstens einmal pro Loch mit einem Tipp aus deinen früheren Runden auf diesem Platz. Jeder Tipp sagt dazu, woher er kommt.',
+      'Nach einem Doppel-Bogey oder schlechter hilft ein mentaler Reset mit der Atemübung 4-7-8. Über das Coach-Symbol erreichst du ihn jederzeit, mit „Coach leise“ hält er sich zurück.',
+      'Turnier-Modus nach Regel 4.3: Ist für den Tag ein Turnier geplant, gibt es nur Briefing und mentale Hilfe, keine Tipps zu einzelnen Löchern.',
+      'Nach der Runde fasst der Coach in drei Zeilen zusammen, was gut lief und was am meisten gekostet hat, und schlägt passende Drills vor.'
+    ]
+  },
+  {
+    version: 'v4.110.0',
+    date: 'Vorherige Version',
+    title: 'Rückblick nach dem Turnier',
+    latest: false,
     notes: [
       'Nach einer Runde oder einem Turnier mit Vorbereitungsplan zeigt der Kalender einen Rückblick: dein Ergebnis im Vergleich zum Schnitt deiner Runden davor.',
       'Abschlag, Annäherung, Kurzspiel und Putten stehen vorher und jetzt nebeneinander – die trainierten Bereiche sind markiert, Pfeile zeigen, was besser oder schlechter lief.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.109.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Challenge-Pause fürs Turnier',
     latest: false,
     notes: [

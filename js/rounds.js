@@ -482,6 +482,8 @@ function startScoredRound() {
   setRoundsMode('play');
   updateMenuBadges();
   renderTodayRoundCard();
+  // v4.111.0: Coach-Briefing vor dem ersten Abschlag
+  if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
 }
 
 // Hinterlegte Plätze (COURSE_PRESETS) haben feste Pars – die lassen sich beim Scoren nicht ändern.
@@ -534,6 +536,11 @@ function goToHole(i) {
   renderRoundsView();
   // v4.89.3: Beim Lochwechsel zurück nach oben – dort beginnt das neue Loch
   if (r.cur !== prev) window.scrollTo({ top: 0, behavior: 'instant' });
+  // v4.111.0: Coach reagiert auf das gerade gespielte Loch (Reset nach Doppel-Bogey, Lob für eine Serie)
+  if (r.cur > prev && typeof coachOnHoleLeft === 'function') {
+    coachOnHoleLeft(r, prev);
+    renderRoundsView();
+  }
 }
 
 function finishScoredRound() {
@@ -1432,6 +1439,7 @@ function renderRoundPlayHtml(r) {
       ${holeInfo ? `<div class="sc-board-label">${holeInfo}</div>` : ''}
       <div class="sc-board-stats">${roundBoardStats(r, st, tb, ch).map(c => `<div><b>${c.v}</b><span>${c.l}</span></div>`).join('')}</div>
     </div>
+    ${typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
     ${gameLineHtml(r)}
     ${gpsBoxHtml(r)}
     ${roundShortGameStripHtml(st, x)}
@@ -1530,7 +1538,8 @@ function renderRoundPlayHtml(r) {
     ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
   </div>
-  <p class="sc-hint">Wird automatisch gespeichert.</p>`;
+  <p class="sc-hint">Wird automatisch gespeichert.</p>
+  ${typeof coachFabHtml === 'function' ? coachFabHtml(r) : ''}`;
 }
 
 function roundKpisHtml(st, r) {
@@ -1614,6 +1623,7 @@ function renderRoundDetailHtml(r) {
   </article>
   ${gameSectionHtml(r, false)}
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
+  ${typeof coachDebriefHtml === 'function' ? coachDebriefHtml(r) : ''}
   ${scorecardTableHtml(r, -1)}
   ${roundDetailButtonsHtml(r)}`;
 }

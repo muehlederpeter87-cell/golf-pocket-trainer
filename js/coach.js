@@ -1,0 +1,583 @@
+/* Golf Pocket Trainer – Coach (v4.111.0)
+   Ein regelbasierter Begleiter für die Runde: Briefing vor dem Start, höchstens ein Tipp pro Loch,
+   mentaler Reset nach einem Doppel-Bogey oder schlechter und ein kurzes Fazit nach der Runde.
+   Alles läuft offline aus deinen eigenen Rundendaten. Jeder Tipp sagt, woher er kommt.
+   Turnier-Modus (Regel 4.3): nur Briefing und mentale Hilfe, keine Tipps zu einzelnen Löchern. */
+
+const COACH_ROUNDS = 8;          // so viele abgeschlossene Runden fließen in Briefing und Tipps ein
+const COACH_MIN_ROUNDS = 2;      // darunter gibt es noch kein Briefing aus Statistik
+const COACH_CUES = ['Rhythmus', 'Tempo', 'Ziel', 'Atmen', 'Geduld', 'Locker', 'Vertrauen'];
+const COACH_SIDE = { left: 'links', right: 'rechts', short: 'zu kurz', long: 'zu lang' };
+
+function coachFmt(v) {
+  return (Math.round(v * 10) / 10).toFixed(1).replace('.', ',').replace(/,0$/, '');
+}
+
+// „4, 9 und 13“
+function coachList(items) {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} und ${items[items.length - 1]}`;
+}
+
+function coachPlayed(r) {
+  return (r.h || []).filter(x => x && typeof x.s === 'number');
+}
+
+/* Profil aus den letzten Runden (neueste zuerst). Nur Werte mit genug Daten werden gesetzt. */
+function coachProfile(rounds) {
+  const list = (rounds || []).filter(r => coachPlayed(r).length).slice(0, COACH_ROUNDS);
+  const p = { n: list.length, holes: 0, threePutts18: null, pen18: null, doubles18: null, tee: null, approach: null, afterBlowup: null, leaks: [] };
+  let puttHoles = 0, threePutts = 0, pen = 0, doubles = 0, fwLeft = 0, fwRight = 0, fwHoles = 0, blowN = 0, blowSum = 0;
+  const ap = { short: 0, long: 0, left: 0, right: 0 };
+  list.forEach(r => {
+    r.h.forEach((x, i) => {
+      if (!x || typeof x.s !== 'number') return;
+      p.holes++;
+      pen += x.pen || 0;
+      if (x.s - x.par >= 2) {
+        doubles++;
+        const nx = r.h[i + 1];
+        if (nx && typeof nx.s === 'number') { blowN++; blowSum += nx.s - nx.par; }
+      }
+      if (typeof x.p === 'number') { puttHoles++; if (x.p >= 3) threePutts++; }
+      if (x.par >= 4 && x.fw) { fwHoles++; if (x.fw === 'left') fwLeft++; if (x.fw === 'right') fwRight++; }
+      if (x.ap && ap[x.ap] !== undefined) ap[x.ap]++;
+    });
+  });
+  if (puttHoles >= 9) p.threePutts18 = (threePutts / puttHoles) * 18;
+  if (p.holes >= 9) { p.pen18 = (pen / p.holes) * 18; p.doubles18 = (doubles / p.holes) * 18; }
+  const fwMiss = fwLeft + fwRight;
+  if (fwMiss >= 4) {
+    const side = fwRight >= fwLeft ? 'right' : 'left';
+    const pct = Math.round((Math.max(fwLeft, fwRight) / fwMiss) * 100);
+    if (pct >= 60) p.tee = { side, pct, n: fwMiss, holes: fwHoles };
+  }
+  const apMiss = ap.short + ap.long + ap.left + ap.right;
+  if (apMiss >= 4) {
+    const side = Object.keys(ap).reduce((a, k) => (ap[k] > ap[a] ? k : a));
+    const pct = Math.round((ap[side] / apMiss) * 100);
+    if (pct >= 40) p.approach = { side, pct, n: apMiss };
+  }
+  if (blowN >= 2) p.afterBlowup = { n: blowN, avg: blowSum / blowN };
+  p.leaks = coachLeaks(p);
+  return p;
+}
+
+const COACH_APPROACH_TIP = {
+  right: 'Ziel ist die linke Grünhälfte, auch wenn die Fahne rechts steckt.',
+  left: 'Ziel ist die rechte Grünhälfte, auch wenn die Fahne links steckt.',
+  short: 'Im Zweifel einen Schläger mehr nehmen und locker schwingen.',
+  long: 'Lieber die Grünmitte anspielen, hinter dem Grün wird es schwer.'
+};
+
+/* Die größten Baustellen, grob nach geschätzten Schlägen pro Runde sortiert.
+   Ein verfehltes Fairway oder Grün auf der Lieblingsseite kostet grob 0,2 bis 0,25 Schläge. */
+function coachLeaks(p) {
+  const why = `aus deinen letzten ${p.n} ${p.n === 1 ? 'Runde' : 'Runden'}`;
+  const out = [];
+  if (p.threePutts18 !== null && p.threePutts18 >= 1.2) {
+    out.push({ key: 'putting', cost: p.threePutts18 - 0.8, title: 'Größtes Leck: 3-Putts', value: `${coachFmt(p.threePutts18)}`, unit: '/Runde',
+      tip: 'Lag-Putts auf einen 1-Meter-Kreis spielen, nicht aufs Loch.', why });
+  }
+  if (p.tee) {
+    const other = p.tee.side === 'right' ? 'linke' : 'rechte';
+    out.push({ key: 'tee', cost: (p.tee.n / Math.max(1, p.n)) * (p.tee.pct / 100) * 0.25, title: `Muster: Abschlag ${COACH_SIDE[p.tee.side]}`, value: `${p.tee.pct} %`, unit: '',
+      tip: `Ziel ist die ${other} Fairwayhälfte. Wo es eng wird, lieber Hybrid statt Driver.`, why: `${p.tee.pct} % deiner verfehlten Fairways gehen ${COACH_SIDE[p.tee.side]} · ${p.n} Runden` });
+  }
+  if (p.approach) {
+    out.push({ key: 'approach', cost: (p.approach.n / Math.max(1, p.n)) * (p.approach.pct / 100) * 0.2, title: `Muster: Eisen ${COACH_SIDE[p.approach.side]}`, value: `${p.approach.pct} %`, unit: '',
+      tip: COACH_APPROACH_TIP[p.approach.side], why: `${p.approach.pct} % deiner verfehlten Grüns liegen ${COACH_SIDE[p.approach.side]} · ${p.n} Runden` });
+  }
+  if (p.pen18 !== null && p.pen18 >= 1.5) {
+    out.push({ key: 'penalty', cost: p.pen18 - 0.8, title: 'Strafschläge', value: coachFmt(p.pen18), unit: '/Runde',
+      tip: 'Bei Wasser und Aus das sichere Ziel wählen. Eine Strafe kostet mehr als ein paar Meter.', why });
+  }
+  if (p.doubles18 !== null && p.doubles18 >= 3) {
+    out.push({ key: 'doubles', cost: (p.doubles18 - 2) * 0.6, title: 'Doppel-Bogeys', value: coachFmt(p.doubles18), unit: '/Runde',
+      tip: 'Nach einem Fehler zurück ins Spiel, nicht auf Risiko. Bogey ist ein guter Score.', why });
+  }
+  return out.sort((a, b) => b.cost - a.cost);
+}
+
+const COACH_WARMUP = {
+  putting: [['10', 'Putts 1 m'], ['5', 'Lags 10 m'], ['6', 'Chips']],
+  tee: [['8', 'Putts 1 m'], ['6', 'Chips'], ['8', 'Abschläge Hybrid']],
+  approach: [['8', 'Putts 1 m'], ['6', 'Chips'], ['8', 'Eisen 7 aufs Ziel']],
+  penalty: [['8', 'Putts 1 m'], ['6', 'Chips'], ['6', 'Abschläge mit Ziel']],
+  doubles: [['10', 'Putts 1 m'], ['6', 'Chips'], ['5', 'Probeschwünge mit Routine']]
+};
+
+/* Briefing vor der Runde: höchstens zwei Punkte, Aufwärmen und das Wort für heute */
+function coachBriefing(profile, cue) {
+  const items = profile && profile.n >= COACH_MIN_ROUNDS ? profile.leaks.slice(0, 2) : [];
+  const top = items[0] ? items[0].key : 'putting';
+  return {
+    items,
+    warmup: COACH_WARMUP[top] || COACH_WARMUP.putting,
+    cue: COACH_CUES.includes(cue) ? cue : COACH_CUES[0],
+    fresh: !profile || profile.n < COACH_MIN_ROUNDS
+  };
+}
+
+function coachSameCourse(a, b) {
+  return a.course && b.course && a.course.toLowerCase() === b.course.toLowerCase() && a.holes === b.holes;
+}
+
+/* Tipp für ein Loch – aus früheren Runden auf diesem Platz, sonst aus dem Profil. Gibt null, wenn es nichts Sinnvolles gibt. */
+function coachHoleTip(round, idx, history, profile) {
+  const x = round.h[idx];
+  if (!x) return null;
+  const last = round.holes - 3;
+  const past = (history || []).filter(r => r !== round && r.id !== round.id && coachSameCourse(r, round))
+    .map(r => r.h[idx]).filter(h => h && typeof h.s === 'number');
+  if (past.length >= 3) {
+    if (x.par >= 4) {
+      const fw = past.filter(h => h.fw);
+      const right = fw.filter(h => h.fw === 'right').length;
+      const left = fw.filter(h => h.fw === 'left').length;
+      const side = right >= left ? 'right' : 'left';
+      const n = Math.max(right, left);
+      if (fw.length >= 3 && n >= 2 && n / fw.length >= 0.5) {
+        const other = side === 'right' ? 'linke' : 'rechte';
+        return { kind: 'hole', text: `Hier gehen deine Abschläge oft ${COACH_SIDE[side]}. Ziel ist die ${other} Fairwaykante, notfalls mit Hybrid.`, why: `${n} von ${fw.length} Abschlägen auf diesem Loch gingen ${COACH_SIDE[side]}` };
+      }
+    }
+    const avg = past.reduce((a, h) => a + (h.s - h.par), 0) / past.length;
+    if (avg >= 1.4) {
+      return { kind: 'hole', text: `Dieses Loch kostet dich im Schnitt +${coachFmt(avg)}. Spiel es wie ein Par ${x.par + 1}: sichere Seite, Bogey ist ok.`, why: `${past.length} frühere Runden auf diesem Platz` };
+    }
+    const three = past.filter(h => typeof h.p === 'number' && h.p >= 3).length;
+    if (three >= 2) {
+      return { kind: 'hole', text: 'Auf diesem Grün hattest du schon öfter 3 Putts. Erster Putt: Tempo vor Linie.', why: `${three} von ${past.length} Runden mit 3-Putt auf diesem Loch` };
+    }
+  }
+  if (x.par === 3 && profile && profile.approach && (profile.approach.side === 'left' || profile.approach.side === 'right')) {
+    return { kind: 'hole', text: `Par 3: ${COACH_APPROACH_TIP[profile.approach.side]}`, why: `${profile.approach.pct} % deiner verfehlten Grüns liegen ${COACH_SIDE[profile.approach.side]}` };
+  }
+  if (idx === last && round.holes >= 9) {
+    return { kind: 'closing', text: 'Die letzten drei Löcher. Nicht rechnen, nur ein Schlag nach dem anderen.', why: 'Schlussphase der Runde' };
+  }
+  return null;
+}
+
+/* Reaktion auf das gerade gespielte Loch (beim Weitergehen) */
+function coachReaction(round, idx) {
+  const x = round.h[idx];
+  if (!x || typeof x.s !== 'number') return null;
+  if (x.s - x.par >= 2) return { kind: 'reset', hole: idx };
+  if (idx >= 2) {
+    const run = round.h.slice(idx - 2, idx + 1);
+    const before = round.h[idx - 3];
+    const isGood = h => h && typeof h.s === 'number' && h.s <= h.par;
+    // Nur genau beim dritten guten Loch in Folge melden, nicht bei jedem weiteren
+    if (run.every(isGood) && !isGood(before)) {
+      return { kind: 'streak', hole: idx, text: 'Drei Löcher Par oder besser. Gleiche Routine, gleiches Tempo.', why: `Loch ${idx - 1} bis ${idx + 1}` };
+    }
+  }
+  return null;
+}
+
+const COACH_DRILL = {
+  putting: { topic: 'putting', title: 'Putten: Tempo aus 6 bis 10 m', text: 'Lag-Putts auf einen 1-Meter-Kreis, dazu kurze Putts unter Druck.' },
+  tee: { topic: 'tee', title: 'Abschlag: Tor-Drill', text: 'Zwei Ziele als Tor, 20 Bälle mit Hybrid oder Driver.' },
+  approach: { topic: 'approach', title: 'Annäherung: Grünmitte treffen', text: 'Eisen 7 und 9 auf ein Ziel, Treffpunkt notieren.' },
+  penalty: { topic: 'course', title: 'Platz & Kopf: Sichere Ziele', text: 'Vor jedem Schlag Gefahr und sichere Seite benennen.' },
+  doubles: { topic: 'course', title: 'Platz & Kopf: Routine unter Druck', text: 'Feste Routine und Reset nach Fehlschlägen üben.' },
+  short: { topic: 'short', title: 'Kurzspiel: Up & Down', text: 'Chips und Pitches mit einem Putt danach.' }
+};
+
+/* Fazit nach der Runde: höchstens drei Zeilen und ein nächster Schritt. base = Profil der Runden davor. */
+function coachDebrief(round, base) {
+  const played = round.h.map((x, i) => ({ x, i })).filter(o => o.x && typeof o.x.s === 'number');
+  if (played.length < 6) return null;
+  const lines = [];
+  const worse = [];
+  const scale = 18 / played.length;
+  const puttHoles = played.filter(o => typeof o.x.p === 'number');
+  const tp = puttHoles.filter(o => o.x.p >= 3);
+  const tp18 = puttHoles.length >= 6 ? tp.length * (18 / puttHoles.length) : null;
+  if (tp18 !== null && base && base.threePutts18 !== null) {
+    if (tp18 <= base.threePutts18 - 0.8) {
+      const word = ['Kein', 'Nur ein', 'Nur zwei', 'Nur drei'][tp.length] || `Nur ${tp.length}`;
+      lines.push({ tone: 'good', title: tp.length ? 'Weniger 3-Putts' : 'Kein einziger 3-Putt', text: `${word} 3-Putt${tp.length > 1 ? 's' : ''} statt ${coachFmt(base.threePutts18)} im Schnitt.` });
+    } else if (tp18 >= base.threePutts18 + 1) {
+      worse.push({ key: 'putting', cost: tp18 - base.threePutts18, line: { tone: 'warn', title: 'Mehr 3-Putts als sonst', text: `Loch ${coachList(tp.map(o => o.i + 1))}.` } });
+    }
+  } else if (tp.length >= 3) {
+    worse.push({ key: 'putting', cost: tp.length * scale * 0.6, line: { tone: 'warn', title: `${tp.length} 3-Putts`, text: `Loch ${coachList(tp.map(o => o.i + 1))}.` } });
+  }
+  ['right', 'left'].forEach(side => {
+    const miss = played.filter(o => o.x.par >= 4 && o.x.fw === side);
+    if (miss.length >= 3) {
+      const lost = miss.reduce((a, o) => a + Math.max(0, o.x.s - o.x.par), 0);
+      worse.push({ key: 'tee', cost: lost * 0.6, line: { tone: 'warn', title: `Abschläge ${COACH_SIDE[side]}`, text: `Loch ${coachList(miss.map(o => o.i + 1))}${lost ? ` · dort zusammen ${lost} über Par` : ''}.` } });
+    }
+  });
+  const pens = played.filter(o => o.x.pen > 0);
+  const penSum = pens.reduce((a, o) => a + o.x.pen, 0);
+  if (penSum >= 2) worse.push({ key: 'penalty', cost: penSum, line: { tone: 'warn', title: `${penSum} Strafschläge`, text: `Loch ${coachList(pens.map(o => o.i + 1))}.` } });
+  const apMiss = played.filter(o => o.x.ap && o.x.ap !== 'green');
+  if (apMiss.length >= 4) {
+    const counts = {};
+    apMiss.forEach(o => { counts[o.x.ap] = (counts[o.x.ap] || 0) + 1; });
+    const side = Object.keys(counts).reduce((a, k) => (counts[k] > counts[a] ? k : a));
+    if (counts[side] >= 3) worse.push({ key: 'approach', cost: counts[side] * 0.5, line: { tone: 'warn', title: `Schläge ins Grün ${COACH_SIDE[side]}`, text: `${counts[side]} von ${apMiss.length} verfehlten Grüns.` } });
+  }
+  worse.sort((a, b) => b.cost - a.cost);
+  if (worse[0]) lines.push({ ...worse[0].line, title: `Kostete am meisten: ${worse[0].line.title}` });
+  // Mentaler Reset: wie ging es nach dem ersten großen Fehler weiter?
+  const blow = played.find(o => o.x.s - o.x.par >= 2 && round.h[o.i + 1] && typeof round.h[o.i + 1].s === 'number');
+  if (blow) {
+    const nx = round.h[blow.i + 1];
+    const d = nx.s - nx.par;
+    const name = d <= -1 ? 'ein Birdie' : d === 0 ? 'ein Par' : d === 1 ? 'ein Bogey' : null;
+    lines.push(name
+      ? { tone: 'mind', title: 'Reset hat funktioniert', text: `Nach dem Doppel-Bogey an Loch ${blow.i + 1} folgte ${name}.` }
+      : { tone: 'mind', title: 'Fehler kamen doppelt', text: `Nach Loch ${blow.i + 1} folgte gleich der nächste große Fehler. Nächstes Mal den Reset nutzen.` });
+  }
+  if (lines.length < 3) {
+    const good = played.filter(o => o.x.s <= o.x.par);
+    if (good.length >= 3) lines.unshift({ tone: 'good', title: `${good.length} Löcher Par oder besser`, text: `${played.filter(o => o.x.s < o.x.par).length ? 'Inklusive Birdie. ' : ''}Darauf kannst du aufbauen.` });
+  }
+  const key = worse[0] ? worse[0].key : base && base.leaks[0] ? base.leaks[0].key : 'short';
+  return { lines: lines.slice(0, 3), drill: { key, ...(COACH_DRILL[key] || COACH_DRILL.short) } };
+}
+
+/* ---------- Zustand (eigener Key, unabhängig vom Backup) ---------- */
+let coachState = { auto: true, cue: COACH_CUES[0], r: {} };
+
+function loadCoachState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('gpg_coach') || 'null');
+    if (raw && typeof raw === 'object') {
+      coachState.auto = raw.auto !== false;
+      coachState.cue = COACH_CUES.includes(raw.cue) ? raw.cue : COACH_CUES[0];
+      coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
+    }
+  } catch (e) { /* Standardwerte behalten */ }
+}
+
+function saveCoachState() {
+  // Nur die drei jüngsten Runden merken
+  const ids = Object.keys(coachState.r).sort((a, b) => (coachState.r[b].at || 0) - (coachState.r[a].at || 0)).slice(0, 3);
+  const r = {};
+  ids.forEach(id => { r[id] = coachState.r[id]; });
+  coachState.r = r;
+  try { localStorage.setItem('gpg_coach', JSON.stringify(coachState)); } catch (e) { /* ignorieren */ }
+}
+
+function coachRoundState(round) {
+  if (!coachState.r[round.id]) {
+    coachState.r[round.id] = { at: Date.now(), t: coachTournamentEvent(round) ? 1 : 0, m: -1, seen: [] };
+  }
+  return coachState.r[round.id];
+}
+
+function coachTournamentEvent(round) {
+  if (typeof plannedEvents === 'undefined') return null;
+  return plannedEvents.find(e => e.type === 'tournament' && e.date === round.date) || null;
+}
+
+function coachHistory() {
+  return typeof statRounds === 'function' ? statRounds() : [];
+}
+
+function coachProfileFor(round) {
+  return coachProfile(coachHistory().filter(r => r.id !== round.id && r.date <= round.date));
+}
+
+/* ---------- Oberfläche ---------- */
+const COACH_ICON = '<span class="material-symbols-rounded" aria-hidden="true">assignment</span>';
+
+function coachSheetOpen(html) {
+  const body = document.getElementById('coachSheetBody');
+  if (!body) return;
+  body.innerHTML = html;
+  document.getElementById('coachModal')?.classList.add('open');
+}
+
+function closeCoachSheet() {
+  coachStopBreathing();
+  document.getElementById('coachModal')?.classList.remove('open');
+}
+
+function coachTournamentBadgeHtml() {
+  return `<div class="coach-badge"><span class="material-symbols-rounded" aria-hidden="true">shield</span><span><b>Turnier-Modus</b> · Regel 4.3: nur Briefing und mentale Hilfe, keine Tipps zu einzelnen Löchern.</span></div>`;
+}
+
+function coachBriefingHtml(round) {
+  const st = coachRoundState(round);
+  const b = coachBriefing(coachProfileFor(round), coachState.cue);
+  return `
+  <div class="coach-head">
+    <span class="coach-avatar">${COACH_ICON}</span>
+    <div style="flex: 1; min-width: 0;">
+      <div class="coach-kicker">Dein Coach · Briefing</div>
+      <h2 id="coachTitle" class="font-display coach-title">${b.items.length ? `${b.items.length === 1 ? 'Ein Punkt' : 'Zwei Punkte'} für heute` : 'Bereit für Loch 1'}</h2>
+    </div>
+    <button type="button" class="coach-chip ${st.t ? 'on' : ''}" aria-pressed="${!!st.t}" onclick="toggleCoachTournament('${round.id}')">${st.t ? 'Turnier' : 'Freie Runde'}</button>
+  </div>
+  ${st.t ? coachTournamentBadgeHtml() : ''}
+  ${b.items.map(it => `
+  <div class="coach-card">
+    <div class="coach-card-top"><strong>${escRound(it.title)}</strong><span class="coach-val">${escRound(it.value)}${it.unit ? `<small> ${it.unit}</small>` : ''}</span></div>
+    <p>${escRound(it.tip)}</p>
+    <span class="coach-why">${escRound(it.why)}</span>
+  </div>`).join('')}
+  ${b.fresh ? '<div class="coach-card"><strong>Noch zu wenig Daten</strong><p>Nach zwei abgeschlossenen Runden kennt der Coach deine Muster und gibt dir hier gezielte Hinweise.</p></div>' : ''}
+  <div class="coach-card">
+    <strong>Aufwärmen · 10 Min</strong>
+    <div class="coach-warm">${b.warmup.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  </div>
+  <div class="coach-cue">
+    <div><div class="coach-kicker light">Dein Wort für heute</div><div class="font-display coach-cue-word">${escRound(b.cue)}</div></div>
+    <button type="button" class="coach-cue-btn" onclick="cycleCoachCue('${round.id}')">Ändern</button>
+  </div>
+  <div class="coach-actions">
+    <button type="button" class="md-text-btn" onclick="toggleCoachAuto('${round.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">${coachState.auto ? 'volume_off' : 'volume_up'}</span><span>${coachState.auto ? 'Coach leise' : 'Coach an'}</span></button>
+    <button type="button" class="md-filled-btn" onclick="closeCoachSheet()"><span>Los geht's</span></button>
+  </div>`;
+}
+
+function openCoachBriefing(id) {
+  const round = scoredRounds.find(r => r.id === id) || activeScoredRound();
+  if (!round) return;
+  coachRoundState(round).b = 1;
+  saveCoachState();
+  coachSheetOpen(coachBriefingHtml(round));
+}
+
+function toggleCoachTournament(id) {
+  const round = scoredRounds.find(r => r.id === id);
+  if (!round) return;
+  const st = coachRoundState(round);
+  st.t = st.t ? 0 : 1;
+  saveCoachState();
+  coachSheetOpen(coachBriefingHtml(round));
+  if (round.status === 'active') renderRoundsView();
+}
+
+function cycleCoachCue(id) {
+  coachState.cue = COACH_CUES[(COACH_CUES.indexOf(coachState.cue) + 1) % COACH_CUES.length];
+  saveCoachState();
+  const round = scoredRounds.find(r => r.id === id);
+  if (round) coachSheetOpen(coachBriefingHtml(round));
+}
+
+function toggleCoachAuto(id) {
+  coachState.auto = !coachState.auto;
+  saveCoachState();
+  showToast(coachState.auto ? 'Coach meldet sich wieder von selbst.' : 'Coach ist leise. Über das Coach-Symbol erreichst du ihn jederzeit.', 3000);
+  const round = scoredRounds.find(r => r.id === id);
+  if (round) coachSheetOpen(coachBriefingHtml(round));
+  if (round && round.status === 'active') renderRoundsView();
+}
+
+/* Gleich nach dem Start einer Runde */
+function coachOnRoundStart(round) {
+  if (!round) return;
+  coachRoundState(round);
+  saveCoachState();
+  if (coachState.auto) openCoachBriefing(round.id);
+}
+
+/* Beim Weitergehen zum nächsten Loch: Reset nach einem großen Fehler */
+function coachOnHoleLeft(round, idx) {
+  if (!round || !coachState.auto) return;
+  const st = coachRoundState(round);
+  if (st.m >= idx + 1) return;
+  const re = coachReaction(round, idx);
+  if (!re) return;
+  const tag = `${re.kind}${idx}`;
+  if (st.seen.includes(tag)) return;
+  st.seen.push(tag);
+  if (re.kind === 'reset') {
+    saveCoachState();
+    openCoachReset(round.id, idx);
+  } else {
+    st.pending = { text: re.text, why: re.why, hole: idx + 1 };
+    saveCoachState();
+  }
+}
+
+/* Sprechblase für das aktuelle Loch (oder null) */
+function coachBubbleFor(round) {
+  if (!coachState.auto) return null;
+  const st = coachRoundState(round);
+  const cur = round.cur;
+  if (st.m >= cur) return null;
+  if (st.pending && st.pending.hole === cur) return { ...st.pending, label: 'Coach', tag: `p${cur}` };
+  if (round.h[cur] && typeof round.h[cur].s === 'number') return null;
+  const tip = coachHoleTip(round, cur, coachHistory(), coachProfileFor(round));
+  // Turnier-Modus: nur mentale Hinweise, keine Tipps aus der Statistik zu einzelnen Löchern
+  if (!tip || (st.t && tip.kind !== 'closing')) return null;
+  const tag = `tip${cur}`;
+  if (st.seen.includes(tag)) return null;
+  return { ...tip, label: `Coach · Loch ${cur + 1}`, tag };
+}
+
+function coachBubbleHtml(round) {
+  const bub = coachBubbleFor(round);
+  if (!bub) return '';
+  const muteTo = Math.min(round.holes - 1, round.cur + 4);
+  return `<div class="coach-tip" role="status">
+    <span class="coach-avatar small">${COACH_ICON}</span>
+    <div class="coach-bubble">
+      <div class="coach-kicker light">${escRound(bub.label)}</div>
+      <p>${escRound(bub.text)}</p>
+      <span class="coach-why light">Warum: ${escRound(bub.why)}</span>
+      <div class="coach-bubble-btns">
+        <button type="button" class="coach-cue-btn" onclick="dismissCoachBubble('${bub.tag}')">Danke</button>
+        ${muteTo > round.cur ? `<button type="button" class="coach-link-btn" onclick="muteCoachUntil(${muteTo})">Leise bis Loch ${muteTo + 1}</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function coachFabHtml(round) {
+  return `<button type="button" class="coach-fab ${coachRoundState(round).t ? 'tour' : ''}" aria-label="Coach öffnen" onclick="openCoachSheet()">${COACH_ICON}</button>`;
+}
+
+function dismissCoachBubble(tag) {
+  const round = activeScoredRound();
+  if (!round) return;
+  const st = coachRoundState(round);
+  if (!st.seen.includes(tag)) st.seen.push(tag);
+  if (tag.startsWith('p')) delete st.pending;
+  saveCoachState();
+  renderRoundsView();
+}
+
+function muteCoachUntil(idx) {
+  const round = activeScoredRound();
+  if (!round) return;
+  coachRoundState(round).m = idx;
+  saveCoachState();
+  showToast(`Coach meldet sich wieder ab Loch ${idx + 2 <= round.holes ? idx + 2 : idx + 1}.`, 2600);
+  renderRoundsView();
+}
+
+/* Coach-Symbol: Übersicht während der Runde */
+function openCoachSheet() {
+  const round = activeScoredRound();
+  if (!round) return;
+  const st = coachRoundState(round);
+  const tip = st.t ? null : coachHoleTip(round, round.cur, coachHistory(), coachProfileFor(round));
+  coachSheetOpen(`
+  <div class="coach-head">
+    <span class="coach-avatar">${COACH_ICON}</span>
+    <div style="flex: 1; min-width: 0;">
+      <div class="coach-kicker">Dein Coach · Loch ${round.cur + 1}</div>
+      <h2 id="coachTitle" class="font-display coach-title">Wie kann ich helfen?</h2>
+    </div>
+  </div>
+  ${st.t ? coachTournamentBadgeHtml() : ''}
+  ${tip ? `<div class="coach-card"><strong>Zu diesem Loch</strong><p>${escRound(tip.text)}</p><span class="coach-why">${escRound(tip.why)}</span></div>` : ''}
+  <div class="coach-cue">
+    <div><div class="coach-kicker light">Dein Wort für heute</div><div class="font-display coach-cue-word">${escRound(coachState.cue)}</div></div>
+  </div>
+  <div class="coach-menu">
+    <button type="button" class="coach-menu-btn" onclick="openCoachReset('${round.id}', -1)"><span class="material-symbols-rounded" aria-hidden="true">self_improvement</span><span><strong>Mentaler Reset</strong><small>Atemübung 4-7-8 und neu fokussieren</small></span></button>
+    <button type="button" class="coach-menu-btn" onclick="openCoachBriefing('${round.id}')"><span class="material-symbols-rounded" aria-hidden="true">assignment</span><span><strong>Briefing ansehen</strong><small>Deine Punkte für heute, Turnier-Modus</small></span></button>
+    <button type="button" class="coach-menu-btn" onclick="toggleCoachAuto('${round.id}')"><span class="material-symbols-rounded" aria-hidden="true">${coachState.auto ? 'volume_off' : 'volume_up'}</span><span><strong>${coachState.auto ? 'Coach leise' : 'Coach an'}</strong><small>${coachState.auto ? 'Keine Hinweise von selbst, nur über dieses Symbol' : 'Briefing, Loch-Tipps und Reset wieder von selbst'}</small></span></button>
+  </div>`);
+}
+
+function openCoachReset(id, idx) {
+  const round = scoredRounds.find(r => r.id === id) || activeScoredRound();
+  if (!round) return;
+  const st = coachRoundState(round);
+  const prof = coachProfileFor(round);
+  const x = idx >= 0 ? round.h[idx] : null;
+  const ab = prof.afterBlowup;
+  const hist = ab ? (ab.avg <= 1
+    ? 'Aus früheren Runden: Nach einem Doppel-Bogey spielst du das nächste Loch meist solide. Bogey ist ein guter Start.'
+    : 'Aus früheren Runden: Nach einem Doppel-Bogey folgt bei dir oft der nächste Fehler. Genau dafür ist dieser Moment da.') : 'Ein Fehler kostet einen Schlag. Der Ärger darüber oft drei.';
+  coachSheetOpen(`
+  ${st.t ? coachTournamentBadgeHtml() : ''}
+  <div>
+    <div class="coach-kicker">Dein Coach · Reset${x ? ` nach Loch ${idx + 1}` : ''}</div>
+    <h2 id="coachTitle" class="font-display coach-title">Abhaken. Der nächste Schlag ist der wichtigste.</h2>
+  </div>
+  <div class="coach-breathe">
+    <div class="coach-breathe-ring"><div class="coach-breathe-core" id="coachBreathCore"><b id="coachBreathNum">4</b><span id="coachBreathLabel">einatmen</span></div></div>
+    <div class="coach-warm light"><div><b>4 s</b><span>einatmen</span></div><div><b>7 s</b><span>halten</span></div><div><b>8 s</b><span>ausatmen</span></div></div>
+    <button type="button" id="coachBreathBtn" class="coach-breathe-btn" onclick="startCoachBreathing()">3 Atemzüge starten</button>
+  </div>
+  <div class="coach-card">
+    <span class="coach-why">Dein Wort für heute</span>
+    <div class="font-display" style="font-size: 1.25rem; font-weight: 800;">${escRound(coachState.cue)}</div>
+    <p>${escRound(hist)}</p>
+  </div>
+  <div class="coach-actions">
+    <button type="button" class="md-filled-btn" style="flex: 1;" onclick="closeCoachSheet()"><span>${round.status === 'active' ? `Weiter zu Loch ${round.cur + 1}` : 'Schließen'}</span></button>
+  </div>`);
+}
+
+let coachBreathTimer = null;
+const COACH_BREATH_STEPS = [[4, 'einatmen', 'in'], [7, 'halten', 'hold'], [8, 'ausatmen', 'out']];
+
+function startCoachBreathing() {
+  coachStopBreathing();
+  let cycle = 0, step = 0, left = COACH_BREATH_STEPS[0][0];
+  const btn = document.getElementById('coachBreathBtn');
+  if (btn) { btn.textContent = 'Atemzug 1 von 3'; btn.disabled = true; }
+  const paint = () => {
+    const [, label, cls] = COACH_BREATH_STEPS[step];
+    const core = document.getElementById('coachBreathCore');
+    if (!core) { coachStopBreathing(); return; }
+    core.className = `coach-breathe-core ${cls}`;
+    document.getElementById('coachBreathNum').textContent = left;
+    document.getElementById('coachBreathLabel').textContent = label;
+  };
+  paint();
+  coachBreathTimer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      step++;
+      if (step >= COACH_BREATH_STEPS.length) { step = 0; cycle++; }
+      if (cycle >= 3) {
+        coachStopBreathing();
+        const b = document.getElementById('coachBreathBtn');
+        if (b) { b.textContent = 'Noch einmal'; b.disabled = false; }
+        const lbl = document.getElementById('coachBreathLabel');
+        if (lbl) lbl.textContent = 'bereit';
+        return;
+      }
+      left = COACH_BREATH_STEPS[step][0];
+      const b = document.getElementById('coachBreathBtn');
+      if (b) b.textContent = `Atemzug ${cycle + 1} von 3`;
+    }
+    paint();
+  }, 1000);
+}
+
+function coachStopBreathing() {
+  if (coachBreathTimer) clearInterval(coachBreathTimer);
+  coachBreathTimer = null;
+}
+
+/* Fazit-Karte in der Rundenansicht */
+function coachDebriefHtml(round) {
+  const base = coachProfile(coachHistory().filter(r => r.id !== round.id && r.date <= round.date));
+  const d = coachDebrief(round, base);
+  if (!d || !d.lines.length) return '';
+  const icon = { good: 'check', warn: 'priority_high', mind: 'self_improvement' };
+  return `<div class="md-home-section">Coach-Fazit</div>
+  <article class="md-home-card coach-debrief">
+    ${d.lines.map(l => `<div class="coach-line"><span class="coach-line-icon ${l.tone}"><span class="material-symbols-rounded" aria-hidden="true">${icon[l.tone]}</span></span><div><strong>${escRound(l.title)}</strong><p>${escRound(l.text)}</p></div></div>`).join('')}
+    <div class="coach-next">
+      <div class="coach-kicker">Nächster Schritt</div>
+      <strong>${escRound(d.drill.title)}</strong>
+      <p>${escRound(d.drill.text)}</p>
+      <div class="coach-next-btns">
+        <button type="button" class="md-filled-btn" onclick="openDrillsForLeak('${d.drill.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills ansehen</span></button>
+        <button type="button" class="md-tonal-btn" onclick="switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Einplanen</span></button>
+      </div>
+    </div>
+  </article>`;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { COACH_CUES, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief };
+}
