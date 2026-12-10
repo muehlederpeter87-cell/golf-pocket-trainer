@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.118.0',
+    version: 'v4.119.0',
     date: 'Aktuell',
-    title: 'Backup-Erinnerung',
+    title: 'Handicap-Prognose',
     latest: true,
+    notes: [
+      'Neu in der Rundenstatistik: Die App schätzt aus deinem Verlauf, wann du dein Ziel-Handicap ungefähr erreichst, mit einer Spanne von schnell bis langsam.',
+      'Grundlage sind die Score-Differentials deiner 18-Loch-Runden mit Abschlag aus dem letzten Jahr, oder der Handicap-Index der Runden, wenn er dabei ist. Einzelne Ausreißer-Runden kippen die Prognose nicht.',
+      'Ein Diagramm zeigt den Verlauf und den Weg bis zum Ziel. Dazu nennt der Coach den größten Hebel aus deinen Runden.',
+      'Ohne Ziel siehst du, wo du in 3 und 6 Monaten etwa stehst. Im Profil steht beim Ziel jetzt „voraussichtlich …“.'
+    ]
+  },
+  {
+    version: 'v4.118.0',
+    date: 'Vorherige Version',
+    title: 'Backup-Erinnerung',
+    latest: false,
     notes: [
       'Deine Daten liegen nur auf diesem Gerät. Wenn das letzte Backup alt ist oder seither viel dazugekommen ist, erinnert dich eine Karte auf „Heute“ ans Sichern.',
       'Die Erinnerung kommt sparsam: frühestens 14 Tage nach dem letzten Backup, dann nach 30 Tagen mit neuen Einträgen oder nach 15 neuen Runden und Trainingstagen. „Später“ gibt zwei Wochen Ruhe.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.117.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Monatsreport vom Coach',
     latest: false,
     notes: [

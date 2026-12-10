@@ -4328,3 +4328,17 @@ body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 .backup-card { border: 1px solid var(--md-sys-color-outline-variant); }
 .backup-card-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .backup-status strong { color: var(--md-sys-color-on-surface); font-weight: 600; }
+
+/* Handicap-Prognose (v4.119.0) */
+.hcpf-text { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--md-sys-color-on-surface); }
+.hcpf-chart { width: 100%; height: auto; display: block; }
+.hcpf-grid { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; opacity: 0.6; }
+.hcpf-axis { font-size: 9px; fill: var(--md-sys-color-on-surface-variant); font-family: inherit; }
+.hcpf-label { font-size: 10px; font-weight: 600; fill: var(--md-sys-color-on-surface); font-family: inherit; }
+.hcpf-line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hcpf-proj { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2; stroke-dasharray: 4 4; opacity: 0.75; }
+.hcpf-goal { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 1; stroke-dasharray: 2 3; }
+.hcpf-dot { fill: var(--md-sys-color-primary); }
+.hcpf-now { fill: var(--md-sys-color-surface-container); stroke: var(--md-sys-color-primary); stroke-width: 2.5; }
+.hcpf-leak { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.82rem; line-height: 1.4; padding: 0.6rem 0.7rem; border-radius: 0.9rem; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.hcpf-leak .material-symbols-rounded { font-size: 18px; }
