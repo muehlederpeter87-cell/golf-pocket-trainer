@@ -68,6 +68,7 @@ function renderDataManageView() {
         <span class="md-today-title">Backup deiner Daten</span>
       </span>
     </div>
+    ${typeof backupStatusHtml === 'function' ? backupStatusHtml() : ''}
     <p class="sc-hint" style="margin: 0;">Zurücksetzen lässt sich nicht rückgängig machen. Mit einem Backup holst du alles über „Daten wiederherstellen“ zurück.</p>
     <button type="button" class="md-filled-btn" style="justify-content: center;" onclick="exportBackup()">
       <span class="material-symbols-rounded" style="font-size: 18px;">download</span><span>Backup sichern</span>

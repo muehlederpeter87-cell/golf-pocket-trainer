@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.117.0',
+    version: 'v4.118.0',
     date: 'Aktuell',
-    title: 'Monatsreport vom Coach',
+    title: 'Backup-Erinnerung',
     latest: true,
+    notes: [
+      'Deine Daten liegen nur auf diesem Gerät. Wenn das letzte Backup alt ist oder seither viel dazugekommen ist, erinnert dich eine Karte auf „Heute“ ans Sichern.',
+      'Die Erinnerung kommt sparsam: frühestens 14 Tage nach dem letzten Backup, dann nach 30 Tagen mit neuen Einträgen oder nach 15 neuen Runden und Trainingstagen. „Später“ gibt zwei Wochen Ruhe.',
+      'Die App bittet den Browser, ihren Speicher als dauerhaft zu behandeln, damit er ihn bei Platzmangel nicht von selbst leert. Gegen das Löschen der App hilft nur ein Backup.',
+      'Unter „Daten verwalten“ siehst du, wann du zuletzt gesichert hast und was seither dazukam.'
+    ]
+  },
+  {
+    version: 'v4.117.0',
+    date: 'Vorherige Version',
+    title: 'Monatsreport vom Coach',
+    latest: false,
     notes: [
       'In der ersten Woche jedes Monats erscheint auf „Heute“ der Rückblick auf den Vormonat: Runden, Schnitt zu Par, beste Runde und Trainingstage.',
       'Der Monat wird mit dem Schnitt der 6 Monate davor verglichen (pro 18 Loch), das Training mit dem Vormonat.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.116.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Jahresreport wird gespeichert',
     latest: false,
     notes: [
