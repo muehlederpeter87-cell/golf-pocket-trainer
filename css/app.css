@@ -4505,3 +4505,7 @@ div.ps-row { cursor: default; }
 .clog-empty { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
 [data-theme="dark"] .clog-eff.better { background: rgba(123, 217, 154, 0.16); color: #7BD99A !important; }
 [data-theme="dark"] .clog-eff.worse { background: rgba(242, 184, 181, 0.16); color: #F2B8B5 !important; }
+
+/* Heute: Runde spielen (v4.123.0) */
+.td-round-card .md-today-icon { background-color: color-mix(in srgb, var(--cal-round) 16%, transparent); color: var(--cal-round); }
+[data-theme="dark"] .td-round-card .md-today-icon { color: var(--cal-round); }
