@@ -216,3 +216,50 @@ test('Jahresreport ist im Dezember und Januar fällig', () => {
   assert.equal(C.coachYearReportDue('2027-01-20'), 2026);
   assert.equal(C.coachYearReportDue('2026-11-30'), null);
 });
+
+test('Jahresreport speichern: abgeschlossene Jahre, nichts doppelt', () => {
+  const rounds = [
+    evenRound('ra', '2025-06-01', { 0: [1, 3] }),
+    evenRound('rb', '2026-05-01'),
+    evenRound('rc', '2026-07-01', { 2: [-1, 1] })
+  ];
+  // Im Dezember: nur 2025 ist abgeschlossen
+  let res = C.coachSnapshotYearReports(rounds, '2026-12-10', {});
+  assert.deepEqual(res.added, [2025]);
+  assert.equal(res.reports[2025].savedAt, '2026-12-10');
+  // Am 1. Januar: 2026 kommt dazu, 2025 bleibt wie gespeichert
+  const before = res.reports;
+  res = C.coachSnapshotYearReports(rounds, '2027-01-01', before);
+  assert.deepEqual(res.added, [2026]);
+  assert.equal(res.reports[2025], before[2025]);
+  const r26 = res.reports[2026].report;
+  assert.equal(r26.rounds, 2);
+  assert.equal(r26.prevRounds, 1);
+  assert.equal(r26.birdies, 1);
+  assert.equal(r26.months[6].rounds, 1);
+  // Zweiter Start am selben Tag: nichts Neues
+  assert.deepEqual(C.coachSnapshotYearReports(rounds, '2027-01-01', res.reports).added, []);
+  // Nachträglich eingetragene Runde: gespeicherte Fassung weicht ab
+  const fresh = C.coachYearReport([...rounds, evenRound('rd', '2026-12-20')], 2026);
+  assert.equal(C.coachYearReportChanged(r26, fresh), true);
+  assert.equal(C.coachYearReportChanged(r26, C.coachYearReport(rounds, 2026)), false);
+});
+
+test('Gespeicherte Jahresreports werden beim Laden bereinigt', () => {
+  const { reports } = C.coachSnapshotYearReports([evenRound('ra', '2025-06-01')], '2026-01-02', {});
+  const roundTrip = C.sanitizeYearReports(JSON.parse(JSON.stringify(reports)));
+  assert.deepEqual(roundTrip, JSON.parse(JSON.stringify(reports)));
+  const bad = C.sanitizeYearReports({
+    abc: { savedAt: '2026-01-01', report: reports[2025].report },
+    1999: { savedAt: 'gestern', report: reports[2025].report },
+    2024: { savedAt: '2025-01-01', report: { months: [] } },
+    2025: { savedAt: '2026-01-01', report: { ...reports[2025].report, lines: [{ tone: '<b>', title: 'x'.repeat(500), text: 1 }], goal: { topic: "x');alert(1)//", text: 'Ziel' } } }
+  });
+  assert.deepEqual(Object.keys(bad), ['2025']);
+  assert.equal(bad[2025].report.lines[0].tone, 'mind');
+  assert.equal(bad[2025].report.lines[0].title.length, 80);
+  assert.equal(bad[2025].report.lines[0].text, '');
+  assert.equal(bad[2025].report.goal.topic, null);
+  assert.deepEqual(C.sanitizeYearReports(null), {});
+  assert.equal(C.coachDateDe('2027-01-01'), '1.1.2027');
+});

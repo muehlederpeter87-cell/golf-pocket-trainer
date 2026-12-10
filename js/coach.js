@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Coach (v4.111.0; Training v4.112.0, Trends v4.114.0, Jahresreport v4.115.0)
+/* Golf Pocket Trainer – Coach (v4.111.0; Training v4.112.0, Trends v4.114.0, Jahresreport v4.115.0, gespeichert ab v4.116.0)
    Ein regelbasierter Begleiter für die Runde: Briefing vor dem Start, höchstens ein Tipp pro Loch,
    mentaler Reset nach einem Doppel-Bogey oder schlechter und ein kurzes Fazit nach der Runde.
    Alles läuft offline aus deinen eigenen Rundendaten. Jeder Tipp sagt, woher er kommt.
@@ -805,6 +805,120 @@ function coachYearReport(rounds, year) {
   };
 }
 
+/* ---------- Gespeicherte Jahresreports (v4.116.0) ----------
+   Am ersten App-Start im neuen Jahr wird der Report des Vorjahres als Kopie gespeichert (gpg_year_reports, auch im Backup).
+   Abgeschlossene Jahre ohne Kopie werden dabei nachgeholt. */
+let yearReports = {};
+const YEAR_REPORTS_MAX = 30;
+
+function coachSafeStr(v, max) {
+  return typeof v === 'string' ? v.slice(0, max) : '';
+}
+
+function coachSafeNum(v) {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+function coachSafeInt(v) {
+  const n = coachSafeNum(v);
+  return n === null ? 0 : Math.max(0, Math.min(9999, Math.round(n)));
+}
+
+function sanitizeYearReport(r, year) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.months) || r.months.length !== 12) return null;
+  const metrics = m => (m && typeof m === 'object' ? { toPar: coachSafeNum(m.toPar), holes: coachSafeInt(m.holes) } : null);
+  const best = r.best && typeof r.best === 'object' && coachSafeNum(r.best.strokes) !== null
+    ? { strokes: coachSafeInt(r.best.strokes), holes: coachSafeInt(r.best.holes), toPar: coachSafeNum(r.best.toPar), date: coachSafeStr(r.best.date, 10), course: coachSafeStr(r.best.course, 60) } : null;
+  const tones = ['good', 'warn', 'mind'];
+  return {
+    year,
+    rounds: coachSafeInt(r.rounds),
+    prevRounds: coachSafeInt(r.prevRounds),
+    holes: coachSafeInt(r.holes),
+    now: metrics(r.now) || { toPar: null, holes: 0 },
+    was: metrics(r.was),
+    best,
+    birdies: coachSafeInt(r.birdies),
+    months: r.months.map((m, i) => ({
+      month: i + 1, name: COACH_MONTHS[i], short: COACH_MONTHS_SHORT[i],
+      rounds: coachSafeInt(m && m.rounds), prevRounds: coachSafeInt(m && m.prevRounds),
+      toPar: coachSafeNum(m && m.toPar), putts: coachSafeNum(m && m.putts), prevToPar: coachSafeNum(m && m.prevToPar)
+    })),
+    compare: (Array.isArray(r.compare) ? r.compare : []).slice(0, 10).filter(c => c && typeof c === 'object').map(c => ({
+      key: coachSafeStr(c.key, 20), label: coachSafeStr(c.label, 30), better: c.better === true ? true : c.better === false ? false : null,
+      now: coachSafeStr(c.now, 20), before: coachSafeStr(c.before, 20), unit: coachSafeStr(c.unit, 40)
+    })),
+    lines: (Array.isArray(r.lines) ? r.lines : []).slice(0, 4).filter(l => l && typeof l === 'object').map(l => ({
+      tone: tones.includes(l.tone) ? l.tone : 'mind', title: coachSafeStr(l.title, 80), text: coachSafeStr(l.text, 160)
+    })),
+    goal: r.goal && typeof r.goal === 'object' ? { topic: /^[a-z]{2,12}$/.test(r.goal.topic || '') ? r.goal.topic : null, text: coachSafeStr(r.goal.text, 160) } : null
+  };
+}
+
+function sanitizeYearReports(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).filter(k => /^(19|20)\d\d$/.test(k)).sort().slice(-YEAR_REPORTS_MAX).forEach(k => {
+    const e = raw[k];
+    if (!e || typeof e !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(e.savedAt || '')) return;
+    const report = sanitizeYearReport(e.report, Number(k));
+    if (report) out[k] = { savedAt: e.savedAt, report };
+  });
+  return out;
+}
+
+/* Rein: welche abgeschlossenen Jahre brauchen eine Kopie? Gibt { reports, added } zurück, reports neu (existing bleibt unverändert). */
+function coachSnapshotYearReports(rounds, today, existing) {
+  const year = Number(today.slice(0, 4));
+  const reports = { ...(existing || {}) };
+  const added = [];
+  const years = [...new Set((rounds || []).map(r => Number(String(r.date).slice(0, 4))))].filter(y => y < year && !reports[y]).sort();
+  years.forEach(y => {
+    const rep = coachYearReport(rounds, y);
+    if (!rep) return;
+    reports[y] = { savedAt: today, report: sanitizeYearReport(JSON.parse(JSON.stringify(rep)), y) };
+    added.push(y);
+  });
+  return { reports, added };
+}
+
+// Weichen die gespeicherte und die aktuelle Fassung voneinander ab?
+function coachYearReportChanged(saved, fresh) {
+  if (!saved || !fresh) return !!saved !== !!fresh;
+  const f = sanitizeYearReport(JSON.parse(JSON.stringify(fresh)), fresh.year);
+  return saved.rounds !== f.rounds || saved.prevRounds !== f.prevRounds || saved.birdies !== f.birdies
+    || coachFmt(saved.now.toPar || 0) !== coachFmt(f.now.toPar || 0)
+    || saved.months.some((m, i) => m.rounds !== f.months[i].rounds);
+}
+
+function coachDateDe(iso) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? `${Number(iso.slice(8))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}` : '';
+}
+
+let coachYearSaveChecked = '';
+
+function coachAutoSaveYearReports() {
+  const today = localDateKey();
+  if (coachYearSaveChecked === today) return;
+  coachYearSaveChecked = today;
+  const { reports, added } = coachSnapshotYearReports(coachHistory(), today, yearReports);
+  if (!added.length) return;
+  yearReports = reports;
+  savePersistedState();
+  const last = Number(today.slice(0, 4)) - 1;
+  if (added.includes(last)) showToast(`Dein Jahresreport ${last} ist gespeichert. Du findest ihn in der Rundenstatistik.`, 4000);
+}
+
+function resaveCoachYearReport(year) {
+  const rep = coachYearReport(coachHistory(), year);
+  if (!rep) return;
+  if (yearReports[year] && !window.confirm(`Gespeicherte Fassung von ${year} durch den aktuellen Stand ersetzen?`)) return;
+  yearReports[year] = { savedAt: localDateKey(), report: sanitizeYearReport(JSON.parse(JSON.stringify(rep)), year) };
+  savePersistedState();
+  showToast(`Jahresreport ${year} gespeichert.`, 2500);
+  coachSheetOpen(coachYearReportHtml(year));
+}
+
 // Welcher Report gerade „fällig“ ist: im Dezember das laufende Jahr, im Januar das Vorjahr
 function coachYearReportDue(today) {
   const y = Number(today.slice(0, 4));
@@ -815,14 +929,39 @@ function coachYearReportDue(today) {
 }
 
 function coachYearsWithRounds() {
-  return [...new Set(coachHistory().map(r => Number(r.date.slice(0, 4))))].sort((a, b) => b - a);
+  const saved = typeof yearReports !== 'undefined' ? Object.keys(yearReports).map(Number) : [];
+  return [...new Set([...coachHistory().map(r => Number(r.date.slice(0, 4))), ...saved])].sort((a, b) => b - a);
 }
 
-function coachYearReportHtml(year) {
-  const rep = coachYearReport(coachHistory(), year);
+function coachYearReportHtml(year, live) {
+  const saved = typeof yearReports !== 'undefined' ? yearReports[year] : null;
+  const fresh = coachYearReport(coachHistory(), year);
+  const showSaved = !!saved && !live;
+  const rep = showSaved ? saved.report : fresh;
   if (!rep) return '<p class="sc-hint">Für dieses Jahr gibt es noch keine Runden.</p>';
   const fmtPar = COACH_TREND_AREAS[0].fmt;
   const years = coachYearsWithRounds();
+  const changed = saved && coachYearReportChanged(saved.report, fresh);
+  const savedOn = saved ? coachDateDe(saved.savedAt) : '';
+  const isPast = year < Number(localDateKey().slice(0, 4));
+  const banner = saved
+    ? `<div class="coach-saved ${showSaved ? '' : 'live'}">
+        <span class="material-symbols-rounded" aria-hidden="true">${showSaved ? 'inventory_2' : 'refresh'}</span>
+        <div style="flex: 1; min-width: 0;">
+          <strong>${showSaved ? `Gespeicherte Fassung vom ${savedOn}` : 'Aktuell aus deinen Runden berechnet'}</strong>
+          <p>${showSaved
+            ? (changed ? `Seitdem haben sich deine Runden für ${year} geändert.` : 'Entspricht dem aktuellen Stand deiner Runden.')
+            : `Gespeichert ist die Fassung vom ${savedOn}${changed ? ', sie weicht davon ab' : ''}.`}</p>
+          <div class="coach-next-btns">
+            ${showSaved
+              ? (changed ? `<button type="button" class="md-text-btn" onclick="openCoachYearReport(${year}, true)">Aktuelle Berechnung ansehen</button>` : '')
+              : `<button type="button" class="md-text-btn" onclick="openCoachYearReport(${year})">Gespeicherte Fassung</button>${fresh && changed ? `<button type="button" class="md-text-btn" onclick="resaveCoachYearReport(${year})">Neu speichern</button>` : ''}`}
+          </div>
+        </div>
+      </div>`
+    : isPast
+      ? (fresh ? `<div class="coach-saved live"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span><div style="flex: 1; min-width: 0;"><strong>Noch keine gespeicherte Fassung</strong><div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="resaveCoachYearReport(${year})">Jetzt speichern</button></div></div></div>` : '')
+      : `<p class="coach-why" style="margin: 0;">Am Jahresende speichert die App automatisch eine Kopie dieses Reports.</p>`;
   const maxR = Math.max(1, ...rep.months.map(m => Math.max(m.rounds, m.prevRounds)));
   const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   const icon = { good: 'trending_up', warn: 'trending_down', mind: 'trending_flat' };
@@ -834,6 +973,7 @@ function coachYearReportHtml(year) {
       <h2 id="coachTitle" class="font-display coach-title">Dein Golfjahr ${year}</h2>
     </div>
   </div>
+  ${banner}
   ${years.length > 1 ? `<div class="coach-years" role="group" aria-label="Jahr wählen">${years.map(y => `<button type="button" class="coach-chip ${y === year ? 'on-plain' : ''}" aria-pressed="${y === year}" onclick="openCoachYearReport(${y})">${y}</button>`).join('')}</div>` : ''}
   <div class="coach-cue coach-year-kpis">
     ${kpi(rep.rounds, rep.rounds === 1 ? 'Runde' : 'Runden')}
@@ -847,18 +987,18 @@ function coachYearReportHtml(year) {
     <span class="coach-why">${rep.rounds} gegen ${rep.prevRounds} ${rep.prevRounds === 1 ? 'Runde' : 'Runden'}, Werte pro 18 Loch</span>
     <table class="coach-table">
       <thead><tr><th scope="col">Bereich</th><th scope="col">${year}</th><th scope="col">${year - 1}</th></tr></thead>
-      <tbody>${rep.compare.map(c => `<tr><th scope="row">${escRound(c.label)}</th><td class="${c.better === true ? 'up' : c.better === false ? 'down' : ''}">${c.now}${c.better === true ? ' <span class="material-symbols-rounded" role="img" aria-label="besser">trending_up</span>' : c.better === false ? ' <span class="material-symbols-rounded" role="img" aria-label="schlechter">trending_down</span>' : ''}</td><td>${c.before}</td></tr>`).join('')}</tbody>
+      <tbody>${rep.compare.map(c => `<tr><th scope="row">${escRound(c.label)}</th><td class="${c.better === true ? 'up' : c.better === false ? 'down' : ''}">${escRound(c.now)}${c.better === true ? ' <span class="material-symbols-rounded" role="img" aria-label="besser">trending_up</span>' : c.better === false ? ' <span class="material-symbols-rounded" role="img" aria-label="schlechter">trending_down</span>' : ''}</td><td>${escRound(c.before)}</td></tr>`).join('')}</tbody>
     </table>
   </div>` : `<div class="coach-card"><strong>Kein Vorjahresvergleich</strong><p>Für ${year - 1} sind keine Runden gespeichert. Nächstes Jahr vergleicht der Coach mit ${year}.</p></div>`}
   <div class="coach-card">
     <strong>Monat für Monat</strong>
     <span class="coach-why">Runden pro Monat${rep.prevRounds ? `, hell: ${year - 1}` : ''}</span>
-    <div class="coach-months" role="img" aria-label="Runden pro Monat ${year}: ${rep.months.map(m => `${m.short} ${m.rounds}`).join(', ')}">
-      ${rep.months.map(m => `<div class="coach-month"><div class="coach-month-bars">${rep.prevRounds ? `<i class="prev" style="height: ${Math.round((m.prevRounds / maxR) * 100)}%"></i>` : ''}<i style="height: ${Math.round((m.rounds / maxR) * 100)}%"></i></div><span>${m.short}</span></div>`).join('')}
+    <div class="coach-months" role="img" aria-label="Runden pro Monat ${year}: ${rep.months.map(m => `${escRound(m.short)} ${m.rounds}`).join(', ')}">
+      ${rep.months.map(m => `<div class="coach-month"><div class="coach-month-bars">${rep.prevRounds ? `<i class="prev" style="height: ${Math.round((m.prevRounds / maxR) * 100)}%"></i>` : ''}<i style="height: ${Math.round((m.rounds / maxR) * 100)}%"></i></div><span>${escRound(m.short)}</span></div>`).join('')}
     </div>
     <table class="coach-table">
       <thead><tr><th scope="col">Monat</th><th scope="col">Runden</th><th scope="col">Ø zu Par</th><th scope="col">${rep.prevRounds ? `Vorjahr` : 'Putts'}</th></tr></thead>
-      <tbody>${rep.months.filter(m => m.rounds || m.prevRounds).map(m => `<tr><th scope="row">${m.name}</th><td>${m.rounds || '–'}</td><td class="${m.toPar !== null && m.prevToPar !== null ? (m.toPar < m.prevToPar - 0.5 ? 'up' : m.toPar > m.prevToPar + 0.5 ? 'down' : '') : ''}">${m.toPar !== null ? fmtPar(m.toPar) : '–'}</td><td>${rep.prevRounds ? (m.prevToPar !== null ? fmtPar(m.prevToPar) : '–') : (m.putts !== null ? coachFmt(m.putts) : '–')}</td></tr>`).join('')}</tbody>
+      <tbody>${rep.months.filter(m => m.rounds || m.prevRounds).map(m => `<tr><th scope="row">${escRound(m.name)}</th><td>${m.rounds || '–'}</td><td class="${m.toPar !== null && m.prevToPar !== null ? (m.toPar < m.prevToPar - 0.5 ? 'up' : m.toPar > m.prevToPar + 0.5 ? 'down' : '') : ''}">${m.toPar !== null ? fmtPar(m.toPar) : '–'}</td><td>${rep.prevRounds ? (m.prevToPar !== null ? fmtPar(m.prevToPar) : '–') : (m.putts !== null ? coachFmt(m.putts) : '–')}</td></tr>`).join('')}</tbody>
     </table>
   </div>
   ${rep.goal ? `<div class="coach-next">
@@ -868,12 +1008,12 @@ function coachYearReportHtml(year) {
   </div>` : ''}`;
 }
 
-function openCoachYearReport(year) {
+function openCoachYearReport(year, live) {
   const y = Number(year) || coachYearsWithRounds()[0];
   if (!y) { showToast('Noch keine Runden für einen Jahresreport.', 2600); return; }
   if (!Array.isArray(coachState.yr)) coachState.yr = [];
   if (!coachState.yr.includes(y)) { coachState.yr.push(y); saveCoachState(); }
-  coachSheetOpen(coachYearReportHtml(y));
+  coachSheetOpen(coachYearReportHtml(y, !!live));
   if (typeof renderCoachYearCard === 'function') renderCoachYearCard();
 }
 
@@ -881,8 +1021,9 @@ function openCoachYearReport(year) {
 function renderCoachYearCard() {
   const el = document.getElementById('todayYearReport');
   if (!el) return;
+  coachAutoSaveYearReports();
   const y = coachYearReportDue(localDateKey());
-  const rep = y ? coachYearReport(coachHistory(), y) : null;
+  const rep = y ? ((typeof yearReports !== 'undefined' && yearReports[y] && yearReports[y].report) || coachYearReport(coachHistory(), y)) : null;
   const seen = Array.isArray(coachState.yr) && coachState.yr.includes(y);
   if (!rep || seen) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
@@ -1061,5 +1202,5 @@ function coachTrainingMinute(elapsedMin) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
+  module.exports = { COACH_CUES, COACH_PAUSE_MIN, sanitizeYearReports, coachSnapshotYearReports, coachYearReportChanged, coachDateDe, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
 }
