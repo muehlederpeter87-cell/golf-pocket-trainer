@@ -1101,6 +1101,11 @@ function saveOwnPlan() {
   // Erledigte Tage beim Anpassen nicht doppelt belegen
   const doneDates = o.edit ? new Set(calOwnSessions().filter(e => e.done).map(e => e.date)) : new Set();
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
+  // Coach-Verlauf: ersetzter Plan endet, neuer Plan beginnt (Anpassen zählt nicht)
+  if (!o.edit && typeof coachLogNoteTake === 'function') {
+    if (ownPlan && calOwnActive()) { const s = calOwnSessions(); coachLogNoteEnd('plan', calOwnName(ownPlan), s.filter(e => e.done).length, s.length); }
+    coachLogNoteTake('plan', calOwnName(pv.plan));
+  }
   const plan = Object.assign({}, pv.plan, { id: o.edit && ownPlan ? ownPlan.id : `p${calNewId()}` });
   const title = calOwnName(plan).slice(0, 60);
   pv.list.filter(x => !doneDates.has(x.date)).forEach((x, i) => {
@@ -1139,6 +1144,7 @@ function deleteOwnPlan() {
   const today = localDateKey();
   const open = calOwnSessions().filter(e => !e.done && e.date >= today);
   if (open.length && !window.confirm(`„${calOwnName(ownPlan)}“ beenden? Die ${open.length} offenen Einheiten werden aus dem Kalender entfernt.`)) return;
+  if (typeof coachLogNoteEnd === 'function') { const s = calOwnSessions(); coachLogNoteEnd('plan', calOwnName(ownPlan), s.filter(e => e.done).length, s.length); }
   const drop = new Set(open.map(e => e.id));
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
   ownPlan = null;

@@ -168,6 +168,7 @@ function applyStateSnapshot(snap) {
   golfFriends = sanitizeFriends(data.friends);
   plannedEvents = sanitizePlannedEvents(data.plans);
   ownPlan = calSanitizeOwnPlan(data.ownPlan);
+  coachLog = typeof coachLogSanitize === 'function' ? coachLogSanitize(data.coachLog) : [];
   userProfile = sanitizeProfile(data.profile);
 
   activityLog = Array.isArray(data.activityLog)
@@ -284,6 +285,7 @@ function buildStateSnapshot() {
     friends: golfFriends,
     plans: plannedEvents,
     ownPlan,
+    coachLog,
     profile: userProfile,
     activityLog: activityLog.slice(0, 300),
     dailyCheckins,
@@ -328,6 +330,7 @@ function loadPersistedState() {
     friends: readStoredJSON('gpg_friends', [], Array.isArray),
     plans: readStoredJSON('gpg_plans', [], Array.isArray),
     ownPlan: readStoredJSON('gpg_own_plan', null, isPlainObject),
+    coachLog: readStoredJSON('gpg_coach_log', [], Array.isArray),
     profile: readStoredJSON('gpg_profile', null, isPlainObject),
     activityLog: readStoredJSON('gpg_activity_log', [], Array.isArray),
     dailyCheckins: readStoredJSON('gpg_daily_checkins', {}, isPlainObject),
@@ -376,6 +379,7 @@ function savePersistedState() {
     localStorage.setItem('gpg_plans', JSON.stringify(snap.plans));
     if (snap.ownPlan) localStorage.setItem('gpg_own_plan', JSON.stringify(snap.ownPlan));
     else localStorage.removeItem('gpg_own_plan');
+    localStorage.setItem('gpg_coach_log', JSON.stringify(snap.coachLog));
     localStorage.setItem('gpg_profile', JSON.stringify(snap.profile));
     localStorage.setItem('gpg_activity_log', JSON.stringify(snap.activityLog));
     localStorage.setItem('gpg_daily_checkins', JSON.stringify(snap.dailyCheckins));

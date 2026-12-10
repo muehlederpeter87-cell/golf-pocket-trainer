@@ -41,6 +41,7 @@ const SHELL_FILES = [
   './js/challenge.js',
   './js/calendar.js',
   './js/coach.js',
+  './js/coach-log.js',
   './js/backup-guard.js',
   './js/hcp-forecast.js',
   './js/technique.js',

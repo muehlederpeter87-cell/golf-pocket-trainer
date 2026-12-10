@@ -194,12 +194,14 @@ function coachRecommendation() {
 }
 
 function openCoachChallenge(key) {
+  if (typeof coachLogMarkPending === 'function') coachLogMarkPending('chal');
   switchMainTab('challenge');
   openChallengeSetup(key);
 }
 
 function openCoachPlan(topic) {
   const d = coachPlanDefaults(topic);
+  if (typeof coachLogMarkPending === 'function') coachLogMarkPending('plan');
   openOwnPlanForm(Object.assign({}, d, { from: `Schwerpunkt ${COACH_PLAN_TITLE[topic] || 'Training'}, 4 Wochen, 2 Einheiten pro Woche.` }));
 }
 
@@ -465,6 +467,8 @@ function renderPerformanceOverview() {
   const f = typeof hcpForecastNow === 'function' ? hcpForecastNow() : { index: [], status: 'need-data' };
   const plan = coachRecommendation();
   const ctx = perfOverviewContext(f);
+  // Coach-Verlauf: neue Empfehlung festhalten
+  if (typeof coachLogNoteRec === 'function') coachLogNoteRec(plan);
   root.innerHTML = `
     ${perfCoachHeroHtml(ctx, plan)}
     ${perfHcpCardHtml(f, ctx)}

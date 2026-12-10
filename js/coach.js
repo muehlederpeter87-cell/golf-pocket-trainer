@@ -268,6 +268,8 @@ function loadCoachState() {
 }
 
 function saveCoachState() {
+  // Coach-Verlauf: was auf der Runde passiert ist, bevor ältere Runden wegfallen
+  if (typeof coachLogSyncCourse === 'function') coachLogSyncCourse(coachState.r);
   // Nur die drei jüngsten Runden merken
   const ids = Object.keys(coachState.r).sort((a, b) => (coachState.r[b].at || 0) - (coachState.r[a].at || 0)).slice(0, 3);
   const r = {};

@@ -4485,3 +4485,23 @@ div.ps-row { cursor: default; }
 .ps-reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.4rem; }
 .drill-flash { animation: drillFlash 1.6s ease-out; }
 @keyframes drillFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--md-sys-color-primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Coach-Verlauf (v4.122.0) */
+.clog-summary { margin: 0.6rem 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.clog-filters { margin-bottom: 0.25rem; }
+.clog-month { margin: 0.9rem 0.15rem 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.clog-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.clog-item { display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; text-align: left; padding: 0.7rem 0.85rem; border: 0; border-radius: 0.9rem; background: var(--gpt-card-bg); color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; }
+.clog-item:hover { filter: brightness(0.98); }
+.clog-item.take { box-shadow: inset 3px 0 0 var(--md-sys-color-primary); }
+.clog-icon { font-size: 20px; color: var(--md-sys-color-primary); margin-top: 0.05rem; }
+.clog-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.clog-text strong { font-size: 0.88rem; line-height: 1.3; }
+.clog-text > span { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.35; }
+.clog-date { flex-shrink: 0; font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.15rem; }
+.clog-eff { align-self: flex-start; margin-top: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 0.5rem; font-size: 0.74rem !important; font-weight: 600; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant) !important; }
+.clog-eff.better { background: #DDF3E4; color: #1B6B3A !important; }
+.clog-eff.worse { background: #FBE7DC; color: #8A3B12 !important; }
+.clog-empty { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+[data-theme="dark"] .clog-eff.better { background: rgba(123, 217, 154, 0.16); color: #7BD99A !important; }
+[data-theme="dark"] .clog-eff.worse { background: rgba(242, 184, 181, 0.16); color: #F2B8B5 !important; }
