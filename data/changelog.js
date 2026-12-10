@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.113.0',
+    version: 'v4.114.0',
     date: 'Aktuell',
-    title: 'Coach wieder einschalten',
+    title: 'Coach erkennt Trends',
     latest: true,
+    notes: [
+      'Neue Karte „Coach · Trend“ in der Rundenstatistik: Der Coach vergleicht deine Runden der letzten 4 Wochen mit den Runden davor und zeigt, was besser wird und was nachlässt.',
+      'Bewertet werden Score, Putten, 3-Putts, Abschlag (Fairways), Annäherung (Grüns in Regulation), Kurzspiel (Scrambling) und Strafschläge. Gezeigt wird nur, was sich deutlich verändert hat.',
+      'Lässt ein Bereich nach, führt ein Knopf direkt zu passenden Drills. Ohne genug Runden in den 4 Wochen vergleicht der Coach deine letzten 3 Runden mit den Runden davor.',
+      'Im Briefing vor der Runde steht zusätzlich ein Trend: zuerst Rückenwind, sonst eine Warnung. Ein Bereich, der schon als Baustelle genannt ist, wird dabei übersprungen.'
+    ]
+  },
+  {
+    version: 'v4.113.0',
+    date: 'Vorherige Version',
+    title: 'Coach wieder einschalten',
+    latest: false,
     notes: [
       'Neu im Menü ⋮ unter Einstellungen: „Coach-Hinweise“ schaltet den Coach an oder aus.',
       'Ist der Coach leise, steht unten im Trainingsplan ein Knopf „Coach-Tipps einschalten“.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.112.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Coach im Training',
     latest: false,
     notes: [

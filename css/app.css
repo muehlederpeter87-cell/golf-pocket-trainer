@@ -4277,3 +4277,9 @@ body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 .coach-next-btns .md-filled-btn, .coach-next-btns .md-tonal-btn { white-space: nowrap; }
 .coach-tip-training { margin: 0.25rem 0 0.5rem; }
 .coach-on-btn { align-self: center; margin-top: 0.25rem; }
+.coach-trend .coach-head { margin-bottom: 0.2rem; }
+.coach-trend .coach-line:last-of-type { border-bottom: 0; }
+.coach-card-trend strong { display: flex; align-items: center; gap: 0.35rem; }
+.coach-card-trend strong .material-symbols-rounded { font-size: 20px; }
+.coach-card-trend.good strong .material-symbols-rounded { color: var(--md-sys-color-primary); }
+.coach-card-trend.warn strong .material-symbols-rounded { color: #B45309; }

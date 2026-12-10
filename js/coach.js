@@ -325,6 +325,7 @@ function coachBriefingHtml(round) {
     <p>${escRound(it.tip)}</p>
     <span class="coach-why">${escRound(it.why)}</span>
   </div>`).join('')}
+  ${(tr => (tr ? `<div class="coach-card coach-card-trend ${tr.better ? 'good' : 'warn'}"><strong><span class="material-symbols-rounded" aria-hidden="true">${tr.better ? 'trending_up' : 'trending_down'}</span> ${escRound(tr.title)}</strong><p>${escRound(tr.text)}</p><span class="coach-why">${escRound(tr.why)}</span></div>` : ''))(coachTrendBriefingItem(coachTrends(coachHistory().filter(r => r.id !== round.id), round.date), b.items.map(it => it.key)))}
   ${b.fresh ? '<div class="coach-card"><strong>Noch zu wenig Daten</strong><p>Nach zwei abgeschlossenen Runden kennt der Coach deine Muster und gibt dir hier gezielte Hinweise.</p></div>' : ''}
   <div class="coach-card">
     <strong>Aufwärmen · 10 Min</strong>
@@ -601,6 +602,133 @@ function coachDebriefHtml(round) {
   </article>`;
 }
 
+/* ---------- Trends über Wochen (v4.114.0) ---------- */
+const COACH_TREND_DAYS = 28;   // „jetzt“ = Runden der letzten 4 Wochen
+const COACH_TREND_BASE = 8;    // verglichen mit bis zu 8 Runden davor
+
+// Kennzahlen eines Rundensatzes, pro 18 Loch bzw. in Prozent; null, wo zu wenig Daten da sind
+function coachTrendMetrics(rounds) {
+  let holes = 0, toPar = 0, puttHoles = 0, putts = 0, three = 0, fwHoles = 0, fwHit = 0, girHoles = 0, gir = 0, scrTry = 0, scrOk = 0, pen = 0;
+  rounds.forEach(r => r.h.forEach(x => {
+    if (!x || typeof x.s !== 'number') return;
+    holes++;
+    toPar += x.s - x.par;
+    pen += x.pen || 0;
+    if (typeof x.p === 'number') {
+      puttHoles++; putts += x.p; if (x.p >= 3) three++;
+      girHoles++;
+      if (x.s - x.p <= x.par - 2) gir++;
+      else { scrTry++; if (x.s <= x.par) scrOk++; }
+    }
+    if (x.par >= 4 && x.fw) { fwHoles++; if (x.fw === 'hit') fwHit++; }
+  }));
+  const per18 = (v, n) => (n >= 9 ? (v / n) * 18 : null);
+  const pct = (v, n, min) => (n >= min ? (v / n) * 100 : null);
+  return {
+    rounds: rounds.length, holes,
+    toPar: per18(toPar, holes),
+    putts: per18(putts, puttHoles),
+    threePutts: per18(three, puttHoles),
+    fw: pct(fwHit, fwHoles, 7),
+    gir: pct(gir, girHoles, 9),
+    scramble: pct(scrOk, scrTry, 6),
+    pen: per18(pen, holes)
+  };
+}
+
+// lowerBetter: kleinere Zahl ist besser; step: ab dieser Änderung zählt es als Trend
+const COACH_TREND_AREAS = [
+  { key: 'toPar', label: 'Score', lowerBetter: true, step: 1.5, topic: null, fmt: v => (coachFmt(v) === '0' ? '±0' : `${v > 0 ? '+' : ''}${coachFmt(v)}`), unit: 'zu Par pro Runde' },
+  { key: 'putts', label: 'Putten', lowerBetter: true, step: 1, topic: 'putting', fmt: coachFmt, unit: 'Putts pro Runde' },
+  { key: 'threePutts', label: '3-Putts', good: 'Weniger 3-Putts', bad: 'Mehr 3-Putts', lowerBetter: true, step: 0.6, topic: 'putting', fmt: coachFmt, unit: '3-Putts pro Runde' },
+  { key: 'fw', label: 'Abschlag', lowerBetter: false, step: 8, topic: 'tee', fmt: v => `${Math.round(v)} %`, unit: 'Fairways' },
+  { key: 'gir', label: 'Annäherung', lowerBetter: false, step: 8, topic: 'approach', fmt: v => `${Math.round(v)} %`, unit: 'Grüns in Regulation' },
+  { key: 'scramble', label: 'Kurzspiel', lowerBetter: false, step: 10, topic: 'short', fmt: v => `${Math.round(v)} %`, unit: 'Scrambling' },
+  { key: 'pen', label: 'Strafschläge', good: 'Weniger Strafschläge', bad: 'Mehr Strafschläge', lowerBetter: true, step: 0.7, topic: 'course', fmt: coachFmt, unit: 'Strafschläge pro Runde' }
+];
+
+/* Trends: Runden der letzten 4 Wochen gegen die Runden davor. rounds = abgeschlossene Runden, neueste zuerst.
+   Ohne genug Runden in den 4 Wochen: die letzten 3 gegen die 3–8 davor. Gibt null oder { recentN, baseN, byDate, items }. */
+function coachTrends(rounds, today) {
+  const list = (rounds || []).filter(r => coachPlayed(r).length >= 9);
+  const from = coachIsoAddDays(today, -COACH_TREND_DAYS);
+  let recent = list.filter(r => r.date > from && r.date <= today);
+  let base;
+  let byDate = true;
+  if (recent.length >= 2) {
+    base = list.filter(r => r.date <= from).slice(0, COACH_TREND_BASE);
+  } else {
+    byDate = false;
+    recent = list.slice(0, 3);
+    base = list.slice(3, 3 + COACH_TREND_BASE);
+  }
+  if (recent.length < 2 || base.length < 3) return null;
+  const now = coachTrendMetrics(recent);
+  const was = coachTrendMetrics(base);
+  const items = [];
+  COACH_TREND_AREAS.forEach(a => {
+    if (now[a.key] === null || was[a.key] === null) return;
+    const delta = now[a.key] - was[a.key];
+    if (Math.abs(delta) < a.step) return;
+    const better = a.lowerBetter ? delta < 0 : delta > 0;
+    items.push({ key: a.key, label: a.label, topic: a.topic, better, strength: Math.abs(delta) / a.step,
+      now: a.fmt(now[a.key]), before: a.fmt(was[a.key]), unit: a.unit,
+      title: better ? (a.good || `${a.label} wird besser`) : (a.bad || `${a.label} lässt nach`),
+      text: `${a.fmt(now[a.key])} statt ${a.fmt(was[a.key])} ${a.unit}.` });
+  });
+  // Deutlichste Veränderung zuerst
+  items.sort((x, y) => y.strength - x.strength);
+  return { recentN: recent.length, baseN: base.length, byDate, items };
+}
+
+function coachIsoAddDays(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function coachTrendPeriod(t) {
+  return t.byDate
+    ? `Letzte 4 Wochen (${t.recentN} Runden) im Vergleich zu den ${t.baseN} Runden davor`
+    : `Deine letzten ${t.recentN} Runden im Vergleich zu den ${t.baseN} davor`;
+}
+
+function coachTrendsNow() {
+  return coachTrends(coachHistory(), localDateKey());
+}
+
+// Karte auf der Statistik-Seite
+function coachTrendCardHtml() {
+  const t = coachTrendsNow();
+  if (!t) return '';
+  const shown = t.items.slice(0, 4);
+  const worst = t.items.find(i => !i.better && i.topic);
+  return `<div class="md-home-section">Coach · Trend</div>
+  <article class="md-home-card coach-debrief coach-trend">
+    <div class="coach-head" style="padding-right: 0;">
+      <span class="coach-avatar small">${COACH_ICON}</span>
+      <span class="coach-why" style="flex: 1;">${coachTrendPeriod(t)}</span>
+    </div>
+    ${shown.length ? shown.map(i => `<div class="coach-line"><span class="coach-line-icon ${i.better ? 'good' : 'warn'}"><span class="material-symbols-rounded" aria-hidden="true">${i.better ? 'trending_up' : 'trending_down'}</span></span><div><strong>${escRound(i.title)}</strong><p>${escRound(i.text)}</p></div></div>`).join('')
+      : '<div class="coach-line"><span class="coach-line-icon mind"><span class="material-symbols-rounded" aria-hidden="true">trending_flat</span></span><div><strong>Stabil</strong><p>Keine deutlichen Veränderungen. Du spielst konstant auf deinem Niveau.</p></div></div>'}
+    ${worst ? `<button type="button" class="md-tonal-btn" style="align-self: flex-start; margin-top: 0.75rem;" onclick="openDrillsForLeak('${worst.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills: ${escRound(worst.label)}</span></button>` : ''}
+  </article>`;
+}
+
+// Eine Zeile fürs Briefing: zuerst Rückenwind, sonst eine Warnung
+const COACH_LEAK_TREND = { putting: ['putts', 'threePutts'], tee: ['fw'], approach: ['gir'], penalty: ['pen'], doubles: [] };
+
+// leakKeys: Baustellen, die das Briefing schon nennt – dazu keinen (womöglich widersprüchlichen) Trend
+function coachTrendBriefingItem(t, leakKeys) {
+  if (!t || !t.items.length) return null;
+  const skip = new Set(['toPar', ...(leakKeys || []).flatMap(k => COACH_LEAK_TREND[k] || [])]);
+  const good = t.items.find(i => i.better && !skip.has(i.key));
+  const bad = t.items.find(i => !i.better && !skip.has(i.key));
+  const it = good || bad;
+  if (!it) return null;
+  return { better: it.better, title: `Trend: ${it.title}`, text: it.better ? `${it.text} Vertrau heute darauf.` : `${it.text} Heute dort lieber auf Sicherheit spielen.`, why: t.byDate ? 'letzte 4 Wochen gegenüber den Runden davor' : `letzte ${t.recentN} Runden gegenüber den ${t.baseN} davor` };
+}
+
 /* ---------- Coach im Training (v4.112.0) ---------- */
 const COACH_PAUSE_MIN = 45;
 
@@ -754,5 +882,5 @@ function coachTrainingMinute(elapsedMin) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
+  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
 }
