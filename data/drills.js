@@ -14,14 +14,15 @@ const DRILL_TOPICS = [
   { key: 'putting', label: 'Putten', icon: 'adjust', heading: 'Putten: Startlinie und Tempo' },
   { key: 'basics', label: 'Grundlagen', icon: 'foundation', heading: 'Grundlagen: Setup, Griff und Schwungablauf' },
   { key: 'course', label: 'Platz & Kopf', icon: 'psychology', heading: 'Platz & Kopf: Drucktraining, Routine und Entscheidungen' },
-  { key: 'fitness', label: 'Fitness', icon: 'fitness_center', heading: 'Fitness: Beweglichkeit, Kraft und Stabilität' }
+  { key: 'fitness', label: 'Fitness', icon: 'fitness_center', heading: 'Fitness: Beweglichkeit, Kraft, Stabilität und Ausdauer' }
 ];
 // Orte (wie im Tagestraining): ein Drill kann an mehreren Orten gehen
 const DRILL_PLACES = [
   { key: 'any', label: 'Überall', icon: 'public' },
   { key: 'range', label: 'Range', icon: 'sports_golf' },
   { key: 'green', label: 'Übungsgrün', icon: 'flag' },
-  { key: 'home', label: 'Zuhause', icon: 'home' }
+  { key: 'home', label: 'Zuhause', icon: 'home' },
+  { key: 'gym', label: 'Fitnessstudio', icon: 'fitness_center' }
 ];
 
 const TRAINING_DRILLS = [
@@ -1249,7 +1250,7 @@ const TRAINING_DRILLS = [
     title: 'Schulter-Außenrotation',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
     setupMaterial: 'Gymnastikmatte, ggf. ein Golfschläger',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Oberarm seitlich auf Schulterhöhe, Ellbogen 90° gebeugt. Unterarm langsam nach hinten-oben drehen, bis du eine deutliche, aber angenehme Dehnung vorne in der Schulter spürst.',
@@ -1269,7 +1270,7 @@ const TRAINING_DRILLS = [
     title: 'Trapez-Rotation',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
     setupMaterial: 'Gymnastikmatte oder Stuhl',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Aufrecht sitzen oder stehen, Schultern tief. Kopf zur Seite neigen und leicht drehen, bis du die Dehnung im oberen Nacken- und Schulterbereich (Trapezmuskel) spürst.',
@@ -1289,7 +1290,7 @@ const TRAINING_DRILLS = [
     title: 'Schulterzug',
     durationBalls: '2 × 30 s je Seite · ca. 4 Min.',
     setupMaterial: 'Gymnastikmatte',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Einen Arm gestreckt vor dem Körper zur Gegenseite führen und mit der anderen Hand am Oberarm sanft heranziehen – die Dehnung sitzt hinten in der Schulter.',
@@ -1309,7 +1310,7 @@ const TRAINING_DRILLS = [
     title: 'Vorbeuge für die Rückseite der Beine',
     durationBalls: '3 × 30 s · ca. 4 Min.',
     setupMaterial: 'Gymnastikmatte',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Mit langem, geradem Rücken aus der Hüfte nach vorne beugen – wie in die Ansprechhaltung, nur tiefer. Knie leicht gebeugt.',
@@ -1329,7 +1330,7 @@ const TRAINING_DRILLS = [
     title: 'Hüfte mobilisieren',
     durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
     setupMaterial: 'Gymnastikmatte',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Langsam und kontrolliert durch den ganzen Bewegungsumfang der Hüfte gehen – ohne Schwung und ohne Schmerz.',
@@ -1349,7 +1350,7 @@ const TRAINING_DRILLS = [
     title: 'Brustwirbelsäule mobilisieren',
     durationBalls: '2 × 10 Wdh. je Seite · ca. 3 Min.',
     setupMaterial: 'Gymnastikmatte',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Die Drehung kommt aus dem oberen Rücken, nicht aus dem Becken oder der Lendenwirbelsäule – das Becken bleibt ruhig.',
@@ -1369,7 +1370,7 @@ const TRAINING_DRILLS = [
     title: 'Stork-Turns: Drehen auf einem Bein',
     durationBalls: '2 × 8 Wdh. je Bein · ca. 5 Min.',
     setupMaterial: 'Golfschläger oder Stab',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'In Golfhaltung auf ein Bein stellen (wie ein Storch), Schläger vor der Brust verschränkt halten.',
@@ -1389,7 +1390,7 @@ const TRAINING_DRILLS = [
     title: 'Pallof-Rotation mit Band',
     durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
     setupMaterial: 'Widerstandsband (Theraband), Befestigung auf Brusthöhe (z. B. Türanker)',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Seitlich zur Befestigung stehen, Band mit beiden Händen vor der Brust. Das Band zieht dich in die Drehung – der Rumpf hält dagegen.',
@@ -1409,7 +1410,7 @@ const TRAINING_DRILLS = [
     title: 'Step-Up mit Rotation',
     durationBalls: '2 × 8 Wdh. je Bein · ca. 6 Min.',
     setupMaterial: 'Stabile Stufe, Bank oder Treppe; optional Gewicht oder Medizinball',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Mit einem Fuß auf die Stufe steigen und dabei den Oberkörper zur Seite des vorderen Beins drehen.',
@@ -1429,7 +1430,7 @@ const TRAINING_DRILLS = [
     title: 'Rotation gegen Widerstand',
     durationBalls: '3 × 10 Wdh. je Seite · ca. 6 Min.',
     setupMaterial: 'Widerstandsband (Theraband), Befestigung auf Hüft- bis Brusthöhe',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'In Golfhaltung seitlich zur Befestigung stehen und das Band mit beiden Händen greifen.',
@@ -1449,7 +1450,7 @@ const TRAINING_DRILLS = [
     title: 'Lastheben mit geradem Rücken',
     durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
     setupMaterial: 'Kurzhantel, Kettlebell oder gefüllte Wasserflasche',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Gewicht zwischen den Füßen. Aus der Hüfte nach hinten beugen, Knie gebeugt, Rücken gerade und Rumpf fest.',
@@ -1469,7 +1470,7 @@ const TRAINING_DRILLS = [
     title: 'Vorgebeugtes Rudern',
     durationBalls: '3 × 10 Wdh. · ca. 6 Min.',
     setupMaterial: 'Kurzhanteln oder Widerstandsband',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Mit geradem Rücken aus der Hüfte nach vorne neigen – ähnlich der Ansprechhaltung.',
@@ -1489,7 +1490,7 @@ const TRAINING_DRILLS = [
     title: 'Rumänisches Kreuzheben',
     durationBalls: '3 × 8 Wdh. · ca. 6 Min.',
     setupMaterial: 'Kurzhanteln, Kettlebell oder Langhantel',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Aufrecht stehen, Gewicht vor den Oberschenkeln. Knie leicht gebeugt lassen und das Gesäß nach hinten schieben – das Gewicht gleitet an den Beinen entlang nach unten.',
@@ -1509,7 +1510,7 @@ const TRAINING_DRILLS = [
     title: 'Liegestütz',
     durationBalls: '3 × 8–12 Wdh. · ca. 5 Min.',
     setupMaterial: 'Gymnastikmatte',
-    places: ['home'],
+    places: ['home', 'gym'],
     steps: [
       'Schau dir zuerst das Video an – dort zeigt der DGV die genaue Ausführung.',
       'Hände etwas breiter als schulterbreit, Körper bildet eine gerade Linie von Kopf bis Ferse, Bauch und Gesäß fest.',
@@ -1520,6 +1521,128 @@ const TRAINING_DRILLS = [
     videoTitle: 'Golf&Fitness: Übung 3.4 Liegestütz (Stabilitäts-Training)',
     videoChannel: 'Deutscher Golf Verband',
     videoDuration: '02:24'
+  },
+  /* ===== AUSDAUER AM LAUFBAND (v4.121.0) – Ort „Fitnessstudio“ ===== */
+  {
+    id: 'drill-run-zone2',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer',
+    title: 'Lockerer Dauerlauf „18 Löcher“ (Zone 2)',
+    durationBalls: '1 Einheit · ca. 40 Min.',
+    setupMaterial: 'Laufband, Pulsuhr oder Brustgurt (ohne Pulsmesser geht der Sprechtest)',
+    places: ['gym'],
+    steps: [
+      '5 Minuten zügig gehen. Grob gerechnet liegt dein Maximalpuls bei 220 minus Alter, Zone 2 bei 60–70 % davon.',
+      '30–40 Minuten locker joggen, sodass der Puls in Zone 2 bleibt. Sprechtest: Du kannst noch ganze Sätze sprechen. Steigt der Puls darüber, gehst du kurz, bis er wieder unten ist, und joggst dann weiter.',
+      '5 Minuten langsam auslaufen. Eine Runde mit 18 Löchern sind 8–10 km zu Fuß über 4–5 Stunden: Diese Grundlage hält dich auf den letzten Löchern konzentriert.'
+    ],
+    successGoal: '40 Minuten am Stück joggen und dabei in Zone 2 bleiben. Am Anfang sind Gehpausen normal, mit der Zeit werden sie kürzer. 1–2-mal pro Woche reichen.',
+    videoId: 'lYYRY95J_JY',
+    videoTitle: 'Das EINZIGE VIDEO, welches du zu ZONE 2 TRAINING brauchst',
+    videoChannel: 'Doc Golo | Dr. med. Golo Röhrken',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-incline',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer',
+    title: 'Steigungsgehen „Hügeliger Platz“',
+    durationBalls: '1 Einheit · ca. 25 Min.',
+    setupMaterial: 'Laufband mit Steigung, optional leichter Rucksack (5–8 kg) als „Bag“',
+    places: ['gym'],
+    steps: [
+      '3 Minuten flach einlaufen, dann die Steigung auf 8–12 % stellen und mit 5–5,5 km/h gehen.',
+      'Aufrecht gehen und den Handlauf loslassen: Festhalten nimmt den Beinen die Arbeit ab. Ganzer Fuß auf dem Band, Schritte ruhig und gleichmäßig.',
+      '20 Minuten halten, zum Schluss 2 Minuten flach ausgehen. Wer mag, trägt einen leichten Rucksack wie ein Tragebag.'
+    ],
+    successGoal: '20 Minuten bei mindestens 10 % Steigung, ohne dich festzuhalten. Bergauf-Löcher kosten danach spürbar weniger Kraft.',
+    videoId: 'l3DATpSv2EQ',
+    videoTitle: 'Vermeide diesen Fehler auf dem Laufband',
+    videoChannel: 'Gino Singh',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-recovery',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer & Kopf',
+    title: 'Puls-Recovery „Vom Fairway zum Schlag“',
+    durationBalls: '6–8 Runden · ca. 20 Min.',
+    setupMaterial: 'Laufband, Pulsuhr oder Brustgurt',
+    places: ['gym'],
+    steps: [
+      '5 Minuten locker einlaufen. Dann 1 Minute zügig joggen (z. B. 9–11 km/h), sodass du deutlich schneller atmest.',
+      'Auf die Seitenleisten des Laufbands steigen (oder das Band stoppen) und 60 Sekunden ruhig atmen: 4 Sekunden ein, 6 Sekunden aus. Dabei gehst du deine Pre-Shot-Routine im Kopf durch: Ziel wählen, Probeschwung spüren, Ball ansprechen.',
+      'Puls am Anfang und am Ende der 60 Sekunden ablesen und den Unterschied merken. 6–8 Runden, danach locker auslaufen.'
+    ],
+    successGoal: 'Der Puls fällt in den 60 Sekunden um mindestens 20 Schläge. So kommst du am Platz auch nach Bergauf-Wegen oder Ärger ruhig an den Ball.',
+    videoId: 'hNmrgFp7ZbY',
+    videoTitle: 'Golf- richtig atmen lernen (Pre- Shot Routine)',
+    videoChannel: 'EINFACH BESSER GOLFEN',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-lateral',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Stabilität',
+    title: 'Seitwärtsgehen für eine stabile Hüfte',
+    durationBalls: '3 Durchgänge je Seite · ca. 10 Min.',
+    setupMaterial: 'Laufband mit Sicherheitsclip, optional ein Miniband um die Oberschenkel',
+    places: ['gym'],
+    steps: [
+      'Sicherheitsclip anlegen, Band auf 1,5–2,5 km/h stellen und erst dann seitlich draufstellen. Eine Hand bleibt locker am Handlauf.',
+      'In leichter Kniebeuge seitlich gehen, wie in der Ansprechhaltung: Füße setzen nach, aber überkreuzen nicht. Die Hüfte bleibt auf gleicher Höhe und schiebt nicht zur Seite.',
+      '1 Minute pro Seite, 3 Durchgänge. Unsicher am Band? Mach die gleiche Bewegung auf dem Boden mit Miniband (siehe Video).'
+    ],
+    successGoal: 'Alle Durchgänge ohne Festklammern und mit ruhiger Hüfte. Stärkt die seitliche Gesäßmuskulatur, die im Schwung das seitliche Wegrutschen (Sway) verhindert.',
+    videoId: 'aZ2ABzWPBoE',
+    videoTitle: 'Miniband Side Steps - Mehr Stabilität für Schulter, Hüfte und Knie',
+    videoChannel: 'Christian Roller | Bewusst Achtsam Leben',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-warmup',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Aufwärmen',
+    title: 'Einlaufen vor dem Golf-Fitness-Training',
+    durationBalls: '1 Einheit · ca. 10 Min.',
+    setupMaterial: 'Laufband, ein Schläger (oder ein Stab)',
+    places: ['gym'],
+    steps: [
+      '5–8 Minuten am Laufband, erst gehen, dann locker traben, bis dir warm ist und du leicht schwitzt.',
+      'Danach mit dem Schläger quer hinter den Schultern 10 Drehungen in Golfhaltung, dazu 10 Ausfallschritte mit Oberkörperdrehung.',
+      'Erst dann Kraft- oder Stabilitätsübungen. Warme Muskeln senken das Verletzungsrisiko, und die Drehung ist von Anfang an freier.'
+    ],
+    successGoal: 'Vor jedem Fitness-Training aufgewärmt: warm, leicht außer Atem und ohne Steifheit in Rücken und Hüfte.',
+    videoId: 'y2smq_zwXdw',
+    videoTitle: 'AUFWÄRMEN VOR DER GOLFRUNDE - GOLF FITNESS',
+    videoChannel: 'Florian Raggl Golf',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-run-circuit',
+    discipline: 'fitness',
+    topic: 'fitness',
+    disciplineLabel: 'Fitness · Ausdauer & Kraft',
+    title: 'Platz-Zirkel: Joggen, Ruhe, Rotation, Schwung',
+    durationBalls: '4 Runden · ca. 30 Min.',
+    setupMaterial: 'Laufband, Widerstandsband mit Anker, Stufe oder Bank, ein Schläger, Pulsuhr',
+    places: ['gym'],
+    steps: [
+      '2 Minuten zügig joggen, z. B. 9–11 km/h bei 1–2 % Steigung. Das ist der Weg zum nächsten Schlag.',
+      'Absteigen und 60 Sekunden ruhig atmen: 4 Sekunden ein, 6 Sekunden aus. Dabei gehst du deine Pre-Shot-Routine im Kopf durch.',
+      'Je 45 Sekunden: Rotation gegen das Widerstandsband, Storchen-Drehungen (auf einem Bein in Golfhaltung drehen), Step-up mit Rotation. Die Videos der DGV-Übungen findest du unter Fitness.',
+      '3 Probeschwünge mit voller Routine. Jedes Finish 3 Sekunden ruhig halten. Dann die nächste Runde, insgesamt 4.'
+    ],
+    successGoal: 'In allen 4 Runden das Finish 3 Sekunden ruhig halten, obwohl der Puls hoch ist. Genau so kommst du auf dem Platz zum Ball.',
+    videoId: 'g3Z1Vr3TuaU',
+    videoTitle: 'Golf&Fitness: Übung 2.4 Resisted-Rotation (Spezial-Kraft-Training)',
+    videoChannel: 'Deutscher Golf Verband',
+    videoDuration: ''
   }
 ];
 
@@ -1579,7 +1702,11 @@ const GOLF_GEAR = {
   band: { group: 'aid', label: 'Widerstandsband (Theraband) mit Türanker' },
   weight: { group: 'aid', label: 'Kurzhantel, Kettlebell oder Wasserflasche' },
   step: { group: 'aid', label: 'Stabile Stufe, Bank oder Treppe' },
-  chair: { group: 'aid', label: 'Stuhl' }
+  chair: { group: 'aid', label: 'Stuhl' },
+  treadmill: { group: 'place', label: 'Laufband (Fitnessstudio oder zu Hause)' },
+  hrmonitor: { group: 'aid', label: 'Pulsuhr oder Brustgurt' },
+  backpack: { group: 'aid', label: 'Leichter Rucksack (5–8 kg), optional' },
+  miniband: { group: 'aid', label: 'Miniband (Fitnessband als Schlaufe), optional' }
 };
 
 // Material je Drill (Schlüssel aus GOLF_GEAR)
@@ -1660,5 +1787,11 @@ const DRILL_GEAR = {
   'drill-fit-lastheben': ['weight'],
   'drill-fit-rudern': ['weight'],
   'drill-fit-rdl': ['weight'],
-  'drill-fit-liegestuetz': ['fitmat']
+  'drill-fit-liegestuetz': ['fitmat'],
+  'drill-run-zone2': ['treadmill', 'hrmonitor'],
+  'drill-run-incline': ['treadmill', 'backpack'],
+  'drill-run-recovery': ['treadmill', 'hrmonitor'],
+  'drill-run-lateral': ['treadmill', 'miniband'],
+  'drill-run-warmup': ['treadmill', 'anyclub'],
+  'drill-run-circuit': ['treadmill', 'hrmonitor', 'band', 'step', 'anyclub']
 };

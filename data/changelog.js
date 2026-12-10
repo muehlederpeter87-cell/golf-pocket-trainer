@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.120.0',
+    version: 'v4.121.0',
     date: 'Aktuell',
-    title: 'Performance neu: der Coach im Mittelpunkt',
+    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
     latest: true,
+    notes: [
+      'Neuer Ort „Fitnessstudio“: bei den Drills, im Tagestraining, im Kalender und in Challenges. Dort findest du sechs Laufband-Übungen und alle Fitness-Übungen.',
+      'Neue Challenge „Fit für 18 Löcher“: 14 Tage, zwei Einheiten im Fitnessstudio und eine zuhause. Herzstück ist der Platz-Zirkel: 2 Minuten joggen, Puls runter, Rotation und Balance, dann Probeschwünge mit voller Routine.',
+      'Eingangs- und Abschlusstest der Challenge: wie schnell dein Puls nach 3 Minuten Joggen fällt und wie viele von 10 Probeschwüngen danach ein ruhiges Finish haben.',
+      'Die Laufband-Drills: lockerer Dauerlauf in Zone 2, Steigungsgehen, Puls-Recovery mit Pre-Shot-Routine, Seitwärtsgehen für eine stabile Hüfte und Einlaufen vor dem Fitness-Training.',
+      'Laufband-Übungen kommen nicht in Trainingspläne für zu Hause.'
+    ]
+  },
+  {
+    version: 'v4.120.0',
+    date: 'Vorherige Version',
+    title: 'Performance neu: der Coach im Mittelpunkt',
+    latest: false,
     notes: [
       'Die Übersicht beginnt mit deinem Coach: Er fasst deine Lage in einem Satz zusammen, sagt warum und stellt dir einen Plan für die Woche zusammen. Zwei Drills zum größten Hebel und ein Fokus für die nächste Runde, zum Abhaken.',
       'Darunter dein Handicap mit Verlauf, Ziel und Prognose, die vier Bereiche als Kacheln in Handicap-Sprache (Stärke, Auf Niveau, Etwas schwächer, Baustelle) und was dein Coach in den letzten Wochen sieht.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.119.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Handicap-Prognose',
     latest: false,
     notes: [

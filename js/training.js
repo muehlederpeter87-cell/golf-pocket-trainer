@@ -611,7 +611,8 @@ function renderDrillsView() {
   // Fitness (v4.79.0): Hinweis zu Aufbau und Sicherheit über den Übungen
   const fitnessNote = currentTrainingFilter === 'fitness' ? `
     <article class="md-home-card fit-note">
-      <div class="md-chal-note"><span class="material-symbols-rounded">fitness_center</span><span><strong>2–3× pro Woche, ca. 30 Minuten:</strong> erst Beweglichkeit, dann Kraft, dann Stabilität. Alle Videos stammen vom Deutschen Golf Verband (Reihen „Golf&amp;Fitness“ und „Golf&amp;Gesundheit“) – schau sie dir vor der ersten Übung an.</span></div>
+      <div class="md-chal-note"><span class="material-symbols-rounded">fitness_center</span><span><strong>2–3× pro Woche, ca. 30 Minuten:</strong> erst Beweglichkeit, dann Kraft, dann Stabilität. Die Videos dazu stammen vom Deutschen Golf Verband (Reihen „Golf&amp;Fitness“ und „Golf&amp;Gesundheit“) – schau sie dir vor der ersten Übung an.</span></div>
+      <div class="md-chal-note"><span class="material-symbols-rounded">directions_run</span><span><strong>Ausdauer am Laufband:</strong> 1–2× pro Woche, unter Ort „Fitnessstudio“. Sie hält dich auf den letzten Löchern frisch und hilft, vor dem Schlag ruhig zu werden.</span></div>
       <div class="md-chal-note"><span class="material-symbols-rounded">health_and_safety</span><span>Langsam steigern und bei Schmerzen abbrechen. Hast du Beschwerden an Rücken, Schulter oder Gelenken, sprich vorher mit Arzt oder Physiotherapeut.</span></div>
     </article>` : '';
 
@@ -637,7 +638,7 @@ function renderDrillsView() {
             <div>
               <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                 <span class="md-assist-badge">${d.disciplineLabel}</span>
-                <span class="drill-place-badge"><span class="material-symbols-rounded" aria-hidden="true">${drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf'}</span>${drillPlaceLabel(d)}</span>
+                <span class="drill-place-badge"><span class="material-symbols-rounded" aria-hidden="true">${drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf'}</span>${drillPlaceLabel(d)}</span>
                 <span class="font-mono" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">${d.durationBalls}</span>
               </div>
               <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800; margin-top: 0.35rem;">${d.title}</h2>
