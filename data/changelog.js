@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.114.0',
+    version: 'v4.115.0',
     date: 'Aktuell',
-    title: 'Coach erkennt Trends',
+    title: 'Jahresreport vom Coach',
     latest: true,
+    notes: [
+      'Im Dezember und Januar erscheint auf „Heute“ dein Jahresreport: Runden, Schnitt zu Par, beste Runde und Birdies des Jahres.',
+      'Jahresvergleich: Score, Putten, 3-Putts, Abschlag, Annäherung, Kurzspiel und Strafschläge gegen das Vorjahr, pro 18 Loch und mit Trend-Symbol.',
+      'Monatsvergleich: Runden pro Monat als Balken (das Vorjahr daneben) und eine Tabelle mit Schnitt zu Par je Monat gegenüber dem Vorjahresmonat.',
+      'Der Coach fasst zusammen: Vergleich zum Vorjahr, größter Fortschritt, bester Monat, Baustelle. Dazu kommt ein Ziel fürs nächste Jahr mit passenden Drills.',
+      'Jederzeit erreichbar über „Jahresreport“ in der Rundenstatistik, auch für frühere Jahre.'
+    ]
+  },
+  {
+    version: 'v4.114.0',
+    date: 'Vorherige Version',
+    title: 'Coach erkennt Trends',
+    latest: false,
     notes: [
       'Neue Karte „Coach · Trend“ in der Rundenstatistik: Der Coach vergleicht deine Runden der letzten 4 Wochen mit den Runden davor und zeigt, was besser wird und was nachlässt.',
       'Bewertet werden Score, Putten, 3-Putts, Abschlag (Fairways), Annäherung (Grüns in Regulation), Kurzspiel (Scrambling) und Strafschläge. Gezeigt wird nur, was sich deutlich verändert hat.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.113.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Coach wieder einschalten',
     latest: false,
     notes: [

@@ -4283,3 +4283,30 @@ body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 .coach-card-trend strong .material-symbols-rounded { font-size: 20px; }
 .coach-card-trend.good strong .material-symbols-rounded { color: var(--md-sys-color-primary); }
 .coach-card-trend.warn strong .material-symbols-rounded { color: #B45309; }
+/* Jahresreport (v4.115.0) */
+.coach-years { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.coach-chip.on-plain { background: var(--md-sys-color-primary); border-color: transparent; color: var(--md-sys-color-on-primary); }
+.coach-year-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; text-align: center; }
+.coach-year-kpis > div { display: flex; flex-direction: column; }
+.coach-year-kpis b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.3rem; font-weight: 800; }
+.coach-year-kpis span { font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); }
+.coach-year-lines { gap: 0; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+.coach-year-lines .coach-line:last-child { border-bottom: 0; }
+.coach-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+.coach-table th, .coach-table td { text-align: right; padding: 0.4rem 0.3rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+.coach-table th:first-child { text-align: left; font-weight: 500; }
+.coach-table thead th { font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.coach-table tr:last-child th, .coach-table tr:last-child td { border-bottom: 0; }
+.coach-table td.up { color: var(--md-sys-color-primary); font-weight: 700; }
+.coach-table td.down { color: #B45309; font-weight: 700; }
+[data-theme="dark"] .coach-table td.down { color: #FBBF24; }
+.coach-table td .material-symbols-rounded { font-size: 14px; vertical-align: -2px; }
+.coach-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.2rem; height: 5.5rem; margin-top: 0.4rem; }
+.coach-month { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; }
+.coach-month-bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }
+.coach-month-bars i { display: block; width: 45%; max-width: 0.6rem; min-height: 1px; border-radius: 2px 2px 0 0; background: var(--md-sys-color-primary); }
+.coach-month-bars i.prev { background: var(--md-sys-color-outline-variant); }
+.coach-month span { font-size: 0.62rem; color: var(--md-sys-color-on-surface-variant); }
+.coach-year-card { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem; border-radius: 1.25rem; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.coach-year-card strong { display: block; font-size: 1.05rem; margin-top: 0.1rem; }
+.coach-year-card p { margin: 0.2rem 0 0; font-size: 0.86rem; }
