@@ -4258,6 +4258,16 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .coach-fab { position: fixed; right: 1rem; bottom: 1.25rem; z-index: 35; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 3px solid var(--md-sys-color-surface); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); display: flex; align-items: center; justify-content: center; box-shadow: var(--md-sys-elevation-3); }
 @media (max-width: 639px) { .coach-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); } }
 .coach-fab.tour { background: var(--cal-tournament, #2F6FED); color: #FFFFFF; }
+.coach-avatar.has-img, .coach-fab.has-img, .pc-avatar.has-img { overflow: hidden; padding: 0; background: var(--md-sys-color-surface-container); }
+.coach-avatar.has-img img, .coach-fab.has-img img, .pc-avatar.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.coach-fab.has-img.tour { box-shadow: 0 0 0 3px var(--cal-tournament, #2F6FED), var(--md-sys-elevation-3); }
+.pc-avatar { border: 0; padding: 0; cursor: pointer; font: inherit; }
+.pc-avatar:focus-visible { outline: 2px solid var(--gpt-accent); outline-offset: 3px; }
+.coach-avatars { margin-top: 0.15rem; }
+.coach-avatars .pf-avatar-pick { position: relative; }
+.coach-avatar-pick { width: 100%; height: 100%; }
+.coach-avatar-own { position: absolute; right: -2px; bottom: -2px; padding: 0 0.3rem; border-radius: 999px; font-size: 0.62rem; font-weight: 800; background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); }
+.coach-auto { margin-top: 0.25rem; }
 body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 
 /* Fazit nach der Runde */
@@ -4370,6 +4380,19 @@ div.pc-plan-text { cursor: default; }
 .pc-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pc-hero .md-filled-btn { background-color: var(--gpt-accent); color: var(--gpt-on-accent); }
 .pc-hero .md-outlined-btn { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.45); }
+.pc-reco li { padding: 0; }
+.pc-reco-row { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.65rem 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pc-reco-row:focus-visible { outline: 2px solid var(--gpt-accent); outline-offset: 2px; border-radius: 0.6rem; }
+.pc-reco-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.7rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.14); color: var(--gpt-accent); }
+.pc-reco-icon .material-symbols-rounded { font-size: 1.2rem; }
+.pc-plan-text .pc-reco-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gpt-accent); }
+.pc-reco-go { color: var(--md-sys-color-on-surface-variant); }
+.pc-reco-bar { display: block; height: 4px; margin-top: 0.3rem; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.pc-reco-bar b { display: block; height: 100%; background: var(--gpt-accent); }
+.pc-round-tip { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.82rem; line-height: 1.4; padding: 0.6rem 0.7rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.1); }
+.pc-round-tip .material-symbols-rounded { font-size: 18px; color: var(--gpt-accent); }
+.cal-own-slot { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.65rem 0.75rem; border-radius: 0.9rem; border: 1px solid var(--md-sys-color-outline-variant); }
+.cal-own-slot-head { display: flex; align-items: center; justify-content: space-between; min-height: 2rem; font-size: 0.86rem; }
 
 .pc-line { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.84rem; line-height: 1.4; padding: 0.55rem 0.65rem; border-radius: 0.8rem; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); text-align: left; }
 .pc-line-icon { width: 1.4rem; height: 1.4rem; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--md-sys-color-surface-container-lowest, #FFFFFF); color: var(--md-sys-color-primary); }
@@ -4462,3 +4485,23 @@ div.ps-row { cursor: default; }
 .ps-reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.4rem; }
 .drill-flash { animation: drillFlash 1.6s ease-out; }
 @keyframes drillFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--md-sys-color-primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Coach-Verlauf (v4.122.0) */
+.clog-summary { margin: 0.6rem 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.clog-filters { margin-bottom: 0.25rem; }
+.clog-month { margin: 0.9rem 0.15rem 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.clog-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.clog-item { display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; text-align: left; padding: 0.7rem 0.85rem; border: 0; border-radius: 0.9rem; background: var(--gpt-card-bg); color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; }
+.clog-item:hover { filter: brightness(0.98); }
+.clog-item.take { box-shadow: inset 3px 0 0 var(--md-sys-color-primary); }
+.clog-icon { font-size: 20px; color: var(--md-sys-color-primary); margin-top: 0.05rem; }
+.clog-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.clog-text strong { font-size: 0.88rem; line-height: 1.3; }
+.clog-text > span { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.35; }
+.clog-date { flex-shrink: 0; font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.15rem; }
+.clog-eff { align-self: flex-start; margin-top: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 0.5rem; font-size: 0.74rem !important; font-weight: 600; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant) !important; }
+.clog-eff.better { background: #DDF3E4; color: #1B6B3A !important; }
+.clog-eff.worse { background: #FBE7DC; color: #8A3B12 !important; }
+.clog-empty { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+[data-theme="dark"] .clog-eff.better { background: rgba(123, 217, 154, 0.16); color: #7BD99A !important; }
+[data-theme="dark"] .clog-eff.worse { background: rgba(242, 184, 181, 0.16); color: #F2B8B5 !important; }

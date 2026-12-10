@@ -3,10 +3,27 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.121.0',
+    version: 'v4.122.0',
     date: 'Aktuell',
-    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
+    title: 'Eigener Trainingsplan, Coach mit Challenge oder Plan, Coach mit Bild, Name und Verlauf',
     latest: true,
+    notes: [
+      'Neu im Kalender unter „Pläne“: dein eigener Trainingsplan, ganz ohne Runde oder Turnier. Du wählst Schwerpunkt, Dauer (2 bis 8 Wochen) und feste Trainingstage mit Ort und Dauer.',
+      'Der Plan läuft auch neben einer Challenge. Auf Wunsch bleiben Challenge-Tage frei: Eine Einheit an so einem Tag rutscht auf den nächsten freien Tag.',
+      'Jede Einheit steht im Kalender und auf „Heute“ und öffnet einen passenden Trainingsplan, dessen Übungen wechseln. Mit „Anpassen“ verteilst du die offenen Einheiten neu, erledigte bleiben.',
+      'Bereitest du dich auf ein Turnier vor, kannst du deinen Plan bis dahin aussetzen.',
+      'Der Coach schlägt keine einzelnen Drills mehr vor, sondern zu deinem größten Hebel eine passende Challenge oder einen eigenen Plan. Läuft schon etwas, zeigt er deinen Fortschritt und sagt, ob es zum Hebel passt.',
+      'Auch Fazit nach der Runde, Monats- und Jahresreport führen jetzt zu Challenge oder Plan.',
+      'Gib deinem Coach ein Gesicht und einen Namen: Tippe auf sein Bild in der Übersicht oder nutze Menü ⋮ → Coach anpassen. Zur Wahl stehen die 23 Golfer-Avatare oder das bisherige Klemmbrett. Bild und Name erscheinen überall, wo der Coach auftaucht, auch auf der Runde.',
+      'Neu: Menü ⋮ → Coach-Verlauf. Dort steht alles, was der Coach getan hat: Empfehlungen, angenommene Vorschläge, beendete Challenges und Pläne, Fazit und Unterstützung auf der Runde sowie Monats- und Jahresreports. Filtern nach Empfehlungen, Runden und Reports; ein Tipp öffnet den Eintrag.',
+      'Hat es geholfen? Hast du einen Vorschlag angenommen, vergleicht der Verlauf nach 3 Runden deinen Hebel vorher und nachher, zum Beispiel 3-Putts pro Runde. Der Verlauf ist im Backup und lässt sich unter „Daten verwalten“ löschen.'
+    ]
+  },
+  {
+    version: 'v4.121.0',
+    date: 'Vorherige Version',
+    title: 'Ausdauer am Laufband und Challenge „Fit für 18 Löcher“',
+    latest: false,
     notes: [
       'Neuer Ort „Fitnessstudio“: bei den Drills, im Tagestraining, im Kalender und in Challenges. Dort findest du sechs Laufband-Übungen und alle Fitness-Übungen.',
       'Neue Challenge „Fit für 18 Löcher“: 14 Tage, zwei Einheiten im Fitnessstudio und eine zuhause. Herzstück ist der Platz-Zirkel: 2 Minuten joggen, Puls runter, Rotation und Balance, dann Probeschwünge mit voller Routine.',
@@ -17,7 +34,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.120.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Performance neu: der Coach im Mittelpunkt',
     latest: false,
     notes: [

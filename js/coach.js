@@ -244,7 +244,12 @@ function coachDebrief(round, base) {
 }
 
 /* ---------- Zustand (eigener Key, unabhängig vom Backup) ---------- */
-let coachState = { auto: true, cue: COACH_CUES[0], r: {} };
+let coachState = { auto: true, cue: COACH_CUES[0], r: {}, av: '', name: '' };
+
+// Name des Coaches (v4.122.0): ohne Steuerzeichen und spitze Klammern, höchstens 20 Zeichen
+function coachCleanName(v) {
+  return String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+}
 
 function loadCoachState() {
   try {
@@ -255,13 +260,16 @@ function loadCoachState() {
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
       if (Array.isArray(raw.yr)) coachState.yr = raw.yr.filter(y => Number.isInteger(y)).slice(-10);
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
-      if (raw.wp && typeof raw.wp.w === 'string' && Array.isArray(raw.wp.ids)) coachState.wp = { w: raw.wp.w.slice(0, 10), topic: String(raw.wp.topic || 'basics').slice(0, 20), ids: raw.wp.ids.filter(x => typeof x === 'string').slice(0, 3), tip: String(raw.wp.tip || '').slice(0, 200) };
+      coachState.av = typeof raw.av === 'string' && typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(raw.av) ? raw.av : '';
+      coachState.name = coachCleanName(raw.name);
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
 }
 
 function saveCoachState() {
+  // Coach-Verlauf: was auf der Runde passiert ist, bevor ältere Runden wegfallen
+  if (typeof coachLogSyncCourse === 'function') coachLogSyncCourse(coachState.r);
   // Nur die drei jüngsten Runden merken
   const ids = Object.keys(coachState.r).sort((a, b) => (coachState.r[b].at || 0) - (coachState.r[a].at || 0)).slice(0, 3);
   const r = {};
@@ -293,6 +301,66 @@ function coachProfileFor(round) {
 /* ---------- Oberfläche ---------- */
 const COACH_ICON = '<span class="material-symbols-rounded" aria-hidden="true">assignment</span>';
 
+/* Avatar und Name des Coaches (v4.122.0): ein Golfer-Avatar aus js/avatars.js oder das Klemmbrett */
+function coachAvatarInner() {
+  return coachState.av && typeof golferAvatarHtml === 'function' ? golferAvatarHtml(coachState.av) || COACH_ICON : COACH_ICON;
+}
+
+function coachAvatarCls() {
+  return coachState.av ? ' has-img' : '';
+}
+
+function coachLabel() {
+  return coachState.name || 'Dein Coach';
+}
+
+// Sichtbare Coach-Stellen neu zeichnen, nachdem Bild oder Name geändert wurden
+function coachRefreshViews() {
+  if (currentMainTab === 'performance' && typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
+  if (typeof ROUND_TABS !== 'undefined' && ROUND_TABS.includes(currentMainTab) && typeof renderRoundsView === 'function') renderRoundsView();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  updateCoachMenu();
+}
+
+function openCoachSettings() {
+  if (typeof closeToolsDropdown === 'function') closeToolsDropdown();
+  const own = typeof userProfile !== 'undefined' && userProfile ? userProfile.av : '';
+  const pick = (key, inner, label, extra) => `<button type="button" role="radio" class="pf-avatar-pick ${coachState.av === key ? 'on' : ''}" aria-checked="${coachState.av === key}" aria-label="${escRound(label)}" title="${escRound(label)}" onclick="setCoachAvatar('${key}')">
+      <span class="coach-avatar coach-avatar-pick${key ? ' has-img' : ''}">${inner}</span>${extra || ''}</button>`;
+  coachSheetOpen(`<div class="coach-head">
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
+    <div>
+      <div class="coach-kicker">Coach anpassen</div>
+      <h2 id="coachTitle" class="font-display coach-title">${escRound(coachLabel())}</h2>
+    </div>
+  </div>
+  <label class="cal-field"><span>Name</span><input class="sc-input" type="text" maxlength="20" placeholder="z. B. Coach Max" value="${escRound(coachState.name)}" onchange="setCoachName(this.value)" /></label>
+  <div class="cal-field"><span>Bild</span>
+    <div class="pf-avatars coach-avatars" role="radiogroup" aria-label="Bild des Coaches">
+      ${pick('', COACH_ICON, 'Klemmbrett (Standard)')}
+      ${GOLFER_AVATARS.map(a => pick(a.key, golferAvatarHtml(a.key), a.key === own ? `${a.label} – dein Profilbild` : a.label, a.key === own ? '<span class="coach-avatar-own">Du</span>' : '')).join('')}
+    </div>
+  </div>
+  <label class="cal-prep-pause coach-auto">
+    <input type="checkbox" ${coachState.auto ? 'checked' : ''} onchange="setCoachAuto(this.checked)" />
+    <span><strong>Hinweise von selbst</strong><small>Briefing, Loch-Tipps, Reset und Tipps im Training.</small></span>
+  </label>`);
+}
+
+function setCoachAvatar(key) {
+  coachState.av = key && typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(key) ? key : '';
+  saveCoachState();
+  coachRefreshViews();
+  openCoachSettings();
+}
+
+function setCoachName(v) {
+  coachState.name = coachCleanName(v);
+  saveCoachState();
+  coachRefreshViews();
+  openCoachSettings();
+}
+
 function coachSheetOpen(html) {
   const body = document.getElementById('coachSheetBody');
   if (!body) return;
@@ -314,9 +382,9 @@ function coachBriefingHtml(round) {
   const b = coachBriefing(coachProfileFor(round), coachState.cue);
   return `
   <div class="coach-head">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Briefing</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Briefing</div>
       <h2 id="coachTitle" class="font-display coach-title">${b.items.length ? `${b.items.length === 1 ? 'Ein Punkt' : 'Zwei Punkte'} für heute` : 'Bereit für Loch 1'}</h2>
     </div>
     <button type="button" class="coach-chip ${st.t ? 'on' : ''}" aria-pressed="${!!st.t}" onclick="toggleCoachTournament('${round.id}')">${st.t ? 'Turnier' : 'Freie Runde'}</button>
@@ -382,6 +450,8 @@ function updateCoachMenu() {
   const badge = document.getElementById('coachMenuBadge');
   if (icon) icon.textContent = coachState.auto ? 'assignment' : 'assignment_late';
   if (badge) badge.textContent = coachState.auto ? 'An' : 'Aus';
+  const name = document.getElementById('coachMenuName');
+  if (name) name.textContent = coachState.name || 'Bild & Name';
 }
 
 function setCoachAuto(on) {
@@ -448,7 +518,7 @@ function coachBubbleHtml(round) {
   if (!bub) return '';
   const muteTo = Math.min(round.holes - 1, round.cur + 4);
   return `<div class="coach-tip" role="status">
-    <span class="coach-avatar small">${COACH_ICON}</span>
+    <span class="coach-avatar small${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div class="coach-bubble">
       <div class="coach-kicker light">${escRound(bub.label)}</div>
       <p>${escRound(bub.text)}</p>
@@ -462,7 +532,7 @@ function coachBubbleHtml(round) {
 }
 
 function coachFabHtml(round) {
-  return `<button type="button" class="coach-fab ${coachRoundState(round).t ? 'tour' : ''}" aria-label="Coach öffnen" onclick="openCoachSheet()">${COACH_ICON}</button>`;
+  return `<button type="button" class="coach-fab ${coachRoundState(round).t ? 'tour' : ''}${coachAvatarCls()}" aria-label="${escRound(coachState.name || 'Coach')} öffnen" onclick="openCoachSheet()">${coachAvatarInner()}</button>`;
 }
 
 function dismissCoachBubble(tag) {
@@ -492,9 +562,9 @@ function openCoachSheet() {
   const tip = st.t ? null : coachHoleTip(round, round.cur, coachHistory(), coachProfileFor(round));
   coachSheetOpen(`
   <div class="coach-head">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Loch ${round.cur + 1}</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Loch ${round.cur + 1}</div>
       <h2 id="coachTitle" class="font-display coach-title">Wie kann ich helfen?</h2>
     </div>
   </div>
@@ -523,7 +593,7 @@ function openCoachReset(id, idx) {
   coachSheetOpen(`
   ${st.t ? coachTournamentBadgeHtml() : ''}
   <div>
-    <div class="coach-kicker">Dein Coach · Reset${x ? ` nach Loch ${idx + 1}` : ''}</div>
+    <div class="coach-kicker">${escRound(coachLabel())} · Reset${x ? ` nach Loch ${idx + 1}` : ''}</div>
     <h2 id="coachTitle" class="font-display coach-title">Abhaken. Der nächste Schlag ist der wichtigste.</h2>
   </div>
   <div class="coach-breathe">
@@ -595,12 +665,9 @@ function coachDebriefHtml(round) {
     ${d.lines.map(l => `<div class="coach-line"><span class="coach-line-icon ${l.tone}"><span class="material-symbols-rounded" aria-hidden="true">${icon[l.tone]}</span></span><div><strong>${escRound(l.title)}</strong><p>${escRound(l.text)}</p></div></div>`).join('')}
     <div class="coach-next">
       <div class="coach-kicker">Nächster Schritt</div>
-      <strong>${escRound(d.drill.title)}</strong>
-      <p>${escRound(d.drill.text)}</p>
-      <div class="coach-next-btns">
-        <button type="button" class="md-filled-btn" onclick="openDrillsForLeak('${d.drill.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Drills ansehen</span></button>
-        <button type="button" class="md-tonal-btn" onclick="switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Einplanen</span></button>
-      </div>
+      <strong>Training: ${escRound(COACH_PLAN_TITLE[d.drill.topic] || 'Grundlagen')}</strong>
+      <p>Mit einer Challenge zu diesem Bereich oder einem eigenen Plan mit festen Trainingstagen.</p>
+      <div class="coach-next-btns">${coachRecoButtonsHtml(d.drill.topic, false)}</div>
     </div>
   </article>`;
 }
@@ -944,9 +1011,9 @@ function coachYearReportHtml(year, live) {
   const icon = { good: 'trending_up', warn: 'trending_down', mind: 'trending_flat' };
   return `
   <div class="coach-head">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Jahresreport</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Jahresreport</div>
       <h2 id="coachTitle" class="font-display coach-title">Dein Golfjahr ${year}</h2>
     </div>
   </div>
@@ -981,7 +1048,7 @@ function coachYearReportHtml(year, live) {
   ${rep.goal ? `<div class="coach-next">
     <div class="coach-kicker">Nächstes Jahr</div>
     <strong>${escRound(rep.goal.text)}</strong>
-    ${rep.goal.topic ? `<div class="coach-next-btns"><button type="button" class="md-filled-btn" onclick="closeCoachSheet(); openDrillsForLeak('${rep.goal.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button></div>` : ''}
+    ${rep.goal.topic ? `<div class="coach-next-btns">${coachRecoButtonsHtml(rep.goal.topic, true)}</div>` : ''}
   </div>` : ''}`;
 }
 
@@ -1005,9 +1072,9 @@ function renderCoachYearCard() {
   if (!rep || seen) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
   el.innerHTML = `<div class="coach-year-card">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Jahresreport</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Jahresreport</div>
       <strong class="font-display">Dein Golfjahr ${y} ist ausgewertet</strong>
       <p>${rep.rounds} ${rep.rounds === 1 ? 'Runde' : 'Runden'}${rep.was ? `, Vergleich mit ${y - 1}` : ''} und dein bester Monat.</p>
       <div class="coach-next-btns">
@@ -1085,7 +1152,7 @@ function coachMonthReport(rounds, trainings, ym) {
   if (declined) lines.push({ tone: 'warn', title: `Baustelle: ${declined.label}`, text: `${declined.now} statt ${declined.before} ${declined.unit}.` });
   const next = coachMonthName(coachShiftMonth(ym, 1)).split(' ')[0];
   const goal = declined
-    ? { topic: declined.topic, text: `Fokus im ${next}: ${declined.label}. Zwei Einheiten dazu einplanen.` }
+    ? { topic: declined.topic, text: `Fokus im ${next}: ${declined.label}. Dafür eine Challenge oder einen eigenen Plan starten.` }
     : !cur.length ? { topic: null, text: `Im ${next} mindestens eine Runde spielen, dann vergleicht der Coach dein Spiel.` }
     : improved ? { topic: improved.topic, text: `Im ${next} dranbleiben: ${improved.label} auf diesem Niveau halten.` }
     : training.days < 4 ? { topic: null, text: `Im ${next} einmal pro Woche trainieren.` } : null;
@@ -1119,9 +1186,9 @@ function coachMonthReportHtml(ym) {
     <button type="button" class="md-icon-btn" ${newer ? `onclick="openCoachMonthReport('${newer}')"` : 'disabled'} aria-label="Späterer Monat"><span class="material-symbols-rounded">chevron_right</span></button>
   </div>`;
   const head = `<div class="coach-head">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Monatsreport</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Monatsreport</div>
       <h2 id="coachTitle" class="font-display coach-title">Dein ${COACH_MONTHS[Number(ym.slice(5, 7)) - 1]}</h2>
     </div>
   </div>${nav}`;
@@ -1148,8 +1215,7 @@ function coachMonthReportHtml(ym) {
     <div class="coach-kicker">Nächster Monat</div>
     <strong>${escRound(rep.goal.text)}</strong>
     <div class="coach-next-btns">
-      ${rep.goal.topic ? `<button type="button" class="md-filled-btn" onclick="closeCoachSheet(); openDrillsForLeak('${rep.goal.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passende Drills</span></button>` : ''}
-      <button type="button" class="md-tonal-btn" onclick="closeCoachSheet(); switchMainTab('calendar'); openCalendarForm('training')"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Training planen</span></button>
+      ${rep.goal.topic ? coachRecoButtonsHtml(rep.goal.topic, true) : `<button type="button" class="md-tonal-btn" onclick="closeCoachSheet(); openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>Eigener Plan</span></button>`}
     </div>
   </div>` : ''}
   <div class="coach-next-btns"><button type="button" class="md-text-btn" onclick="openCoachYearReport(${Number(ym.slice(0, 4))})"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport ${ym.slice(0, 4)}</span></button></div>`;
@@ -1179,9 +1245,9 @@ function renderCoachMonthCard() {
   if (!rep || seen) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
   el.innerHTML = `<div class="coach-year-card">
-    <span class="coach-avatar">${COACH_ICON}</span>
+    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">Dein Coach · Monatsreport</div>
+      <div class="coach-kicker">${escRound(coachLabel())} · Monatsreport</div>
       <strong class="font-display">Dein ${escRound(rep.name)} im Rückblick</strong>
       <p>${rep.rounds} ${rep.rounds === 1 ? 'Runde' : 'Runden'} und ${rep.training.days} ${rep.training.days === 1 ? 'Trainingstag' : 'Trainingstage'}.</p>
       <div class="coach-next-btns">
@@ -1296,7 +1362,7 @@ function coachTrainingTipHtml(entry, plan) {
   const tip = coachTrainingTip(coachTrainingContext(entry, plan));
   if (!tip) return '';
   return `<div class="coach-tip coach-tip-training" role="status">
-    <span class="coach-avatar small">${COACH_ICON}</span>
+    <span class="coach-avatar small${coachAvatarCls()}">${coachAvatarInner()}</span>
     <div class="coach-bubble">
       <div class="coach-kicker light">Coach · ${escRound(tip.title)}</div>
       <p>${escRound(tip.text)}</p>
@@ -1353,5 +1419,5 @@ function coachTrainingMinute(elapsedMin) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { COACH_CUES, COACH_PAUSE_MIN, coachShiftMonth, coachMonthName, coachMonthReport, coachMonthReportDue, sanitizeYearReports, coachSnapshotYearReports, coachYearReportChanged, coachDateDe, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
+  module.exports = { coachCleanName, COACH_CUES, COACH_PAUSE_MIN, coachShiftMonth, coachMonthName, coachMonthReport, coachMonthReportDue, sanitizeYearReports, coachSnapshotYearReports, coachYearReportChanged, coachDateDe, coachYearReport, coachYearReportDue, coachTrendMetrics, coachTrends, coachTrendBriefingItem, coachIsoAddDays, coachFmt, coachList, coachProfile, coachLeaks, coachBriefing, coachHoleTip, coachReaction, coachDebrief, coachTrainingTip };
 }

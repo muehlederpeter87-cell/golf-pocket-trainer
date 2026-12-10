@@ -206,3 +206,39 @@ test('Rückblick: Aufzählung mit Komma', () => {
   const r = C.calPrepReview({ toPar18: 10, fw: 60, gir: 40, ud: 50, putts: 30 }, { toPar18: 16, fw: 40, gir: 20, ud: 30, putts: 34 }, ['tee', 'short', 'putting'], 3, 3);
   assert.match(r.verdict, /Besonders Abschlag, Kurzspiel und Putten waren stärker/);
 });
+
+test('Eigener Plan (v4.122.0): bereinigen', () => {
+  assert.equal(C.calSanitizeOwnPlan(null), null);
+  assert.equal(C.calSanitizeOwnPlan({ id: 'x1', start: '2026-12-10', f: ['putting'], slots: [{ wd: 1 }] }), null); // falsche ID
+  assert.equal(C.calSanitizeOwnPlan({ id: 'p1', start: '2026-12-10', f: [], slots: [{ wd: 1 }] }), null); // kein Schwerpunkt
+  const p = C.calSanitizeOwnPlan({ id: 'p1', name: '  Winter  ', start: '2026-12-10', f: ['putting', 'driver', 'irons'], weeks: 5,
+    slots: [{ wd: 5, p: 'green', m: 45 }, { wd: 1, p: 'mond', m: 7 }, { wd: 5 }, { wd: 9 }], free: false });
+  assert.equal(p.name, 'Winter');
+  assert.deepEqual(p.f, ['putting', 'driver']);
+  assert.equal(p.weeks, 4); // 5 Wochen gibt es nicht
+  assert.deepEqual(p.slots, [{ wd: 1, p: 'both', m: 60 }, { wd: 5, p: 'green', m: 45 }]); // doppelter Tag und Unsinn raus, sortiert
+  assert.equal(p.free, false);
+});
+
+test('Eigener Plan: Termine an festen Wochentagen, Challenge-Tage frei', () => {
+  // 2026-12-07 ist ein Montag; Di (1) und Sa (5), 2 Wochen
+  const slots = [{ wd: 1, p: 'range', m: 60 }, { wd: 5, p: 'green', m: 45 }];
+  const list = C.calBuildOwnPlan('2026-12-07', 2, slots, []);
+  assert.deepEqual(list.map(x => [x.date, x.slot, x.week]), [['2026-12-08', 0, 1], ['2026-12-12', 1, 1], ['2026-12-15', 0, 2], ['2026-12-19', 1, 2]]);
+  // Start mitten in der Woche: nur die Tage ab dem Start
+  assert.equal(C.calBuildOwnPlan('2026-12-10', 1, slots, []).length, 2); // Sa 12. und Di 15.
+  // Challenge am Di 8.: rutscht auf Mi 9.
+  const moved = C.calBuildOwnPlan('2026-12-07', 1, slots, ['2026-12-08']);
+  assert.equal(moved[0].date, '2026-12-09');
+  assert.equal(moved[0].clash, false);
+  // Kein freier Tag in Reichweite: bleibt und ist markiert
+  const stuck = C.calBuildOwnPlan('2026-12-07', 1, slots, ['2026-12-08', '2026-12-09', '2026-12-10']);
+  assert.equal(stuck[0].date, '2026-12-08');
+  assert.equal(stuck[0].clash, true);
+});
+
+test('Termine eines eigenen Plans behalten ihre Plan-ID', () => {
+  const ev = C.sanitizePlannedEvents([{ id: 'e1', date: '2026-12-08', type: 'training', own: 'p1', plan: { f: ['putting'], p: 'green', m: 60 } }, { id: 'e2', date: '2026-12-09', type: 'round', own: 'p1' }]);
+  assert.equal(ev[0].own, 'p1');
+  assert.equal(ev[1].own, '');
+});

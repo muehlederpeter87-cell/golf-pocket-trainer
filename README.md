@@ -24,7 +24,7 @@ js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Sta
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
-js/avatars.js         Golfer-Avatare fürs Profilbild und für Golffreunde (Liste der Bilder in img/avatars)
+js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
 js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
@@ -40,11 +40,12 @@ js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
 js/coach.js           Coach auf der Runde (Briefing, Loch-Tipps, mentaler Reset, Turnier-Modus, Fazit) und im Training (Drill-Hinweise, Lob, Pause), Trends über Wochen, Jahresreport (wird am Jahresende gespeichert), Monatsreport
+js/coach-log.js       Coach-Verlauf: Empfehlungen, angenommene Vorschläge, Runden und Reports, Wirkung vorher/nachher
 js/backup-guard.js    Backup-Erinnerung auf „Heute“ und dauerhafter Browser-Speicher
 js/hcp-forecast.js    Handicap-Prognose: wann das Ziel-Handicap etwa erreicht ist (Trend aus Differentials bzw. HCP-Index)
-js/calendar.js        Plans → Kalender (Vorbereitung auf Runde/Turnier, Challenge-Karte, Challenge-Einheiten, geplante Trainings/Runden/Turniere, .ics-Export)
+js/calendar.js        Plans → Kalender (eigener Trainingsplan, Vorbereitung auf Runde/Turnier, Challenge-Karte, Challenge-Einheiten, geplante Trainings/Runden/Turniere, .ics-Export)
 js/today.js           Plans → Heute (was ansteht, Spontanes Training, Als Nächstes), Activity-Verlauf
-js/performance.js     Performance → Übersicht: Coach mit Wochenplan, Handicap, Bereiche als Kacheln, Trends, Training, letzte Runde
+js/performance.js     Performance → Übersicht: Coach mit Vorschlag (Challenge oder eigener Plan), Handicap, Bereiche als Kacheln, Trends, Training, letzte Runde
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen

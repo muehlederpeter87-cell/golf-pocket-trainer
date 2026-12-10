@@ -907,6 +907,7 @@ function startCustomChallenge() {
   challengeLevel = cfg.level;
   challengeSetupUi = null;
   selectedChallengeDay = getChallengeSessions()[0].day;
+  if (typeof coachLogNoteTake === 'function') coachLogNoteTake('chal', challengeDisplayName());
   savePersistedState();
   updateChallengeMenuBadge();
   renderChallenge40View();

@@ -40,6 +40,13 @@ function dataManageItems() {
     what: 'Alle Einträge im Zeitverlauf. XP, Drill-Stufen und Wiederholungen bleiben erhalten.',
     count: activityLog.length ? `${activityLog.length} ${activityLog.length === 1 ? 'Eintrag' : 'Einträge'}` : '',
     action: 'clearActivityLogHistory'
+  }, {
+    key: 'coachlog',
+    icon: 'assignment',
+    title: 'Coach-Verlauf',
+    what: 'Gespeicherte Empfehlungen, angenommene Vorschläge und Runden-Zusammenfassungen. Fazits und Reports bleiben, weil sie aus deinen Runden entstehen.',
+    count: coachLog.length ? `${coachLog.length} ${coachLog.length === 1 ? 'Eintrag' : 'Einträge'}` : '',
+    action: 'clearCoachLog'
   });
   return items;
 }

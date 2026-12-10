@@ -28,6 +28,9 @@ const CAL_PREP_PHASES = {
   short: { label: 'Kurzspiel & Putten', short: 'Kurzspiel', desc: 'Die letzte Woche gehört den Schlägen rund ums Grün' },
   final: { label: 'Locker bleiben', short: 'Locker', desc: 'Kurz, leicht, mit Platzstrategie – Kraft sparen für morgen' }
 };
+// Eigener Trainingsplan (v4.121.0): feste Wochentage über mehrere Wochen, ohne Termin, auch neben einer Challenge
+const CAL_OWN_WEEKS = [2, 4, 6, 8];
+const CAL_OWN_MAX_SLOTS = 4;
 // Performance-Bereich → Fokus im Trainingsplan
 const CAL_AREA_FOCUS = { tee: 'driver', approach: 'irons', short: 'shortgame', putting: 'putting' };
 
@@ -101,7 +104,8 @@ function sanitizePlannedEvents(raw) {
       done: e.done === true,
       series: typeof e.series === 'string' && /^s[a-z0-9]{1,30}$/.test(e.series) ? e.series : '',
       plan: e.type === 'training' ? calSanitizePlan(e.plan) : null,
-      prep: e.type === 'training' && typeof e.prep === 'string' && /^e[a-z0-9]{1,30}$/.test(e.prep) ? e.prep : ''
+      prep: e.type === 'training' && typeof e.prep === 'string' && /^e[a-z0-9]{1,30}$/.test(e.prep) ? e.prep : '',
+      own: e.type === 'training' && typeof e.own === 'string' && /^p[a-z0-9]{1,30}$/.test(e.own) ? e.own : ''
     });
   });
   return calSortEvents(out).slice(-CAL_MAX_EVENTS);
@@ -116,6 +120,55 @@ function calSanitizePlan(raw) {
     p: CAL_PLAN_PLACES.includes(raw.p) ? raw.p : 'both',
     m: CAL_PLAN_MINUTES.includes(raw.m) ? raw.m : 60
   };
+}
+
+/* Eigener Trainingsplan (v4.121.0): { id, name, f, weeks, slots: [{ wd, p, m }], start, free } oder null.
+   wd: Wochentag (Montag = 0), je Wochentag höchstens eine Einheit. free: Challenge-Tage freihalten. */
+function calSanitizeOwnPlan(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (typeof raw.id !== 'string' || !/^p[a-z0-9]{1,30}$/.test(raw.id) || !calIsValidIso(raw.start)) return null;
+  const plan = calSanitizePlan({ f: raw.f, p: 'both', m: 60 });
+  if (!plan) return null;
+  const seen = new Set();
+  const slots = (Array.isArray(raw.slots) ? raw.slots : []).filter(x => x && typeof x === 'object').map(x => ({
+    wd: Number(x.wd),
+    p: CAL_PLAN_PLACES.includes(x.p) ? x.p : 'both',
+    m: CAL_PLAN_MINUTES.includes(x.m) ? x.m : 60
+  })).filter(x => Number.isInteger(x.wd) && x.wd >= 0 && x.wd <= 6 && !seen.has(x.wd) && seen.add(x.wd)).slice(0, CAL_OWN_MAX_SLOTS);
+  if (!slots.length) return null;
+  return {
+    id: raw.id,
+    name: calCleanText(raw.name, 40),
+    f: plan.f,
+    weeks: CAL_OWN_WEEKS.includes(raw.weeks) ? raw.weeks : 4,
+    slots: slots.sort((a, b) => a.wd - b.wd),
+    start: raw.start,
+    free: raw.free !== false
+  };
+}
+
+/* Termine eines eigenen Plans: ab start (inklusive) für weeks Wochen an den Wochentagen der slots.
+   blocked: Tage, die frei bleiben sollen (Challenge-Einheiten). Eine Einheit auf so einem Tag rutscht
+   auf den nächsten freien Tag (höchstens 2 Tage später, innerhalb des Plans); geht das nicht, bleibt sie
+   und ist als clash markiert. Ergebnis: [{ date, slot, week, clash }], ältestes zuerst. */
+function calBuildOwnPlan(start, weeks, slots, blocked) {
+  const block = new Set(blocked || []);
+  const end = calIsoAddDays(start, weeks * 7);
+  const used = new Set();
+  const out = [];
+  for (let d = start, i = 0; d < end; d = calIsoAddDays(d, 1), i++) {
+    const slot = slots.findIndex(x => x.wd === calWeekdayIdx(d));
+    if (slot < 0) continue;
+    let date = d;
+    let clash = false;
+    if (block.has(d)) {
+      const alt = [1, 2].map(n => calIsoAddDays(d, n)).find(x => x < end && !block.has(x) && !used.has(x) && !slots.some(s => s.wd === calWeekdayIdx(x)));
+      if (alt) date = alt; else clash = true;
+    }
+    used.add(date);
+    out.push({ date, slot, week: Math.floor(i / 7) + 1, clash });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /* Trainingsvorschlag aus der aktuellen Performance.
@@ -288,13 +341,14 @@ function calIcsText(items, stamp) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calPrepReview, calBuildPrepPlan, calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
+  module.exports = { calSanitizeOwnPlan, calBuildOwnPlan, calPrepReview, calBuildPrepPlan, calIsValidIso, calIsoAddDays, calWeekdayIdx, calShiftMonthKey, calMonthGrid, sanitizePlannedEvents, calSanitizePlan, calSuggestTraining, calExpandSeries, calIcsText, calIcsEscape, calIcsFold };
 }
 
 /* ---------- App-Teil ---------- */
 
 let plannedEvents = [];   // { id, date, time, type, title, place, note, done, series }
-let calendarUi = { month: '', sel: '', form: null, prep: null };
+let ownPlan = null;       // eigener Trainingsplan (calSanitizeOwnPlan)
+let calendarUi = { month: '', sel: '', form: null, prep: null, own: null };
 
 function calNewId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -428,6 +482,7 @@ function openCalendarForm(type, date) {
   const t = CAL_TYPES[type] ? type : 'training';
   const d = isValidIsoDate(date) ? date : (calendarUi.sel || localDateKey());
   calendarUi.prep = null;
+  calendarUi.own = null;
   calendarUi.form = { id: null, type: t, date: d, time: '', title: '', place: '', note: '', repeat: 0, plan: null, planOff: false };
   if (t === 'training') calendarUi.form.plan = calTrainingSuggestion().res.plan;
   calendarUi.sel = d;
@@ -577,7 +632,8 @@ function openPrepForm(id) {
   if (!ev) return;
   const left = calDaysUntil(ev.date);
   calendarUi.form = null;
-  calendarUi.prep = { id, days: left > 14 ? 21 : left > 7 ? 14 : 7, perWeek: 3, pauseChal: calPrepCanPauseChallenge() };
+  calendarUi.own = null;
+  calendarUi.prep = { id, days: left > 14 ? 21 : left > 7 ? 14 : 7, perWeek: 3, pauseChal: calPrepCanPauseChallenge(), skipOwn: true };
   if (currentMainTab !== 'calendar') switchMainTab('calendar');
   else renderCalendarView();
   const card = document.getElementById('calPrepForm');
@@ -587,6 +643,12 @@ function openPrepForm(id) {
 // Challenge für die Vorbereitung pausierbar: läuft oder ist schon für einen Termin pausiert (nicht von Hand)
 function calPrepCanPauseChallenge() {
   return challengeStatus === 'active' || (isChallengePaused() && !!challengePauseUntil);
+}
+
+function togglePrepSkipOwn() {
+  if (!calendarUi.prep) return;
+  calendarUi.prep.skipOwn = !calendarUi.prep.skipOwn;
+  renderCalendarView();
 }
 
 function togglePrepPauseChallenge() {
@@ -630,7 +692,8 @@ function savePrepPlan() {
   const { ev, list } = pv;
   const old = calPrepSessions(ev.id).filter(e => !e.done);
   if (plannedEvents.length - old.length + list.length > CAL_MAX_EVENTS) { showToast(`Höchstens ${CAL_MAX_EVENTS} Termine – lösche zuerst alte.`, 3200); return; }
-  const drop = new Set(old.map(e => e.id));
+  const ownSkip = calendarUi.prep.skipOwn ? calOwnSessionsBetween(list[0].date, ev.date) : [];
+  const drop = new Set([...old, ...ownSkip].map(e => e.id));
   plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
   const kind = CAL_TYPES[ev.type].label;
   list.forEach((x, i) => {
@@ -662,7 +725,7 @@ function savePrepPlan() {
   savePersistedState();
   renderCalendarView();
   renderTodayShortcuts();
-  showToast(`${list.length} Einheiten bis ${ev.title} geplant${pauseChal ? ' – Challenge pausiert bis danach' : ''} 💪`, 3600);
+  showToast(`${list.length} Einheiten bis ${ev.title} geplant${pauseChal ? ' – Challenge pausiert bis danach' : ''}${ownSkip.length ? ` – ${ownSkip.length} ${ownSkip.length === 1 ? 'Einheit deines Plans entfällt' : 'Einheiten deines Plans entfallen'}` : ''} 💪`, 3600);
   const card = document.getElementById('calPrepCard-' + ev.id);
   if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
 }
@@ -824,6 +887,10 @@ function calPrepFormHtml() {
       <input type="checkbox" ${f.pauseChal ? 'checked' : ''} onchange="togglePrepPauseChallenge()" />
       <span><strong>${escRound(challengeDisplayName())} pausieren</strong><small>Bis nach dem ${CAL_TYPES[ev.type].label.toLowerCase() === 'turnier' ? 'Turnier' : 'Termin'} – danach geht es automatisch weiter, die offenen Einheiten verschieben sich um die Pausentage.</small></span>
     </label>` : ''}
+    ${(() => { const own = list.length ? calOwnSessionsBetween(list[0].date, ev.date) : []; return own.length ? `<label class="cal-prep-pause">
+      <input type="checkbox" ${f.skipOwn ? 'checked' : ''} onchange="togglePrepSkipOwn()" />
+      <span><strong>${escRound(calOwnName(ownPlan))} aussetzen</strong><small>Die ${own.length} ${own.length === 1 ? 'Einheit' : 'Einheiten'} deines Plans bis zum Termin ${own.length === 1 ? 'entfällt' : 'entfallen'}, danach geht er normal weiter.</small></span>
+    </label>` : ''; })()}
     ${old ? `<p class="sc-hint" style="margin: 0;">Ersetzt die ${old} offenen Einheiten des bisherigen Plans.</p>` : ''}
     <div class="cal-form-actions">
       <button type="button" class="md-text-btn" onclick="closePrepForm()">Abbrechen</button>
@@ -887,7 +954,304 @@ function calPrepSectionHtml() {
   return plans + rows;
 }
 
+/* ---------- Eigener Trainingsplan (v4.121.0) ---------- */
+
+// Passender Ort, wenn der Coach einen Plan vorschlägt oder ein Schwerpunkt gewählt wird
+const CAL_FOCUS_PLACE = { putting: 'green', shortgame: 'green', driver: 'range', irons: 'range', shaping: 'range', basics: 'range', course: 'both', fitness: 'home', mix: 'both' };
+
+function calOwnName(plan) {
+  if (!plan) return 'Eigener Plan';
+  return plan.name || `Plan ${checkinFocusLabel(plan.f)}`;
+}
+
+function calOwnSessions(planId) {
+  const id = planId || (ownPlan && ownPlan.id);
+  if (!id) return [];
+  return plannedEvents.filter(e => e.type === 'training' && e.own === id).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Offene Einheiten des eigenen Plans zwischen zwei Tagen (inklusive), ab heute
+function calOwnSessionsBetween(from, to) {
+  const today = localDateKey();
+  return calOwnSessions().filter(e => !e.done && e.date >= today && e.date >= from && e.date <= to);
+}
+
+// Läuft der Plan noch? (offene Einheiten ab heute)
+function calOwnActive() {
+  const today = localDateKey();
+  return !!ownPlan && calOwnSessions().some(e => !e.done && e.date >= today);
+}
+
+function calOwnInfo(ev) {
+  if (!ev || !ev.own || !ownPlan || ev.own !== ownPlan.id) return null;
+  const list = calOwnSessions();
+  return { plan: ownPlan, num: list.findIndex(e => e.id === ev.id) + 1, total: list.length, done: list.filter(e => e.done).length };
+}
+
+// Tage mit offenen Challenge-Einheiten (sollen frei bleiben)
+function calOwnBlockedDays() {
+  if (challengeStatus === 'none') return [];
+  return calendarChallengeItems().filter(c => !c.done).map(c => c.date);
+}
+
+// Formular öffnen: ohne prefill den laufenden Plan anpassen (oder neuen anlegen), mit prefill (Coach) neu
+function openOwnPlanForm(prefill) {
+  const pre = prefill && typeof prefill === 'object' ? prefill : null;
+  const base = !pre && ownPlan ? ownPlan : null;
+  const f = pre && Array.isArray(pre.f) ? pre.f : base ? base.f : calTrainingSuggestion().res.plan.f.slice(0, 2);
+  const place = CAL_FOCUS_PLACE[f[0]] || 'both';
+  calendarUi.form = null;
+  calendarUi.prep = null;
+  calendarUi.own = {
+    edit: !!base,
+    name: base ? base.name : (pre && pre.name) || '',
+    f: f.slice(0, 2),
+    weeks: base ? base.weeks : (pre && pre.weeks) || 4,
+    slots: base ? base.slots.map(x => ({ ...x })) : (pre && pre.slots) || [{ wd: 1, p: place, m: 60 }, { wd: 5, p: place, m: 60 }],
+    free: base ? base.free : true,
+    from: pre && pre.from ? pre.from : ''
+  };
+  if (currentMainTab !== 'calendar') switchMainTab('calendar');
+  else renderCalendarView();
+  setTimeout(() => document.getElementById('calOwnForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+}
+
+function closeOwnPlanForm() {
+  calendarUi.own = null;
+  renderCalendarView();
+}
+
+function toggleOwnPlanFocus(key) {
+  const o = calendarUi.own;
+  if (!o || !CAL_PLAN_FOCUS.includes(key)) return;
+  if (key === 'mix') o.f = ['mix'];
+  else {
+    let list = o.f.filter(k => k !== 'mix');
+    if (list.includes(key)) list = list.filter(k => k !== key);
+    else { list.push(key); if (list.length > 2) list.shift(); }
+    o.f = list.length ? list : ['mix'];
+  }
+  renderCalendarView();
+}
+
+function setOwnPlanField(field, value) {
+  const o = calendarUi.own;
+  if (!o) return;
+  if (field === 'name') { o.name = String(value || '').slice(0, 40); return; }
+  if (field === 'weeks' && CAL_OWN_WEEKS.includes(Number(value))) o.weeks = Number(value);
+  if (field === 'free') o.free = !o.free;
+  renderCalendarView();
+}
+
+function setOwnPlanSlot(idx, field, value) {
+  const o = calendarUi.own;
+  const slot = o && o.slots[idx];
+  if (!slot) return;
+  const n = Number(value);
+  if (field === 'wd' && Number.isInteger(n) && n >= 0 && n <= 6) {
+    const other = o.slots.find((x, i) => i !== idx && x.wd === n);
+    if (other) other.wd = slot.wd; // Tage tauschen statt doppelt belegen
+    slot.wd = n;
+  }
+  if (field === 'p' && CAL_PLAN_PLACES.includes(value)) slot.p = value;
+  if (field === 'm' && CAL_PLAN_MINUTES.includes(n)) slot.m = n;
+  renderCalendarView();
+}
+
+function addOwnPlanSlot() {
+  const o = calendarUi.own;
+  if (!o || o.slots.length >= CAL_OWN_MAX_SLOTS) return;
+  const used = new Set(o.slots.map(x => x.wd));
+  const wd = [3, 6, 0, 2, 4, 1, 5].find(d => !used.has(d));
+  const last = o.slots[o.slots.length - 1] || { p: 'both', m: 60 };
+  o.slots.push({ wd, p: last.p, m: last.m });
+  renderCalendarView();
+}
+
+function removeOwnPlanSlot(idx) {
+  const o = calendarUi.own;
+  if (!o || o.slots.length <= 1) return;
+  o.slots.splice(idx, 1);
+  renderCalendarView();
+}
+
+// Vorschau: Plan aus dem Formular und die Termine, die ab heute neu entstehen
+function calOwnPreview() {
+  const o = calendarUi.own;
+  if (!o) return null;
+  const today = localDateKey();
+  const start = o.edit && ownPlan ? ownPlan.start : today;
+  const plan = calSanitizeOwnPlan({ id: o.edit && ownPlan ? ownPlan.id : 'pnew', name: o.name, f: o.f, weeks: o.weeks, slots: o.slots, start, free: o.free });
+  if (!plan) return null;
+  const blocked = plan.free ? calOwnBlockedDays() : [];
+  const list = calBuildOwnPlan(plan.start, plan.weeks, plan.slots, blocked).filter(x => x.date >= today);
+  return { plan, list, end: calIsoAddDays(plan.start, plan.weeks * 7 - 1) };
+}
+
+function saveOwnPlan() {
+  const pv = calOwnPreview();
+  if (!pv || !pv.list.length) { showToast('In diesem Zeitraum liegt keine Einheit mehr – wähle mehr Wochen.', 3000); return; }
+  const o = calendarUi.own;
+  const today = localDateKey();
+  // Offene Einheiten ab heute fallen weg (beim Anpassen werden sie neu erzeugt, ein neuer Plan ersetzt den alten)
+  const old = ownPlan ? calOwnSessions().filter(e => !e.done && e.date >= today) : [];
+  if (!o.edit && ownPlan && calOwnActive() && !window.confirm(`„${calOwnName(ownPlan)}“ ersetzen? Die ${old.length} offenen Einheiten werden aus dem Kalender entfernt.`)) return;
+  if (plannedEvents.length - old.length + pv.list.length > CAL_MAX_EVENTS) { showToast(`Höchstens ${CAL_MAX_EVENTS} Termine – lösche zuerst alte.`, 3200); return; }
+  const drop = new Set(old.map(e => e.id));
+  // Erledigte Tage beim Anpassen nicht doppelt belegen
+  const doneDates = o.edit ? new Set(calOwnSessions().filter(e => e.done).map(e => e.date)) : new Set();
+  plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
+  // Coach-Verlauf: ersetzter Plan endet, neuer Plan beginnt (Anpassen zählt nicht)
+  if (!o.edit && typeof coachLogNoteTake === 'function') {
+    if (ownPlan && calOwnActive()) { const s = calOwnSessions(); coachLogNoteEnd('plan', calOwnName(ownPlan), s.filter(e => e.done).length, s.length); }
+    coachLogNoteTake('plan', calOwnName(pv.plan));
+  }
+  const plan = Object.assign({}, pv.plan, { id: o.edit && ownPlan ? ownPlan.id : `p${calNewId()}` });
+  const title = calOwnName(plan).slice(0, 60);
+  pv.list.filter(x => !doneDates.has(x.date)).forEach((x, i) => {
+    const slot = plan.slots[x.slot];
+    const p = calSanitizePlan({ f: plan.f, p: slot.p, m: slot.m });
+    plannedEvents.push({
+      id: `e${calNewId()}${i.toString(36)}`,
+      date: x.date,
+      time: '',
+      type: 'training',
+      title,
+      place: (CHECKIN_PLACES.find(c => c.key === p.p) || CHECKIN_PLACES[0]).label,
+      note: `Woche ${x.week} von ${plan.weeks}${x.clash ? ' · am selben Tag wie die Challenge' : ''}`,
+      done: false,
+      series: '',
+      plan: p,
+      prep: '',
+      own: plan.id
+    });
+  });
+  ownPlan = plan;
+  plannedEvents = calSortEvents(plannedEvents);
+  calendarUi.own = null;
+  calendarUi.sel = pv.list[0].date;
+  calendarUi.month = pv.list[0].date.slice(0, 7);
+  savePersistedState();
+  renderCalendarView();
+  renderTodayShortcuts();
+  showToast(`${o.edit ? 'Plan angepasst' : 'Plan erstellt'}: ${pv.list.length} Einheiten bis ${calDayShort(pv.end)} 💪`, 3400);
+  setTimeout(() => document.getElementById('calOwnCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
+}
+
+// Plan beenden: offene Einheiten ab heute raus, erledigte bleiben im Kalender
+function deleteOwnPlan() {
+  if (!ownPlan) return;
+  const today = localDateKey();
+  const open = calOwnSessions().filter(e => !e.done && e.date >= today);
+  if (open.length && !window.confirm(`„${calOwnName(ownPlan)}“ beenden? Die ${open.length} offenen Einheiten werden aus dem Kalender entfernt.`)) return;
+  if (typeof coachLogNoteEnd === 'function') { const s = calOwnSessions(); coachLogNoteEnd('plan', calOwnName(ownPlan), s.filter(e => e.done).length, s.length); }
+  const drop = new Set(open.map(e => e.id));
+  plannedEvents = plannedEvents.filter(e => !drop.has(e.id));
+  ownPlan = null;
+  savePersistedState();
+  renderCalendarView();
+  renderTodayShortcuts();
+}
+
+function calOwnFormHtml() {
+  const o = calendarUi.own;
+  const pv = calOwnPreview();
+  const chip = (on, onclick, label, extra = '') => `<button type="button" role="radio" class="sc-chip ${on ? 'on' : ''}" aria-checked="${on}" onclick="${onclick}"${extra}>${label}</button>`;
+  const replaces = !o.edit && calOwnActive();
+  const clashes = pv ? pv.list.filter(x => x.clash).length : 0;
+  const moved = pv && o.free && challengeStatus !== 'none';
+  const slotRows = o.slots.map((x, i) => `<div class="cal-own-slot">
+      <div class="cal-own-slot-head"><strong>Einheit ${i + 1}</strong>${o.slots.length > 1 ? `<button type="button" class="md-icon-btn" aria-label="Einheit ${i + 1} entfernen" onclick="removeOwnPlanSlot(${i})"><span class="material-symbols-rounded">close</span></button>` : ''}</div>
+      <div class="sc-chips" role="radiogroup" aria-label="Wochentag der Einheit ${i + 1}">${CAL_WEEKDAYS.map((w, d) => chip(x.wd === d, `setOwnPlanSlot(${i}, 'wd', ${d})`, w)).join('')}</div>
+      <div class="sc-chips cal-sug-chips" role="radiogroup" aria-label="Ort der Einheit ${i + 1}">${CHECKIN_PLACES.map(c => chip(x.p === c.key, `setOwnPlanSlot(${i}, 'p', '${c.key}')`, `${c.icon} ${escRound(c.label)}`)).join('')}</div>
+      <div class="sc-chips" role="radiogroup" aria-label="Dauer der Einheit ${i + 1}">${CAL_PLAN_MINUTES.map(m => chip(x.m === m, `setOwnPlanSlot(${i}, 'm', ${m})`, `${m} Min.`)).join('')}</div>
+    </div>`).join('');
+  return `<article id="calOwnForm" class="md-home-card cal-form cal-prep-form">
+    <div class="cal-form-head">
+      <strong>${o.edit ? 'Plan anpassen' : 'Eigenen Plan erstellen'}</strong>
+      <button type="button" class="md-icon-btn" aria-label="Schließen" onclick="closeOwnPlanForm()"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    ${o.from ? `<div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">assignment</span><span>Vorschlag vom Coach: ${escRound(o.from)} Passe Tage, Orte und Dauer an, wie es für dich passt.</span></div>` : ''}
+    <label class="cal-field"><span>Name (optional)</span><input class="sc-input" type="text" maxlength="40" placeholder="${escRound(calOwnName({ f: o.f, name: '' }))}" value="${escRound(o.name)}" oninput="setOwnPlanField('name', this.value)" /></label>
+    <div class="cal-field"><span>Schwerpunkt (bis zu 2)</span>
+      <div class="sc-chips cal-sug-chips" role="group" aria-label="Schwerpunkt">${CHECKIN_FOCUS_VISIBLE.map(x => `<button type="button" class="sc-chip ${o.f.includes(x.key) ? 'on' : ''}" aria-pressed="${o.f.includes(x.key)}" onclick="toggleOwnPlanFocus('${x.key}')">${x.icon} ${escRound(x.label)}</button>`).join('')}</div>
+    </div>
+    <div class="cal-field"><span>Dauer</span>
+      <div class="sc-chips" role="radiogroup" aria-label="Dauer">${CAL_OWN_WEEKS.map(w => chip(o.weeks === w, `setOwnPlanField('weeks', ${w})`, `${w} Wochen`)).join('')}</div>
+    </div>
+    <div class="cal-field"><span>Feste Trainingstage</span>${slotRows}
+      ${o.slots.length < CAL_OWN_MAX_SLOTS ? `<button type="button" class="md-text-btn" onclick="addOwnPlanSlot()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Weitere Einheit pro Woche</span></button>` : ''}
+    </div>
+    ${challengeStatus !== 'none' ? `<label class="cal-prep-pause">
+      <input type="checkbox" ${o.free ? 'checked' : ''} onchange="setOwnPlanField('free')" />
+      <span><strong>Challenge-Tage freihalten</strong><small>Fällt eine Einheit auf einen Tag mit Challenge-Einheit, rutscht sie auf einen der nächsten freien Tage.</small></span>
+    </label>` : ''}
+    ${pv ? `<div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">event_repeat</span><span><strong>${pv.list.length} Einheiten</strong> bis ${calDayShort(pv.end)}, jede mit einem eigenen Trainingsplan zu ${escRound(checkinFocusLabel(pv.plan.f))}. Die Übungen wechseln von Einheit zu Einheit.${moved && pv.list.some(x => x.date && calWeekdayIdx(x.date) !== pv.plan.slots[x.slot].wd) ? ' Einzelne Einheiten sind wegen der Challenge verschoben.' : ''}${clashes ? ` ${clashes} ${clashes === 1 ? 'liegt' : 'liegen'} trotzdem auf einem Challenge-Tag.` : ''}</span></div>` : ''}
+    ${o.edit ? '<p class="sc-hint" style="margin: 0;">Erledigte Einheiten bleiben, die offenen werden neu verteilt.</p>' : replaces ? `<p class="sc-hint" style="margin: 0;">Ersetzt deinen Plan „${escRound(calOwnName(ownPlan))}“.</p>` : ''}
+    <div class="cal-form-actions">
+      <button type="button" class="md-text-btn" onclick="closeOwnPlanForm()">Abbrechen</button>
+      <button type="button" class="md-filled-btn" onclick="saveOwnPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">event_available</span><span>${o.edit ? 'Speichern' : 'Plan erstellen'}</span></button>
+    </div>
+  </article>`;
+}
+
+// Karte „Eigener Plan“: Fortschritt, die nächsten Einheiten, Anpassen und Beenden
+function calOwnSectionHtml() {
+  const today = localDateKey();
+  const list = calOwnSessions();
+  if (!ownPlan || !list.length) {
+    return `<article class="md-home-card cal-prep-empty">
+      <p class="sc-hint" style="margin: 0;">Ein eigener Plan legt feste Trainingstage über mehrere Wochen fest – auch neben einer Challenge.</p>
+      <button type="button" class="md-text-btn" onclick="openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>Eigenen Plan erstellen</span></button>
+    </article>`;
+  }
+  const done = list.filter(e => e.done).length;
+  const open = list.filter(e => !e.done && e.date >= today);
+  const end = calIsoAddDays(ownPlan.start, ownPlan.weeks * 7 - 1);
+  const week = Math.min(ownPlan.weeks, Math.max(1, Math.floor(daysBetweenKeys(ownPlan.start, today) / 7) + 1));
+  const finished = !open.length;
+  const show = finished ? [] : open.slice(0, 4);
+  return `<article id="calOwnCard" class="md-home-card cal-prep-card">
+    <div class="cal-prep-target">
+      <span class="md-today-icon cal-today-icon training" aria-hidden="true"><span class="material-symbols-rounded filled">event_note</span></span>
+      <span class="cal-up-text"><strong>${escRound(calOwnName(ownPlan))}</strong><span>${escRound(checkinFocusLabel(ownPlan.f))} · ${finished ? `beendet am ${calDayShort(end)}` : `Woche ${week} von ${ownPlan.weeks}`}</span></span>
+      <span class="cal-prep-count">${done}/${list.length}</span>
+    </div>
+    <div class="td-focus-bar cal-prep-bar" aria-hidden="true"><i style="width: ${Math.round(done / Math.max(1, list.length) * 100)}%;"></i></div>
+    ${show.length ? `<ol class="cal-prep-list">${show.map((e, i) => `<li class="tech ${i === 0 ? 'next' : ''}"><button type="button" onclick="calendarSelectDay('${e.date}')">
+        <span class="cal-up-date ${e.date === today ? 'today' : ''}"><small>${CAL_WEEKDAYS[calWeekdayIdx(e.date)]}</small>${Number(e.date.slice(8))}.${Number(e.date.slice(5, 7))}.</span>
+        <span class="cal-up-text"><strong>${escRound(e.plan ? calPlanSummary(e.plan) : e.title)}</strong><span>${escRound(e.note)}</span></span>
+        <span class="material-symbols-rounded cal-prep-mark" aria-hidden="true">${e.date === today ? 'play_circle' : 'radio_button_unchecked'}</span>
+      </button></li>`).join('')}</ol>
+      ${open.length > show.length ? `<p class="sc-hint" style="margin: 0;">Und ${open.length - show.length} weitere bis ${calDayShort(end)}</p>` : ''}`
+    : `<p class="sc-hint" style="margin: 0;">Plan abgeschlossen: ${done} von ${list.length} Einheiten geschafft.</p>`}
+    <div class="cal-prep-actions">
+      ${finished
+        ? `<button type="button" class="md-text-btn" onclick="deleteOwnPlan(); openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neuen Plan erstellen</span></button>`
+        : `<button type="button" class="md-text-btn" onclick="openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Anpassen</span></button>
+        <button type="button" class="md-text-btn md-text-btn-quiet" onclick="deleteOwnPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Plan beenden</span></button>`}
+    </div>
+  </article>`;
+}
+
 /* ---------- Trainingsvorschlag aus der Performance (v4.82.0) ---------- */
+
+// Trainingstage je Woche mit Drills eines Bereichs, älteste zuerst (8 Wochen inkl. dieser).
+// v4.122.0: war bis v4.119.0 in js/performance.js und fehlte seit dem Umbau der Übersicht.
+const CAL_AREA_WEEKS = 8;
+function areaTrainingWeeks(area) {
+  const ids = new Set(TRAINING_DRILLS.filter(d => d.topic === area.key).map(d => d.id));
+  const thisWeek = weekKeyOf(localDateKey());
+  const [y, m, d] = thisWeek.split('-').map(Number);
+  const weeks = [];
+  for (let i = CAL_AREA_WEEKS - 1; i >= 0; i--) weeks.push(localDateKey(new Date(y, m - 1, d - 7 * i)));
+  const perWeek = new Map(weeks.map(w => [w, new Set()]));
+  Object.keys(repLog).forEach(key => {
+    if (!key.startsWith('drill:') || !ids.has(key.slice(6))) return;
+    repLog[key].forEach(day => { const w = perWeek.get(weekKeyOf(day)); if (w) w.add(day); });
+  });
+  return weeks.map(w => perWeek.get(w).size);
+}
 
 // Bereiche wie unter Performance → Übersicht: Niveau aus den letzten Runden, Strokes Gained, Training je Woche
 function calPerformanceAreas() {
@@ -1225,7 +1589,7 @@ function renderCalendarView() {
     </div>
   </article>
 
-  ${calendarUi.prep ? calPrepFormHtml() : calendarUi.form ? calFormHtml() : `
+  ${calendarUi.own ? calOwnFormHtml() : calendarUi.prep ? calPrepFormHtml() : calendarUi.form ? calFormHtml() : `
   <div class="cal-quick" role="group" aria-label="Termin planen">
     ${Object.entries(CAL_TYPES).map(([k, x]) => `<button type="button" class="cal-quick-btn ${k}" onclick="openCalendarForm('${k}', '${sel}')"><span class="material-symbols-rounded">${x.icon}</span><span>${x.label}<small>planen</small></span></button>`).join('')}
   </div>`}
@@ -1243,7 +1607,8 @@ function renderCalendarView() {
   ${calReviewEvents().length ? `<div class="md-home-section">Rückblick</div>
   ${calReviewEvents().map(calReviewCardHtml).join('')}` : ''}
 
-  <div class="md-home-section">Vorbereitung auf Runde & Turnier</div>
+  <div class="md-home-section">Pläne</div>
+  ${calOwnSectionHtml()}
   ${calPrepSectionHtml()}
 
   <div class="md-home-section">Demnächst</div>

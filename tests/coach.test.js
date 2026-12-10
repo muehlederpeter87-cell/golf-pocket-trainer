@@ -299,3 +299,11 @@ test('Monatsreport: nur Training, nichts los und Fälligkeit', () => {
   assert.equal(C.coachMonthReportDue('2027-01-07'), '2026-12');
   assert.equal(C.coachMonthReportDue('2026-12-10'), null);
 });
+
+test('Name des Coaches (v4.122.0) wird bereinigt', () => {
+  const { coachCleanName } = require('../js/coach.js');
+  assert.equal(coachCleanName('  Coach   Max  '), 'Coach Max');
+  assert.equal(coachCleanName('<b>Max</b>'), 'bMax/b');
+  assert.equal(coachCleanName(null), '');
+  assert.equal(coachCleanName('A'.repeat(30)).length, 20);
+});
