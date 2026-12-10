@@ -5,7 +5,7 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.122.0',
     date: 'Aktuell',
-    title: 'Eigener Trainingsplan und Coach mit Challenge oder Plan',
+    title: 'Eigener Trainingsplan, Coach mit Challenge oder Plan, Coach mit Bild und Name',
     latest: true,
     notes: [
       'Neu im Kalender unter „Pläne“: dein eigener Trainingsplan, ganz ohne Runde oder Turnier. Du wählst Schwerpunkt, Dauer (2 bis 8 Wochen) und feste Trainingstage mit Ort und Dauer.',
@@ -13,7 +13,8 @@ const CHANGELOG_ENTRIES = [
       'Jede Einheit steht im Kalender und auf „Heute“ und öffnet einen passenden Trainingsplan, dessen Übungen wechseln. Mit „Anpassen“ verteilst du die offenen Einheiten neu, erledigte bleiben.',
       'Bereitest du dich auf ein Turnier vor, kannst du deinen Plan bis dahin aussetzen.',
       'Der Coach schlägt keine einzelnen Drills mehr vor, sondern zu deinem größten Hebel eine passende Challenge oder einen eigenen Plan. Läuft schon etwas, zeigt er deinen Fortschritt und sagt, ob es zum Hebel passt.',
-      'Auch Fazit nach der Runde, Monats- und Jahresreport führen jetzt zu Challenge oder Plan.'
+      'Auch Fazit nach der Runde, Monats- und Jahresreport führen jetzt zu Challenge oder Plan.',
+      'Gib deinem Coach ein Gesicht und einen Namen: Tippe auf sein Bild in der Übersicht oder nutze Menü ⋮ → Coach anpassen. Zur Wahl stehen die 23 Golfer-Avatare oder das bisherige Klemmbrett. Bild und Name erscheinen überall, wo der Coach auftaucht, auch auf der Runde.'
     ]
   },
   {

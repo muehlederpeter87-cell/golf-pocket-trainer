@@ -291,8 +291,8 @@ function perfCoachHeroHtml(ctx, reco) {
   }
   return `<article class="pc-hero">
     <div class="pc-hero-head">
-      <span class="pc-avatar" aria-hidden="true"><span class="material-symbols-rounded">assignment</span></span>
-      <div><div class="pc-kicker">Dein Coach</div><div class="pc-basis">${basis}</div></div>
+      <button type="button" class="pc-avatar${coachAvatarCls()}" onclick="openCoachSettings()" aria-label="Coach anpassen: Bild und Name">${coachAvatarInner()}</button>
+      <div><div class="pc-kicker">${escRound(coachLabel())}</div><div class="pc-basis">${basis}</div></div>
     </div>
     <h2 class="pc-headline">${escRound(ctx.headline)}</h2>
     ${ctx.reason ? `<p class="pc-reason">${escRound(ctx.reason)}</p>` : ''}

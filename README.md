@@ -24,7 +24,7 @@ js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Sta
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
-js/avatars.js         Golfer-Avatare fürs Profilbild und für Golffreunde (Liste der Bilder in img/avatars)
+js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
 js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,

@@ -4258,6 +4258,16 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .coach-fab { position: fixed; right: 1rem; bottom: 1.25rem; z-index: 35; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 3px solid var(--md-sys-color-surface); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); display: flex; align-items: center; justify-content: center; box-shadow: var(--md-sys-elevation-3); }
 @media (max-width: 639px) { .coach-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); } }
 .coach-fab.tour { background: var(--cal-tournament, #2F6FED); color: #FFFFFF; }
+.coach-avatar.has-img, .coach-fab.has-img, .pc-avatar.has-img { overflow: hidden; padding: 0; background: var(--md-sys-color-surface-container); }
+.coach-avatar.has-img img, .coach-fab.has-img img, .pc-avatar.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.coach-fab.has-img.tour { box-shadow: 0 0 0 3px var(--cal-tournament, #2F6FED), var(--md-sys-elevation-3); }
+.pc-avatar { border: 0; padding: 0; cursor: pointer; font: inherit; }
+.pc-avatar:focus-visible { outline: 2px solid var(--gpt-accent); outline-offset: 3px; }
+.coach-avatars { margin-top: 0.15rem; }
+.coach-avatars .pf-avatar-pick { position: relative; }
+.coach-avatar-pick { width: 100%; height: 100%; }
+.coach-avatar-own { position: absolute; right: -2px; bottom: -2px; padding: 0 0.3rem; border-radius: 999px; font-size: 0.62rem; font-weight: 800; background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); }
+.coach-auto { margin-top: 0.25rem; }
 body.on-course #roundsRoot { padding-bottom: 4.5rem; }
 
 /* Fazit nach der Runde */
