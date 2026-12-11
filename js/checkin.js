@@ -289,9 +289,12 @@ function toggleCheckinBlockDone(i, ev) {
     }
   }
   entry.done = [...done];
+  checkinUi.open = -1;
   if (typeof coachOnTrainingBlock === 'function') coachOnTrainingBlock(i, done.has(i));
   savePersistedState();
   renderStatsView();
+  // Die nächste Übung nach oben holen
+  if (done.has(i)) requestAnimationFrame(() => document.querySelector('#spontanModal.open .ck-step.cur, .ck-step.cur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   if (done.has(i)) {
     const total = buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle).blocks.length;
     if (total && done.size >= total) {
@@ -443,16 +446,26 @@ function renderDailyCheckinCard() {
   const place = CHECKIN_PLACES.find(p => p.key === entry.place) || CHECKIN_PLACES[0];
   let t = 0;
   let balls = 0;
+  // v4.130.0: die erste offene Übung steht im Fokus – ausgeklappt, mit „Erledigt – weiter“
+  const curIdx = plan.blocks.findIndex((_, i) => !done.has(i));
+  const nextIdx = curIdx < 0 ? -1 : plan.blocks.findIndex((_, i) => i > curIdx && !done.has(i));
+  const curHead = (i) => `<div class="ck-cur-head"><span class="ck-cur-kicker">Jetzt · Übung ${i + 1} von ${plan.blocks.length}</span></div>`;
+  const curDone = (i) => `<button type="button" class="md-filled-btn ck-cur-done" onclick="toggleCheckinBlockDone(${i}, event)">
+      <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">check</span>
+      <span>${nextIdx < 0 ? 'Erledigt – Training abschließen' : 'Erledigt – nächste Übung'}</span>
+    </button>`;
   const rows = plan.blocks.map((b, i) => {
     const start = t;
     t += b.min;
-    const isOpen = checkinUi.open === i;
+    const isCur = i === curIdx;
+    const isOpen = checkinUi.open === i || isCur;
     const isDone = done.has(i);
     if (b.type === 'warmup') {
       return `
-        <div class="ck-step ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" onclick="toggleCheckinStep(${i})">
+        <div class="ck-step ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''} ${isCur ? 'cur' : ''}" ${isCur ? '' : `onclick="toggleCheckinStep(${i})"`}>
           <div class="ck-time">${start}–${t}′</div>
           <div class="ck-body">
+            ${isCur ? curHead(i) : ''}
             <div class="ck-title">${b.title}</div>
             <div class="ck-meta">${b.meta || 'Aufwärmen'} · ${b.min} Min.</div>
             ${isOpen ? `<ol class="ck-detail">${b.steps.map(s => `<li>${s}</li>`).join('')}</ol>
@@ -460,6 +473,7 @@ function renderDailyCheckinCard() {
             ${b.key && GOLF_WARMUPS[b.key] && GOLF_WARMUPS[b.key].videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openGolfWarmupVideo('${b.key}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` : ''}
           </div>
           <button type="button" class="ck-check" onclick="toggleCheckinBlockDone(${i}, event)" aria-label="Erledigt"><span class="material-symbols-rounded ${isDone ? 'filled' : ''}">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span></button>
+          ${isCur ? curDone(i) : ''}
         </div>`;
     }
     const d = TRAINING_DRILLS.find(x => x.id === b.id);
@@ -467,9 +481,10 @@ function renderDailyCheckinCard() {
     if (!b.repeat) balls += drillBalls(d);
     const tag = b.finisher ? '<span class="ck-tag">Abschluss-Test</span>' : b.repeat ? '<span class="ck-tag">2. Runde</span>' : b.extra ? '<span class="ck-tag">Ergänzung</span>' : '';
     return `
-      <div class="ck-step ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" onclick="toggleCheckinStep(${i})">
+      <div class="ck-step ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''} ${isCur ? 'cur' : ''}" ${isCur ? '' : `onclick="toggleCheckinStep(${i})"`}>
         <div class="ck-time">${start}–${t}′</div>
         <div class="ck-body">
+          ${isCur ? curHead(i) : ''}
           <div class="ck-title">${d.title} ${tag}</div>
           <div class="ck-meta">${d.disciplineLabel} · ${b.repeat ? `${b.min} Min.` : d.durationBalls}</div>
           ${isOpen ? `
@@ -479,8 +494,21 @@ function renderDailyCheckinCard() {
             ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` : ''}
         </div>
         <button type="button" class="ck-check" onclick="toggleCheckinBlockDone(${i}, event)" aria-label="Erledigt"><span class="material-symbols-rounded ${isDone ? 'filled' : ''}">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span></button>
+          ${isCur ? curDone(i) : ''}
       </div>`;
-  }).join('');
+  });
+  // Erledigte zusammengefasst (aufklappbar), dann die aktuelle Übung, dann „Danach“
+  const doneIdx = plan.blocks.map((_, i) => i).filter(i => done.has(i));
+  const upcoming = plan.blocks.map((_, i) => i).filter(i => !done.has(i) && i !== curIdx);
+  const groupedRows = curIdx < 0 ? rows.join('') : `
+    ${doneIdx.length ? `<button type="button" class="ck-done-toggle" onclick="checkinUi.showDone = !checkinUi.showDone; renderDailyCheckinCard()" aria-expanded="${!!checkinUi.showDone}">
+      <span class="material-symbols-rounded filled" aria-hidden="true">check_circle</span>
+      <span>${doneIdx.length} ${doneIdx.length === 1 ? 'Übung' : 'Übungen'} erledigt</span>
+      <span class="material-symbols-rounded" aria-hidden="true">${checkinUi.showDone ? 'expand_less' : 'expand_more'}</span>
+    </button>
+    ${checkinUi.showDone ? doneIdx.map(i => rows[i]).join('') : ''}` : ''}
+    ${rows[curIdx]}
+    ${upcoming.length ? `<div class="ck-next-label">Danach</div>${upcoming.map(i => rows[i]).join('')}` : ''}`;
   const doneCount = plan.blocks.filter((_, i) => done.has(i)).length;
   const pct = Math.round((doneCount / Math.max(1, plan.blocks.length)) * 100);
 
@@ -493,7 +521,7 @@ function renderDailyCheckinCard() {
     </div>
     ${typeof coachTrainingTipHtml === 'function' ? coachTrainingTipHtml(entry, plan) : ''}
     ${plan.notes.map(n => `<div class="ck-note">${n}</div>`).join('')}
-    <div class="ck-steps">${rows}</div>
+    <div class="ck-steps">${groupedRows}</div>
     <div class="ck-actions">
       <button type="button" class="md-text-btn" onclick="editDailyCheckin()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Anpassen</span></button>
       <button type="button" class="md-tonal-btn" onclick="reshuffleTodayPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">shuffle</span><span>Neu mischen</span></button>

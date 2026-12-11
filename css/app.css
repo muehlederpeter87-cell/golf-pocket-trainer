@@ -2465,6 +2465,15 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .ck-step { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0.7rem; border-radius: 0.95rem; background: var(--md-sys-color-surface-container-lowest, #fff); border: 1px solid var(--md-sys-color-outline-variant); cursor: pointer; }
 .ck-step.open { border-color: var(--md-sys-color-primary); }
 .ck-step.done { opacity: 0.6; }
+/* v4.130.0: aktuelle Übung im Fokus */
+.ck-step.cur { cursor: default; padding: 0.85rem 0.85rem 0.95rem; border: 2px solid var(--md-sys-color-primary); background: var(--md-sys-color-surface); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); scroll-margin-top: 1rem; }
+.ck-step.cur .ck-title { font-size: 1.05rem; }
+.ck-cur-kicker { display: inline-block; margin-bottom: 0.25rem; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.02em; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.ck-step.cur { flex-wrap: wrap; }
+.ck-cur-done { display: flex; flex: 1 0 100%; margin-top: 0.2rem; justify-content: center; min-height: 3rem; }
+.ck-done-toggle { display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 2.6rem; padding: 0 0.8rem; border-radius: 0.95rem; border: 1px dashed var(--md-sys-color-outline-variant); background: none; color: var(--md-sys-color-primary); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+.ck-done-toggle span:nth-child(2) { flex: 1; text-align: left; }
+.ck-next-label { margin: 0.35rem 0 -0.1rem 0.2rem; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
 .ck-step.done .ck-title { text-decoration: line-through; }
 .ck-time { flex-shrink: 0; min-width: 3.2rem; font-size: 0.72rem; font-weight: 800; color: var(--md-sys-color-primary); font-variant-numeric: tabular-nums; padding-top: 0.12rem; }
 .ck-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
