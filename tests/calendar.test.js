@@ -242,10 +242,3 @@ test('Termine eines eigenen Plans behalten ihre Plan-ID', () => {
   assert.equal(ev[0].own, 'p1');
   assert.equal(ev[1].own, '');
 });
-
-test('Kalenderdatei mit Erinnerung (VALARM)', () => {
-  const ics = C.calIcsText([{ uid: 'chalrem-c1-3', date: '2026-12-14', time: '18:00', minutes: 45, title: 'Challenge · Einheit 2', alarmMin: 30 }], '20261211T120000Z');
-  assert.match(ics, /DTSTART:20261214T180000/);
-  assert.match(ics, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Challenge · Einheit 2\r\nTRIGGER:-PT30M\r\nEND:VALARM\r\nEND:VEVENT/);
-  assert.doesNotMatch(C.calIcsText([{ uid: 'x', date: '2026-12-14', title: 'ohne' }], '20261211T120000Z'), /VALARM/);
-});

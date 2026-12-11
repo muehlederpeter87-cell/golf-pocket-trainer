@@ -511,12 +511,41 @@ function trendDayLabel(day) {
   return `${d}.${m}.`;
 }
 
+/* Nächster Trainingstag der laufenden Challenge (v4.132.0) – steht nur da, wenn die Einheit
+   nicht schon oben als „heute fällig“ oder „zum Nachholen“ steht. Pausiert: Hinweis mit Ende der Pause. */
+function renderTodayChalNext() {
+  const el = document.getElementById('todayChalNext');
+  if (!el) return;
+  const today = localDateKey();
+  const items = challengeStatus === 'none' ? [] : calendarChallengeItems();
+  const next = items.filter(c => !c.done).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  const paused = isChallengePaused();
+  if (!next || (!paused && next.date <= today)) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const diff = daysBetweenKeys(today, next.date);
+  const rel = diff === 1 ? 'morgen' : `in ${diff} Tagen`;
+  const weekday = CAL_WEEKDAYS_LONG[new Date(`${next.date}T12:00:00`).getDay()];
+  const pct = Math.round((completedChallengeDays.size / Math.max(1, next.total)) * 100);
+  const pauseTxt = paused ? (challengePauseLabel() ? `Pausiert ${escRound(challengePauseLabel())}` : 'Pausiert') : '';
+  el.classList.remove('hidden');
+  el.setAttribute('aria-label', paused ? `${challengeDisplayName()}: pausiert` : `${challengeDisplayName()}: nächster Trainingstag ${weekday}, ${calDayShort(next.date)}, ${rel}`);
+  el.innerHTML = `
+    ${paused ? '<span class="td-chal-date" aria-hidden="true"><span class="material-symbols-rounded" style="font-size: 26px; padding: 0.35rem 0;">pause</span></span>' : `<span class="td-chal-date" aria-hidden="true"><small>${CAL_WEEKDAYS[calWeekdayIdx(next.date)]}</small><b>${Number(next.date.slice(8))}.</b><small>${Number(next.date.slice(5, 7))}.</small></span>`}
+    <span class="td-chal-body">
+      <span class="td-chal-kicker">${escRound(challengeDisplayName())} · Einheit ${next.num} von ${next.total}</span>
+      <span class="td-chal-title">${paused ? pauseTxt : `Nächster Trainingstag: ${weekday}, ${rel}`}</span>
+      <span class="td-chal-meta">${paused ? 'Antippen zum Fortsetzen' : `${escRound(next.title)} · ${escRound(next.duration)}`}</span>
+      <span class="td-chal-bar" aria-hidden="true"><i style="width: ${pct}%;"></i></span>
+    </span>
+    <span class="material-symbols-rounded" aria-hidden="true" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>`;
+}
+
 function renderTodayShortcuts() {
   // App bleibt über Nacht offen: nach dem Turnier läuft eine pausierte Challenge weiter
   if (challengeAutoResume()) updateChallengeMenuBadge();
   renderTodayHeader();
   renderGolfFormHero();
   renderTodayFocusCard();
+  renderTodayChalNext();
   renderTodaySpontanCard();
   renderTodayRoundCard();
   renderTodayUpcomingCard();

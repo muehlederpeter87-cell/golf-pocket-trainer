@@ -846,15 +846,8 @@
             <span class="material-symbols-rounded filled" style="font-size: 19px;">event_available</span>
             <span id="challengeNextWorkoutText">Nächste Einheit: Tag 1</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap;">
-            <button type="button" id="challengeNextBtn" onclick="isChallengePaused() ? resumeChallenge() : jumpToNextChallengeSession()" class="md-text-btn" style="height: 1.9rem;">Zur nächsten Einheit</button>
-            <button type="button" id="challengeRemindBtn" onclick="toggleChallengeReminder()" class="md-text-btn" style="height: 1.9rem;">
-              <span class="material-symbols-rounded" style="font-size: 18px;">notifications</span>
-              <span>Erinnerung</span>
-            </button>
-          </div>
+          <button type="button" id="challengeNextBtn" onclick="isChallengePaused() ? resumeChallenge() : jumpToNextChallengeSession()" class="md-text-btn" style="height: 1.9rem;">Zur nächsten Einheit</button>
         </div>
-        <div id="challengeRemindPanel"></div>
       </article>
 
       <div id="challengeLibraryHost"></div>
@@ -885,6 +878,8 @@
       <!-- Eine Hauptaktion für heute, weitere Punkte von heute darunter (js/today.js) -->
       <article id="todayFocusCard" class="td-focus"></article>
       <div id="todayFocusMore" class="td-more hidden"></div>
+      <!-- Nächster Trainingstag der Challenge (v4.132.0) -->
+      <button type="button" id="todayChalNext" class="md-home-card td-chal-next hidden" onclick="openTodayChallenge()"></button>
       <!-- Spontanes Training: öffnet den Check-in als Fenster -->
       <button type="button" id="todaySpontanCard" class="md-home-card td-spontan" onclick="openSpontanSheet()"></button>
       <!-- Runde spielen: neue Runde direkt von „Heute“ aus (v4.124.0) -->

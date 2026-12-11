@@ -5,12 +5,11 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.132.0',
     date: 'Aktuell',
-    title: 'Kompakte Challenge und Erinnerung',
+    title: 'Kompakte Challenge, nächster Trainingstag auf „Heute“',
     latest: true,
     notes: [
       'Läuft eine Challenge, ist der Kopf jetzt kompakt: Titel, Fortschritt und die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“.',
-      'Neu: „Erinnerung“ trägt die offenen Einheiten als Termine mit Alarm in deinen Handy-Kalender ein – Uhrzeit und Vorlauf wählst du selbst. Der Kalender erinnert dich, auch wenn die App zu ist.',
-      'Nach dem Start einer Challenge wird die Erinnerung gleich angeboten. Starttag geändert oder pausiert? Nochmal übernehmen aktualisiert die Termine.'
+      'Auf „Heute“ steht jetzt immer, wann dein nächster Challenge-Trainingstag ist – mit Wochentag, Datum, „morgen“ oder „in X Tagen“ und der Einheit. Ist die Einheit heute fällig, steht sie wie bisher ganz oben zum Starten.'
     ]
   },
   {

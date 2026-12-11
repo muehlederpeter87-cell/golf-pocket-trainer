@@ -908,7 +908,6 @@ function startCustomChallenge() {
   challengeSetupUi = null;
   selectedChallengeDay = getChallengeSessions()[0].day;
   challengeManageOpen = false;
-  challengeRemindOpen = true;
   if (typeof coachLogNoteTake === 'function') coachLogNoteTake('chal', challengeDisplayName());
   savePersistedState();
   updateChallengeMenuBadge();
@@ -928,7 +927,6 @@ function switchToClassicChallenge() {
   challengeLibraryOpen = false;
   selectedChallengeDay = 1;
   challengeManageOpen = false;
-  challengeRemindOpen = true;
   savePersistedState();
   updateChallengeMenuBadge();
   renderChallenge40View();
@@ -1390,82 +1388,8 @@ function updateChallengeMenuBadge() {
 /* Kompakte Kopfkarte (v4.132.0): läuft eine Challenge, zeigt sie nur Titel, Fortschritt und
    die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“. */
 let challengeManageOpen = false;
-let challengeRemindOpen = false;
-const CHAL_REMIND_KEY = 'gpg_chal_remind';
-const CHAL_REMIND_LEADS = [[0, 'Zum Termin'], [15, '15 Min. vorher'], [30, '30 Min. vorher'], [60, '1 Std. vorher'], [120, '2 Std. vorher']];
-
 function toggleChallengeManage() {
   challengeManageOpen = !challengeManageOpen;
-  renderChallenge40View();
-}
-
-function challengeRemindPrefs() {
-  let o = null;
-  try { o = JSON.parse(localStorage.getItem(CHAL_REMIND_KEY) || 'null'); } catch (e) { o = null; }
-  const time = o && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.time) ? o.time : '18:00';
-  const lead = o && CHAL_REMIND_LEADS.some(l => l[0] === o.lead) ? o.lead : 30;
-  return { time, lead, last: o && typeof o.last === 'string' ? o.last : '' };
-}
-
-function saveChallengeRemindPrefs(p) {
-  try { localStorage.setItem(CHAL_REMIND_KEY, JSON.stringify(p)); } catch (e) { /* ignorieren */ }
-}
-
-function toggleChallengeReminder() {
-  challengeRemindOpen = !challengeRemindOpen;
-  renderChallenge40View();
-}
-
-function challengeRemindPanelHtml() {
-  const p = challengeRemindPrefs();
-  return `<div class="chal-remind">
-    <div class="chal-remind-head">
-      <span class="material-symbols-rounded filled" aria-hidden="true">notifications_active</span>
-      <div><strong>Erinnerung an deine Trainingstage</strong>
-      <span>Die offenen Einheiten kommen als Termine in deinen Handy-Kalender – der erinnert dich, auch wenn die App zu ist.</span></div>
-    </div>
-    <div class="chal-remind-row">
-      <label><span>Training um</span><input id="chalRemindTime" type="time" class="md-date-input" value="${p.time}" /></label>
-      <label><span>Erinnern</span><select id="chalRemindLead" class="md-date-input">${CHAL_REMIND_LEADS.map(([v, l]) => `<option value="${v}" ${v === p.lead ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    </div>
-    <div class="chal-remind-row">
-      <button type="button" class="md-filled-btn" onclick="exportChallengeReminders()"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>In den Kalender</span></button>
-      <button type="button" class="md-text-btn" onclick="toggleChallengeReminder()">Schließen</button>
-    </div>
-    <span class="chal-remind-hint">${p.last ? `Zuletzt übernommen am ${p.last.split('-').reverse().join('.')}. ` : ''}Starttag geändert oder pausiert? Einfach nochmal übernehmen – die Termine werden aktualisiert.</span>
-  </div>`;
-}
-
-function exportChallengeReminders() {
-  const timeEl = document.getElementById('chalRemindTime');
-  const leadEl = document.getElementById('chalRemindLead');
-  const prev = challengeRemindPrefs();
-  const time = timeEl && /^\d{2}:\d{2}$/.test(timeEl.value) ? timeEl.value : prev.time;
-  const lead = leadEl ? Number(leadEl.value) : prev.lead;
-  const today = localDateKey();
-  const sessions = getChallengeSessions();
-  const uidBase = `chalrem-${customChallenge ? customChallenge.id : 'classic'}`;
-  const now = new Date();
-  const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  // Heute nur, wenn die Trainingszeit noch kommt
-  const items = calendarChallengeItems().filter(c => !c.done && !c.paused && (c.date > today || (c.date === today && time > nowHm))).map(c => {
-    const s = sessions.find(x => x.day === c.day);
-    const m = /(\d+)/.exec(c.duration || '');
-    return {
-      uid: `${uidBase}-${c.day}`,
-      date: c.date,
-      time,
-      minutes: m ? Number(m[1]) : 45,
-      title: `⛳ ${challengeDisplayName()} · Einheit ${c.num}/${c.total}`,
-      place: s && s.custom ? challengePlaceOf(s.place).label : '',
-      note: `${c.title} (${c.duration})\nIn der App: Challenges › Einheit starten`,
-      alarmMin: lead
-    };
-  });
-  if (!items.length) { showToast(isChallengePaused() ? 'Die Challenge ist pausiert – keine Termine zum Übernehmen.' : 'Keine offenen Einheiten mehr.'); return; }
-  saveChallengeRemindPrefs({ time, lead, last: today });
-  downloadIcs(items, `challenge-erinnerungen-${today}.ics`);
-  challengeRemindOpen = false;
   renderChallenge40View();
 }
 
@@ -1524,9 +1448,6 @@ function renderChallenge40View() {
     manageBtn.setAttribute('aria-expanded', String(!compact));
     manageBtn.innerHTML = `<span class="material-symbols-rounded" style="font-size: 18px;">${compact ? 'tune' : 'expand_less'}</span><span>${compact ? 'Verwalten' : 'Weniger'}</span>`;
   }
-  const remindPanel = document.getElementById('challengeRemindPanel');
-  if (remindPanel) remindPanel.innerHTML = challengeRemindOpen && challengeStatus !== 'none' ? challengeRemindPanelHtml() : '';
-  document.getElementById('challengeRemindBtn')?.classList.toggle('hidden', challengeStatus === 'none' || !sessions.some(x => !completedChallengeDays.has(x.day)));
 
   document.querySelectorAll('.challenge-lvl-btn').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.lvl === challengeLevel);

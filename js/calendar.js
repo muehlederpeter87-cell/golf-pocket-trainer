@@ -315,7 +315,7 @@ function calIcsFold(line) {
   return parts.join('\r\n');
 }
 
-// items: { uid, date, time, minutes, title, place, note, alarmMin }; stamp: 'YYYYMMDDTHHMMSSZ'
+// items: { uid, date, time, minutes, title, place, note }; stamp: 'YYYYMMDDTHHMMSSZ'
 function calIcsText(items, stamp) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Golf Pocket Trainer//Kalender//DE', 'CALSCALE:GREGORIAN'];
   items.forEach(it => {
@@ -334,10 +334,6 @@ function calIcsText(items, stamp) {
     lines.push(`SUMMARY:${calIcsEscape(it.title)}`);
     if (it.place) lines.push(`LOCATION:${calIcsEscape(it.place)}`);
     if (it.note) lines.push(`DESCRIPTION:${calIcsEscape(it.note)}`);
-    // v4.132.0: Erinnerung n Minuten vor Beginn
-    if (Number.isInteger(it.alarmMin) && it.alarmMin >= 0) {
-      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${calIcsEscape(it.title)}`, `TRIGGER:-PT${it.alarmMin}M`, 'END:VALARM');
-    }
     lines.push('END:VEVENT');
   });
   lines.push('END:VCALENDAR');
