@@ -1043,53 +1043,41 @@ function renderCustomSessionDetail(s) {
   const next = sessions.find(x => x.day > s.day);
   const place = challengePlaceOf(s.place);
   const firstSession = sessions[0];
-  const blocksHtml = s.blocks.map(b => {
+  // v4.131.0: Übungen der Einheit als Schritte – Ablauf wie beim spontanen Training
+  const steps = s.blocks.map(b => {
     if (b.type === 'warmup') {
       const w = GOLF_WARMUPS[b.key];
-      return `<li class="md-chal-block"><span class="md-chal-block-min font-mono">${b.min}′</span><div style="flex: 1; min-width: 0;">
-        <details class="md-chal-drill">
-          <summary><strong>${b.title || 'Aufwärmen'}</strong><span class="md-chal-block-text">${b.meta || 'Aufwärmen'} · Schritt für Schritt</span></summary>
-          ${b.gear && b.gear.length ? `<div class="md-chal-block-text"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
-          <ol class="md-chal-steps">${(b.steps || [b.text]).map(st => `<li>${st}</li>`).join('')}</ol>
-          ${w && w.videoId ? `<button type="button" class="md-text-btn" onclick="openGolfWarmupVideo('${b.key}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video (${w.videoChannel})</span></button>` : ''}
-        </details>
-      </div></li>`;
+      return { min: b.min, title: b.title || 'Aufwärmen', meta: `${b.meta || 'Aufwärmen'} · ${b.min} Min.`, body: `
+        ${b.gear && b.gear.length ? `<div class="ck-info"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
+        <ol class="ck-detail">${(b.steps || [b.text]).map(st => `<li>${st}</li>`).join('')}</ol>
+        ${w && w.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openGolfWarmupVideo('${b.key}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` };
     }
     if (b.type === 'test') {
       const val = challengeTestResult(s.day, b.testKey);
       const before = s.isLast ? challengeTestResult(firstSession.day, b.testKey) : null;
       const delta = s.isLast && before !== null && val !== null ? val - before : null;
-      return `<li class="md-chal-block md-chal-test"><span class="md-chal-block-min font-mono">${b.min}′</span><div style="flex: 1; min-width: 0;">
-        <strong>${b.title}</strong>
-        <div class="md-chal-block-text">${b.text}</div>
-        ${b.gear && b.gear.length ? `<div class="md-chal-block-text"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
-        <label class="md-chal-test-input">
+      return { min: b.min, title: b.title, tag: 'Test', meta: `${b.min} Min.`, body: `
+        <div class="ck-info">${b.text}</div>
+        ${b.gear && b.gear.length ? `<div class="ck-info"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
+        <label class="md-chal-test-input" onclick="event.stopPropagation()">
           <span>Ergebnis</span>
           <input type="number" inputmode="numeric" min="0" max="${b.max}" value="${val === null ? '' : val}" onchange="setChallengeTestResult(${s.day}, '${b.testKey}', this.value)" aria-label="Ergebnis ${b.title}" />
           <span>${b.unit || `von ${b.max}`}</span>
         </label>
-        ${s.isLast ? `<div class="md-chal-test-compare">Eingangstest: ${before === null ? '–' : b.unit ? `${before} ${b.unit}` : `${before} von ${b.max}`}${delta !== null ? ` · <strong>${delta > 0 ? '+' : ''}${delta}${b.unit ? ' m' : ''}</strong>` : ''}</div>` : ''}
-      </div></li>`;
+        ${s.isLast ? `<div class="md-chal-test-compare">Eingangstest: ${before === null ? '–' : b.unit ? `${before} ${b.unit}` : `${before} von ${b.max}`}${delta !== null ? ` · <strong>${delta > 0 ? '+' : ''}${delta}${b.unit ? ' m' : ''}</strong>` : ''}</div>` : ''}` };
     }
     const d = TRAINING_DRILLS.find(x => x.id === b.id);
-    if (!d) return '';
-    const m = drillMastery(d.id);
+    if (!d) return null;
     if (b.repeat) {
-      return `<li class="md-chal-block"><span class="md-chal-block-min font-mono">${b.min}′</span><div style="flex: 1; min-width: 0;">
-        <strong>2. Durchgang: ${d.title}</strong>
-        <span class="md-chal-block-text">Gleicher Aufbau wie oben – versuche, dein Ergebnis aus dem 1. Durchgang zu übertreffen. Ziel: ${d.successGoal}</span>
-      </div></li>`;
+      return { min: b.min, title: d.title, tag: '2. Durchgang', meta: `${d.disciplineLabel} · ${b.min} Min.`, body: `<div class="ck-info">Gleicher Aufbau wie im 1. Durchgang – versuche, dein Ergebnis zu übertreffen.</div><div class="ck-info"><strong>Ziel:</strong> ${d.successGoal}</div>` };
     }
-    return `<li class="md-chal-block"><span class="md-chal-block-min font-mono">${b.min}′</span><div style="flex: 1; min-width: 0;">
-      <details class="md-chal-drill">
-        <summary><strong>${d.title}</strong><span class="md-chal-block-text">${d.disciplineLabel}${m.tier ? ` · ${m.tier.icon} ${m.tier.label}` : ''} · ${m.reps}× trainiert · Schritt für Schritt</span></summary>
-        <div class="md-chal-block-text"><strong>Material:</strong> ${d.setupMaterial}</div>
-        <ol class="md-chal-steps">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
-        <div class="md-chal-block-text"><strong>Ziel:</strong> ${d.successGoal}</div>
-        ${d.videoId ? `<button type="button" class="md-text-btn" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video (${d.videoChannel})</span></button>` : ''}
-      </details>
-    </div></li>`;
-  }).join('');
+    const m = drillMastery(d.id);
+    return { min: b.min, title: d.title, meta: `${d.disciplineLabel}${m.tier ? ` · ${m.tier.icon} ${m.tier.label}` : ''} · ${m.reps}× trainiert · ${b.min} Min.`, body: `
+      <ol class="ck-detail">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
+      <div class="ck-info"><strong>Material:</strong> ${d.setupMaterial}</div>
+      <div class="ck-info"><strong>Ziel:</strong> ${d.successGoal}</div>
+      ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` };
+  }).filter(Boolean);
 
   return `
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
@@ -1104,18 +1092,12 @@ function renderCustomSessionDetail(s) {
     ${s.notes.map(n => `<p class="md-chal-note"><span class="material-symbols-rounded" aria-hidden="true">info</span>${n}</p>`).join('')}
     ${renderPillarOfSession(s)}
     ${renderGearChecklist(s.day, s.gear || [])}
-    <ul class="md-chal-blocks">${blocksHtml}</ul>
+    ${challengeRunnerHtml(s.day, steps, isDone)}
     <div style="background-color: var(--md-sys-color-surface-container); border-radius: 0.95rem; padding: 0.7rem 0.9rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
       <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-secondary);">schedule</span>
       <span>${next ? `Nächstes Training: <strong>Tag ${next.day} (${formatChallengeDateLabel(challengeStartDate, next.day)})</strong> · ${challengePlaceOf(next.place).icon} ${challengePlaceOf(next.place).label}` : 'Das ist deine letzte Einheit – Challenge-Abschluss!'}</span>
     </div>
-    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.35rem; border-top: 1px solid var(--md-sys-color-outline-variant);">
-      ${challengeSessionStartBtn(s.day, isDone)}
-      <button type="button" onclick="toggleChallengeDayDone(${s.day})" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.25rem;">
-        <span class="material-symbols-rounded" style="font-size: 18px;">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
-        <span>${isDone ? 'Einheit absolviert' : 'Einheit abschließen'}</span>
-      </button>
-    </div>`;
+`;
 }
 
 // Weg zu Scratch: Säule dieser Einheit
@@ -1151,19 +1133,157 @@ function setChallengeStartDate(isoDate) {
   renderChallenge40View();
 }
 
-// „Einheit starten“: startet den Trainings-Timer (v4.94.0); läuft er schon, steht dort „Läuft“
-function challengeSessionStartBtn(dayNum, isDone) {
-  if (isDone || challengeStatus === 'none') return '';
-  if (isSessionTimerRunning('challenge', challengeActivityRef(dayNum))) {
-    return '<span class="st-running-note"><span class="st-dot" aria-hidden="true"></span>Läuft</span>';
+/* Ablauf einer Challenge-Einheit wie beim spontanen Training (v4.131.0):
+   vorher Übersicht und „Einheit starten“ (startet den Timer), dann Timer-Zeile mit Pause und Stopp,
+   die aktuelle Übung im Fokus mit „Erledigt – nächste Übung“, Erledigte zusammengefasst, „Danach“.
+   Mit der letzten Übung ist die Einheit abgeschlossen (XP, Zeit, Feier wie bisher).
+   Abgehakte Übungen je Einheit liegen auf dem Gerät (gpg_chal_steps). */
+const CHAL_STEPS_KEY = 'gpg_chal_steps';
+const challengeRunUi = { open: -1, showDone: false };
+
+function readChallengeSteps() {
+  try { const o = JSON.parse(localStorage.getItem(CHAL_STEPS_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+
+function challengeStepsDone(ref) {
+  const v = readChallengeSteps()[ref];
+  return new Set(Array.isArray(v) ? v.filter(n => Number.isInteger(n) && n >= 0) : []);
+}
+
+function writeChallengeSteps(ref, set) {
+  try {
+    const map = readChallengeSteps();
+    delete map[ref];
+    if (set.size) map[ref] = [...set].sort((a, b) => a - b);
+    const keys = Object.keys(map).slice(-30);
+    const out = {};
+    keys.forEach(k => { out[k] = map[k]; });
+    if (keys.length) localStorage.setItem(CHAL_STEPS_KEY, JSON.stringify(out));
+    else localStorage.removeItem(CHAL_STEPS_KEY);
+  } catch (e) { /* ignorieren */ }
+}
+
+function challengeStepCount(dayNum) {
+  const el = document.querySelector('#challengeSessionDetailCard [data-step-count]');
+  return el ? Number(el.dataset.stepCount) : 0;
+}
+
+function toggleChallengeStep(dayNum, i, ev) {
+  if (ev) ev.stopPropagation();
+  if (challengeStatus === 'none' || completedChallengeDays.has(dayNum)) return;
+  const ref = challengeActivityRef(dayNum);
+  const done = challengeStepsDone(ref);
+  if (done.has(i)) done.delete(i); else done.add(i);
+  writeChallengeSteps(ref, done);
+  challengeRunUi.open = -1;
+  const total = challengeStepCount(dayNum);
+  if (done.has(i) && total && done.size >= total) {
+    toggleChallengeDayDone(dayNum);
+    return;
   }
-  return `<button type="button" onclick="startChallengeSessionTimer(${dayNum})" class="md-filled-btn" style="height: 2.25rem;">
-        <span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span>
-        <span>Einheit starten</span>
-      </button>`;
+  renderChallenge40View();
+  if (done.has(i)) requestAnimationFrame(() => document.querySelector('#challengeSessionDetailCard .ck-step.cur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
+function toggleChallengeStepOpen(i) {
+  challengeRunUi.open = challengeRunUi.open === i ? -1 : i;
+  renderChallenge40View();
+}
+
+function startChallengeUnit(dayNum) {
+  challengeRunUi.open = -1;
+  challengeRunUi.showDone = false;
+  startChallengeSessionTimer(dayNum);
+  requestAnimationFrame(() => document.querySelector('#challengeSessionDetailCard .ck-step.cur')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
+// Einheit wieder öffnen: auch die abgehakten Übungen zurücksetzen
+function reopenChallengeUnit(dayNum) {
+  toggleChallengeDayDone(dayNum);
+  if (!completedChallengeDays.has(dayNum)) {
+    writeChallengeSteps(challengeActivityRef(dayNum), new Set());
+    renderChallenge40View();
+  }
+}
+
+function challengeRunnerHtml(dayNum, steps, isDone) {
+  const ref = challengeActivityRef(dayNum);
+  const active = challengeStatus !== 'none';
+  const done = challengeStepsDone(ref);
+  const running = isSessionTimerRunning('challenge', ref);
+  const started = running || done.size > 0;
+  const withMin = steps.every(st => typeof st.min === 'number');
+  let t = 0;
+  const times = steps.map(st => { const a = t; t += st.min || 0; return withMin ? `${a}–${t}′` : ''; });
+  const count = `data-step-count="${steps.length}"`;
+
+  if (isDone || !started || !active) {
+    const list = `<ol class="ck-prev-list" aria-label="Übungen dieser Einheit">
+      ${steps.map((st, n) => `<li><span class="ck-prev-n" aria-hidden="true">${isDone ? '✓' : n + 1}</span><span>${st.title}</span><small>${withMin ? `${st.min} Min.` : ''}</small></li>`).join('')}
+    </ol>`;
+    if (isDone) {
+      return `<div class="md-chal-run" ${count}>
+        <div class="ck-summary"><div><strong>Einheit absolviert ✓</strong> · ${steps.length} ${steps.length === 1 ? 'Übung' : 'Übungen'}</div></div>
+        ${list}
+        <button type="button" class="md-text-btn" style="align-self: flex-start;" onclick="reopenChallengeUnit(${dayNum})"><span class="material-symbols-rounded" style="font-size: 18px;">undo</span><span>Wieder als offen markieren</span></button>
+      </div>`;
+    }
+    return `<div class="md-chal-run" ${count}>
+      ${list}
+      ${active ? `<button type="button" class="md-filled-btn ck-prev-start" onclick="startChallengeUnit(${dayNum})">
+        <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span><span>Einheit starten</span>
+      </button>
+      <button type="button" class="md-text-btn" style="align-self: center;" onclick="toggleChallengeDayDone(${dayNum})">Schon trainiert? Einheit abhaken</button>` : ''}
+    </div>`;
+  }
+
+  const curIdx = steps.findIndex((_, i) => !done.has(i));
+  const nextIdx = curIdx < 0 ? -1 : steps.findIndex((_, i) => i > curIdx && !done.has(i));
+  const doneCount = steps.filter((_, i) => done.has(i)).length;
+  const pct = Math.round((doneCount / Math.max(1, steps.length)) * 100);
+  const rows = steps.map((st, i) => {
+    const isCur = i === curIdx;
+    const isOpen = isCur || challengeRunUi.open === i;
+    const isDoneStep = done.has(i);
+    return `<div class="ck-step ${isDoneStep ? 'done' : ''} ${isOpen ? 'open' : ''} ${isCur ? 'cur' : ''}" ${isCur ? '' : `onclick="toggleChallengeStepOpen(${i})"`}>
+      <div class="ck-time">${times[i] || `${i + 1}.`}</div>
+      <div class="ck-body">
+        ${isCur ? `<div class="ck-cur-head"><span class="ck-cur-kicker">Jetzt · Übung ${i + 1} von ${steps.length}</span></div>` : ''}
+        <div class="ck-title">${st.title}${st.tag ? ` <span class="ck-tag">${st.tag}</span>` : ''}</div>
+        ${st.meta ? `<div class="ck-meta">${st.meta}</div>` : ''}
+        ${isOpen ? st.body : ''}
+      </div>
+      <button type="button" class="ck-check" onclick="toggleChallengeStep(${dayNum}, ${i}, event)" aria-label="Erledigt"><span class="material-symbols-rounded ${isDoneStep ? 'filled' : ''}">${isDoneStep ? 'check_circle' : 'radio_button_unchecked'}</span></button>
+      ${isCur ? `<button type="button" class="md-filled-btn ck-cur-done" onclick="toggleChallengeStep(${dayNum}, ${i}, event)">
+        <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">check</span>
+        <span>${nextIdx < 0 ? 'Erledigt – Einheit abschließen' : 'Erledigt – nächste Übung'}</span>
+      </button>` : ''}
+    </div>`;
+  });
+  const doneIdx = steps.map((_, i) => i).filter(i => done.has(i));
+  const upcoming = steps.map((_, i) => i).filter(i => !done.has(i) && i !== curIdx);
+  return `<div class="md-chal-run" ${count}>
+    <div class="ck-summary">
+      <div class="ck-progress"><div class="ck-progress-fill" style="width: ${pct}%;"></div></div>
+      <div class="ck-progress-label">${doneCount} von ${steps.length} Übungen erledigt</div>
+      ${sessionTimerRowHtml('challenge', ref, `startChallengeSessionTimer(${dayNum})`, true)}
+    </div>
+    <div class="ck-steps">
+      ${doneIdx.length ? `<button type="button" class="ck-done-toggle" onclick="challengeRunUi.showDone = !challengeRunUi.showDone; renderChallenge40View()" aria-expanded="${challengeRunUi.showDone}">
+        <span class="material-symbols-rounded filled" aria-hidden="true">check_circle</span>
+        <span>${doneIdx.length} ${doneIdx.length === 1 ? 'Übung' : 'Übungen'} erledigt</span>
+        <span class="material-symbols-rounded" aria-hidden="true">${challengeRunUi.showDone ? 'expand_less' : 'expand_more'}</span>
+      </button>
+      ${challengeRunUi.showDone ? doneIdx.map(i => rows[i]).join('') : ''}` : ''}
+      ${curIdx >= 0 ? rows[curIdx] : ''}
+      ${upcoming.length ? `<div class="ck-next-label">Danach</div>${upcoming.map(i => rows[i]).join('')}` : ''}
+    </div>
+    <button type="button" class="md-text-btn" style="align-self: center;" onclick="toggleChallengeDayDone(${dayNum})">Einheit vorzeitig abschließen</button>
+  </div>`;
 }
 
 function selectChallengeDay(dayNum) {
+  if (selectedChallengeDay !== dayNum) { challengeRunUi.open = -1; challengeRunUi.showDone = false; }
   selectedChallengeDay = dayNum;
   renderChallenge40View();
 }
@@ -1408,22 +1528,14 @@ function renderChallenge40View() {
 
       ${renderGearChecklist(activeSession.day, extras.gear || [])}
 
-      <ul class="md-tip-list" style="margin-top: 0.1rem;">
-        ${plan.exercises.map((ex, i) => {
-          const d = extras.drills && extras.drills[i] ? TRAINING_DRILLS.find(x => x.id === extras.drills[i]) : null;
-          return `
-          <li class="md-tip-item">
-            <span class="material-symbols-rounded filled" style="font-size: 18px; color: var(--md-sys-color-primary); flex-shrink: 0; margin-top: 2px;">sports_golf</span>
-            ${d ? `<details class="md-chal-drill" style="flex: 1; min-width: 0;">
-              <summary><span>${ex}</span><span class="md-chal-block-text" style="color: var(--md-sys-color-primary); font-weight: 700;">Schritt für Schritt: ${d.title}</span></summary>
-              <div class="md-chal-block-text"><strong>Material:</strong> ${d.setupMaterial}</div>
-              <ol class="md-chal-steps">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
-              <div class="md-chal-block-text"><strong>Ziel im Drill:</strong> ${d.successGoal}</div>
-              ${d.videoId ? `<button type="button" class="md-text-btn" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video (${d.videoChannel})</span></button>` : ''}
-            </details>` : `<span>${ex}</span>`}
-          </li>`;
-        }).join('')}
-      </ul>
+      ${challengeRunnerHtml(activeSession.day, plan.exercises.map((ex, i) => {
+        const d = extras.drills && extras.drills[i] ? TRAINING_DRILLS.find(x => x.id === extras.drills[i]) : null;
+        return d ? { title: d.title, meta: ex, body: `
+          <ol class="ck-detail">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
+          <div class="ck-info"><strong>Material:</strong> ${d.setupMaterial}</div>
+          <div class="ck-info"><strong>Ziel im Drill:</strong> ${d.successGoal}</div>
+          ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` } : { title: ex, meta: '', body: '' };
+      }), isDone)}
 
       <div style="background-color: var(--md-sys-color-surface-container); border-radius: 0.95rem; padding: 0.7rem 0.9rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
         <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-secondary);">schedule</span>
@@ -1436,13 +1548,6 @@ function renderChallenge40View() {
           <span>Übungs-Video</span>
         </button>
 
-        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;">
-          ${challengeSessionStartBtn(activeSession.day, isDone)}
-          <button type="button" onclick="toggleChallengeDayDone(${activeSession.day})" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.25rem;">
-            <span class="material-symbols-rounded" style="font-size: 18px;">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
-            <span>${isDone ? 'Einheit absolviert' : 'Tag ' + activeSession.day + ' abschließen'}</span>
-          </button>
-        </div>
       </div>
     `;
   }

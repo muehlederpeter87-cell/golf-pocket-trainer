@@ -2473,6 +2473,8 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .ck-cur-done { display: flex; flex: 1 0 100%; margin-top: 0.2rem; justify-content: center; min-height: 3rem; }
 .ck-done-toggle { display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 2.6rem; padding: 0 0.8rem; border-radius: 0.95rem; border: 1px dashed var(--md-sys-color-outline-variant); background: none; color: var(--md-sys-color-primary); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 .ck-done-toggle span:nth-child(2) { flex: 1; text-align: left; }
+.md-chal-run { display: flex; flex-direction: column; gap: 0.6rem; }
+.md-chal-run .ck-prev-list { border-top: 0; }
 .ck-next-label { margin: 0.35rem 0 -0.1rem 0.2rem; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-sys-color-on-surface-variant); }
 .ck-step.done .ck-title { text-decoration: line-through; }
 .ck-time { flex-shrink: 0; min-width: 3.2rem; font-size: 0.72rem; font-weight: 800; color: var(--md-sys-color-primary); font-variant-numeric: tabular-nums; padding-top: 0.12rem; }

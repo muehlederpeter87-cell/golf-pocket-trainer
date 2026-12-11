@@ -170,7 +170,7 @@ function startSessionTimer(opts) {
   startSessionTimerTick();
   requestSessionWakeLock();
   renderSessionTimerBar();
-  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  refreshSessionTimerViews();
   showToast('Timer läuft – der Bildschirm bleibt an.', 2600);
 }
 
@@ -185,7 +185,7 @@ function stopSessionTimer({ reason = 'manual' } = {}) {
   sessionTimerInterval = null;
   releaseSessionWakeLock();
   renderSessionTimerBar();
-  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  refreshSessionTimerViews();
   if (countMin >= 1 && !applyMinutesToActivity(st.ref, countMin) && st.kind === 'challenge') {
     const map = readMeasuredMinutes();
     map[st.ref] = countMin;
@@ -218,7 +218,7 @@ function pauseSessionTimer(ev) {
   persistSessionTimer();
   releaseSessionWakeLock();
   renderSessionTimerBar();
-  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  refreshSessionTimerViews();
   showToast('Pause – die Zeit steht. Weiter mit ▶.', 2600);
 }
 
@@ -229,7 +229,7 @@ function resumeSessionTimer(ev) {
   persistSessionTimer();
   requestSessionWakeLock();
   renderSessionTimerBar();
-  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  refreshSessionTimerViews();
 }
 
 function isSessionTimerPaused() {
@@ -241,6 +241,31 @@ function sessionTimerPauseBtnHtml(cls) {
   const paused = isSessionTimerPaused();
   return `<button type="button" class="${cls}" onclick="${paused ? 'resumeSessionTimer' : 'pauseSessionTimer'}(event)" aria-label="${paused ? 'Weiter trainieren' : 'Pause'}" title="${paused ? 'Weiter' : 'Pause'}">
       <span class="material-symbols-rounded filled" aria-hidden="true">${paused ? 'play_arrow' : 'pause'}</span>
+    </button>`;
+}
+
+// Ansichten mit eingebetteter Timer-Zeile neu zeichnen (Trainingsplan, Challenge-Einheit)
+function refreshSessionTimerViews() {
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  if (typeof renderChallenge40View === 'function' && typeof currentMainTab !== 'undefined' && currentMainTab === 'challenge') renderChallenge40View();
+}
+
+/* Timer-Zeile für Trainingsplan und Challenge-Einheit (v4.131.0): läuft der Timer für ref,
+   Zeit mit Pause und Stopp; sonst (wenn showStart) „Timer starten“ mit startJs. */
+function sessionTimerRowHtml(kind, ref, startJs, showStart) {
+  if (isSessionTimerRunning(kind, ref)) {
+    const r = sessionTimerResolve(sessionTimer, Date.now());
+    return `<div class="ck-timer" role="timer">
+      <span class="st-dot ${r.paused ? 'paused' : ''}" aria-hidden="true"></span>
+      <span class="ck-timer-time" data-st-time>${sessionTimerFormat(r.elapsedMs)}</span>
+      <span class="ck-timer-label">${r.paused ? 'Pause' : 'Training läuft'}</span>
+      ${sessionTimerPauseBtnHtml('ck-timer-stop ck-timer-pause')}
+      <button type="button" class="ck-timer-stop" onclick="confirmStopSessionTimer(event)" aria-label="Training beenden" title="Training beenden"><span class="material-symbols-rounded filled" aria-hidden="true">stop</span></button>
+    </div>`;
+  }
+  if (!showStart) return '';
+  return `<button type="button" class="md-filled-btn ck-timer-start" onclick="${startJs}">
+      <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span><span>Timer starten</span>
     </button>`;
 }
 
