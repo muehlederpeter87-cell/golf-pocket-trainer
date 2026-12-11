@@ -28,7 +28,8 @@ const GOLFER_AVATARS = [
   { key: 'golfer20', label: 'Hellblaue Kappe und Flechtzopf' },
   { key: 'golfer21', label: 'Graue Kappe, Brille und blaue Weste' },
   { key: 'golfer22', label: 'Weißer Visor und grünes Polo' },
-  { key: 'golfer23', label: 'Gelbe Kappe und Schläger' }
+  { key: 'golfer23', label: 'Gelbe Kappe und Schläger' },
+  { key: 'golfer24', label: 'Navy-Kappe, Brille und brauner Pullunder' }
 ].map((a, i) => ({ ...a, src: `img/avatars/golfer-${i + 1}.webp` }));
 const GOLFER_AVATAR_KEYS = GOLFER_AVATARS.map(a => a.key);
 
