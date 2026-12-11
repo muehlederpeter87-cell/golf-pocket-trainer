@@ -148,6 +148,7 @@ function startSessionTimer(opts) {
   startSessionTimerTick();
   requestSessionWakeLock();
   renderSessionTimerBar();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
   showToast('Timer läuft – der Bildschirm bleibt an.', 2600);
 }
 
@@ -162,6 +163,7 @@ function stopSessionTimer({ reason = 'manual' } = {}) {
   sessionTimerInterval = null;
   releaseSessionWakeLock();
   renderSessionTimerBar();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
   if (countMin >= 1 && !applyMinutesToActivity(st.ref, countMin) && st.kind === 'challenge') {
     const map = readMeasuredMinutes();
     map[st.ref] = countMin;
@@ -206,6 +208,7 @@ function updateSessionTimerTime() {
   if (r.expired) { stopSessionTimer({ reason: 'expired' }); return; }
   const el = document.getElementById('sessionTimerTime');
   if (el) el.textContent = sessionTimerFormat(r.elapsedMs);
+  document.querySelectorAll('[data-st-time]').forEach(x => { x.textContent = sessionTimerFormat(r.elapsedMs); });
   // v4.112.0: Coach meldet nach 45 Minuten eine kurze Pause
   if (typeof coachTrainingMinute === 'function') coachTrainingMinute(Math.floor(r.elapsedMs / 60000));
 }
