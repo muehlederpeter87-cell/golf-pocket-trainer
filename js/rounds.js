@@ -79,7 +79,9 @@ function sanitizeScoredRounds(raw) {
       h,
       ...sanitizeRoundCourseInfo(r),
       pl,
-      ...(games.length ? { games } : {})
+      ...(games.length ? { games } : {}),
+      // v4.127.0: fertige Runde, die gerade nachbearbeitet wird
+      ...(r.status === 'active' && r.edit === true ? { edit: true } : {})
     });
   });
   // Höchstens eine laufende Runde (die zuletzt angelegte bleibt offen)
@@ -557,7 +559,7 @@ function goToHole(i) {
   // v4.89.3: Beim Lochwechsel zurück nach oben – dort beginnt das neue Loch
   if (r.cur !== prev) window.scrollTo({ top: 0, behavior: 'instant' });
   // v4.111.0: Coach reagiert auf das gerade gespielte Loch (Reset nach Doppel-Bogey, Lob für eine Serie)
-  if (r.cur > prev && typeof coachOnHoleLeft === 'function') {
+  if (r.cur > prev && !r.edit && typeof coachOnHoleLeft === 'function') {
     coachOnHoleLeft(r, prev);
     renderRoundsView();
   }
@@ -569,6 +571,17 @@ function finishScoredRound() {
   const played = roundPlayedHoles(r);
   if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
   if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
+  if (r.edit) {
+    delete r.edit;
+    r.status = 'done';
+    syncRoundCreditForDay(r.date, true);
+    savePersistedState();
+    updateMenuBadges();
+    renderTodayShortcuts();
+    setRoundsMode('detail', r.id);
+    showToast('Änderungen gespeichert.');
+    return;
+  }
   // v4.75.0: Grünmitte für getrackte Löcher festhalten (Strokes Gained, Streuung)
   if (typeof gpsSnapshotAllGreens === 'function') gpsSnapshotAllGreens(r);
   withXpFeedback(() => {
@@ -610,8 +623,9 @@ function reopenScoredRound(id) {
   if (!r) return;
   if (activeScoredRound()) { showToast('Beende zuerst die laufende Runde.'); return; }
   r.status = 'active';
-  r.cur = Math.max(0, r.h.findIndex(x => x.s === null));
-  if (r.h.every(x => x.s !== null)) r.cur = 0;
+  // v4.127.0: Nachbearbeiten – immer ab Loch 1, ohne GPS, Coach und Feier beim Speichern
+  r.edit = true;
+  r.cur = 0;
   syncRoundCreditForDay(r.date, false);
   savePersistedState();
   renderTodayShortcuts();
@@ -1434,7 +1448,8 @@ function renderRoundPlayHtml(r) {
   const x = r.h[r.cur];
   const st = computeRoundStats(r);
   const isLast = r.cur === r.holes - 1;
-  const quickMode = quickEntryWanted();
+  const editing = !!r.edit;
+  const quickMode = quickEntryWanted() && !editing;
   const sug = x.s === null && !quickMode ? suggestHoleScore(x) : null;
   const quick = [[-1, 'Birdie'], [0, 'Par'], [1, 'Bogey'], [2, 'Doppel']];
   const fwOpts = [['left', 'arrow_back', 'Links'], ['hit', 'check', 'Fairway'], ['right', 'arrow_forward', 'Rechts']];
@@ -1461,15 +1476,16 @@ function renderRoundPlayHtml(r) {
       ${holeInfo ? `<div class="sc-board-label">${holeInfo}</div>` : ''}
       <div class="sc-board-stats">${roundBoardStats(r, st, tb, ch).map(c => `<div><b>${c.v}</b><span>${c.l}</span></div>`).join('')}</div>
     </div>
-    ${typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
+    ${editing ? '<div class="sc-edit-note"><span class="material-symbols-rounded" aria-hidden="true">edit_note</span><span><b>Runde nachbearbeiten</b>Änderungen werden sofort gespeichert. GPS und Coach sind dabei aus.</span></div>' : ''}
+    ${!editing && typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
     ${gameLineHtml(r)}
-    ${gpsBoxHtml(r)}
-    ${teamHole ? '' : `<div class="sc-mode" role="group" aria-label="Eingabe">
+    ${editing ? '' : gpsBoxHtml(r)}
+    ${teamHole || editing ? '' : `<div class="sc-mode" role="group" aria-label="Eingabe">
       <div class="md-segmented-group">
         <button type="button" class="md-segmented-btn ${quickMode ? 'selected' : ''}" aria-pressed="${quickMode}" onclick="setQuickEntry(true)"><span class="material-symbols-rounded" style="font-size: 18px;">bolt</span>Schnell</button>
         <button type="button" class="md-segmented-btn ${quickMode ? '' : 'selected'}" aria-pressed="${!quickMode}" onclick="setQuickEntry(false)"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span>Detail</button>
       </div>
-      <span class="sc-hint">${quickMode ? 'Nur das Nötigste – Details später ergänzen.' : 'Mit Schläger, Schlag ins Grün und Puttabstand.'}</span>
+      <span class="sc-hint">${quickMode ? 'Nur das Nötigste. Details kannst du nach der Runde ergänzen.' : 'Mit Schläger, Schlag ins Grün und Puttabstand.'}</span>
     </div>`}
     ${parsLocked ? '' : `
     <div class="sc-line">
@@ -1564,12 +1580,14 @@ function renderRoundPlayHtml(r) {
   <div class="md-home-section">Scorekarte</div>
   ${scorecardTableHtml(r, r.cur)}
 
-  <div class="md-home-btns" style="flex-wrap: wrap;">
+  ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
+  </div>` : `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-outlined-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">list</span><span>Übersicht</span></button>
     ${!teamHole && !(r.pl && r.pl.length) && !roundsUi.plAdd && roundGameList(r).every(g => g.k === 'skins') ? '<button type="button" class="md-outlined-btn" onclick="openAddPartner()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Mitspieler</span></button>' : ''}
     ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
-  </div>
+  </div>`}
   <p class="sc-hint">Wird automatisch gespeichert.</p>
   ${holeBarHtml(r)}`;
 }
@@ -1583,11 +1601,11 @@ function holeBarHtml(r) {
   return `<nav class="sc-holebar" aria-label="Lochwechsel">
     <button type="button" class="md-tonal-btn" ${r.cur === 0 ? 'disabled' : ''} aria-label="Zurück zu Loch ${r.cur}" onclick="goToHole(${r.cur - 1})"><span class="material-symbols-rounded" style="font-size: 20px;">chevron_left</span><span>${r.cur === 0 ? 'Loch 1' : `Loch ${r.cur}`}</span></button>
     <div class="sc-holebar-mid">
-      ${typeof coachFabHtml === 'function' ? coachFabHtml(r) : ''}
+      ${!r.edit && typeof coachFabHtml === 'function' ? coachFabHtml(r) : ''}
       <span class="sc-holebar-now"><b>Loch ${r.cur + 1}</b><span>${now}</span></span>
     </div>
     ${isLast
-      ? '<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 20px;">flag</span><span>Beenden</span></button>'
+      ? `<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 20px;">${r.edit ? 'check' : 'flag'}</span><span>${r.edit ? 'Fertig' : 'Beenden'}</span></button>`
       : `<button type="button" class="md-filled-btn" aria-label="Weiter zu Loch ${r.cur + 2}" onclick="goToHole(${r.cur + 1})"><span>Loch ${r.cur + 2}</span><span class="material-symbols-rounded" style="font-size: 20px;">chevron_right</span></button>`}
   </nav>`;
 }
@@ -1726,6 +1744,11 @@ function roundExtMetaHtml(r, st) {
   return `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">flag</span> ${parts.join(' · ')}</div>`;
 }
 
+// Gespielte Löcher ohne Schlag ins Grün oder ohne Putts (z. B. im Schnell-Modus eingetragen)
+function roundMissesDetails(r) {
+  return r.src !== 'hole19' && r.h.some(x => x.s !== null && (x.p === null || !x.ap));
+}
+
 function roundDetailButtonsHtml(r) {
   return `  <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden'}</span></button>
@@ -1735,7 +1758,7 @@ function roundDetailButtonsHtml(r) {
     <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
+    <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>${roundMissesDetails(r) ? 'Details ergänzen' : 'Bearbeiten'}</span></button>
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>
   </div>`;
 }

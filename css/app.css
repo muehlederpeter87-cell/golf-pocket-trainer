@@ -4293,6 +4293,8 @@ body.on-course .md-toast { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px
 
 /* Putts per Tipp und einklappbare Zeile Strafe / Bunker */
 .sc-chips-putts .sc-chip { font-size: 1.05rem; font-weight: 800; }
+.sc-edit-note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.7rem 0.85rem; border-radius: 1rem; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 0.84rem; line-height: 1.35; }
+.sc-edit-note b { display: block; font-size: 0.92rem; }
 .sc-mode { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .sc-mode .md-segmented-group { flex: 0 0 auto; width: auto; }
 .sc-mode .md-segmented-btn { height: 2.5rem; padding: 0 0.9rem; font-weight: 700; }

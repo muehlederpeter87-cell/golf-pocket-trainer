@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.126.0',
+    version: 'v4.127.0',
     date: 'Aktuell',
-    title: 'Score-Vorschlag und Schnell-Eingabe',
+    title: 'Details nach der Runde ergänzen',
     latest: true,
+    notes: [
+      'Fehlen bei einer gespielten Runde Putts oder der Schlag ins Grün (z. B. im Schnell-Modus eingetragen), heißt der Button im Rundendetail jetzt „Details ergänzen“.',
+      'Nachbearbeiten startet auf Loch 1 und zeigt immer die Detail-Eingabe. GPS, automatischer Lochwechsel und Coach bleiben aus – zu Hause springt nichts mehr weiter.',
+      'Statt „Beenden“ und „Verwerfen“ gibt es nur „Fertig“: Die Runde wird ohne erneute Feier gespeichert, Serie und XP bleiben wie sie waren. Auf „Heute“ steht solange „Runde wird nachbearbeitet“.'
+    ]
+  },
+  {
+    version: 'v4.126.0',
+    date: 'Vorherige Version',
+    title: 'Score-Vorschlag und Schnell-Eingabe',
+    latest: false,
     notes: [
       'Score-Vorschlag: Sind Schlag ins Grün und Putts eingetragen, schlägt die Loch-Eingabe die Schläge vor – z. B. Grün getroffen und 2 Putts auf Par 4 = 4. Ein Tipp auf „Übernehmen“ trägt ihn ein, Strafschläge und Bunker rechnet er mit.',
       'Neuer Schalter Schnell / Detail oben in der Loch-Eingabe. Schnell zeigt nur Fairway, Putts, Schläge und Strafe/Bunker – drei Tipps pro Loch. Detail zeigt zusätzlich Schläger, Schlag ins Grün und Puttabstand. Die Wahl bleibt auf dem Gerät gespeichert.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.125.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Loch-Eingabe: schneller und in Spielreihenfolge',
     latest: false,
     notes: [
