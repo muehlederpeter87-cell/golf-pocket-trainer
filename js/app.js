@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.124.1';
+const APP_VERSION = 'v4.125.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
