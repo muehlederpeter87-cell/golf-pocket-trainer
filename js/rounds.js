@@ -1473,13 +1473,14 @@ function renderRoundPlayHtml(r) {
     ${partnersPlayHtml(r)}
 
     <div class="sc-line">
-      <div class="sc-line-label"><span>Putts</span>${x.p !== 0 ? '<span style="text-transform: none; letter-spacing: 0;">Abstand 1. Putt, in Metern</span>' : ''}</div>
+      <div class="sc-line-label"><span>Putts</span><span style="text-transform: none; letter-spacing: 0;">Anzahl auf dem Grün</span></div>
       <div class="sc-stepper">
         <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt weniger" onclick="editHole('pStep', -1)"><span class="material-symbols-rounded">remove</span></button>
-        <div class="sc-step-val" style="font-size: 1.6rem;">${x.p === null ? '–' : x.p}</div>
+        <div class="sc-step-val" style="font-size: 1.6rem;" aria-label="Anzahl Putts">${x.p === null ? '–' : x.p}<small>${x.p === 1 ? 'Putt' : 'Putts'}</small></div>
         <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt mehr" onclick="editHole('pStep', 1)"><span class="material-symbols-rounded">add</span></button>
       </div>
-      ${x.p !== 0 ? `<div class="sc-chips sc-chips-6" role="group" aria-label="Abstand zur Fahne beim ersten Putt in Metern">${PUTT_DIST.map((b, i) => `<button type="button" class="sc-chip ${x.d1 === i ? 'on' : ''}" aria-pressed="${x.d1 === i}" aria-label="${b.long}" onclick="editHole('d1', ${i})">${b.label}</button>`).join('')}</div>` : '<p class="sc-hint" style="margin: 0;">Eingelocht ohne Putt – kein Puttabstand nötig.</p>'}
+      ${x.p !== 0 ? `<div class="sc-line-label" style="margin-top: 0.25rem;"><span style="text-transform: none; letter-spacing: 0;">Abstand zur Fahne beim 1. Putt (m)</span></div>
+      <div class="sc-chips sc-chips-6" role="group" aria-label="Abstand zur Fahne beim ersten Putt in Metern">${PUTT_DIST.map((b, i) => `<button type="button" class="sc-chip ${x.d1 === i ? 'on' : ''}" aria-pressed="${x.d1 === i}" aria-label="${b.long}" onclick="editHole('d1', ${i})">${b.label}</button>`).join('')}</div>` : '<p class="sc-hint" style="margin: 0;">Eingelocht ohne Putt – kein Puttabstand nötig.</p>'}
     </div>
 
     <div class="sc-line">

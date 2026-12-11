@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.124.0',
+    version: 'v4.124.1',
     date: 'Aktuell',
-    title: 'Neuer Golfer-Avatar',
+    title: 'Putts eindeutig beschriftet',
     latest: true,
+    notes: [
+      'Loch-Eingabe: Die Zahl der Putts trägt jetzt „Putt“ bzw. „Putts“ darunter, und „Abstand zur Fahne beim 1. Putt (m)“ steht direkt über den Meter-Tasten. Vorher stand die Meter-Beschriftung neben der Putt-Anzahl – „1“ las sich wie „1 m“, obwohl z. B. 4–7 m gewählt war.'
+    ]
+  },
+  {
+    version: 'v4.124.0',
+    date: 'Vorherige Version',
+    title: 'Neuer Golfer-Avatar',
+    latest: false,
     notes: [
       'Ein weiterer gezeichneter Golfer für Profilbild, Golffreunde und Coach: Navy-Kappe, Brille und brauner Pullunder – jetzt 24 zur Auswahl.'
     ]
