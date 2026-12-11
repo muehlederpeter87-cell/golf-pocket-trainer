@@ -597,3 +597,15 @@ test('roundLeaderboard: sortiert nach Stableford, bei fehlendem HCP nach Brutto'
   assert.equal(lb.rows[0].name, 'Anna');
   assert.equal(lb.rows[0].stb, null);
 });
+
+test('Score-Vorschlag aus Schlag ins Grün, Putts und Strafen', () => {
+  const h = (o) => Object.assign({ par: 4, s: null, p: null, ap: null, pen: 0, sand: null }, o);
+  assert.equal(S.suggestHoleScore(h({ p: 2 })), null, 'ohne Schlag ins Grün kein Vorschlag');
+  assert.equal(S.suggestHoleScore(h({ ap: 'green' })), null, 'ohne Putts kein Vorschlag');
+  assert.equal(S.suggestHoleScore(h({ ap: 'green', p: 2 })), 4, 'Grün getroffen, 2 Putts = Par');
+  assert.equal(S.suggestHoleScore(h({ ap: 'short', p: 1 })), 4, 'verfehlt, Chip und 1 Putt = Par');
+  assert.equal(S.suggestHoleScore(h({ ap: 'left', p: 2, pen: 1 })), 6, 'verfehlt, 2 Putts, 1 Strafschlag');
+  assert.equal(S.suggestHoleScore(h({ ap: 'right', p: 1, sand: 2 })), 5, 'zwei Bunkerschläge statt Chip');
+  assert.equal(S.suggestHoleScore(h({ par: 3, ap: 'green', p: 0 })), 1, 'Hole in One');
+  assert.equal(S.suggestHoleScore(h({ par: 5, ap: 'green', p: 1 })), 4, 'Par 5: Grün in Regulation, 1 Putt = Birdie');
+});

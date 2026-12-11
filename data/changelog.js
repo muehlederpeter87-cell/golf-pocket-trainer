@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.125.0',
+    version: 'v4.126.0',
     date: 'Aktuell',
-    title: 'Loch-Eingabe: schneller und in Spielreihenfolge',
+    title: 'Score-Vorschlag und Schnell-Eingabe',
     latest: true,
+    notes: [
+      'Score-Vorschlag: Sind Schlag ins Grün und Putts eingetragen, schlägt die Loch-Eingabe die Schläge vor – z. B. Grün getroffen und 2 Putts auf Par 4 = 4. Ein Tipp auf „Übernehmen“ trägt ihn ein, Strafschläge und Bunker rechnet er mit.',
+      'Neuer Schalter Schnell / Detail oben in der Loch-Eingabe. Schnell zeigt nur Fairway, Putts, Schläge und Strafe/Bunker – drei Tipps pro Loch. Detail zeigt zusätzlich Schläger, Schlag ins Grün und Puttabstand. Die Wahl bleibt auf dem Gerät gespeichert.'
+    ]
+  },
+  {
+    version: 'v4.125.0',
+    date: 'Vorherige Version',
+    title: 'Loch-Eingabe: schneller und in Spielreihenfolge',
+    latest: false,
     notes: [
       'Die Eingabe folgt jetzt dem Loch: Abschlag, Schlag ins Grün, Putts, Schläge.',
       'Putts mit einem Tipp: 0, 1, 2, 3 oder 4+. Der Abstand zur Fahne erscheint erst, wenn mindestens ein Putt eingetragen ist.',
@@ -17,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.124.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Putts eindeutig beschriftet',
     latest: false,
     notes: [

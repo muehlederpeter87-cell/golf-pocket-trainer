@@ -297,6 +297,16 @@ function scoreName(s, par) {
   return `+${d}`;
 }
 
+/* Score-Vorschlag aus der Detail-Eingabe (v4.126.0): bis einschließlich Schlag ins Grün
+   werden Par − 2 Schläge angenommen. Grün verfehlt: mindestens ein Schlag mehr bis aufs Grün
+   (bei mehreren Sandschlägen so viele). Dazu Putts und Strafschläge. Ohne Putts oder ohne
+   Ergebnis des Schlags ins Grün gibt es keinen Vorschlag. */
+function suggestHoleScore(x) {
+  if (!x || x.p === null || x.p === undefined || !x.ap) return null;
+  const onGreen = x.ap === 'green' ? 0 : Math.max(1, typeof x.sand === 'number' ? x.sand : 0);
+  return Math.max(1, x.par - 2 + onGreen + x.p + (x.pen || 0));
+}
+
 function holeHitGir(x) {
   return x.s !== null && x.p !== null && x.s - x.p <= x.par - 2;
 }
@@ -749,6 +759,7 @@ if (typeof module !== 'undefined' && module.exports) {
     scoreClass,
     scoreName,
     holeHitGir,
+    suggestHoleScore,
     holeShortGame,
     computeRoundStats,
     computeRoundsAggregate,

@@ -4293,6 +4293,13 @@ body.on-course .md-toast { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px
 
 /* Putts per Tipp und einklappbare Zeile Strafe / Bunker */
 .sc-chips-putts .sc-chip { font-size: 1.05rem; font-weight: 800; }
+.sc-mode { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.sc-mode .md-segmented-group { flex: 0 0 auto; width: auto; }
+.sc-mode .md-segmented-btn { height: 2.5rem; padding: 0 0.9rem; font-weight: 700; }
+.sc-mode .sc-hint { flex: 1 1 10rem; margin: 0; }
+.sc-suggest { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 3rem; padding: 0 0.6rem 0 0.85rem; border-radius: 0.9rem; border: 2px dashed var(--md-sys-color-primary); background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font: inherit; font-size: 0.92rem; cursor: pointer; text-align: left; }
+.sc-suggest b { font-size: 1.15rem; }
+.sc-suggest-go { margin-left: auto; padding: 0.4rem 0.8rem; border-radius: 999px; background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 700; font-size: 0.82rem; }
 .sc-extra { border-radius: 1rem; background-color: var(--md-sys-color-surface-container); }
 .sc-extra > summary { list-style: none; display: flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0 0.9rem; cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--md-sys-color-primary); }
 .sc-extra > summary::-webkit-details-marker { display: none; }
