@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.131.0',
+    version: 'v4.132.0',
     date: 'Aktuell',
-    title: 'Challenge-Einheiten wie ein Training',
+    title: 'Kompakte Challenge und Erinnerung',
     latest: true,
+    notes: [
+      'Läuft eine Challenge, ist der Kopf jetzt kompakt: Titel, Fortschritt und die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“.',
+      'Neu: „Erinnerung“ trägt die offenen Einheiten als Termine mit Alarm in deinen Handy-Kalender ein – Uhrzeit und Vorlauf wählst du selbst. Der Kalender erinnert dich, auch wenn die App zu ist.',
+      'Nach dem Start einer Challenge wird die Erinnerung gleich angeboten. Starttag geändert oder pausiert? Nochmal übernehmen aktualisiert die Termine.'
+    ]
+  },
+  {
+    version: 'v4.131.0',
+    date: 'Vorherige Version',
+    title: 'Challenge-Einheiten wie ein Training',
+    latest: false,
     notes: [
       'Eine Challenge-Einheit läuft jetzt wie ein spontanes Training: Übersicht, dann „Einheit starten“ – der Timer läuft mit Pause und Stopp direkt in der Einheit.',
       'Die aktuelle Übung steht im Fokus mit „Erledigt – nächste Übung“, erledigte sind zusammengefasst, die kommenden stehen unter „Danach“. Mit der letzten Übung ist die Einheit abgeschlossen.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.130.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aktuelle Übung im Fokus',
     latest: false,
     notes: [

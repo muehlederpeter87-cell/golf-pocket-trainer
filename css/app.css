@@ -4569,3 +4569,21 @@ div.ps-row { cursor: default; }
 /* Heute: Runde spielen (v4.123.0) */
 .td-round-card .md-today-icon { background-color: color-mix(in srgb, var(--cal-round) 16%, transparent); color: var(--cal-round); }
 [data-theme="dark"] .td-round-card .md-today-icon { color: var(--cal-round); }
+
+/* ======================================================================
+   CHALLENGE-KOPF KOMPAKT & ERINNERUNG (v4.132.0)
+   ====================================================================== */
+#challengeHeaderCard.chal-compact { gap: 0.6rem; }
+#challengeHeaderCard.chal-compact #challengeHeaderArt,
+#challengeHeaderCard.chal-compact #challengeModeBadge,
+#challengeHeaderCard.chal-compact #challengeModeInfo,
+#challengeHeaderCard.chal-compact .chal-manage { display: none !important; }
+#challengeHeaderCard.chal-compact #challengeTitle { margin-top: 0; font-size: 1.1rem; }
+.chal-manage-btn { height: 2rem; padding: 0 0.6rem; }
+.chal-remind { display: flex; flex-direction: column; gap: 0.65rem; padding: 0.85rem 0.95rem; border-radius: 1rem; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.chal-remind-head { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.82rem; line-height: 1.4; }
+.chal-remind-head strong { display: block; font-size: 0.92rem; }
+.chal-remind-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.chal-remind-row label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.74rem; font-weight: 700; }
+.chal-remind-row select { min-height: 2.5rem; }
+.chal-remind-hint { font-size: 0.74rem; opacity: 0.85; }
