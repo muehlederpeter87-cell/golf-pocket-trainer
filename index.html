@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.132.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.132.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.133.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.133.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -171,7 +171,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.132.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.133.0</span>
           </button>
         </div>
       </div>
@@ -846,7 +846,7 @@
             <span class="material-symbols-rounded filled" style="font-size: 19px;">event_available</span>
             <span id="challengeNextWorkoutText">Nächste Einheit: Tag 1</span>
           </div>
-          <button type="button" id="challengeNextBtn" onclick="isChallengePaused() ? resumeChallenge() : jumpToNextChallengeSession()" class="md-text-btn" style="height: 1.9rem;">Zur nächsten Einheit</button>
+          <button type="button" id="challengeNextBtn" onclick="resumeChallenge()" class="md-text-btn hidden" style="height: 1.9rem;">Fortsetzen</button>
         </div>
       </article>
 
@@ -855,10 +855,13 @@
 
       <div id="challengeMainLayout" class="md-challenge-layout">
         <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <h3 id="challengeCalendarTitle" class="font-display" style="font-size: 1rem; font-weight: 800;">Trainingskalender</h3>
-            <span id="challengeCalendarHint" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">Alle 3 Tage Training + 2 Tage Pause</span>
-          </div>
+          <button type="button" id="challengeCalendarToggle" class="chal-cal-toggle" onclick="toggleChallengeCalendar()" aria-expanded="false" aria-controls="challengeCalendarGrid">
+            <span class="chal-cal-toggle-text">
+              <h3 id="challengeCalendarTitle" class="font-display" style="font-size: 1rem; font-weight: 800;">Trainingskalender</h3>
+              <span id="challengeCalendarHint" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">Alle 3 Tage Training + 2 Tage Pause</span>
+            </span>
+            <span id="challengeCalendarChevron" class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+          </button>
           <div id="challengeCalendarGrid" class="md-challenge-calendar"></div>
         </article>
 
@@ -1088,7 +1091,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.132.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.133.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1239,7 +1242,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.132.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.133.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

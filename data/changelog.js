@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.132.0',
+    version: 'v4.133.0',
     date: 'Aktuell',
-    title: 'Kompakte Challenge, nächster Trainingstag auf „Heute“',
+    title: 'Challenge aufgeräumt: eingeklappt und Fokus auf die Übung',
     latest: true,
+    notes: [
+      'Trainingskalender, Packliste „Das brauchst du heute“ und die Scratch-Säule sind in der Challenge standardmäßig eingeklappt – ein Tipp klappt sie auf.',
+      'Erledigte Übungen klappen beim Abhaken wieder zu, im Challenge-Training wie im spontanen Training.',
+      'Läuft eine Einheit, springt die Challenge beim Öffnen direkt zur aktuellen Übung.',
+      'Beim Öffnen der Challenge ist immer die laufende oder nächste offene Einheit ausgewählt – auch nach einem Neustart der App. Der Knopf „Zur nächsten Einheit“ fällt deshalb weg; pausiert steht dort „Fortsetzen“.'
+    ]
+  },
+  {
+    version: 'v4.132.0',
+    date: 'Vorherige Version',
+    title: 'Kompakte Challenge, nächster Trainingstag auf „Heute“',
+    latest: false,
     notes: [
       'Läuft eine Challenge, ist der Kopf jetzt kompakt: Titel, Fortschritt und die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“.',
       'Auf „Heute“ steht jetzt immer, wann dein nächster Challenge-Trainingstag ist – mit Wochentag, Datum, „morgen“ oder „in X Tagen“ und der Einheit. Ist die Einheit heute fällig, steht sie wie bisher ganz oben zum Starten.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.131.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Challenge-Einheiten wie ein Training',
     latest: false,
     notes: [

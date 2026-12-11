@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.132.0';
+const APP_VERSION = 'v4.133.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -924,7 +924,11 @@ function switchMainTab(tabKey) {
   if (tabKey === 'rules') renderRulesView();
   if (tabKey === 'scratch') renderScratchView();
   if (tabKey === 'video') renderVideoSwingTool();
-  if (tabKey === 'challenge') renderChallenge40View();
+  if (tabKey === 'challenge') {
+    // v4.133.0: beim Öffnen immer die Einheit zeigen, um die es geht (laufende oder nächste offene)
+    if (tabChanged && typeof challengeAutoSelectNext === 'function') challengeAutoSelectNext();
+    renderChallenge40View();
+  }
   if (tabKey === 'calendar') renderCalendarView();
   if (['stats', 'progress', 'performance', 'activity'].includes(tabKey)) renderStatsView();
   if (tabKey === 'performance') renderPerformanceOverview();
