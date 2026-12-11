@@ -9,6 +9,7 @@
 const SESSION_TIMER_KINDS = ['checkin', 'challenge'];
 const SESSION_TIMER_MIN_LIMIT = 30;   // Minuten: frühestens dann stoppt der Timer von selbst
 const SESSION_TIMER_MAX_LIMIT = 180;  // Minuten: spätestens dann
+const SESSION_PAUSE_MAX_MIN = 120;    // v4.129.0: längere Pause beendet das Training (Zeit bis zur Pause zählt)
 
 // 754000 → '12:34', 3725000 → '1:02:05'
 function sessionTimerFormat(ms) {
@@ -39,18 +40,39 @@ function sanitizeSessionTimer(raw) {
     day: Number.isInteger(raw.day) ? raw.day : null,
     label: typeof raw.label === 'string' ? raw.label.slice(0, 80) : '',
     plannedMin: Number(raw.plannedMin) > 0 ? Math.round(Number(raw.plannedMin)) : 45,
-    startedAt
+    startedAt,
+    // v4.129.0: Pause – seit wann pausiert, und wie viel Pausenzeit schon abgezogen wird
+    ...(Number.isFinite(Number(raw.pausedMs)) && Number(raw.pausedMs) > 0 ? { pausedMs: Math.round(Number(raw.pausedMs)) } : {}),
+    ...(Number.isFinite(Number(raw.pausedAt)) && Number(raw.pausedAt) >= startedAt ? { pausedAt: Number(raw.pausedAt) } : {})
   };
 }
 
-// Stand eines Timers zu einem Zeitpunkt: verstrichene Zeit, ob abgelaufen, und wie viele Minuten zählen.
-// Abgelaufen (vergessen zu stoppen) zählt die geplante Zeit statt der Grenze.
+// Stand eines Timers zu einem Zeitpunkt: aktive Trainingszeit (ohne Pausen), ob abgelaufen,
+// und wie viele Minuten zählen. Abgelaufen (vergessen zu stoppen) zählt die geplante Zeit statt der Grenze.
+// Eine Pause über SESSION_PAUSE_MAX_MIN beendet das Training ebenfalls – dann zählt die Zeit bis zur Pause.
 function sessionTimerResolve(state, now) {
-  const elapsedMs = Math.max(0, now - state.startedAt);
+  const paused = typeof state.pausedAt === 'number';
+  const end = paused ? state.pausedAt : now;
+  const elapsedMs = Math.max(0, end - state.startedAt - (state.pausedMs || 0));
   const limitMs = sessionTimerLimitMin(state.plannedMin) * 60000;
-  const expired = elapsedMs >= limitMs;
-  const countMin = expired ? state.plannedMin : Math.round(elapsedMs / 60000);
-  return { elapsedMs: Math.min(elapsedMs, limitMs), expired, countMin };
+  const pauseExpired = paused && now - state.pausedAt >= SESSION_PAUSE_MAX_MIN * 60000;
+  const overLimit = elapsedMs >= limitMs;
+  const expired = overLimit || pauseExpired;
+  const countMin = overLimit ? state.plannedMin : Math.round(elapsedMs / 60000);
+  return { elapsedMs: Math.min(elapsedMs, limitMs), expired, countMin, paused, pauseExpired };
+}
+
+// Pausieren und Weitermachen (reine Funktionen, geben den neuen Stand zurück)
+function sessionTimerPause(state, now) {
+  if (typeof state.pausedAt === 'number') return state;
+  return { ...state, pausedAt: now };
+}
+
+function sessionTimerResume(state, now) {
+  if (typeof state.pausedAt !== 'number') return state;
+  const next = { ...state, pausedMs: (state.pausedMs || 0) + Math.max(0, now - state.pausedAt) };
+  delete next.pausedAt;
+  return next;
 }
 
 // „30 Min. · Range“ → „30 Min. · Range · 38 Min. trainiert“ (ein älterer Zusatz wird ersetzt)
@@ -60,7 +82,7 @@ function sessionTimerDetail(detail, min) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { sessionTimerFormat, sessionTimerLimitMin, sanitizeSessionTimer, sessionTimerResolve, sessionTimerDetail };
+  module.exports = { sessionTimerFormat, sessionTimerLimitMin, sanitizeSessionTimer, sessionTimerResolve, sessionTimerDetail, sessionTimerPause, sessionTimerResume, SESSION_PAUSE_MAX_MIN };
 }
 
 /* ---------- App-Teil ---------- */
@@ -120,7 +142,7 @@ function applyMeasuredChallengeMinutes(refId) {
 
 async function requestSessionWakeLock() {
   try {
-    if (!sessionTimer || sessionWakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    if (!sessionTimer || typeof sessionTimer.pausedAt === 'number' || sessionWakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
     sessionWakeLock = await navigator.wakeLock.request('screen');
     sessionWakeLock.addEventListener('release', () => { sessionWakeLock = null; });
   } catch (e) { sessionWakeLock = null; }
@@ -156,7 +178,7 @@ function startSessionTimer(opts) {
 function stopSessionTimer({ reason = 'manual' } = {}) {
   if (!sessionTimer) return 0;
   const st = sessionTimer;
-  const { countMin, expired } = sessionTimerResolve(st, Date.now());
+  const { countMin, expired, pauseExpired } = sessionTimerResolve(st, Date.now());
   sessionTimer = null;
   persistSessionTimer();
   clearInterval(sessionTimerInterval);
@@ -169,7 +191,9 @@ function stopSessionTimer({ reason = 'manual' } = {}) {
     map[st.ref] = countMin;
     writeMeasuredMinutes(map);
   }
-  if (reason === 'expired' || expired) {
+  if (pauseExpired) {
+    showToast(`Training nach über ${SESSION_PAUSE_MAX_MIN / 60} Std. Pause beendet – ${countMin} Min. gezählt.`, 5000);
+  } else if (reason === 'expired' || expired) {
     showToast(`Timer nach ${sessionTimerLimitMin(st.plannedMin)} Min. gestoppt – gezählt werden die geplanten ${st.plannedMin} Min.`, 5000);
   } else if (reason === 'manual') {
     showToast(countMin >= 1 ? `Training beendet · ${countMin} Min.` : 'Timer gestoppt.', 3000);
@@ -185,6 +209,39 @@ function confirmStopSessionTimer(ev) {
   const msg = countMin >= 1 ? `Training beenden?\n\n${countMin} Min. werden gespeichert.` : 'Timer stoppen?';
   if (!window.confirm(msg)) return;
   stopSessionTimer({ reason: 'manual' });
+}
+
+function pauseSessionTimer(ev) {
+  if (ev) ev.stopPropagation();
+  if (!sessionTimer) return;
+  sessionTimer = sessionTimerPause(sessionTimer, Date.now());
+  persistSessionTimer();
+  releaseSessionWakeLock();
+  renderSessionTimerBar();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  showToast('Pause – die Zeit steht. Weiter mit ▶.', 2600);
+}
+
+function resumeSessionTimer(ev) {
+  if (ev) ev.stopPropagation();
+  if (!sessionTimer) return;
+  sessionTimer = sessionTimerResume(sessionTimer, Date.now());
+  persistSessionTimer();
+  requestSessionWakeLock();
+  renderSessionTimerBar();
+  if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+}
+
+function isSessionTimerPaused() {
+  return !!sessionTimer && typeof sessionTimer.pausedAt === 'number';
+}
+
+// Pause-/Weiter-Knopf für Leiste und Plan
+function sessionTimerPauseBtnHtml(cls) {
+  const paused = isSessionTimerPaused();
+  return `<button type="button" class="${cls}" onclick="${paused ? 'resumeSessionTimer' : 'pauseSessionTimer'}(event)" aria-label="${paused ? 'Weiter trainieren' : 'Pause'}" title="${paused ? 'Weiter' : 'Pause'}">
+      <span class="material-symbols-rounded filled" aria-hidden="true">${paused ? 'play_arrow' : 'pause'}</span>
+    </button>`;
 }
 
 function openSessionTimerTarget() {
@@ -206,6 +263,7 @@ function updateSessionTimerTime() {
   if (!sessionTimer) return;
   const r = sessionTimerResolve(sessionTimer, Date.now());
   if (r.expired) { stopSessionTimer({ reason: 'expired' }); return; }
+  if (r.paused) return;
   const el = document.getElementById('sessionTimerTime');
   if (el) el.textContent = sessionTimerFormat(r.elapsedMs);
   document.querySelectorAll('[data-st-time]').forEach(x => { x.textContent = sessionTimerFormat(r.elapsedMs); });
@@ -234,12 +292,14 @@ function renderSessionTimerBar() {
   }
   const r = sessionTimerResolve(sessionTimer, Date.now());
   const label = sessionTimer.label ? escRound(sessionTimer.label) : 'Training';
+  bar.classList.toggle('paused', r.paused);
   bar.innerHTML = `
-    <button type="button" class="st-open" onclick="openSessionTimerTarget()" aria-label="Training läuft seit ${sessionTimerFormat(r.elapsedMs)}: ${label} öffnen">
+    <button type="button" class="st-open" onclick="openSessionTimerTarget()" aria-label="Training ${r.paused ? 'pausiert bei' : 'läuft seit'} ${sessionTimerFormat(r.elapsedMs)}: ${label} öffnen">
       <span class="st-dot" aria-hidden="true"></span>
       <span id="sessionTimerTime" class="st-time">${sessionTimerFormat(r.elapsedMs)}</span>
-      <span class="st-label">${label}</span>
+      <span class="st-label">${r.paused ? 'Pause · ' : ''}${label}</span>
     </button>
+    ${sessionTimerPauseBtnHtml('st-stop st-pause')}
     <button type="button" class="st-stop" onclick="confirmStopSessionTimer(event)" aria-label="Training beenden" title="Training beenden">
       <span class="material-symbols-rounded filled" aria-hidden="true">stop</span>
     </button>`;

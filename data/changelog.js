@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.128.0',
+    version: 'v4.129.0',
     date: 'Aktuell',
-    title: 'Timer im Trainingsplan',
+    title: 'Training pausieren',
     latest: true,
+    notes: [
+      'Der Trainings-Timer hat jetzt einen Pause-Knopf – im Plan und in der Leiste unten, auch bei Challenge-Einheiten. In der Pause steht die Zeit, mit ▶ geht es weiter.',
+      'Pausen zählen nicht: Gespeichert werden nur die Minuten, in denen du trainiert hast. Während der Pause darf der Bildschirm ausgehen.',
+      'Dauert eine Pause länger als 2 Stunden, endet das Training automatisch mit der Zeit bis zur Pause.'
+    ]
+  },
+  {
+    version: 'v4.128.0',
+    date: 'Vorherige Version',
+    title: 'Timer im Trainingsplan',
+    latest: false,
     notes: [
       'Spontanes Training: Die laufende Zeit steht jetzt direkt im Plan, mit Stopp-Knopf. Vorher lag die Timer-Leiste hinter dem Trainings-Fenster und war nicht zu sehen.',
       'Läuft kein Timer (z. B. gestoppt oder später am Tag wieder geöffnet), startet „Timer starten“ ihn im Plan neu.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.127.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Details nach der Runde ergänzen',
     latest: false,
     notes: [
