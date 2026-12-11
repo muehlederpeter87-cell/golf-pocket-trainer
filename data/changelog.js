@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.129.0',
+    version: 'v4.130.0',
     date: 'Aktuell',
-    title: 'Training pausieren',
+    title: 'Aktuelle Übung im Fokus',
     latest: true,
+    notes: [
+      'Im Trainingsplan steht die Übung, an der du gerade bist, als große Karte mit allen Schritten, Material, Ziel und Video – ohne erst aufzuklappen.',
+      'Ein Tipp auf „Erledigt – nächste Übung“ hakt sie ab und holt die nächste Übung nach oben.',
+      'Erledigte Übungen sind zu einer Zeile zusammengefasst (aufklappbar), die kommenden stehen kompakt unter „Danach“.'
+    ]
+  },
+  {
+    version: 'v4.129.0',
+    date: 'Vorherige Version',
+    title: 'Training pausieren',
+    latest: false,
     notes: [
       'Der Trainings-Timer hat jetzt einen Pause-Knopf – im Plan und in der Leiste unten, auch bei Challenge-Einheiten. In der Pause steht die Zeit, mit ▶ geht es weiter.',
       'Pausen zählen nicht: Gespeichert werden nur die Minuten, in denen du trainiert hast. Während der Pause darf der Bildschirm ausgehen.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.128.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Timer im Trainingsplan',
     latest: false,
     notes: [
