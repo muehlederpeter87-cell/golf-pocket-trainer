@@ -328,22 +328,8 @@ function checkinBlockName(b) {
 /* Timer direkt im Plan (v4.128.0): die Leiste unten liegt hinter dem Trainings-Fenster.
    Läuft er, steht die Zeit mit Stopp-Knopf hier; sonst lässt er sich hier (neu) starten. */
 function checkinTimerRowHtml(entry, allDone) {
-  if (typeof isSessionTimerRunning !== 'function') return '';
-  const ref = `checkin-${entry.date}`;
-  if (isSessionTimerRunning('checkin', ref)) {
-    const r = sessionTimerResolve(sessionTimer, Date.now());
-    return `<div class="ck-timer" role="timer">
-      <span class="st-dot ${r.paused ? 'paused' : ''}" aria-hidden="true"></span>
-      <span class="ck-timer-time" data-st-time>${sessionTimerFormat(r.elapsedMs)}</span>
-      <span class="ck-timer-label">${r.paused ? 'Pause' : 'Training läuft'}</span>
-      ${sessionTimerPauseBtnHtml('ck-timer-stop ck-timer-pause')}
-      <button type="button" class="ck-timer-stop" onclick="confirmStopSessionTimer(event)" aria-label="Training beenden" title="Training beenden"><span class="material-symbols-rounded filled" aria-hidden="true">stop</span></button>
-    </div>`;
-  }
-  if (allDone) return '';
-  return `<button type="button" class="md-filled-btn ck-timer-start" onclick="startCheckinTimer()">
-      <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span><span>Timer starten</span>
-    </button>`;
+  if (typeof sessionTimerRowHtml !== 'function') return '';
+  return sessionTimerRowHtml('checkin', `checkin-${entry.date}`, 'startCheckinTimer()', !allDone);
 }
 
 function startCheckinTimer() {

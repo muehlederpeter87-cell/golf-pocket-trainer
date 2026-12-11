@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.130.0',
+    version: 'v4.131.0',
     date: 'Aktuell',
-    title: 'Aktuelle Übung im Fokus',
+    title: 'Challenge-Einheiten wie ein Training',
     latest: true,
+    notes: [
+      'Eine Challenge-Einheit läuft jetzt wie ein spontanes Training: Übersicht, dann „Einheit starten“ – der Timer läuft mit Pause und Stopp direkt in der Einheit.',
+      'Die aktuelle Übung steht im Fokus mit „Erledigt – nächste Übung“, erledigte sind zusammengefasst, die kommenden stehen unter „Danach“. Mit der letzten Übung ist die Einheit abgeschlossen.',
+      'Gilt für eigene Challenges und die klassische Challenge. Schon trainiert? „Einheit abhaken“ geht weiterhin ohne Timer.'
+    ]
+  },
+  {
+    version: 'v4.130.0',
+    date: 'Vorherige Version',
+    title: 'Aktuelle Übung im Fokus',
+    latest: false,
     notes: [
       'Im Trainingsplan steht die Übung, an der du gerade bist, als große Karte mit allen Schritten, Material, Ziel und Video – ohne erst aufzuklappen.',
       'Ein Tipp auf „Erledigt – nächste Übung“ hakt sie ab und holt die nächste Übung nach oben.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.129.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Training pausieren',
     latest: false,
     notes: [
