@@ -10,7 +10,8 @@ const CHANGELOG_ENTRIES = [
     notes: [
       'Trainingskalender, Packliste „Das brauchst du heute“ und die Scratch-Säule sind in der Challenge standardmäßig eingeklappt – ein Tipp klappt sie auf.',
       'Erledigte Übungen klappen beim Abhaken wieder zu, im Challenge-Training wie im spontanen Training.',
-      'Läuft eine Einheit, springt die Challenge beim Öffnen direkt zur aktuellen Übung.'
+      'Läuft eine Einheit, springt die Challenge beim Öffnen direkt zur aktuellen Übung.',
+      'Beim Öffnen der Challenge ist immer die laufende oder nächste offene Einheit ausgewählt – auch nach einem Neustart der App. Der Knopf „Zur nächsten Einheit“ fällt deshalb weg; pausiert steht dort „Fortsetzen“.'
     ]
   },
   {

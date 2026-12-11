@@ -924,7 +924,11 @@ function switchMainTab(tabKey) {
   if (tabKey === 'rules') renderRulesView();
   if (tabKey === 'scratch') renderScratchView();
   if (tabKey === 'video') renderVideoSwingTool();
-  if (tabKey === 'challenge') renderChallenge40View();
+  if (tabKey === 'challenge') {
+    // v4.133.0: beim Öffnen immer die Einheit zeigen, um die es geht (laufende oder nächste offene)
+    if (tabChanged && typeof challengeAutoSelectNext === 'function') challengeAutoSelectNext();
+    renderChallenge40View();
+  }
   if (tabKey === 'calendar') renderCalendarView();
   if (['stats', 'progress', 'performance', 'activity'].includes(tabKey)) renderStatsView();
   if (tabKey === 'performance') renderPerformanceOverview();

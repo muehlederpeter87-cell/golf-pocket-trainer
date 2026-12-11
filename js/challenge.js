@@ -283,6 +283,16 @@ function toggleChallengeCalendar() {
   renderChallenge40View();
 }
 
+// Auswahl beim Öffnen: die Einheit mit laufendem Timer, sonst die nächste offene (v4.133.0)
+function challengeAutoSelectNext() {
+  if (challengeStatus === 'none') return;
+  const sessions = getChallengeSessions();
+  const running = typeof sessionTimer !== 'undefined' && sessionTimer && sessionTimer.kind === 'challenge' && sessionTimer.day
+    ? sessions.find(x => x.day === sessionTimer.day && challengeActivityRef(x.day) === sessionTimer.ref) : null;
+  const target = running || sessions.find(x => !completedChallengeDays.has(x.day));
+  if (target && target.day !== selectedChallengeDay) selectChallengeDay(target.day);
+}
+
 // Läuft eine Einheit, steht die aktuelle Übung beim Öffnen gleich im Blick
 function scrollToCurrentChallengeStep() {
   requestAnimationFrame(() => {
@@ -1450,8 +1460,10 @@ function renderChallenge40View() {
   if (pauseLabel) pauseLabel.textContent = paused ? 'Fortsetzen' : 'Pausieren';
   const pauseIcon = document.getElementById('challengePauseIcon');
   if (pauseIcon) pauseIcon.textContent = paused ? 'play_circle' : 'pause_circle';
+  // „Zur nächsten Einheit“ entfällt (v4.133.0): die nächste offene Einheit ist ohnehin ausgewählt.
+  // Bleibt nur pausiert – als „Fortsetzen“.
   const nextBtn = document.getElementById('challengeNextBtn');
-  if (nextBtn) nextBtn.textContent = paused ? 'Fortsetzen' : 'Zur nächsten Einheit';
+  if (nextBtn) { nextBtn.textContent = 'Fortsetzen'; nextBtn.classList.toggle('hidden', !paused); }
   document.getElementById('challengeMainLayout')?.classList.toggle('md-chal-paused', paused);
 
   const libraryHost = document.getElementById('challengeLibraryHost');
