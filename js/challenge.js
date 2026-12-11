@@ -275,6 +275,22 @@ function mergeGear(keys) {
   return [...set].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
 
+// Eingeklappte Bereiche der Challenge (v4.133.0): standardmäßig zu, bleiben offen, solange man sie offen lässt
+const challengeFoldOpen = { gear: false, pillar: false, calendar: false };
+
+function toggleChallengeCalendar() {
+  challengeFoldOpen.calendar = !challengeFoldOpen.calendar;
+  renderChallenge40View();
+}
+
+// Läuft eine Einheit, steht die aktuelle Übung beim Öffnen gleich im Blick
+function scrollToCurrentChallengeStep() {
+  requestAnimationFrame(() => {
+    const cur = document.querySelector('#challengeSessionDetailCard .ck-step.cur');
+    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 function renderGearChecklist(day, keys) {
   const gear = mergeGear(keys);
   if (!gear.length) return '';
@@ -292,7 +308,7 @@ function renderGearChecklist(day, keys) {
         </button>`).join('')}</div>
     </div>`;
   }).join('');
-  return `<details class="md-gear-card" ${doneCount === gear.length ? '' : 'open'}>
+  return `<details class="md-gear-card" ${challengeFoldOpen.gear ? 'open' : ''} ontoggle="challengeFoldOpen.gear = this.open">
     <summary>
       <span class="material-symbols-rounded" aria-hidden="true">backpack</span>
       <strong>Das brauchst du heute</strong>
@@ -1110,16 +1126,19 @@ function renderPillarOfSession(s) {
 function renderOnePillar(p) {
   if (!p) return '';
   const done = masteredScratchPillars.has(p.id);
-  return `<div class="md-lib-pillar">
-    <div class="md-lib-range"><span class="material-symbols-rounded filled" style="font-size: 16px; vertical-align: -3px;">emoji_events</span> Scratch-Säule dieser Einheit · ${p.impactTag}</div>
-    <strong>${p.title}</strong>
+  return `<details class="md-lib-pillar md-fold" ${challengeFoldOpen.pillar ? 'open' : ''} ontoggle="challengeFoldOpen.pillar = this.open">
+    <summary>
+      <span class="md-lib-range"><span class="material-symbols-rounded filled" style="font-size: 16px; vertical-align: -3px;">emoji_events</span> Scratch-Säule dieser Einheit · ${p.impactTag}</span>
+      <strong>${p.title}</strong>
+      <span class="material-symbols-rounded md-fold-chev" aria-hidden="true">expand_more</span>
+    </summary>
     <div class="md-chal-block-text">${p.actionSteps[0]}</div>
     <div class="md-chal-block-text"><strong>Benchmark:</strong> ${p.benchmark}</div>
     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
       <button type="button" class="md-text-btn" onclick="openMenuPage('scratch')">Alle Schritte ansehen</button>
       <button type="button" class="${done ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2rem;" onclick="toggleScratchPillarMastered('${p.id}'); renderChallenge40View();">${done ? 'Säule gemeistert ✓' : 'Säule als gemeistert markieren'}</button>
     </div>
-  </div>`;
+  </details>`;
 }
 
 function setChallengeLevel(lvl) {
@@ -1178,6 +1197,7 @@ function toggleChallengeStep(dayNum, i, ev) {
   if (done.has(i)) done.delete(i); else done.add(i);
   writeChallengeSteps(ref, done);
   challengeRunUi.open = -1;
+  challengeRunUi.showDone = false;
   const total = challengeStepCount(dayNum);
   if (done.has(i) && total && done.size >= total) {
     toggleChallengeDayDone(dayNum);
@@ -1285,7 +1305,7 @@ function challengeRunnerHtml(dayNum, steps, isDone) {
 }
 
 function selectChallengeDay(dayNum) {
-  if (selectedChallengeDay !== dayNum) { challengeRunUi.open = -1; challengeRunUi.showDone = false; }
+  if (selectedChallengeDay !== dayNum) { challengeRunUi.open = -1; challengeRunUi.showDone = false; challengeFoldOpen.gear = false; challengeFoldOpen.pillar = false; }
   selectedChallengeDay = dayNum;
   renderChallenge40View();
 }
@@ -1349,6 +1369,7 @@ function jumpToNextChallengeSession() {
   if (nextSession) {
     selectedChallengeDay = nextSession.day;
     renderChallenge40View();
+    scrollToCurrentChallengeStep();
   }
 }
 
@@ -1483,6 +1504,10 @@ function renderChallenge40View() {
   }
 
   const calGrid = document.getElementById('challengeCalendarGrid');
+  calGrid?.classList.toggle('hidden', !challengeFoldOpen.calendar);
+  document.getElementById('challengeCalendarToggle')?.setAttribute('aria-expanded', String(challengeFoldOpen.calendar));
+  const calChev = document.getElementById('challengeCalendarChevron');
+  if (calChev) calChev.textContent = challengeFoldOpen.calendar ? 'expand_less' : 'expand_more';
   if (calGrid) {
     const sessionByDay = new Map(sessions.map(s => [s.day, s]));
     let html = '';

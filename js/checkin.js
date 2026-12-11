@@ -290,6 +290,7 @@ function toggleCheckinBlockDone(i, ev) {
   }
   entry.done = [...done];
   checkinUi.open = -1;
+  checkinUi.showDone = false;
   if (typeof coachOnTrainingBlock === 'function') coachOnTrainingBlock(i, done.has(i));
   savePersistedState();
   renderStatsView();

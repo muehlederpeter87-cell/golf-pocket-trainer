@@ -274,6 +274,7 @@ function openSessionTimerTarget() {
   if (sessionTimer.kind === 'challenge') {
     switchMainTab('challenge');
     if (sessionTimer.day) selectChallengeDay(sessionTimer.day);
+    if (typeof scrollToCurrentChallengeStep === 'function') scrollToCurrentChallengeStep();
   } else {
     openSpontanSheet();
   }
