@@ -4569,3 +4569,25 @@ div.ps-row { cursor: default; }
 /* Heute: Runde spielen (v4.123.0) */
 .td-round-card .md-today-icon { background-color: color-mix(in srgb, var(--cal-round) 16%, transparent); color: var(--cal-round); }
 [data-theme="dark"] .td-round-card .md-today-icon { color: var(--cal-round); }
+
+/* ======================================================================
+   CHALLENGE-KOPF KOMPAKT & NÄCHSTER TRAININGSTAG AUF „HEUTE“ (v4.132.0)
+   ====================================================================== */
+#challengeHeaderCard.chal-compact { gap: 0.6rem; }
+#challengeHeaderCard.chal-compact #challengeHeaderArt,
+#challengeHeaderCard.chal-compact #challengeModeBadge,
+#challengeHeaderCard.chal-compact #challengeModeInfo,
+#challengeHeaderCard.chal-compact .chal-manage { display: none !important; }
+#challengeHeaderCard.chal-compact #challengeTitle { margin-top: 0; font-size: 1.1rem; }
+.chal-manage-btn { height: 2rem; padding: 0 0.6rem; }
+.td-chal-next { flex-direction: row; align-items: center; gap: 0.85rem; width: 100%; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; }
+.td-chal-next:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.td-chal-date { flex: 0 0 auto; width: 3.4rem; padding: 0.35rem 0; border-radius: 0.9rem; display: flex; flex-direction: column; align-items: center; line-height: 1.05; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.td-chal-date small { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.td-chal-date b { font-size: 1.45rem; font-weight: 800; font-stretch: 125%; }
+.td-chal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.td-chal-kicker { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-primary); }
+.td-chal-title { font-size: 1rem; font-weight: 800; }
+.td-chal-meta { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-chal-bar { height: 4px; margin-top: 0.3rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container-highest); overflow: hidden; }
+.td-chal-bar i { display: block; height: 100%; background-color: var(--md-sys-color-primary); }

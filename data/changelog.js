@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.131.0',
+    version: 'v4.132.0',
     date: 'Aktuell',
-    title: 'Challenge-Einheiten wie ein Training',
+    title: 'Kompakte Challenge, nächster Trainingstag auf „Heute“',
     latest: true,
+    notes: [
+      'Läuft eine Challenge, ist der Kopf jetzt kompakt: Titel, Fortschritt und die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“.',
+      'Auf „Heute“ steht jetzt immer, wann dein nächster Challenge-Trainingstag ist – mit Wochentag, Datum, „morgen“ oder „in X Tagen“ und der Einheit. Ist die Einheit heute fällig, steht sie wie bisher ganz oben zum Starten.'
+    ]
+  },
+  {
+    version: 'v4.131.0',
+    date: 'Vorherige Version',
+    title: 'Challenge-Einheiten wie ein Training',
+    latest: false,
     notes: [
       'Eine Challenge-Einheit läuft jetzt wie ein spontanes Training: Übersicht, dann „Einheit starten“ – der Timer läuft mit Pause und Stopp direkt in der Einheit.',
       'Die aktuelle Übung steht im Fokus mit „Erledigt – nächste Übung“, erledigte sind zusammengefasst, die kommenden stehen unter „Danach“. Mit der letzten Übung ist die Einheit abgeschlossen.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.130.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aktuelle Übung im Fokus',
     latest: false,
     notes: [

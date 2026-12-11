@@ -907,6 +907,7 @@ function startCustomChallenge() {
   challengeLevel = cfg.level;
   challengeSetupUi = null;
   selectedChallengeDay = getChallengeSessions()[0].day;
+  challengeManageOpen = false;
   if (typeof coachLogNoteTake === 'function') coachLogNoteTake('chal', challengeDisplayName());
   savePersistedState();
   updateChallengeMenuBadge();
@@ -925,6 +926,7 @@ function switchToClassicChallenge() {
   challengeSetupUi = null;
   challengeLibraryOpen = false;
   selectedChallengeDay = 1;
+  challengeManageOpen = false;
   savePersistedState();
   updateChallengeMenuBadge();
   renderChallenge40View();
@@ -1383,6 +1385,14 @@ function updateChallengeMenuBadge() {
   if (headerBadge) headerBadge.textContent = `${completedChallengeDays.size} / ${challengeTotal()} Einheiten`;
 }
 
+/* Kompakte Kopfkarte (v4.132.0): läuft eine Challenge, zeigt sie nur Titel, Fortschritt und
+   die nächste Einheit. Wechseln, Anpassen, Pausieren, Beenden und Starttag stehen unter „Verwalten“. */
+let challengeManageOpen = false;
+function toggleChallengeManage() {
+  challengeManageOpen = !challengeManageOpen;
+  renderChallenge40View();
+}
+
 function renderChallenge40View() {
   updateChallengeMenuBadge();
   const sessions = getChallengeSessions();
@@ -1431,6 +1441,13 @@ function renderChallenge40View() {
   document.getElementById('challengeMainLayout')?.classList.toggle('hidden', overlay);
   document.getElementById('challengeHeaderCard')?.classList.toggle('hidden', overlay);
   if (overlay) return;
+  const compact = challengeStatus !== 'none' && !challengeManageOpen;
+  document.getElementById('challengeHeaderCard')?.classList.toggle('chal-compact', compact);
+  const manageBtn = document.getElementById('challengeManageBtn');
+  if (manageBtn) {
+    manageBtn.setAttribute('aria-expanded', String(!compact));
+    manageBtn.innerHTML = `<span class="material-symbols-rounded" style="font-size: 18px;">${compact ? 'tune' : 'expand_less'}</span><span>${compact ? 'Verwalten' : 'Weniger'}</span>`;
+  }
 
   document.querySelectorAll('.challenge-lvl-btn').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.lvl === challengeLevel);
