@@ -330,9 +330,10 @@ function checkinTimerRowHtml(entry, allDone) {
   if (isSessionTimerRunning('checkin', ref)) {
     const r = sessionTimerResolve(sessionTimer, Date.now());
     return `<div class="ck-timer" role="timer">
-      <span class="st-dot" aria-hidden="true"></span>
+      <span class="st-dot ${r.paused ? 'paused' : ''}" aria-hidden="true"></span>
       <span class="ck-timer-time" data-st-time>${sessionTimerFormat(r.elapsedMs)}</span>
-      <span class="ck-timer-label">Training läuft</span>
+      <span class="ck-timer-label">${r.paused ? 'Pause' : 'Training läuft'}</span>
+      ${sessionTimerPauseBtnHtml('ck-timer-stop ck-timer-pause')}
       <button type="button" class="ck-timer-stop" onclick="confirmStopSessionTimer(event)" aria-label="Training beenden" title="Training beenden"><span class="material-symbols-rounded filled" aria-hidden="true">stop</span></button>
     </div>`;
   }
