@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.123.0',
+    version: 'v4.124.0',
     date: 'Aktuell',
-    title: 'Runde spielen direkt von „Heute“',
+    title: 'Neuer Golfer-Avatar',
     latest: true,
+    notes: [
+      'Ein weiterer gezeichneter Golfer für Profilbild, Golffreunde und Coach: Navy-Kappe, Brille und brauner Pullunder – jetzt 24 zur Auswahl.'
+    ]
+  },
+  {
+    version: 'v4.123.0',
+    date: 'Vorherige Version',
+    title: 'Runde spielen direkt von „Heute“',
+    latest: false,
     notes: [
       'Neu auf „Heute“: die Karte „Runde spielen“. Ein Tipp öffnet sofort das Formular für eine neue Runde, mit deinem letzten Platz vorausgefüllt.',
       'Läuft schon eine Runde oder ist für heute eine Runde oder ein Turnier geplant, verschwindet die Karte – dann steht „Weiter scoren“ oder „Runde starten“ oben bei „Was steht heute an?“.'
@@ -14,7 +23,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.122.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Eigener Trainingsplan, Coach mit Challenge oder Plan, Coach mit Bild, Name und Verlauf',
     latest: false,
     notes: [
