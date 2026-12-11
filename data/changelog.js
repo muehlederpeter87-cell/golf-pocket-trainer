@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.127.0',
+    version: 'v4.128.0',
     date: 'Aktuell',
-    title: 'Details nach der Runde ergänzen',
+    title: 'Timer im Trainingsplan',
     latest: true,
+    notes: [
+      'Spontanes Training: Die laufende Zeit steht jetzt direkt im Plan, mit Stopp-Knopf. Vorher lag die Timer-Leiste hinter dem Trainings-Fenster und war nicht zu sehen.',
+      'Läuft kein Timer (z. B. gestoppt oder später am Tag wieder geöffnet), startet „Timer starten“ ihn im Plan neu.'
+    ]
+  },
+  {
+    version: 'v4.127.0',
+    date: 'Vorherige Version',
+    title: 'Details nach der Runde ergänzen',
+    latest: false,
     notes: [
       'Fehlen bei einer gespielten Runde Putts oder der Schlag ins Grün (z. B. im Schnell-Modus eingetragen), heißt der Button im Rundendetail jetzt „Details ergänzen“.',
       'Nachbearbeiten startet auf Loch 1 und zeigt immer die Detail-Eingabe. GPS, automatischer Lochwechsel und Coach bleiben aus – zu Hause springt nichts mehr weiter.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.126.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Score-Vorschlag und Schnell-Eingabe',
     latest: false,
     notes: [

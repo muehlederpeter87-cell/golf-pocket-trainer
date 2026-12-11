@@ -322,6 +322,34 @@ function checkinBlockName(b) {
   return b.repeat ? `${name} (Wiederholung)` : name;
 }
 
+/* Timer direkt im Plan (v4.128.0): die Leiste unten liegt hinter dem Trainings-Fenster.
+   Läuft er, steht die Zeit mit Stopp-Knopf hier; sonst lässt er sich hier (neu) starten. */
+function checkinTimerRowHtml(entry, allDone) {
+  if (typeof isSessionTimerRunning !== 'function') return '';
+  const ref = `checkin-${entry.date}`;
+  if (isSessionTimerRunning('checkin', ref)) {
+    const r = sessionTimerResolve(sessionTimer, Date.now());
+    return `<div class="ck-timer" role="timer">
+      <span class="st-dot" aria-hidden="true"></span>
+      <span class="ck-timer-time" data-st-time>${sessionTimerFormat(r.elapsedMs)}</span>
+      <span class="ck-timer-label">Training läuft</span>
+      <button type="button" class="ck-timer-stop" onclick="confirmStopSessionTimer(event)" aria-label="Training beenden" title="Training beenden"><span class="material-symbols-rounded filled" aria-hidden="true">stop</span></button>
+    </div>`;
+  }
+  if (allDone) return '';
+  return `<button type="button" class="md-filled-btn ck-timer-start" onclick="startCheckinTimer()">
+      <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span><span>Timer starten</span>
+    </button>`;
+}
+
+function startCheckinTimer() {
+  const entry = dailyCheckins[localDateKey()];
+  if (!entry || !Array.isArray(entry.focusKeys)) return;
+  const place = CHECKIN_PLACES.find(p => p.key === entry.place) || CHECKIN_PLACES[0];
+  startSessionTimer({ kind: 'checkin', ref: `checkin-${entry.date}`, label: `${checkinFocusLabel(entry.focusKeys)} · ${place.label}`, plannedMin: entry.minutes });
+  renderDailyCheckinCard();
+}
+
 function renderDailyCheckinCard() {
   const card = document.getElementById('dailyCheckinCard');
   if (!card) return;
@@ -460,6 +488,7 @@ function renderDailyCheckinCard() {
       <div><strong>${checkinFocusLabel(entry.focusKeys)}</strong> · ${t} Min. · ${place.label}${balls ? ` · ca. ${balls} Bälle` : ''}</div>
       <div class="ck-progress"><div class="ck-progress-fill" style="width: ${pct}%;"></div></div>
       <div class="ck-progress-label">${doneCount} von ${plan.blocks.length} Blöcken erledigt${doneCount === plan.blocks.length ? ' – starkes Training! 💪' : ''}</div>
+      ${checkinTimerRowHtml(entry, doneCount === plan.blocks.length)}
     </div>
     ${typeof coachTrainingTipHtml === 'function' ? coachTrainingTipHtml(entry, plan) : ''}
     ${plan.notes.map(n => `<div class="ck-note">${n}</div>`).join('')}
