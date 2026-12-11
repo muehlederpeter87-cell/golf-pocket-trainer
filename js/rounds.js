@@ -79,7 +79,9 @@ function sanitizeScoredRounds(raw) {
       h,
       ...sanitizeRoundCourseInfo(r),
       pl,
-      ...(games.length ? { games } : {})
+      ...(games.length ? { games } : {}),
+      // v4.127.0: fertige Runde, die gerade nachbearbeitet wird
+      ...(r.status === 'active' && r.edit === true ? { edit: true } : {})
     });
   });
   // Höchstens eine laufende Runde (die zuletzt angelegte bleibt offen)
@@ -488,6 +490,18 @@ function startScoredRound() {
   if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
 }
 
+/* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät.
+   Schnell: Fairway, Putts (ohne Abstand), Schläge, Strafe/Bunker.
+   Detail: zusätzlich Schläger und Ergebnis des Schlags ins Grün sowie der Puttabstand. */
+function quickEntryWanted() {
+  try { return localStorage.getItem('gpg_entry_quick') === '1'; } catch (e) { return false; }
+}
+
+function setQuickEntry(on) {
+  try { localStorage.setItem('gpg_entry_quick', on ? '1' : '0'); } catch (e) {}
+  renderRoundsView();
+}
+
 // Hinterlegte Plätze (COURSE_PRESETS) haben feste Pars – die lassen sich beim Scoren nicht ändern.
 function roundParsLocked(r) {
   return Array.isArray(r.si) || !!presetFor(r.course);
@@ -506,6 +520,11 @@ function editHole(field, value) {
   } else if (field === 'sStep') {
     x.s = x.s === null ? (value > 0 ? x.par : x.par - 1) : Math.max(1, Math.min(20, x.s + value));
     if (x.p !== null && x.p > x.s) x.p = x.s;
+  } else if (field === 'p') {
+    // v4.125.0: Putts per Tipp; nochmal tippen hebt die Auswahl auf („4+“ steht für 4 und mehr)
+    x.p = x.p === value || (value === 4 && x.p !== null && x.p >= 4) ? null : value;
+    if (x.p !== null && x.s !== null && x.p > x.s) x.p = x.s;
+    if (x.p === 0) x.d1 = null;
   } else if (field === 'pStep') {
     x.p = x.p === null ? (value > 0 ? 2 : 1) : Math.max(0, Math.min(10, x.p + value));
     if (x.s !== null && x.p > x.s) x.p = x.s;
@@ -534,12 +553,13 @@ function goToHole(i) {
   if (!r) return;
   const prev = r.cur;
   r.cur = Math.max(0, Math.min(r.holes - 1, i));
+  if (r.cur !== prev) roundsUi.extraOpen = false;
   savePersistedState();
   renderRoundsView();
   // v4.89.3: Beim Lochwechsel zurück nach oben – dort beginnt das neue Loch
   if (r.cur !== prev) window.scrollTo({ top: 0, behavior: 'instant' });
   // v4.111.0: Coach reagiert auf das gerade gespielte Loch (Reset nach Doppel-Bogey, Lob für eine Serie)
-  if (r.cur > prev && typeof coachOnHoleLeft === 'function') {
+  if (r.cur > prev && !r.edit && typeof coachOnHoleLeft === 'function') {
     coachOnHoleLeft(r, prev);
     renderRoundsView();
   }
@@ -551,6 +571,17 @@ function finishScoredRound() {
   const played = roundPlayedHoles(r);
   if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
   if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
+  if (r.edit) {
+    delete r.edit;
+    r.status = 'done';
+    syncRoundCreditForDay(r.date, true);
+    savePersistedState();
+    updateMenuBadges();
+    renderTodayShortcuts();
+    setRoundsMode('detail', r.id);
+    showToast('Änderungen gespeichert.');
+    return;
+  }
   // v4.75.0: Grünmitte für getrackte Löcher festhalten (Strokes Gained, Streuung)
   if (typeof gpsSnapshotAllGreens === 'function') gpsSnapshotAllGreens(r);
   withXpFeedback(() => {
@@ -592,8 +623,9 @@ function reopenScoredRound(id) {
   if (!r) return;
   if (activeScoredRound()) { showToast('Beende zuerst die laufende Runde.'); return; }
   r.status = 'active';
-  r.cur = Math.max(0, r.h.findIndex(x => x.s === null));
-  if (r.h.every(x => x.s !== null)) r.cur = 0;
+  // v4.127.0: Nachbearbeiten – immer ab Loch 1, ohne GPS, Coach und Feier beim Speichern
+  r.edit = true;
+  r.cur = 0;
   syncRoundCreditForDay(r.date, false);
   savePersistedState();
   renderTodayShortcuts();
@@ -729,7 +761,7 @@ function renderRoundsView() {
   roundsUi.mode = mode;
   // Platz-Modus: schmale Kopfzeile, keine Reiter, große Schlagzahl (v4.93.0)
   document.body.classList.toggle('on-course', mode === 'play');
-  if (mode === 'play') root.innerHTML = renderRoundPlayHtml(active);
+  if (mode === 'play') { root.innerHTML = renderRoundPlayHtml(active); initHoleSwipe(); }
   else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
   else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
@@ -1416,6 +1448,9 @@ function renderRoundPlayHtml(r) {
   const x = r.h[r.cur];
   const st = computeRoundStats(r);
   const isLast = r.cur === r.holes - 1;
+  const editing = !!r.edit;
+  const quickMode = quickEntryWanted() && !editing;
+  const sug = x.s === null && !quickMode ? suggestHoleScore(x) : null;
   const quick = [[-1, 'Birdie'], [0, 'Par'], [1, 'Bogey'], [2, 'Doppel']];
   const fwOpts = [['left', 'arrow_back', 'Links'], ['hit', 'check', 'Fairway'], ['right', 'arrow_forward', 'Rechts']];
   const gir = holeHitGir(x);
@@ -1441,47 +1476,28 @@ function renderRoundPlayHtml(r) {
       ${holeInfo ? `<div class="sc-board-label">${holeInfo}</div>` : ''}
       <div class="sc-board-stats">${roundBoardStats(r, st, tb, ch).map(c => `<div><b>${c.v}</b><span>${c.l}</span></div>`).join('')}</div>
     </div>
-    ${typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
+    ${editing ? '<div class="sc-edit-note"><span class="material-symbols-rounded" aria-hidden="true">edit_note</span><span><b>Runde nachbearbeiten</b>Änderungen werden sofort gespeichert. GPS und Coach sind dabei aus.</span></div>' : ''}
+    ${!editing && typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
     ${gameLineHtml(r)}
-    ${gpsBoxHtml(r)}
-    ${roundShortGameStripHtml(st, x)}
-
+    ${editing ? '' : gpsBoxHtml(r)}
+    ${teamHole || editing ? '' : `<div class="sc-mode" role="group" aria-label="Eingabe">
+      <div class="md-segmented-group">
+        <button type="button" class="md-segmented-btn ${quickMode ? 'selected' : ''}" aria-pressed="${quickMode}" onclick="setQuickEntry(true)"><span class="material-symbols-rounded" style="font-size: 18px;">bolt</span>Schnell</button>
+        <button type="button" class="md-segmented-btn ${quickMode ? '' : 'selected'}" aria-pressed="${!quickMode}" onclick="setQuickEntry(false)"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span>Detail</button>
+      </div>
+      <span class="sc-hint">${quickMode ? 'Nur das Nötigste. Details kannst du nach der Runde ergänzen.' : 'Mit Schläger, Schlag ins Grün und Puttabstand.'}</span>
+    </div>`}
+    ${parsLocked ? '' : `
     <div class="sc-line">
-      <div class="sc-line-label"><span>Par</span>${parsLocked ? '<span style="text-transform: none; letter-spacing: 0;"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">lock</span> vom Platz vorgegeben</span>' : ''}</div>
-      ${parsLocked
-        ? `<div class="sc-chips" aria-label="Par dieses Lochs"><span class="sc-chip on" style="pointer-events: none;">Par ${x.par}</span></div>`
-        : `<div class="sc-chips" role="group" aria-label="Par dieses Lochs">
+      <div class="sc-line-label"><span>Par</span></div>
+      <div class="sc-chips" role="group" aria-label="Par dieses Lochs">
         ${[3, 4, 5, 6].map(p => `<button type="button" class="sc-chip ${x.par === p ? 'on' : ''}" aria-pressed="${x.par === p}" onclick="editHole('par', ${p})">Par ${p}</button>`).join('')}
-      </div>`}
-    </div>
+      </div>
+    </div>`}
 
     ${teamHole ? `${teamScoresPlayHtml(r)}
     <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: nur Team-Score auf diesem Loch.</p>
 ` : `
-    <div class="sc-line">
-      <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
-      <div class="sc-stepper">
-        <button type="button" class="sc-step-btn" aria-label="Ein Schlag weniger" onclick="editHole('sStep', -1)"><span class="material-symbols-rounded">remove</span></button>
-        <div class="sc-step-val sc-step-main" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
-        <button type="button" class="sc-step-btn" aria-label="Ein Schlag mehr" onclick="editHole('sStep', 1)"><span class="material-symbols-rounded">add</span></button>
-      </div>
-      <div class="sc-chips">
-        ${quick.map(([d, label]) => `<button type="button" class="sc-chip ${x.s === x.par + d ? 'on' : ''}" onclick="editHole('s', ${x.par + d})">${label}</button>`).join('')}
-      </div>
-    </div>
-
-    ${partnersPlayHtml(r)}
-
-    <div class="sc-line">
-      <div class="sc-line-label"><span>Putts</span>${x.p !== 0 ? '<span style="text-transform: none; letter-spacing: 0;">Abstand 1. Putt, in Metern</span>' : ''}</div>
-      <div class="sc-stepper">
-        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt weniger" onclick="editHole('pStep', -1)"><span class="material-symbols-rounded">remove</span></button>
-        <div class="sc-step-val" style="font-size: 1.6rem;">${x.p === null ? '–' : x.p}</div>
-        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt mehr" onclick="editHole('pStep', 1)"><span class="material-symbols-rounded">add</span></button>
-      </div>
-      ${x.p !== 0 ? `<div class="sc-chips sc-chips-6" role="group" aria-label="Abstand zur Fahne beim ersten Putt in Metern">${PUTT_DIST.map((b, i) => `<button type="button" class="sc-chip ${x.d1 === i ? 'on' : ''}" aria-pressed="${x.d1 === i}" aria-label="${b.long}" onclick="editHole('d1', ${i})">${b.label}</button>`).join('')}</div>` : '<p class="sc-hint" style="margin: 0;">Eingelocht ohne Putt – kein Puttabstand nötig.</p>'}
-    </div>
-
     <div class="sc-line">
       <div class="sc-line-label"><span>Abschlag</span></div>
       ${x.par >= 4
@@ -1489,7 +1505,48 @@ function renderRoundPlayHtml(r) {
         : '<p class="sc-hint">Par 3 – kein Fairway.</p>'}
     </div>
 
-    <div class="sc-row2">
+    ${quickMode ? '' : `
+    <div class="sc-line">
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
+      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
+      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
+      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
+    </div>
+`}
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Putts</span><span style="text-transform: none; letter-spacing: 0;">Anzahl auf dem Grün</span></div>
+      <div class="sc-chips sc-chips-putts" role="group" aria-label="Anzahl Putts">
+        ${[0, 1, 2, 3, 4].map(n => { const on = n === 4 ? x.p !== null && x.p >= 4 : x.p === n; return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${n === 4 ? '4 oder mehr Putts' : `${n} ${n === 1 ? 'Putt' : 'Putts'}`}" onclick="editHole('p', ${n})">${n === 4 ? '4+' : n}</button>`; }).join('')}
+      </div>
+      ${x.p !== null && x.p >= 4 ? `<div class="sc-stepper">
+        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt weniger" onclick="editHole('pStep', -1)"><span class="material-symbols-rounded">remove</span></button>
+        <div class="sc-step-val" style="font-size: 1.6rem;" aria-label="Anzahl Putts">${x.p}<small>Putts</small></div>
+        <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Putt mehr" onclick="editHole('pStep', 1)"><span class="material-symbols-rounded">add</span></button>
+      </div>` : ''}
+      ${x.p !== null && x.p > 0 && !quickMode ? `<div class="sc-line-label" style="margin-top: 0.25rem;"><span style="text-transform: none; letter-spacing: 0;">Abstand zur Fahne beim 1. Putt (m)</span></div>
+      <div class="sc-chips sc-chips-6" role="group" aria-label="Abstand zur Fahne beim ersten Putt in Metern">${PUTT_DIST.map((b, i) => `<button type="button" class="sc-chip ${x.d1 === i ? 'on' : ''}" aria-pressed="${x.d1 === i}" aria-label="${b.long}" onclick="editHole('d1', ${i})">${b.label}</button>`).join('')}</div>` : x.p === 0 ? '<p class="sc-hint" style="margin: 0;">Eingelocht ohne Putt – kein Puttabstand nötig.</p>' : ''}
+    </div>
+
+    <div class="sc-line">
+      <div class="sc-line-label"><span>Schläge</span>${x.s !== null ? `<span style="text-transform: none; letter-spacing: 0;">${scoreName(x.s, x.par)}${ch !== null ? ` · ${holeStableford(x, rec)} ${holeStableford(x, rec) === 1 ? 'Punkt' : 'Punkte'}` : ''}</span>` : ''}</div>
+      <div class="sc-stepper">
+        <button type="button" class="sc-step-btn" aria-label="Ein Schlag weniger" onclick="editHole('sStep', -1)"><span class="material-symbols-rounded">remove</span></button>
+        <div class="sc-step-val sc-step-main" aria-label="Schläge">${x.s === null ? '–' : x.s}</div>
+        <button type="button" class="sc-step-btn" aria-label="Ein Schlag mehr" onclick="editHole('sStep', 1)"><span class="material-symbols-rounded">add</span></button>
+      </div>
+      ${sug !== null ? `<button type="button" class="sc-suggest" onclick="editHole('s', ${sug})"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span><span>Vorschlag: <b>${sug}</b> · ${scoreName(sug, x.par)}</span><span class="sc-suggest-go">Übernehmen</span></button>
+      <p class="sc-hint" style="margin: -0.15rem 0 0;">Geschätzt aus ${['Schlag ins Grün', 'Putts', x.pen ? 'Strafschlägen' : '', typeof x.sand === 'number' && x.ap !== 'green' ? 'Bunker' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' und $1')}.</p>` : ''}
+      <div class="sc-chips">
+        ${quick.map(([d, label]) => `<button type="button" class="sc-chip ${x.s === x.par + d ? 'on' : ''}" onclick="editHole('s', ${x.par + d})">${label}</button>`).join('')}
+      </div>
+    </div>
+
+    <details class="sc-extra" ${x.pen > 0 || typeof x.sand === 'number' || roundsUi.extraOpen ? 'open' : ''} ontoggle="roundsUi.extraOpen = this.open">
+      <summary><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><span>Strafe / Bunker</span>${x.pen > 0 || typeof x.sand === 'number' ? `<span class="sc-extra-sum">${[x.pen > 0 ? `${x.pen} Strafschl${x.pen === 1 ? 'ag' : 'äge'}` : '', typeof x.sand === 'number' ? `${x.sand} Sandschl${x.sand === 1 ? 'ag' : 'äge'}` : ''].filter(Boolean).join(' · ')}</span>` : ''}</summary>
+      <div class="sc-row2">
       <div class="sc-line">
         <div class="sc-line-label"><span>Strafschläge</span></div>
         <div class="sc-stepper">
@@ -1506,24 +1563,12 @@ function renderRoundPlayHtml(r) {
           <button type="button" class="sc-step-btn" style="width: 2.5rem; height: 2.5rem;" aria-label="Ein Sandschlag mehr" onclick="editHole('sand', 1)"><span class="material-symbols-rounded">add</span></button>
         </div>
       </div>
-    </div>
+      </div>
+    </details>
 
-    <div class="sc-line">
-      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
-      <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
-      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
-      ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
-      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
-      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
-    </div>
-
+    ${(r.pl && r.pl.length) || roundsUi.plAdd ? partnersPlayHtml(r) : ''}
 `}
-    <div class="sc-nav">
-      <button type="button" class="md-tonal-btn" ${r.cur === 0 ? 'disabled style="opacity: 0.45;"' : ''} onclick="goToHole(${r.cur - 1})"><span class="material-symbols-rounded" style="font-size: 18px;">chevron_left</span><span>Loch ${Math.max(1, r.cur)}</span></button>
-      ${isLast
-        ? '<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Runde beenden</span></button>'
-        : `<button type="button" class="md-filled-btn" onclick="goToHole(${r.cur + 1})"><span>Loch ${r.cur + 2}</span><span class="material-symbols-rounded" style="font-size: 18px;">chevron_right</span></button>`}
-    </div>
+    ${roundShortGameStripHtml(st, x)}
 
     <div class="sc-dots" aria-label="Loch wählen">
       ${r.h.map((h, i) => { const tg = teamBallGameAt(r, i); const v = h.s !== null ? h.s : tg && tg.ts && tg.ts[0] && tg.ts[0][i] != null ? tg.ts[0][i] : null; return `<button type="button" class="sc-dot ${v !== null ? 'done' : ''} ${tg ? 'team' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${v !== null ? `, ${v} Schläge${tg ? ' (Team)' : ''}` : ''}" onclick="goToHole(${i})">${v !== null ? v : i + 1}</button>`; }).join('')}
@@ -1535,13 +1580,62 @@ function renderRoundPlayHtml(r) {
   <div class="md-home-section">Scorekarte</div>
   ${scorecardTableHtml(r, r.cur)}
 
-  <div class="md-home-btns" style="flex-wrap: wrap;">
+  ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
+    <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
+  </div>` : `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-outlined-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">list</span><span>Übersicht</span></button>
+    ${!teamHole && !(r.pl && r.pl.length) && !roundsUi.plAdd && roundGameList(r).every(g => g.k === 'skins') ? '<button type="button" class="md-outlined-btn" onclick="openAddPartner()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Mitspieler</span></button>' : ''}
     ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
-  </div>
+  </div>`}
   <p class="sc-hint">Wird automatisch gespeichert.</p>
-  ${typeof coachFabHtml === 'function' ? coachFabHtml(r) : ''}`;
+  ${holeBarHtml(r)}`;
+}
+
+/* Feste Leiste unten in der Loch-Eingabe (v4.125.0): vor/zurück, dazwischen der Coach.
+   Ersetzt während der Runde die Tab-Leiste – auf dem Platz braucht man nur den Lochwechsel. */
+function holeBarHtml(r) {
+  const x = r.h[r.cur];
+  const isLast = r.cur === r.holes - 1;
+  const now = x.s !== null ? `${x.s} · ${scoreName(x.s, x.par)}` : 'noch offen';
+  return `<nav class="sc-holebar" aria-label="Lochwechsel">
+    <button type="button" class="md-tonal-btn" ${r.cur === 0 ? 'disabled' : ''} aria-label="Zurück zu Loch ${r.cur}" onclick="goToHole(${r.cur - 1})"><span class="material-symbols-rounded" style="font-size: 20px;">chevron_left</span><span>${r.cur === 0 ? 'Loch 1' : `Loch ${r.cur}`}</span></button>
+    <div class="sc-holebar-mid">
+      ${!r.edit && typeof coachFabHtml === 'function' ? coachFabHtml(r) : ''}
+      <span class="sc-holebar-now"><b>Loch ${r.cur + 1}</b><span>${now}</span></span>
+    </div>
+    ${isLast
+      ? `<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 20px;">${r.edit ? 'check' : 'flag'}</span><span>${r.edit ? 'Fertig' : 'Beenden'}</span></button>`
+      : `<button type="button" class="md-filled-btn" aria-label="Weiter zu Loch ${r.cur + 2}" onclick="goToHole(${r.cur + 1})"><span>Loch ${r.cur + 2}</span><span class="material-symbols-rounded" style="font-size: 20px;">chevron_right</span></button>`}
+  </nav>`;
+}
+
+/* Wischen zum Lochwechsel (v4.125.0): nach links = nächstes Loch, nach rechts = voriges.
+   Nur klar waagrechte Gesten; Scorekarte, Eingabefelder und Dialoge bleiben außen vor. */
+let holeSwipe = null;
+function initHoleSwipe() {
+  const root = document.getElementById('roundsRoot');
+  if (!root || root.dataset.swipe) return;
+  root.dataset.swipe = '1';
+  root.addEventListener('touchstart', (e) => {
+    holeSwipe = null;
+    if (roundsUi.mode !== 'play' || e.touches.length !== 1) return;
+    if (e.target.closest('.sc-table-wrap, input, textarea, select, .sc-holebar, .gps-box')) return;
+    holeSwipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  root.addEventListener('touchend', (e) => {
+    const sw = holeSwipe;
+    holeSwipe = null;
+    if (!sw || roundsUi.mode !== 'play') return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (Date.now() - sw.t > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+    const r = activeScoredRound();
+    if (!r) return;
+    const next = r.cur + (dx < 0 ? 1 : -1);
+    if (next < 0 || next >= r.holes) return;
+    goToHole(next);
+  }, { passive: true });
 }
 
 function roundKpisHtml(st, r) {
@@ -1650,6 +1744,11 @@ function roundExtMetaHtml(r, st) {
   return `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">flag</span> ${parts.join(' · ')}</div>`;
 }
 
+// Gespielte Löcher ohne Schlag ins Grün oder ohne Putts (z. B. im Schnell-Modus eingetragen)
+function roundMissesDetails(r) {
+  return r.src !== 'hole19' && r.h.some(x => x.s !== null && (x.p === null || !x.ap));
+}
+
 function roundDetailButtonsHtml(r) {
   return `  <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden'}</span></button>
@@ -1659,7 +1758,7 @@ function roundDetailButtonsHtml(r) {
     <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>Bearbeiten</span></button>
+    <button type="button" class="md-outlined-btn" onclick="reopenScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">edit</span><span>${roundMissesDetails(r) ? 'Details ergänzen' : 'Bearbeiten'}</span></button>
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="deleteScoredRound('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Löschen</span></button>
   </div>`;
 }

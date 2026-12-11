@@ -184,7 +184,8 @@ function todayAgendaItems() {
   const live = activeScoredRound();
   if (live) {
     const st = computeRoundStats(live);
-    items.push({ tone: 'round', icon: 'sports_golf', kicker: `Runde läuft · ${escRound(live.course)}`, title: `Weiter auf Loch ${live.cur + 1} von ${live.holes}`, meta: st.played ? `${st.strokes} Schläge (${formatToPar(st.toPar)})` : '', btn: 'Weiter scoren', btnIcon: 'scoreboard', action: "openRoundsPage('play')" });
+    if (live.edit) items.push({ tone: 'round', icon: 'edit_note', kicker: `Runde wird nachbearbeitet · ${escRound(live.course)}`, title: `${formatRoundDate(live.date)} · Loch ${live.cur + 1} von ${live.holes}`, meta: st.played ? `${st.strokes} Schläge (${formatToPar(st.toPar)})` : '', btn: 'Weiter bearbeiten', btnIcon: 'edit', action: "openRoundsPage('play')" });
+    else items.push({ tone: 'round', icon: 'sports_golf', kicker: `Runde läuft · ${escRound(live.course)}`, title: `Weiter auf Loch ${live.cur + 1} von ${live.holes}`, meta: st.played ? `${st.strokes} Schläge (${formatToPar(st.toPar)})` : '', btn: 'Weiter scoren', btnIcon: 'scoreboard', action: "openRoundsPage('play')" });
   }
   plannedEvents.filter(e => e.date === today && !calEventIsDone(e)).forEach(ev => {
     const t = CAL_TYPES[ev.type];

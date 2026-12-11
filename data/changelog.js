@@ -3,17 +3,60 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.124.0',
+    version: 'v4.127.0',
     date: 'Aktuell',
-    title: 'Neuer Golfer-Avatar',
+    title: 'Details nach der Runde ergänzen',
     latest: true,
+    notes: [
+      'Fehlen bei einer gespielten Runde Putts oder der Schlag ins Grün (z. B. im Schnell-Modus eingetragen), heißt der Button im Rundendetail jetzt „Details ergänzen“.',
+      'Nachbearbeiten startet auf Loch 1 und zeigt immer die Detail-Eingabe. GPS, automatischer Lochwechsel und Coach bleiben aus – zu Hause springt nichts mehr weiter.',
+      'Statt „Beenden“ und „Verwerfen“ gibt es nur „Fertig“: Die Runde wird ohne erneute Feier gespeichert, Serie und XP bleiben wie sie waren. Auf „Heute“ steht solange „Runde wird nachbearbeitet“.'
+    ]
+  },
+  {
+    version: 'v4.126.0',
+    date: 'Vorherige Version',
+    title: 'Score-Vorschlag und Schnell-Eingabe',
+    latest: false,
+    notes: [
+      'Score-Vorschlag: Sind Schlag ins Grün und Putts eingetragen, schlägt die Loch-Eingabe die Schläge vor – z. B. Grün getroffen und 2 Putts auf Par 4 = 4. Ein Tipp auf „Übernehmen“ trägt ihn ein, Strafschläge und Bunker rechnet er mit.',
+      'Neuer Schalter Schnell / Detail oben in der Loch-Eingabe. Schnell zeigt nur Fairway, Putts, Schläge und Strafe/Bunker – drei Tipps pro Loch. Detail zeigt zusätzlich Schläger, Schlag ins Grün und Puttabstand. Die Wahl bleibt auf dem Gerät gespeichert.'
+    ]
+  },
+  {
+    version: 'v4.125.0',
+    date: 'Ältere Version',
+    title: 'Loch-Eingabe: schneller und in Spielreihenfolge',
+    latest: false,
+    notes: [
+      'Die Eingabe folgt jetzt dem Loch: Abschlag, Schlag ins Grün, Putts, Schläge.',
+      'Putts mit einem Tipp: 0, 1, 2, 3 oder 4+. Der Abstand zur Fahne erscheint erst, wenn mindestens ein Putt eingetragen ist.',
+      'Strafschläge und Sandschläge stecken unter „Strafe / Bunker“ und klappen nur bei Bedarf auf.',
+      'Feste Leiste unten mit „‹ Loch“ und „Loch ›“, dazwischen der Coach – kein Scrollen mehr zum Weiter-Button. Wischen nach links oder rechts wechselt ebenfalls das Loch. Während der Runde ist dafür die Tab-Leiste ausgeblendet; „Übersicht“ führt zurück.',
+      'Weniger Ballast: Die Par-Karte fällt weg, wenn der Platz das Par vorgibt (steht oben im Kopf). Die Quoten Fairway, GIR, Up & Down und Scrambling stehen jetzt unter der Eingabe, „Mitspieler hinzufügen“ ist ein Button unten.'
+    ]
+  },
+  {
+    version: 'v4.124.1',
+    date: 'Ältere Version',
+    title: 'Putts eindeutig beschriftet',
+    latest: false,
+    notes: [
+      'Loch-Eingabe: Die Zahl der Putts trägt jetzt „Putt“ bzw. „Putts“ darunter, und „Abstand zur Fahne beim 1. Putt (m)“ steht direkt über den Meter-Tasten. Vorher stand die Meter-Beschriftung neben der Putt-Anzahl – „1“ las sich wie „1 m“, obwohl z. B. 4–7 m gewählt war.'
+    ]
+  },
+  {
+    version: 'v4.124.0',
+    date: 'Ältere Version',
+    title: 'Neuer Golfer-Avatar',
+    latest: false,
     notes: [
       'Ein weiterer gezeichneter Golfer für Profilbild, Golffreunde und Coach: Navy-Kappe, Brille und brauner Pullunder – jetzt 24 zur Auswahl.'
     ]
   },
   {
     version: 'v4.123.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runde spielen direkt von „Heute“',
     latest: false,
     notes: [
