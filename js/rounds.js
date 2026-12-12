@@ -1636,12 +1636,12 @@ function renderRoundPlayHtml(r) {
     ${quickMode ? '' : `
     <div class="sc-line">
       <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün · Par 3' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
-      <div class="sc-sub">Schläger${x.cl ? `: <b>${escRound(x.cl)}</b>` : ''}</div>
+      <div class="sc-sub">${x.cl ? `Schläger: <b>${escRound(x.cl)}</b>` : 'Mit welchem Schläger?'}</div>
       <div class="sc-club-chips sc-club-chips-dense" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
       ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
-      <div class="sc-sub">Ergebnis</div>
-      <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
-      ${x.ap ? '' : `<p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>`}
+      ${x.cl || x.ap ? `<div class="sc-sub">Wo ging der Ball hin?</div>
+      <div class="sc-chips sc-chips-5" role="group" aria-label="Wo ging der Ball hin?">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>` : ''}
+      ${x.ap ? '' : `<p class="sc-hint" style="margin: 0;">${x.cl ? approachEntryHint(x.par) : 'Zuerst den Schläger wählen – dann fragt die App, wo der Ball hinging.'}</p>`}
     </div>
 `}
 
