@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.136.0',
+    version: 'v4.137.0',
     date: 'Aktuell',
-    title: 'Spielform und Wertung aufklappbar',
+    title: 'Platzauswahl bei neuer Runde repariert',
     latest: true,
+    notes: [
+      'Beim Anlegen einer Runde öffnet der Pfeil im Feld „Golfplatz“ jetzt zuverlässig eine Liste aller Plätze – auch auf Android, wenn schon ein Platz eingetragen ist.',
+      'In der Liste stehen die hinterlegten Plätze (GC Sterngartl, GC Donau) zuerst, danach dein Heimatplatz und deine eigenen Plätze. Beim Tippen wird gefiltert.'
+    ]
+  },
+  {
+    version: 'v4.136.0',
+    date: 'Vorherige Version',
+    title: 'Spielform und Wertung aufklappbar',
+    latest: false,
     notes: [
       'Spielt ihr mit Mitspielern, sind unter der Loch-Eingabe jetzt auch „Spielform“ und „Wertung · Einzel“ eingeklappt – wie die Scorekarte.',
       'Zugeklappt zeigt die Spielform den Stand (z. B. „All Square nach 2 Loch“), die Wertung, wer führt.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.135.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Scorekarte in der Loch-Eingabe aufklappbar',
     latest: false,
     notes: [
