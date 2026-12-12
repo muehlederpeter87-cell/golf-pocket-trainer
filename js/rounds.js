@@ -1498,21 +1498,20 @@ function renderRoundPlayHtml(r) {
     ${teamHole ? `${teamScoresPlayHtml(r)}
     <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: nur Team-Score auf diesem Loch.</p>
 ` : `
-    <div class="sc-line">
+    ${x.par >= 4 ? `<div class="sc-line">
       <div class="sc-line-label"><span>Abschlag</span></div>
-      ${x.par >= 4
-        ? `<div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>`
-        : '<p class="sc-hint">Par 3 – kein Fairway.</p>'}
-    </div>
+      <div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>
+    </div>` : ''}
 
     ${quickMode ? '' : `
     <div class="sc-line">
-      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
-      <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
-      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün · Par 3' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="sc-sub">Schläger${x.cl ? `: <b>${escRound(x.cl)}</b>` : ''}</div>
+      <div class="sc-club-chips sc-club-chips-dense" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
       ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
+      <div class="sc-sub">Ergebnis</div>
       <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
-      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
+      ${x.ap ? '' : `<p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>`}
     </div>
 `}
 

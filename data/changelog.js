@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.133.0',
+    version: 'v4.134.0',
     date: 'Aktuell',
-    title: 'Challenge aufgeräumt: eingeklappt und Fokus auf die Übung',
+    title: 'Kompaktere Loch-Eingabe',
     latest: true,
+    notes: [
+      'Die Schläger beim Schlag ins Grün stehen enger und passen in zwei statt drei Reihen.',
+      'Auf Par 3 fällt der leere Abschnitt „Abschlag – kein Fairway“ weg; der Titel heißt „Abschlag ins Grün · Par 3“.',
+      'Statt der Zeile „Schläger: bitte wählen“ stehen kleine Überschriften „Schläger“ und „Ergebnis“. Der Hinweis zum Ergebnis verschwindet, sobald du eins gewählt hast.'
+    ]
+  },
+  {
+    version: 'v4.133.0',
+    date: 'Vorherige Version',
+    title: 'Challenge aufgeräumt: eingeklappt und Fokus auf die Übung',
+    latest: false,
     notes: [
       'Trainingskalender, Packliste „Das brauchst du heute“ und die Scratch-Säule sind in der Challenge standardmäßig eingeklappt – ein Tipp klappt sie auf.',
       'Erledigte Übungen klappen beim Abhaken wieder zu, im Challenge-Training wie im spontanen Training.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.132.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kompakte Challenge, nächster Trainingstag auf „Heute“',
     latest: false,
     notes: [
