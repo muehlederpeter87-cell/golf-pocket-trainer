@@ -490,6 +490,33 @@ function startScoredRound() {
   if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
 }
 
+/* Aufklappbare Bereiche unter der Loch-Eingabe (v4.135.0 Scorekarte, v4.136.0 Spiel und Wertung).
+   Standardmäßig zu; ob offen oder zu, wird je Bereich auf dem Gerät gemerkt. */
+const PLAY_FOLD_KEYS = { card: 'gpg_play_card_open', game: 'gpg_play_game_open', lb: 'gpg_play_lb_open' };
+
+function playFoldOpen(k) {
+  try { return localStorage.getItem(PLAY_FOLD_KEYS[k]) === '1'; } catch (e) { return false; }
+}
+
+function setPlayFoldOpen(k, on) {
+  try { localStorage.setItem(PLAY_FOLD_KEYS[k], on ? '1' : '0'); } catch (e) {}
+}
+
+function playFoldHtml(k, title, sum, body, forceOpen) {
+  return `<details class="sc-extra sc-card-fold" ${forceOpen || playFoldOpen(k) ? 'open' : ''} ontoggle="setPlayFoldOpen('${k}', this.open)">
+    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>${title}</span>${sum ? `<span class="sc-extra-sum">${sum}</span>` : ''}</summary>
+    <div class="sc-card-fold-body">${body}</div>
+  </details>`;
+}
+
+// Kopfzeile der eingeklappten Wertung: wer führt
+function leaderboardFoldSum(r) {
+  const lb = roundLeaderboard(r);
+  const top = lb.rows[0];
+  if (!top || !top.played) return 'noch kein Loch';
+  return `${escRound(top.me ? 'Du führst' : `${top.name} führt`)} · ${lb.byStb ? `${top.stb} Pkt.` : formatToPar(top.toPar)}`;
+}
+
 /* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät.
    Schnell: Fairway, Putts (ohne Abstand), Schläge, Strafe/Bunker.
    Detail: zusätzlich Schläger und Ergebnis des Schlags ins Grün sowie der Puttabstand. */
@@ -1364,7 +1391,14 @@ function gameSectionHtml(r, live) {
   const startBtn = newOpen ? roundGameEditorHtml(r)
     : !running ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
       : '';
-  return `<div class="md-home-section">${res.length > 1 ? `Spiele (${res.length})` : 'Spielform'}</div>
+  const title = res.length > 1 ? `Spiele (${res.length})` : 'Spielform';
+  // In der Loch-Eingabe aufklappbar (v4.136.0); offen, solange ein Spiel bearbeitet oder angelegt wird
+  if (live) {
+    const lead = res.find(g => !g.issue && isGameRunning(g)) || res[res.length - 1];
+    const sum = !lead ? '' : lead.issue ? escRound(lead.label) : escRound(lead.headline);
+    return playFoldHtml('game', title, sum, `<div class="sc-fold-stack">${cards}${startBtn}</div>`, !!editingId || newOpen);
+  }
+  return `<div class="md-home-section">${title}</div>
     ${cards}
     ${startBtn}`;
 }
@@ -1498,21 +1532,20 @@ function renderRoundPlayHtml(r) {
     ${teamHole ? `${teamScoresPlayHtml(r)}
     <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">groups</span> ${escRound(gameModeInfo(teamHole.k).label)}: nur Team-Score auf diesem Loch.</p>
 ` : `
-    <div class="sc-line">
+    ${x.par >= 4 ? `<div class="sc-line">
       <div class="sc-line-label"><span>Abschlag</span></div>
-      ${x.par >= 4
-        ? `<div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>`
-        : '<p class="sc-hint">Par 3 – kein Fairway.</p>'}
-    </div>
+      <div class="sc-chips" role="group" aria-label="Fairway getroffen?">${fwOpts.map(([k, icon, label]) => `<button type="button" class="sc-chip ${x.fw === k ? 'on' : ''}" aria-pressed="${x.fw === k}" onclick="editHole('fw', '${k}')"><span class="material-symbols-rounded">${icon}</span>${label}</button>`).join('')}</div>
+    </div>` : ''}
 
     ${quickMode ? '' : `
     <div class="sc-line">
-      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
-      <div class="md-today-label" style="margin: -0.1rem 0 0.1rem;">Schläger: ${x.cl ? escRound(x.cl) : 'bitte wählen'}</div>
-      <div class="sc-club-chips" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün · Par 3' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="sc-sub">Schläger${x.cl ? `: <b>${escRound(x.cl)}</b>` : ''}</div>
+      <div class="sc-club-chips sc-club-chips-dense" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
       ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮).</p>' : ''}
+      <div class="sc-sub">Ergebnis</div>
       <div class="sc-chips sc-chips-5" role="group" aria-label="Schlag ins Grün">${APPROACH_OPTS.map(([k, label]) => `<button type="button" class="sc-chip ${x.ap === k ? 'on' : ''}" aria-pressed="${x.ap === k}" onclick="editHole('ap', '${k}')">${k === 'green' ? '<span class="material-symbols-rounded">check</span>' : ''}${label}</button>`).join('')}</div>
-      <p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>
+      ${x.ap ? '' : `<p class="sc-hint" style="margin: 0;">${approachEntryHint(x.par)}</p>`}
     </div>
 `}
 
@@ -1576,9 +1609,8 @@ function renderRoundPlayHtml(r) {
   </article>
 
   ${gameSectionHtml(r, true)}
-  ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, true)}` : ''}
-  <div class="md-home-section">Scorekarte</div>
-  ${scorecardTableHtml(r, r.cur)}
+  ${r.pl && r.pl.length && roundHasSingles(r) ? playFoldHtml('lb', 'Wertung · Einzel', leaderboardFoldSum(r), leaderboardHtml(r, true)) : ''}
+  ${playFoldHtml('card', 'Scorekarte', st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch', scorecardTableHtml(r, r.cur))}
 
   ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>

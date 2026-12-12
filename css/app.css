@@ -4602,3 +4602,22 @@ div.ps-row { cursor: default; }
 .md-fold > summary .md-fold-chev { grid-column: 2; grid-row: 1 / span 2; color: var(--md-sys-color-primary); transition: transform 0.2s ease; }
 .md-fold[open] > summary .md-fold-chev { transform: rotate(180deg); }
 .md-fold[open] > summary { margin-bottom: 0.2rem; }
+
+/* Loch-Eingabe kompakter (v4.134.0): Schläger in zwei statt drei Reihen,
+   kleine Zwischenüberschriften statt eigener Textzeilen. */
+.sc-sub { font-size: 0.74rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); margin-bottom: -0.15rem; }
+.sc-sub b { color: var(--md-sys-color-on-surface); font-weight: 700; }
+.sc-club-chips-dense { grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr)); gap: 0.25rem; }
+.sc-club-chips-dense .sc-chip,
+body.on-course .sc-club-chips-dense .sc-chip { min-height: 38px; padding: 0; font-size: 0.76rem; border-radius: 0.6rem; }
+body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
+
+/* Scorekarte in der Loch-Eingabe aufklappbar (v4.135.0) */
+.sc-card-fold { margin-top: 0; }
+.sc-card-fold + .sc-card-fold { margin-top: -0.4rem; }
+.sc-card-fold > summary .material-symbols-rounded { transition: transform 0.2s; }
+.sc-card-fold[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.sc-card-fold-body { padding: 0 0.4rem 0.5rem; overflow-x: auto; }
+/* Spiel und Wertung in der Loch-Eingabe aufklappbar (v4.136.0) */
+.sc-fold-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.sc-card-fold .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
