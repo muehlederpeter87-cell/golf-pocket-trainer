@@ -3674,7 +3674,7 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .cal-form-head { display: flex; align-items: center; justify-content: space-between; font-size: 1rem; }
 .cal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .cal-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.cal-field > span { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.cal-field > span, .cal-field > label { font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
 .cal-form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .cal-upcoming { gap: 0.15rem; padding: 0.5rem; }
 .cal-up-row { display: grid; grid-template-columns: 3rem auto 1fr auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 52px; padding: 0.4rem 0.5rem; border: 0; border-radius: 0.8rem; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; }
@@ -4621,3 +4621,17 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 /* Spiel und Wertung in der Loch-Eingabe aufklappbar (v4.136.0) */
 .sc-fold-stack { display: flex; flex-direction: column; gap: 0.6rem; }
 .sc-card-fold .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
+
+/* Platzauswahl beim Anlegen einer Runde (v4.137.0): eigene Liste statt <datalist> */
+.sc-combo { position: relative; }
+.sc-combo .sc-input { padding-right: 3rem; }
+.sc-combo-btn { position: absolute; top: 0; right: 0; bottom: 0; width: 3rem; display: grid; place-items: center; border-radius: 0 0.8rem 0.8rem 0; color: var(--md-sys-color-on-surface-variant); }
+.sc-combo-btn .material-symbols-rounded { font-size: 26px; transition: transform 0.2s; }
+.sc-combo.open .sc-combo-btn .material-symbols-rounded { transform: rotate(180deg); }
+.sc-combo-list { scroll-margin: 5rem 0 7rem; position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 0.3rem); max-height: 17rem; overflow-y: auto; padding: 0.3rem; border-radius: 0.9rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: var(--gpt-card-bg, var(--md-sys-color-surface)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.sc-combo-list[hidden] { display: none; }
+.sc-combo-opt { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.7rem; border-radius: 0.6rem; font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--md-sys-color-on-surface); text-align: left; }
+.sc-combo-opt:active, .sc-combo-opt:hover { background-color: var(--md-sys-color-surface-container); }
+.sc-combo-opt.on { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.sc-combo-opt .material-symbols-rounded { font-size: 20px; color: var(--md-sys-color-primary); }
+.sc-combo-opt small { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
