@@ -1498,7 +1498,7 @@ function calPlaceSuggestions() {
   return courseComboOptions([...names].sort((a, b) => a.localeCompare(b, 'de'))).slice(0, 60);
 }
 
-COMBO_SOURCES.calPlaceInput = {
+if (typeof COMBO_SOURCES !== 'undefined') COMBO_SOURCES.calPlaceInput = {
   options: calPlaceSuggestions,
   pick: (name) => setCalendarFormField('place', name)
 };

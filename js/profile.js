@@ -102,8 +102,8 @@ function setProfileField(field, value) {
   else renderProfileHero();
 }
 
-// Heimatplatz: Auswahlliste mit allen Plätzen (v4.137.0)
-COMBO_SOURCES.pfHomeInput = {
+// Heimatplatz: Auswahlliste mit allen Plätzen (v4.137.0); fehlt in den Node-Tests ohne rounds.js
+if (typeof COMBO_SOURCES !== 'undefined') COMBO_SOURCES.pfHomeInput = {
   options: () => courseComboOptions(),
   pick: (name) => setProfileField('home', name)
 };
