@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.145.0',
+    version: 'v4.146.0',
     date: 'Aktuell',
-    title: 'Übersicht: Trends vom Coach',
+    title: 'Schlag ins Grün Schritt für Schritt',
     latest: true,
+    notes: [
+      'In der Detail-Eingabe fragt „Schlag ins Grün“ jetzt wie bei den Putts nacheinander: zuerst „Mit welchem Schläger?“, danach klappt „Wo ging der Ball hin?“ (Grün, Kurz, Lang, Links, Rechts) auf.',
+      'Schon eingetragene Ergebnisse ohne Schläger bleiben sichtbar und lassen sich weiter ändern.'
+    ]
+  },
+  {
+    version: 'v4.145.0',
+    date: 'Vorherige Version',
+    title: 'Übersicht: Trends vom Coach',
+    latest: false,
     notes: [
       '„Was dein Coach sieht“ auf der Übersicht ist jetzt eine Sprechblase deines Coaches: „Was ich sehe · letzte 4 Wochen“ mit den Trends und seiner Einschätzung dazu.',
       'Ohne Handicap-Index sagt dir der Coach auf der Handicap-Karte, was er für Verlauf und Prognose braucht.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.144.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Statistik und Challenge-Empfehlung vom Coach',
     latest: false,
     notes: [
