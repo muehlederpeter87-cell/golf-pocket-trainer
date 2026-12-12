@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.141.0',
+    version: 'v4.142.0',
     date: 'Aktuell',
-    title: 'Ein Start-Fenster für alles',
+    title: 'Größter Hebel vom Coach',
     latest: true,
+    notes: [
+      'Der Hinweis „Größter Hebel“ unter Drills kommt jetzt von deinem Coach: als grüne Sprechblase mit seinem Bild, wie der Tagestipp auf „Heute“.',
+      'Ein Tipp auf „…-Drills zeigen“ filtert wie bisher auf den Bereich, in dem du am meisten holst.'
+    ]
+  },
+  {
+    version: 'v4.141.0',
+    date: 'Vorherige Version',
+    title: 'Ein Start-Fenster für alles',
+    latest: false,
     notes: [
       'Challenge-Einheiten und Drills starten jetzt im selben Fenster wie das spontane Training: Dauer, Übungsliste und ein grüner Start-Knopf mit XP – auf dem Handy von unten.',
       'Challenge: „Einheit starten“ auf „Heute“ und im Challenge-Tab öffnet zuerst die Übersicht der Einheit. Dort startest du sie oder hakst sie ab, wenn du schon trainiert hast.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.140.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Tagestipp als Sprechblase',
     latest: false,
     notes: [

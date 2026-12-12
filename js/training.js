@@ -462,6 +462,22 @@ function drillPerformanceTip() {
   } catch (e) { return null; }
 }
 
+// v4.142.0: der größte Hebel als Nachricht vom Coach (grüne Sprechblase wie beim Tagestipp)
+function drillCoachTipHtml(tip) {
+  const avatar = typeof coachAvatarInner === 'function' ? `<span class="coach-avatar small${coachAvatarCls()}" aria-hidden="true">${coachAvatarInner()}</span>` : '';
+  const name = typeof coachLabel === 'function' ? coachLabel() : 'Dein Coach';
+  return `<div class="coach-tip drill-coach-tip" role="status">
+    ${avatar}
+    <div class="coach-bubble">
+      <div class="coach-kicker">${escRound(name)} · Dein größter Hebel</div>
+      <p>Am meisten holst du gerade ${tip.key === 'approach' ? 'bei der' : 'beim'} <strong>${escRound(tip.label)}</strong>${tip.why ? ` (${escRound(tip.why)})` : ''}. Nimm dir heute einen Drill daraus vor.</p>
+      <div class="coach-bubble-btns">
+        <button type="button" class="md-filled-btn" onclick="setTrainingFilter('${tip.key}')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">filter_list</span><span>${escRound(tip.label)}-Drills zeigen</span></button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function setTrainingFilter(filterKey) {
   const key = DRILL_FILTER_ALIASES[filterKey] || filterKey;
   currentTrainingFilter = DRILL_FILTERS.some(f => f.key === key) ? key : 'all';
@@ -598,11 +614,7 @@ function renderDrillsView() {
         <div class="drill-today-head"><span>Heute trainiert</span><b id="trainingSessionProgress">${todayCount} / ${filtered.length}</b></div>
         <div class="drill-today-bar" role="progressbar" aria-label="Heute trainierte Drills" aria-valuemin="0" aria-valuemax="${filtered.length}" aria-valuenow="${todayCount}"><i style="width: ${todayCount ? Math.max(pct, 3) : 0}%;"></i></div>
       </div>
-      ${tip && tip.key !== currentTrainingFilter ? `<button type="button" class="drill-perf-tip" onclick="setTrainingFilter('${tip.key}')">
-        <span class="material-symbols-rounded" aria-hidden="true">insights</span>
-        <span>Größter Hebel: <strong>${tip.label}</strong>${tip.why ? ` <small>(${tip.why})</small>` : ''}</span>
-        <span class="drill-perf-tip-go">Zeigen</span>
-      </button>` : ''}`;
+      ${tip && tip.key !== currentTrainingFilter ? drillCoachTipHtml(tip) : ''}`;
   }
 
   const grid = document.getElementById('drillsGrid');
