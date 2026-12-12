@@ -16,7 +16,7 @@ function profileCleanText(v, max) {
 }
 
 function emptyProfile() {
-  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, av: '', since: '', skip: false };
+  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, av: '', since: '', skip: false, snz: '' };
 }
 
 function sanitizeProfile(raw) {
@@ -34,7 +34,24 @@ function sanitizeProfile(raw) {
   if (pfAvatarKeys.includes(raw.av)) p.av = raw.av;
   if (typeof raw.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.since)) p.since = raw.since;
   p.skip = raw.skip === true;
+  if (typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz)) p.snz = raw.snz;
   return p;
+}
+
+/* Erinnerung an Profil und Coach (v4.138.0): „Nicht jetzt“ verschiebt die Frage nur um
+   SETUP_SNOOZE_DAYS Tage, statt sie für immer auszublenden. `snz` = Tag, ab dem wieder gefragt wird. */
+const SETUP_SNOOZE_DAYS = 3;
+
+// Ist die Frage heute (YYYY-MM-DD) wieder fällig?
+function setupReminderDue(snz, today) {
+  return !snz || String(today) >= snz;
+}
+
+// Tag, ab dem nach einem „Nicht jetzt“ heute wieder gefragt wird
+function setupSnoozeUntil(today, days = SETUP_SNOOZE_DAYS) {
+  const [y, m, d] = String(today).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + days));
+  return t.toISOString().slice(0, 10);
 }
 
 // „Anna Maria Huber“ → „AH“, „peter“ → „PE“
@@ -58,7 +75,7 @@ function profileGreeting(hour) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { sanitizeProfile, emptyProfile, profileInitials, profileFirstName, profileGreeting, PROFILE_TEES };
+  module.exports = { sanitizeProfile, emptyProfile, profileInitials, profileFirstName, profileGreeting, PROFILE_TEES, setupReminderDue, setupSnoozeUntil, SETUP_SNOOZE_DAYS };
 }
 
 /* ---------- App-Teil ---------- */
@@ -116,9 +133,10 @@ function setProfileHcp(value) {
 function skipProfileSetup(event) {
   if (event) event.stopPropagation();
   userProfile.skip = true;
+  userProfile.snz = setupSnoozeUntil(localDateKey());
   savePersistedState();
   renderTodayProfileCard();
-  showToast('Alles klar – dein Profil findest du jederzeit im Menü ⋮.', 3000);
+  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Dein Profil findest du jederzeit im Menü ⋮.`, 3200);
 }
 
 function openProfile() {
@@ -129,7 +147,7 @@ function openProfile() {
 function resetProfile() {
   if (!hasProfile()) return;
   if (!window.confirm('Profil löschen?\n\nName, Heimatclub, Heimatplatz und Einstellungen werden entfernt. Deine Runden, Trainings und dein Handicap bleiben erhalten.')) return;
-  userProfile = { ...emptyProfile(), skip: true };
+  userProfile = { ...emptyProfile(), skip: true, snz: setupSnoozeUntil(localDateKey()) };
   savePersistedState();
   renderProfileHeader();
   renderProfileView();
@@ -169,20 +187,44 @@ function renderProfileHeader() {
   if (mb) mb.textContent = hasProfile() ? profileInitials(userProfile.n) : 'Neu';
 }
 
-// Heute: einmaliger Hinweis, solange kein Profil angelegt ist
+// Heute: Hinweis, solange kein Profil bzw. kein Coach eingerichtet ist (v4.138.0: kommt nach
+// „Nicht jetzt“ alle paar Tage wieder). Erst das Profil, dann der Coach – nie beide auf einmal.
+function todaySetupPrompt() {
+  const today = localDateKey();
+  if (!hasProfile() && setupReminderDue(userProfile.snz, today)) return 'profile';
+  // Heute schon das Profil weggetippt: nicht gleich mit der nächsten Frage kommen
+  if (!hasProfile() && userProfile.snz === setupSnoozeUntil(today)) return null;
+  if (typeof coachSetupDue === 'function' && coachSetupDue(today)) return 'coach';
+  return null;
+}
+
 function renderTodayProfileCard() {
   const card = document.getElementById('todayProfileCard');
   if (!card) return;
-  const show = !hasProfile() && !userProfile.skip;
-  card.classList.toggle('hidden', !show);
-  card.innerHTML = show ? `<div class="md-home-row">
-      <span class="md-today-icon"><span class="material-symbols-rounded filled">person_add</span></span>
+  const kind = todaySetupPrompt();
+  card.classList.toggle('hidden', !kind);
+  card.dataset.kind = kind || '';
+  const row = (icon, label, title, sub, close, closeFn) => `<div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">${icon}</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Mein Profil</span>
-        <span class="md-today-title">Leg dein Profil an</span>
+        <span class="md-today-label">${label}</span>
+        <span class="md-today-title">${title}</span>
+        <span class="md-today-sub">${sub}</span>
       </span>
-      <button type="button" class="md-icon-btn" aria-label="Nicht jetzt" title="Nicht jetzt" onclick="skipProfileSetup(event)"><span class="material-symbols-rounded">close</span></button>
-    </div>` : '';
+      <button type="button" class="md-icon-btn" aria-label="${close}" title="${close}" onclick="${closeFn}(event)"><span class="material-symbols-rounded">close</span></button>
+    </div>`;
+  card.innerHTML = kind === 'profile'
+    ? row('person_add', 'Mein Profil', 'Leg dein Profil an', 'Name, Heimatplatz und Handicap – dann passen Begrüßung, Vorgaben und Coach zu dir.', 'Nicht jetzt', 'skipProfileSetup')
+    : kind === 'coach'
+      ? row('sports', 'Dein Coach', 'Richte deinen Coach ein', 'Gib ihm einen Namen und ein Bild – er begleitet dich auf der Runde und im Training.', 'Nicht jetzt', 'skipCoachSetup')
+      : '';
+}
+
+// Tipp auf die Karte: Profil oder Coach öffnen
+function openTodaySetupPrompt() {
+  const kind = document.getElementById('todayProfileCard')?.dataset.kind;
+  if (kind === 'coach' && typeof openCoachSettings === 'function') openCoachSettings();
+  else openProfile();
 }
 
 function profileStats() {
