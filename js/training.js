@@ -464,18 +464,11 @@ function drillPerformanceTip() {
 
 // v4.142.0: der größte Hebel als Nachricht vom Coach (grüne Sprechblase wie beim Tagestipp)
 function drillCoachTipHtml(tip) {
-  const avatar = typeof coachAvatarInner === 'function' ? `<span class="coach-avatar small${coachAvatarCls()}" aria-hidden="true">${coachAvatarInner()}</span>` : '';
-  const name = typeof coachLabel === 'function' ? coachLabel() : 'Dein Coach';
-  return `<div class="coach-tip drill-coach-tip" role="status">
-    ${avatar}
-    <div class="coach-bubble">
-      <div class="coach-kicker">${escRound(name)} · Dein größter Hebel</div>
+  return coachSaysHtml('Dein größter Hebel', `
       <p>Am meisten holst du gerade ${tip.key === 'approach' ? 'bei der' : 'beim'} <strong>${escRound(tip.label)}</strong>${tip.why ? ` (${escRound(tip.why)})` : ''}. Nimm dir heute einen Drill daraus vor.</p>
       <div class="coach-bubble-btns">
         <button type="button" class="md-filled-btn" onclick="setTrainingFilter('${tip.key}')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">filter_list</span><span>${escRound(tip.label)}-Drills zeigen</span></button>
-      </div>
-    </div>
-  </div>`;
+      </div>`, 'drill-coach-tip');
 }
 
 function setTrainingFilter(filterKey) {

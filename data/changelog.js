@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.142.0',
+    version: 'v4.143.0',
     date: 'Aktuell',
-    title: 'Größter Hebel vom Coach',
+    title: 'Vorschläge im Kalender vom Coach',
     latest: true,
+    notes: [
+      'Auch im Kalender kommen persönliche Vorschläge jetzt als Nachricht von deinem Coach (grüne Sprechblase mit seinem Bild):',
+      'Neues Training: „Mein Vorschlag“ mit Schwerpunkt und Begründung aus deinen Runden und deinem Training. Fokus, Ort und Dauer stellst du darunter wie bisher ein.',
+      'Vorbereitung auf Runde oder Turnier: der Schwerpunkt der ersten Phase und woran der Coach ihn erkennt.',
+      'Eigener Plan, den der Coach vorgeschlagen hat: sein Vorschlag steht oben als Nachricht.'
+    ]
+  },
+  {
+    version: 'v4.142.0',
+    date: 'Vorherige Version',
+    title: 'Größter Hebel vom Coach',
+    latest: false,
     notes: [
       'Der Hinweis „Größter Hebel“ unter Drills kommt jetzt von deinem Coach: als grüne Sprechblase mit seinem Bild, wie der Tagestipp auf „Heute“.',
       'Ein Tipp auf „…-Drills zeigen“ filtert wie bisher auf den Bereich, in dem du am meisten holst.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.141.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Ein Start-Fenster für alles',
     latest: false,
     notes: [

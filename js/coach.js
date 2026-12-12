@@ -334,6 +334,18 @@ function coachLabel() {
   return coachState.name || 'Dein Coach';
 }
 
+/* Coach-Nachricht (v4.143.0): grüne Sprechblase mit Coach-Bild wie auf der Runde.
+   Für persönliche Tipps und Empfehlungen überall in der App; inner ist fertiges HTML. */
+function coachSaysHtml(kicker, inner, cls = '') {
+  return `<div class="coach-tip coach-says ${cls}" role="status">
+    <span class="coach-avatar small${coachAvatarCls()}" aria-hidden="true">${coachAvatarInner()}</span>
+    <div class="coach-bubble">
+      <div class="coach-kicker">${escRound(coachLabel())}${kicker ? ` · ${escRound(kicker)}` : ''}</div>
+      ${inner}
+    </div>
+  </div>`;
+}
+
 // Sichtbare Coach-Stellen neu zeichnen, nachdem Bild oder Name geändert wurden
 function coachRefreshViews() {
   if (currentMainTab === 'performance' && typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
