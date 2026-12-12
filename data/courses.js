@@ -7,6 +7,8 @@ const COURSE_PRESETS = [
   {
     id: 'sterngartl',
     name: 'GC Sterngartl',
+    // Ort fürs Wetter im Tagestipp (v4.139.0): Gemeinde laut Club-Website (Oberneukirchen), gerundet
+    loc: { lat: 48.47, lon: 14.22, place: 'Oberneukirchen' },
     aliases: ['sterngartl', 'golfclub sterngartl', 'gc sterngartl', 'golf sterngartl'],
     pars: [4, 3, 4, 3, 5, 4, 4, 3, 4, 5, 4, 5, 3, 4, 5, 3, 4, 3],
     si: [5, 17, 7, 11, 1, 9, 3, 15, 13, 8, 6, 4, 12, 2, 10, 14, 16, 18],
@@ -20,6 +22,7 @@ const COURSE_PRESETS = [
   {
     id: 'donau-championship',
     name: 'GC Donau (Championship)',
+    loc: { lat: 48.34, lon: 14.05, place: 'Feldkirchen an der Donau' },
     aliases: ['gc donau', 'golfclub donau', 'donau', 'donau championship', 'gc donau championship', 'golfclub donau championship', 'gc donau (championship)', 'golfclub donau (championship)', 'championship course'],
     source: 'golfclub-donau.at/anlage/championship-course',
     pars: [4, 3, 4, 4, 4, 4, 5, 5, 3, 4, 3, 5, 3, 4, 5, 4, 5, 3],
@@ -35,6 +38,7 @@ const COURSE_PRESETS = [
     // 9-Loch-Platz: 18 Loch = zwei Runden (Par 60); Rating gilt für 18 Loch
     id: 'donau-academy',
     name: 'GC Donau (Academy)',
+    loc: { lat: 48.34, lon: 14.05, place: 'Feldkirchen an der Donau' },
     aliases: ['donau academy', 'gc donau academy', 'golfclub donau academy', 'gc donau (academy)', 'golfclub donau (academy)', 'lakeside academy', 'lakeside academy course', 'gc donau lakeside'],
     source: 'golfclub-donau.at/anlage/lakeside-academy-course',
     loop9: true,

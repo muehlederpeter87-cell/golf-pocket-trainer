@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.138.0',
+    version: 'v4.139.0',
     date: 'Aktuell',
-    title: 'Erinnerung an Profil und Coach',
+    title: 'Tagestipp vom Coach',
     latest: true,
+    notes: [
+      'Ist heute nichts geplant, schlägt dein Coach auf „Heute“ ein passendes Training vor – statt nur „Heute ist nichts geplant“.',
+      'Der Tipp richtet sich nach deinen Runden (größte Schwäche, z. B. 3-Putts), den Bereichen, die du zuletzt vernachlässigt hast, deiner Trainingspause, anstehenden Turnieren, Runden und Challenge-Einheiten, der Jahreszeit und dem Wetter.',
+      'Ein Tipp auf den Knopf stellt Bereich, Ort und Dauer im Trainingsplan ein. „Selbst wählen“ öffnet den Plan wie bisher.',
+      'Das Wetter kommt von Open-Meteo für den Ort deines Heimatplatzes (GC Sterngartl: Oberneukirchen, GC Donau: Feldkirchen an der Donau) – nie für den Standort deines Handys. Abschalten kannst du es unter Menü ⋮ → Coach anpassen → „Wetter im Tagestipp“.'
+    ]
+  },
+  {
+    version: 'v4.138.0',
+    date: 'Vorherige Version',
+    title: 'Erinnerung an Profil und Coach',
+    latest: false,
     notes: [
       'Hast du noch kein Profil angelegt, fragt „Heute“ wieder danach – auch wenn du den Hinweis früher weggetippt hast. „Nicht jetzt“ verschiebt die Frage um 3 Tage statt für immer.',
       'Neu: Hat dein Coach noch keinen Namen und kein Bild, erinnert „Heute“ daran, ihn einzurichten – ebenfalls alle 3 Tage, bis er eingerichtet ist.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.137.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Platzauswahl bei neuer Runde repariert',
     latest: false,
     notes: [

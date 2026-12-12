@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.138.0';
+const APP_VERSION = 'v4.139.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -925,7 +925,7 @@ function switchMainTab(tabKey) {
   if (tabKey === 'scratch') renderScratchView();
   if (tabKey === 'video') renderVideoSwingTool();
   if (tabKey === 'challenge') {
-    // v4.138.0: beim Öffnen immer die Einheit zeigen, um die es geht (laufende oder nächste offene)
+    // v4.139.0: beim Öffnen immer die Einheit zeigen, um die es geht (laufende oder nächste offene)
     if (tabChanged && typeof challengeAutoSelectNext === 'function') challengeAutoSelectNext();
     renderChallenge40View();
   }
