@@ -262,6 +262,7 @@ function loadCoachState() {
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
       coachState.av = typeof raw.av === 'string' && typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(raw.av) ? raw.av : '';
       coachState.name = coachCleanName(raw.name);
+      coachState.snz = typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz) ? raw.snz : '';
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
@@ -310,6 +311,24 @@ function coachAvatarCls() {
   return coachState.av ? ' has-img' : '';
 }
 
+/* Erinnerung, den Coach einzurichten (v4.138.0): solange er weder Name noch Bild hat.
+   „Nicht jetzt“ verschiebt die Frage um ein paar Tage (siehe setupSnoozeUntil in profile.js). */
+function coachConfigured() {
+  return !!(coachState.name || coachState.av);
+}
+
+function coachSetupDue(today) {
+  return !coachConfigured() && (typeof setupReminderDue !== 'function' || setupReminderDue(coachState.snz, today));
+}
+
+function skipCoachSetup(event) {
+  if (event) event.stopPropagation();
+  coachState.snz = setupSnoozeUntil(localDateKey());
+  saveCoachState();
+  if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
+  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Den Coach findest du jederzeit im Menü ⋮.`, 3200);
+}
+
 function coachLabel() {
   return coachState.name || 'Dein Coach';
 }
@@ -319,6 +338,7 @@ function coachRefreshViews() {
   if (currentMainTab === 'performance' && typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
   if (typeof ROUND_TABS !== 'undefined' && ROUND_TABS.includes(currentMainTab) && typeof renderRoundsView === 'function') renderRoundsView();
   if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
+  if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
   updateCoachMenu();
 }
 

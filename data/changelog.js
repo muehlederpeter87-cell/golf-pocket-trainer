@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.137.0',
+    version: 'v4.138.0',
     date: 'Aktuell',
-    title: 'Platzauswahl bei neuer Runde repariert',
+    title: 'Erinnerung an Profil und Coach',
     latest: true,
+    notes: [
+      'Hast du noch kein Profil angelegt, fragt „Heute“ wieder danach – auch wenn du den Hinweis früher weggetippt hast. „Nicht jetzt“ verschiebt die Frage um 3 Tage statt für immer.',
+      'Neu: Hat dein Coach noch keinen Namen und kein Bild, erinnert „Heute“ daran, ihn einzurichten – ebenfalls alle 3 Tage, bis er eingerichtet ist.',
+      'Es kommt immer nur eine Frage auf einmal: zuerst das Profil, dann der Coach. Wer das Profil wegtippt, wird am selben Tag nicht auch noch nach dem Coach gefragt.'
+    ]
+  },
+  {
+    version: 'v4.137.0',
+    date: 'Vorherige Version',
+    title: 'Platzauswahl bei neuer Runde repariert',
+    latest: false,
     notes: [
       'Beim Anlegen einer Runde öffnet der Pfeil im Feld „Golfplatz“ jetzt zuverlässig eine Liste aller Plätze – auch auf Android, wenn schon ein Platz eingetragen ist.',
       'In der Liste stehen die hinterlegten Plätze (GC Sterngartl, GC Donau) zuerst, danach dein Heimatplatz und deine eigenen Plätze. Beim Tippen wird gefiltert.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.136.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielform und Wertung aufklappbar',
     latest: false,
     notes: [

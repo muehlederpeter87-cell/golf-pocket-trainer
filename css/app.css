@@ -4635,3 +4635,6 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .sc-combo-opt.on { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .sc-combo-opt .material-symbols-rounded { font-size: 20px; color: var(--md-sys-color-primary); }
 .sc-combo-opt small { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+
+/* Erinnerung an Profil und Coach auf „Heute“ (v4.138.0) */
+.md-today-sub { font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }

@@ -54,3 +54,15 @@ test('Profilbild: nur bekannte Avatare', () => {
   }
   assert.equal(A.golferAvatarHtml('gibtsnicht'), '');
 });
+
+test('Erinnerung an Profil und Coach kommt nach ein paar Tagen wieder', () => {
+  assert.equal(P.SETUP_SNOOZE_DAYS, 3);
+  assert.equal(P.setupSnoozeUntil('2026-12-12'), '2026-12-15');
+  assert.equal(P.setupSnoozeUntil('2026-12-30'), '2027-01-02');
+  assert.equal(P.setupSnoozeUntil('2028-02-27', 2), '2028-02-29');
+  assert.equal(P.setupReminderDue('', '2026-12-12'), true);
+  assert.equal(P.setupReminderDue('2026-12-15', '2026-12-14'), false);
+  assert.equal(P.setupReminderDue('2026-12-15', '2026-12-15'), true);
+  assert.equal(P.sanitizeProfile({ snz: '2026-12-15' }).snz, '2026-12-15');
+  assert.equal(P.sanitizeProfile({ snz: 'morgen' }).snz, '');
+});
