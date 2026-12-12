@@ -262,6 +262,7 @@ function loadCoachState() {
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
       coachState.av = typeof raw.av === 'string' && typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(raw.av) ? raw.av : '';
       coachState.name = coachCleanName(raw.name);
+      coachState.wx = raw.wx !== false;
       coachState.snz = typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz) ? raw.snz : '';
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
@@ -364,6 +365,10 @@ function openCoachSettings() {
   <label class="cal-prep-pause coach-auto">
     <input type="checkbox" ${coachState.auto ? 'checked' : ''} onchange="setCoachAuto(this.checked)" />
     <span><strong>Hinweise von selbst</strong><small>Briefing, Loch-Tipps, Reset und Tipps im Training.</small></span>
+  </label>
+  <label class="cal-prep-pause coach-auto">
+    <input type="checkbox" ${coachState.wx !== false ? 'checked' : ''} onchange="setCoachWeather(this.checked)" />
+    <span><strong>Wetter im Tagestipp</strong><small>Fragt das Wetter am Ort deines Heimatplatzes bei Open-Meteo ab – nie deinen Standort.</small></span>
   </label>`);
 }
 
@@ -379,6 +384,12 @@ function setCoachName(v) {
   saveCoachState();
   coachRefreshViews();
   openCoachSettings();
+}
+
+function setCoachWeather(on) {
+  coachState.wx = !!on;
+  saveCoachState();
+  if (typeof renderTodayFocusCard === 'function' && currentMainTab === 'stats') renderTodayFocusCard();
 }
 
 function coachSheetOpen(html) {

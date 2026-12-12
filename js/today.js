@@ -244,6 +244,12 @@ function renderTodayFocusCard() {
     const form = todayGolfForm();
     const ck = todayCheckinState();
     card.className = 'td-focus free';
+    // v4.139.0: freier Tag → Tipp vom Coach (Form, Trainings, Schwächen, Termine, Jahreszeit, Wetter)
+    if (!ck && typeof dayTipHtml === 'function') {
+      card.classList.add('tip');
+      card.innerHTML = dayTipHtml();
+      return renderTodayFocusMore(more, items);
+    }
     card.innerHTML = `
       <span class="td-focus-icon" aria-hidden="true"><span class="material-symbols-rounded filled">${ck ? 'task_alt' : 'wb_sunny'}</span></span>
       <h3 class="td-focus-title font-display">${ck ? 'Heute ist alles erledigt' : 'Heute ist nichts geplant'}</h3>
@@ -263,6 +269,10 @@ function renderTodayFocusCard() {
         <button type="button" class="md-filled-btn td-focus-go" onclick="${main.action}"><span class="material-symbols-rounded" style="font-size: 18px;">${main.btnIcon}</span><span>${main.btn}</span></button>
       </div>`;
   }
+  renderTodayFocusMore(more, items);
+}
+
+function renderTodayFocusMore(more, items) {
   if (!more) return;
   const rest = items.slice(1);
   more.classList.toggle('hidden', !rest.length);

@@ -27,6 +27,7 @@ js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, 
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
 js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
+js/day-tip.js         Tagestipp vom Coach auf „Heute“, wenn nichts geplant ist (Form, Trainings, Schwächen, Termine, Jahreszeit, Wetter von Open-Meteo am Heimatplatz; getestet)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
                       Schlag messen, Schläge tracken, automatischer Lochwechsel
 js/shots.js           Getrackte Schläge: Strokes Gained nach Bereichen, Streuung je Schläger
