@@ -1064,15 +1064,10 @@ function renderChallengeSetup() {
     </article>`;
 }
 
-function renderCustomSessionDetail(s) {
-  const sessions = getChallengeSessions();
-  const isDone = completedChallengeDays.has(s.day);
-  const dateLabel = formatChallengeDateLabel(challengeStartDate, s.day);
-  const next = sessions.find(x => x.day > s.day);
-  const place = challengePlaceOf(s.place);
-  const firstSession = sessions[0];
-  // v4.131.0: Übungen der Einheit als Schritte – Ablauf wie beim spontanen Training
-  const steps = s.blocks.map(b => {
+// v4.131.0: Übungen einer eigenen Challenge-Einheit als Schritte – Ablauf wie beim spontanen Training
+function customChallengeSteps(s) {
+  const firstSession = getChallengeSessions()[0];
+  return s.blocks.map(b => {
     if (b.type === 'warmup') {
       const w = GOLF_WARMUPS[b.key];
       return { min: b.min, title: b.title || 'Aufwärmen', meta: `${b.meta || 'Aufwärmen'} · ${b.min} Min.`, body: `
@@ -1106,6 +1101,15 @@ function renderCustomSessionDetail(s) {
       <div class="ck-info"><strong>Ziel:</strong> ${d.successGoal}</div>
       ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` };
   }).filter(Boolean);
+}
+
+function renderCustomSessionDetail(s) {
+  const sessions = getChallengeSessions();
+  const isDone = completedChallengeDays.has(s.day);
+  const dateLabel = formatChallengeDateLabel(challengeStartDate, s.day);
+  const next = sessions.find(x => x.day > s.day);
+  const place = challengePlaceOf(s.place);
+  const steps = customChallengeSteps(s);
 
   return `
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
@@ -1262,7 +1266,7 @@ function challengeRunnerHtml(dayNum, steps, isDone) {
     }
     return `<div class="md-chal-run" ${count}>
       ${list}
-      ${active ? `<button type="button" class="md-filled-btn ck-prev-start" onclick="startChallengeUnit(${dayNum})">
+      ${active ? `<button type="button" class="md-filled-btn ck-prev-start" onclick="openStartSheet('challenge', ${dayNum})">
         <span class="material-symbols-rounded" style="font-size: 20px;" aria-hidden="true">play_arrow</span><span>Einheit starten</span>
       </button>
       <button type="button" class="md-text-btn" style="align-self: center;" onclick="toggleChallengeDayDone(${dayNum})">Schon trainiert? Einheit abhaken</button>` : ''}
@@ -1582,14 +1586,7 @@ function renderChallenge40View() {
 
       ${renderGearChecklist(activeSession.day, extras.gear || [])}
 
-      ${challengeRunnerHtml(activeSession.day, plan.exercises.map((ex, i) => {
-        const d = extras.drills && extras.drills[i] ? TRAINING_DRILLS.find(x => x.id === extras.drills[i]) : null;
-        return d ? { title: d.title, meta: ex, body: `
-          <ol class="ck-detail">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
-          <div class="ck-info"><strong>Material:</strong> ${d.setupMaterial}</div>
-          <div class="ck-info"><strong>Ziel im Drill:</strong> ${d.successGoal}</div>
-          ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` } : { title: ex, meta: '', body: '' };
-      }), isDone)}
+      ${challengeRunnerHtml(activeSession.day, classicChallengeSteps(activeSession), isDone)}
 
       <div style="background-color: var(--md-sys-color-surface-container); border-radius: 0.95rem; padding: 0.7rem 0.9rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
         <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-secondary);">schedule</span>
@@ -1605,6 +1602,30 @@ function renderChallenge40View() {
       </div>
     `;
   }
+}
+
+// Übungen einer klassischen Challenge-Einheit (Stufe wie gewählt) als Schritte
+function classicChallengeSteps(s) {
+  const lvl = s.levels[challengeLevel] ? challengeLevel : 'beginner';
+  const plan = s.levels[lvl];
+  const extras = CLASSIC_PLAN_EXTRAS[`${s.origDay}-${lvl}`] || {};
+  return plan.exercises.map((ex, i) => {
+    const d = extras.drills && extras.drills[i] ? TRAINING_DRILLS.find(x => x.id === extras.drills[i]) : null;
+    return d ? { title: d.title, meta: ex, body: `
+      <ol class="ck-detail">${d.steps.map(st => `<li>${st}</li>`).join('')}</ol>
+      <div class="ck-info"><strong>Material:</strong> ${d.setupMaterial}</div>
+      <div class="ck-info"><strong>Ziel im Drill:</strong> ${d.successGoal}</div>
+      ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` } : { title: ex, meta: '', body: '' };
+  });
+}
+
+// Schritte und Titel jeder Einheit (eigene oder klassische) – auch für das Start-Fenster
+function challengeSessionSteps(s) {
+  return s.custom ? customChallengeSteps(s) : classicChallengeSteps(s);
+}
+
+function challengeSessionTitle(s) {
+  return s.custom ? s.focus : (s.levels[challengeLevel] || s.levels.beginner).title;
 }
 
 function startChallengeFromPromo() {

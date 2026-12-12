@@ -1,12 +1,12 @@
 /* Golf Pocket Trainer – Trainings-Timer (v4.94.0).
-   Läuft dezent mit, sobald ein Training (Check-in) oder eine Challenge-Einheit gestartet ist,
+   Läuft dezent mit, sobald ein Training (Check-in), eine Challenge-Einheit oder ein Drill gestartet ist,
    und hält währenddessen den Bildschirm an (Wake Lock).
    Gezählt wird über die Startzeit, nicht über einen Zähler: Sperrbildschirm oder Neuladen
    verfälschen die Zeit nicht. Endet, wenn alle Blöcke erledigt sind, die Einheit abgeschlossen
    wird, per Stopp-Knopf – oder von selbst nach der doppelten geplanten Zeit.
    Oben reine Funktionen (getestet in tests/session-timer.test.js), unten der App-Teil. */
 
-const SESSION_TIMER_KINDS = ['checkin', 'challenge'];
+const SESSION_TIMER_KINDS = ['checkin', 'challenge', 'drill']; // v4.141.0: auch einzelne Drills
 const SESSION_TIMER_MIN_LIMIT = 30;   // Minuten: frühestens dann stoppt der Timer von selbst
 const SESSION_TIMER_MAX_LIMIT = 180;  // Minuten: spätestens dann
 const SESSION_PAUSE_MAX_MIN = 120;    // v4.129.0: längere Pause beendet das Training (Zeit bis zur Pause zählt)
@@ -248,6 +248,7 @@ function sessionTimerPauseBtnHtml(cls) {
 function refreshSessionTimerViews() {
   if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
   if (typeof renderChallenge40View === 'function' && typeof currentMainTab !== 'undefined' && currentMainTab === 'challenge') renderChallenge40View();
+  if (typeof isStartSheetOpen === 'function' && isStartSheetOpen()) renderStartSheet();
 }
 
 /* Timer-Zeile für Trainingsplan und Challenge-Einheit (v4.131.0): läuft der Timer für ref,
@@ -275,6 +276,9 @@ function openSessionTimerTarget() {
     switchMainTab('challenge');
     if (sessionTimer.day) selectChallengeDay(sessionTimer.day);
     if (typeof scrollToCurrentChallengeStep === 'function') scrollToCurrentChallengeStep();
+  } else if (sessionTimer.kind === 'drill') {
+    const id = startSheetDrillIdFromRef(sessionTimer.ref);
+    if (id) openStartSheet('drill', id);
   } else {
     openSpontanSheet();
   }

@@ -1399,7 +1399,17 @@ function startPlannedTraining(id) {
     const same = entry && Array.isArray(entry.focusKeys) && entry.focusKeys.join() === ev.plan.f.join() && entry.place === ev.plan.p && entry.minutes === ev.plan.m;
     checkinUi.editing = !!(entry && Array.isArray(entry.focusKeys) && !same);
   }
-  openSpontanSheet();
+  openSpontanSheet(ev ? calPlannedSheetHead(ev) : undefined);
+}
+
+// Kopf des Trainings-Fensters für eine geplante Einheit (v4.141.0)
+function calPlannedSheetHead(ev) {
+  const prep = calPrepInfo(ev);
+  const own = prep ? null : calOwnInfo(ev);
+  const sub = prep ? `Vorbereitung auf ${prep.target.title} · Einheit ${prep.num} von ${prep.total}`
+    : own ? `${calOwnName(own.plan)} · Einheit ${own.num} von ${own.total}`
+    : 'Geplantes Training – Fokus, Ort und Dauer sind schon eingestellt.';
+  return { title: ev.title || 'Geplantes Training', sub };
 }
 
 /* ---------- Export in den Handy-Kalender (.ics) ---------- */

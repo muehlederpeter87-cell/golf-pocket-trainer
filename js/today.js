@@ -351,7 +351,19 @@ function renderTodayUpcomingCard() {
     <button type="button" class="md-text-btn td-upcoming-link" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Training, Runde oder Turnier planen</span></button>`;
 }
 
-function openSpontanSheet() {
+/* Kopf des Fensters (v4.141.0): bei einer geplanten Einheit deren Name statt „Spontanes Training“.
+   Ohne Angabe bleibt der Kopf, solange das Training von heute läuft; sonst wieder „Spontanes Training“. */
+const SPONTAN_HEAD_DEFAULT = { title: 'Spontanes Training', sub: 'Fokus, Ort und Dauer wählen – dein Plan steht sofort.' };
+let spontanHead = null;
+
+function openSpontanSheet(head) {
+  if (head) spontanHead = head;
+  else if (!(typeof isSessionTimerRunning === 'function' && isSessionTimerRunning('checkin', `checkin-${localDateKey()}`))) spontanHead = null;
+  const h = spontanHead || SPONTAN_HEAD_DEFAULT;
+  const t = document.getElementById('spontanTitle');
+  const sub = document.getElementById('spontanSub');
+  if (t) t.textContent = h.title;
+  if (sub) sub.textContent = h.sub;
   if (currentMainTab !== 'stats') switchMainTab('stats');
   renderDailyCheckinCard();
   document.getElementById('spontanModal')?.classList.add('open');

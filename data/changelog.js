@@ -3,17 +3,29 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.140.0',
+    version: 'v4.141.0',
     date: 'Aktuell',
-    title: 'Tagestipp als Sprechblase',
+    title: 'Ein Start-Fenster für alles',
     latest: true,
+    notes: [
+      'Challenge-Einheiten und Drills starten jetzt im selben Fenster wie das spontane Training: Dauer, Übungsliste und ein grüner Start-Knopf mit XP – auf dem Handy von unten.',
+      'Challenge: „Einheit starten“ auf „Heute“ und im Challenge-Tab öffnet zuerst die Übersicht der Einheit. Dort startest du sie oder hakst sie ab, wenn du schon trainiert hast.',
+      'Drills: Die Karten sind kompakt (Bild, Titel, Stufe). Aufbau, Ablauf, Ziel und Video stehen im Fenster. Neu läuft auch für einen einzelnen Drill der Timer – mit „Erledigt“ wird er eingetragen und die Zeit landet im Verlauf. „Nur eintragen“ geht weiterhin.',
+      'Geplante Einheiten aus dem Kalender oder deinem eigenen Plan zeigen im Fenster ihren Namen und „Einheit x von y“ statt „Spontanes Training“.'
+    ]
+  },
+  {
+    version: 'v4.140.0',
+    date: 'Vorherige Version',
+    title: 'Tagestipp als Sprechblase',
+    latest: false,
     notes: [
       'Der Tagestipp auf „Heute“ sieht jetzt aus wie der Coach auf der Runde: grüne Sprechblase, eingerückt neben dem Bild deines Coaches.'
     ]
   },
   {
     version: 'v4.139.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Tagestipp vom Coach',
     latest: false,
     notes: [
