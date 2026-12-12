@@ -774,6 +774,32 @@ function startProgramFromScratchPage() {
   openChallengeSetup('scratch');
 }
 
+/* Challenge-Empfehlung vom Coach (v4.144.0): zum größten Hebel aus den Runden,
+   sonst zum Handicap. { key, why } oder null, wenn der Coach noch nichts weiß. */
+function challengeCoachPick() {
+  try {
+    if (typeof coachRecommendation === 'function') {
+      const r = coachRecommendation();
+      if (r && r.prog && typeof COACH_TOPIC_CHALLENGE !== 'undefined' && COACH_TOPIC_CHALLENGE[r.topic] === r.prog.key) {
+        return { key: r.prog.key, why: `Laut deinen Runden ist dein größter Hebel gerade: ${r.title}.` };
+      }
+    }
+  } catch (e) { /* ohne Runden: Handicap */ }
+  const k = recommendedProgramKey();
+  if (!k) return null;
+  return { key: k, why: typeof userHcp === 'number' ? `Sie passt zu deinem Handicap ${formatHcp(userHcp)}.` : 'Sie passt zu deinem Einstieg ohne Handicap.' };
+}
+
+function challengeCoachPickHtml(pick, activeKey) {
+  if (!pick || typeof coachSaysHtml !== 'function') return '';
+  const prog = challengeProgramOf(pick.key);
+  if (!prog) return '';
+  const active = activeKey === prog.key;
+  return coachSaysHtml('Meine Empfehlung', `
+    <p>${active ? `Bleib bei „${prog.title}“ – die läuft schon und passt genau.` : `Ich empfehle dir „${prog.title}“.`} ${pick.why}</p>
+    ${active ? '' : `<div class="coach-bubble-btns"><button type="button" class="md-filled-btn" onclick="openChallengeSetup('${prog.key}')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">flag</span><span>${prog.title} ansehen</span></button></div>`}`, 'chal-coach-pick');
+}
+
 function renderChallengeProgramCard(prog, activeKey, recKey) {
   const isActive = activeKey === prog.key;
   const isRec = recKey === prog.key;
@@ -787,7 +813,7 @@ function renderChallengeProgramCard(prog, activeKey, recKey) {
         <div class="md-lib-range">${prog.range}</div>
         <h3 class="md-lib-title">${prog.title}</h3>
       </div>
-      ${isActive ? `<span class="md-assist-badge">${activeLabel}</span>` : isRec ? '<span class="md-assist-badge md-lib-rec">Passt zu dir</span>' : ''}
+      ${isActive ? `<span class="md-assist-badge">${activeLabel}</span>` : isRec ? '<span class="md-assist-badge md-lib-rec">Coach-Tipp</span>' : ''}
     </div>
     <p class="md-lib-pitch">${prog.pitch}</p>
     <ul class="md-lib-goals">${prog.goals.map(g => `<li>${g}</li>`).join('')}</ul>
@@ -802,7 +828,9 @@ function renderChallengeProgramCard(prog, activeKey, recKey) {
 
 function renderChallengeLibrary() {
   const activeKey = activeProgramKey();
-  const recKey = recommendedProgramKey();
+  // v4.144.0: hervorgehoben wird die Challenge, die der Coach empfiehlt
+  const pick = challengeCoachPick();
+  const recKey = pick ? pick.key : null;
   const hcpVal = typeof userHcp === 'number' ? formatHcp(userHcp) : '';
   const hcpProgs = CHALLENGE_PROGRAMS.filter(p => p.kind === 'hcp');
   const themeProgs = CHALLENGE_PROGRAMS.filter(p => p.kind === 'theme');
@@ -829,6 +857,7 @@ function renderChallengeLibrary() {
           ${userHcp !== null ? `<button type="button" class="md-text-btn md-text-btn-quiet" onclick="setUserHcp('')">Nicht angeben</button>` : ''}
         </div>
       </div>
+      ${challengeCoachPickHtml(pick, activeKey)}
 
       <div class="md-home-section">Handicap-Wege</div>
       <div class="md-lib-grid">${hcpProgs.map(p => renderChallengeProgramCard(p, activeKey, recKey)).join('')}</div>

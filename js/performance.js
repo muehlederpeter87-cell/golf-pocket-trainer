@@ -252,8 +252,9 @@ function perfLevelText(level) {
 }
 
 /* ---------- Oberfläche ---------- */
-function perfCoachLineHtml(html) {
-  return `<div class="pc-line"><span class="pc-line-icon" aria-hidden="true"><span class="material-symbols-rounded">assignment</span></span><span>${html}</span></div>`;
+// v4.144.0: Einschätzungen als Nachricht vom Coach (Sprechblase mit Bild), kicker z. B. „Aktuell“
+function perfCoachLineHtml(html, kicker = '') {
+  return coachSaysHtml(kicker, `<p>${html}</p>`, 'pc-coach-msg');
 }
 
 function perfCoachHeroHtml(ctx, reco) {
@@ -352,7 +353,7 @@ function perfHcpCardHtml(f, ctx) {
       ${perfHcpSparkSvg(f.index)}
     </div>
     ${goal}
-    ${line ? perfCoachLineHtml(escRound(line)) : ''}
+    ${line ? perfCoachLineHtml(escRound(line), 'Handicap') : ''}
   </article>`;
 }
 
@@ -407,7 +408,7 @@ function perfTrainingHtml() {
   return `<article class="md-home-card pc-train" role="button" tabindex="0" onclick="switchMainTab('activity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('activity');}" aria-label="Training: ${dsc.days} von ${dsc.target} Tagen in 4 Wochen – Verlauf ansehen">
     <div class="pc-card-head"><strong>Training</strong><span>${dsc.days} von ${dsc.target} Tagen · 4 Wochen</span></div>
     <div class="pc-weeks" aria-hidden="true">${weeks.map(n => `<i class="${n >= goal ? 'full' : n ? 'part' : ''}"></i>`).join('')}</div>
-    ${perfCoachLineHtml(escRound(coachTrainingLine(weeks[weeks.length - 1], goal, daysLeft)))}
+    ${perfCoachLineHtml(escRound(coachTrainingLine(weeks[weeks.length - 1], goal, daysLeft)), 'Training')}
   </article>`;
 }
 
@@ -433,7 +434,7 @@ function perfLastRoundHtml() {
   const when = ago === 0 ? 'heute' : ago === 1 ? 'gestern' : `vor ${ago} Tagen`;
   return `<article class="md-home-card pc-last">
     <button type="button" class="pc-last-main" onclick="setRoundsMode('detail', '${last.id}')"><span class="pc-hcp-label">Letzte Runde · ${when}</span><span><b>${st.strokes}</b> (${formatToPar(st.toPar)}) · ${escRound(last.course)}</span></button>
-    ${first ? `<button type="button" class="pc-line-btn" onclick="setRoundsMode('detail', '${last.id}')">${perfCoachLineHtml(`Fazit: ${escRound(first.title)}. ${escRound(first.text)} <b>Fazit lesen ›</b>`)}</button>` : ''}
+    ${first ? `<button type="button" class="pc-line-btn" onclick="setRoundsMode('detail', '${last.id}')">${perfCoachLineHtml(`${escRound(first.title)}. ${escRound(first.text)} <b>Fazit lesen ›</b>`, 'Fazit')}</button>` : ''}
     <div class="pc-btns">${scoreBtn}</div>
   </article>`;
 }

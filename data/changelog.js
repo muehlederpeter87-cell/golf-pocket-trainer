@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.143.0',
+    version: 'v4.144.0',
     date: 'Aktuell',
-    title: 'Vorschläge im Kalender vom Coach',
+    title: 'Statistik und Challenge-Empfehlung vom Coach',
     latest: true,
+    notes: [
+      'Statistik: Die Hinweise unter Score, Abschlag, Annäherung, Kurzspiel und Putten sind jetzt Nachrichten deines Coaches (Sprechblase mit Bild). Beim Score steht seine aktuelle Einschätzung ganz oben, über dem Diagramm – auch wenn es noch keinen Trend gibt.',
+      'Auch Handicap-Prognose, Strokes Gained und Streuung je Schläger bekommen eine kurze Einschätzung vom Coach. Erklärungen zu den Diagrammen bleiben als kleiner Text darunter.',
+      'Übersicht: Die Coach-Zeilen bei Handicap, Training und letzter Runde sind ebenfalls Sprechblasen.',
+      'Challenges: Dein Coach empfiehlt dir in der Bibliothek und auf der Vorschlagskarte eine Challenge – passend zu deinem größten Hebel aus den Runden, sonst zu deinem Handicap. Die Karte in der Bibliothek ist mit „Coach-Tipp“ markiert.'
+    ]
+  },
+  {
+    version: 'v4.143.0',
+    date: 'Vorherige Version',
+    title: 'Vorschläge im Kalender vom Coach',
+    latest: false,
     notes: [
       'Auch im Kalender kommen persönliche Vorschläge jetzt als Nachricht von deinem Coach (grüne Sprechblase mit seinem Bild):',
       'Neues Training: „Mein Vorschlag“ mit Schwerpunkt und Begründung aus deinen Runden und deinem Training. Fokus, Ort und Dauer stellst du darunter wie bisher ein.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.142.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Größter Hebel vom Coach',
     latest: false,
     notes: [

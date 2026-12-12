@@ -2216,18 +2216,23 @@ function perfAreaCoachText(areaKey, verdict, isFocus, p) {
   const leaks = typeof coachLeaks === 'function' ? coachLeaks(p) : [];
   const pattern = leaks.find(l => l.key === areaKey);
   const lead = { strong: 'Deine Stärke.', even: 'Auf deinem Niveau.', weak: 'Etwas schwächer als dein Handicap.', focus: 'Deutlich schwächer als dein Handicap.' }[verdict] || '';
-  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Dazu schlägt dir der Coach in der Übersicht eine Challenge oder einen Plan vor.`.replace(/\s+/g, ' ').trim();
+  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Dazu schlage ich dir in der Übersicht eine Challenge oder einen Plan vor.`.replace(/\s+/g, ' ').trim();
   if (pattern) return `${lead} ${pattern.tip}`.trim();
   if (verdict === 'strong') return `${lead} So weitermachen.`;
-  if (verdict === 'weak' || verdict === 'focus') return `${lead} Eine passende Challenge oder einen Plan schlägt dir der Coach in der Übersicht vor.`;
+  if (verdict === 'weak' || verdict === 'focus') return `${lead} Eine passende Challenge oder einen Plan schlage ich dir in der Übersicht vor.`;
   return lead;
 }
 
 function perfScoreCoachText(agg, t) {
   const item = t ? t.items.find(i => i.key === 'toPar') : null;
   if (item && item.better) return `Der Trend stimmt: ${item.now} statt ${item.before} zu Par pro Runde.`;
-  if (item) return `Zuletzt ${item.now} statt ${item.before} zu Par pro Runde. Der Vorschlag vom Coach in der Übersicht setzt beim größten Hebel an.`;
+  if (item) return `Zuletzt ${item.now} statt ${item.before} zu Par pro Runde. Mein Vorschlag in der Übersicht setzt beim größten Hebel an.`;
   if (agg.doubles18 !== null && agg.doubles18 >= 3) return `${coachFmt(agg.doubles18)} Doppel-Bogeys pro Runde. Nach einem Fehler lieber sicher zurück ins Spiel.`;
+  // v4.144.0: der Coach sagt immer, wo du gerade stehst
+  if (agg.toPar18 !== null && agg.toPar18 !== undefined) {
+    const n = Math.round(agg.toPar18);
+    return `Im Schnitt spielst du gerade ${n > 0 ? `${n} über Par` : n < 0 ? `${-n} unter Par` : 'Par'} pro Runde.`;
+  }
   return '';
 }
 
@@ -2269,7 +2274,7 @@ function renderRoundStatsHtml() {
   const best = rounds.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes).sort((a, b) => a - b)[0];
   const chips = perfStatsRanges().map(([k, l]) => `<button type="button" class="md-filter-chip ${perfStatsRange === k ? 'selected' : ''}" aria-pressed="${perfStatsRange === k}" onclick="setPerfStatsRange('${k}')">${l}</button>`).join('');
   const big = (key, value, lbl) => `<button type="button" class="st-big" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${lbl}: ${value}`)} – Verlauf anzeigen"><b>${value}</b><span>${lbl}</span></button>`;
-  const coach = txt => (txt && typeof perfCoachLineHtml === 'function' ? perfCoachLineHtml(escRound(txt)) : '');
+  const coach = (txt, kicker) => (txt && typeof perfCoachLineHtml === 'function' ? perfCoachLineHtml(escRound(txt), kicker) : '');
   if (!rounds.length) {
     return `<div class="ps-chips" role="group" aria-label="Zeitraum">${chips}</div>
     <article class="md-home-card"><p class="sc-hint" style="margin: 0;">In diesem Zeitraum gibt es noch keine Runden.</p></article>`;
@@ -2285,7 +2290,7 @@ function renderRoundStatsHtml() {
     <article class="md-home-card ps-card">
       ${body ? `<div class="ps-rows">${body}</div>` : ''}
       ${extra || ''}
-      ${coach(perfAreaCoachText(area.key, verdict, focus, p))}
+      ${coach(perfAreaCoachText(area.key, verdict, focus, p), area.label)}
     </article>`;
   };
   const A = k => PERF_AREAS.find(a => a.key === k);
@@ -2307,9 +2312,9 @@ function renderRoundStatsHtml() {
 
     <div class="pc-section ps-section"><span>Score</span><span></span></div>
     <article class="md-home-card ps-card">
+      ${coach(perfScoreCoachText(agg, t), 'Aktuell')}
       ${roundsTrendSvg(rounds)}
       ${perfScoreMixHtml(agg)}
-      ${coach(perfScoreCoachText(agg, t))}
     </article>
 
     ${areaSection(A('tee'), [perfStatRowHtml('fw', 'Fairways', agg.fwPct, ctx), perfStatRowHtml('pen', 'Strafschläge pro Runde', agg.pen18, ctx)], teeExtra)}

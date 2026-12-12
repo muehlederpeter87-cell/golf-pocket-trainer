@@ -213,7 +213,7 @@ function hcpForecastCardHtml() {
         <span class="md-today-title">${escRound(txt.title)}</span>
       </span>
     </div>
-    <p class="hcpf-text">${escRound(txt.text)}</p>
+    ${typeof coachSaysHtml === 'function' ? coachSaysHtml('Prognose', `<p>${escRound(txt.text)}</p>`, 'pc-coach-msg') : `<p class="hcpf-text">${escRound(txt.text)}</p>`}
     ${f.status !== 'need-data' ? hcpForecastChartSvg(f) : ''}
     ${basis}
     ${typeof f.goal !== 'number' || f.status === 'reached' ? `<button type="button" class="md-text-btn" style="align-self: flex-start;" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Neues Ziel setzen' : 'Ziel-Handicap eintragen'}</span></button>` : ''}

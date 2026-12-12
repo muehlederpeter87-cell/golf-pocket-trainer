@@ -49,7 +49,8 @@ function sgCardHtml(done) {
   <article class="md-home-card">
     <div class="sg-total"><span>Gesamt pro 18 Loch</span><b>${formatSigned(agg.sg18.total)}</b></div>
     <div class="sg-list">${vals.map(bar).join('')}</div>
-    <p class="sc-hint" style="margin: 0;">Am meisten verlierst du ${{ ott: 'beim Abschlag', app: 'bei der Annäherung', arg: 'im Kurzspiel', putt: 'beim Putten' }[worst.key]}. Basis: ${agg.sgHoles} vollständig getrackte Löcher, verglichen mit einem Tour-Profi (0 = Tour-Niveau, negative Werte sind für Amateure normal). Strafschläge zählen beim Abschlag (Par 3: bei der Annäherung). Tipp auf einen Bereich zeigt den Verlauf.</p>
+    ${typeof coachSaysHtml === 'function' ? coachSaysHtml('Strokes Gained', `<p>Am meisten verlierst du gerade ${{ ott: 'beim Abschlag', app: 'bei der Annäherung', arg: 'im Kurzspiel', putt: 'beim Putten' }[worst.key]} (${formatSigned(worst.v)} Schläge pro Runde gegenüber Tour-Niveau).</p>`, 'pc-coach-msg') : ''}
+    <p class="sc-hint" style="margin: 0;">Basis: ${agg.sgHoles} vollständig getrackte Löcher, verglichen mit einem Tour-Profi (0 = Tour-Niveau, negative Werte sind für Amateure normal). Strafschläge zählen beim Abschlag (Par 3: bei der Annäherung). Tipp auf einen Bereich zeigt den Verlauf.</p>
   </article>`;
 }
 
@@ -107,7 +108,6 @@ function dispersionCardHtml(done) {
   const sel = clubs.find(c => c.club === roundsUi.dispClub) || clubs.reduce((a, b) => (b.list.length > a.list.length ? b : a));
   const sum = dispersionSummary(sel.list);
   const avgSide = sum ? sum.side : sel.list[0].side;
-  const tendency = Math.abs(avgSide) < 3 ? 'gerade auf Linie' : `im Schnitt ${Math.round(Math.abs(avgSide))} m ${avgSide > 0 ? 'rechts' : 'links'}`;
   const teeShare = sel.list.filter(p => p.lie === 'tee').length / sel.list.length;
   return `<div class="md-home-section">Streuung je Schläger</div>
   <article class="md-home-card">
@@ -118,6 +118,9 @@ function dispersionCardHtml(done) {
       <div><b>${Math.round(sel.list.reduce((s, p) => s + p.m, 0) / sel.list.length)} m</b><span>Ø Weite</span></div>
       <div><b>${sum ? `${Math.round(sum.within10)} %` : '–'}</b><span>innerhalb ±10 m</span></div>
     </div>
-    <p class="sc-hint" style="margin: 0;"><strong>${escRound(sel.club)}:</strong> ${tendency} der Linie zur Grünmitte. Jeder Punkt ist ein Schlag, der Kreis mit Strich dein Schnitt, die gestrichelten Ringe zeigen ±10 und ±20 m.${teeShare > 0.5 ? ' Bei Abschlägen auf Dogleg-Löchern zeigt die Linie zum Grün nicht genau deine Ziellinie.' : ''}</p>
+    ${typeof coachSaysHtml === 'function' ? coachSaysHtml('Streuung', `<p>${Math.abs(avgSide) < 3
+      ? `Mit dem ${escRound(sel.club)} triffst du im Schnitt gerade auf die Linie zur Grünmitte.`
+      : `Mit dem ${escRound(sel.club)} landest du im Schnitt ${Math.round(Math.abs(avgSide))} m ${avgSide > 0 ? 'rechts' : 'links'} der Linie zur Grünmitte.`}${sum ? ` ${Math.round(sum.within10)} % deiner Schläge bleiben innerhalb ±10 m.` : ''}</p>`, 'pc-coach-msg') : ''}
+    <p class="sc-hint" style="margin: 0;">Jeder Punkt ist ein Schlag, der Kreis mit Strich dein Schnitt, die gestrichelten Ringe zeigen ±10 und ±20 m.${teeShare > 0.5 ? ' Bei Abschlägen auf Dogleg-Löchern zeigt die Linie zum Grün nicht genau deine Ziellinie.' : ''}</p>
   </article>`;
 }
