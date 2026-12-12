@@ -4693,3 +4693,11 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .pc-coach-msg { margin-top: 0.25rem; }
 .chal-coach-pick { margin: 0.25rem 0 0.5rem; }
 .md-promo-card .chal-coach-pick .coach-bubble, .chal-coach-pick .coach-bubble { text-align: left; }
+
+/* Übersicht: Trends als Coach-Nachricht (v4.145.0) */
+.pc-sees-msg .pc-sees-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.pc-sees-msg .pc-trend { padding: 0; border: 0; }
+.pc-sees-msg .pc-trend p { color: var(--md-sys-color-on-surface-variant); }
+.pc-sees-msg .pc-trend-icon { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+.pc-sees-msg .pc-trend-icon.good { background: rgba(184, 242, 124, 0.25); color: var(--gpt-accent); }
+.pc-sees-msg .pc-trend-icon.bad { background: rgba(255, 180, 160, 0.22); color: #FFC9BA; }

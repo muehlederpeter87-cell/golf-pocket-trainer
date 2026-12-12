@@ -323,7 +323,7 @@ function perfHcpCardHtml(f, ctx) {
   if (cur === null) {
     return `<article class="md-home-card pc-hcp">
       <div class="pc-hcp-label">Handicap-Index</div>
-      <p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein oder spiel ein paar Runden über 18 Loch, dann siehst du hier Verlauf und Prognose.</p>
+      ${perfCoachLineHtml('Trag deinen Handicap-Index ein oder spiel ein paar Runden über 18 Loch, dann zeige ich dir hier Verlauf und Prognose.', 'Handicap')}
       ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
     </article>`;
   }
@@ -392,9 +392,10 @@ function perfCoachSeesHtml(t, planTopic) {
     const follow = i.better ? (COACH_SEES_FOLLOW[i.key] || '') : (i.topic && i.topic === planTopic ? 'Deshalb steht es diese Woche in deinem Plan.' : 'Behalte das im Blick.');
     return `<div class="pc-trend"><span class="pc-trend-icon ${i.better ? 'good' : 'bad'}"><span class="material-symbols-rounded" aria-hidden="true">${arrow}</span></span><div><strong>${escRound(i.title)}</strong><p>${escRound(i.text)}${follow ? ` ${escRound(follow)}` : ''}</p></div></div>`;
   }).join('') : `<div class="pc-trend"><span class="pc-trend-icon"><span class="material-symbols-rounded" aria-hidden="true">trending_flat</span></span><div><strong>${t ? 'Stabil' : 'Noch zu früh'}</strong><p>${t ? 'Keine deutlichen Veränderungen. Du spielst konstant auf deinem Niveau.' : 'Trends zeige ich dir ab 5 Runden.'}</p></div></div>`;
+  // v4.145.0: die Trends erzählt der Coach selbst – als Sprechblase
+  const span = t ? (t.byDate ? 'letzte 4 Wochen' : `letzte ${t.recentN} Runden`) : '';
   return `<article class="md-home-card pc-sees">
-    <div class="pc-card-head"><strong>Was dein Coach sieht</strong><span>${t ? (t.byDate ? 'letzte 4 Wochen' : `letzte ${t.recentN} Runden`) : ''}</span></div>
-    ${lines}
+    ${coachSaysHtml(span ? `Was ich sehe · ${span}` : 'Was ich sehe', `<div class="pc-sees-list">${lines}</div>`, 'pc-coach-msg pc-sees-msg')}
     <div class="pc-links"><button type="button" class="md-text-btn" onclick="openCoachMonthReport()">Monatsreport ›</button><button type="button" class="md-text-btn" onclick="openCoachYearReport()">Jahresreport ›</button></div>
   </article>`;
 }

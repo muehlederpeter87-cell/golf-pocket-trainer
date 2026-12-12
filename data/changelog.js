@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.144.0',
+    version: 'v4.145.0',
     date: 'Aktuell',
-    title: 'Statistik und Challenge-Empfehlung vom Coach',
+    title: 'Übersicht: Trends vom Coach',
     latest: true,
+    notes: [
+      '„Was dein Coach sieht“ auf der Übersicht ist jetzt eine Sprechblase deines Coaches: „Was ich sehe · letzte 4 Wochen“ mit den Trends und seiner Einschätzung dazu.',
+      'Ohne Handicap-Index sagt dir der Coach auf der Handicap-Karte, was er für Verlauf und Prognose braucht.'
+    ]
+  },
+  {
+    version: 'v4.144.0',
+    date: 'Vorherige Version',
+    title: 'Statistik und Challenge-Empfehlung vom Coach',
+    latest: false,
     notes: [
       'Statistik: Die Hinweise unter Score, Abschlag, Annäherung, Kurzspiel und Putten sind jetzt Nachrichten deines Coaches (Sprechblase mit Bild). Beim Score steht seine aktuelle Einschätzung ganz oben, über dem Diagramm – auch wenn es noch keinen Trend gibt.',
       'Auch Handicap-Prognose, Strokes Gained und Streuung je Schläger bekommen eine kurze Einschätzung vom Coach. Erklärungen zu den Diagrammen bleiben als kleiner Text darunter.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.143.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Vorschläge im Kalender vom Coach',
     latest: false,
     notes: [
