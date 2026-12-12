@@ -377,7 +377,8 @@ function closeSpontanSheet() {
 let challengePromoOffset = 0;
 
 function promoProgramKey() {
-  const rec = recommendedProgramKey();
+  const pick = typeof challengeCoachPick === 'function' ? challengeCoachPick() : null;
+  const rec = pick ? pick.key : recommendedProgramKey();
   if (rec && challengePromoOffset === 0 && activeProgramKey() !== rec) return rec;
   // Sonst wöchentlich wechselnd; die zuletzt beendete Challenge wird übersprungen
   const lastName = isChallengePaused() ? challengeDisplayName() : challengeHistory[0] ? challengeHistory[0].name : '';
@@ -389,14 +390,15 @@ function promoProgramKey() {
 
 function renderChallengePromo() {
   const prog = challengeProgramOf(promoProgramKey());
-  const isRec = prog.key === recommendedProgramKey();
+  const pick = typeof challengeCoachPick === 'function' ? challengeCoachPick() : null;
+  const isRec = !!pick && prog.key === pick.key;
   const units = challengeScheduleDays(3, CHALLENGE_PROGRAM_DAYS).length;
   const focus = prog.focus.map(k => { const f = CHALLENGE_FOCUS.find(x => x.key === k); return `${f.icon} ${f.label}`; }).join(' · ');
   return `
     ${challengeArtBox(prog.key)}
     <div class="md-promo-top">
       <span class="md-promo-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">auto_awesome</span>Neue ${CHALLENGE_PROGRAM_DAYS}-Tage-Challenge</span>
-      <span class="md-assist-badge md-promo-badge">${isRec ? (typeof userHcp === 'number' ? `Passt zu HCP ${formatHcp(userHcp)}` : 'Passt zu dir') : 'Vorschlag der Woche'}</span>
+      ${isRec ? '' : '<span class="md-assist-badge md-promo-badge">Vorschlag der Woche</span>'}
     </div>
     <div class="md-promo-head">
       <span class="md-promo-icon" aria-hidden="true">${prog.icon}</span>
@@ -406,6 +408,7 @@ function renderChallengePromo() {
       </div>
     </div>
     <p class="md-promo-pitch">${prog.pitch}</p>
+    ${isRec && typeof coachSaysHtml === 'function' ? coachSaysHtml('Meine Empfehlung', `<p>Die würde ich dir empfehlen. ${pick.why}</p>`, 'chal-coach-pick') : ''}
     <ul class="md-promo-goals">${prog.goals.map(g => `<li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>${g}</li>`).join('')}</ul>
     <div class="md-promo-focus">${focus}</div>
     <div class="md-home-btns">

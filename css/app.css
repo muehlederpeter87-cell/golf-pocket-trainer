@@ -4687,3 +4687,9 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 /* Coach-Nachrichten im Kalender (v4.143.0) */
 .cal-coach-msg .cal-sug-title { font-size: 1.1rem; }
 .cal-coach-msg .cal-sug-why { font-size: 0.86rem; }
+
+/* Coach-Nachrichten in Performance und Statistik (v4.144.0) */
+.pc-line-btn { text-align: left; }
+.pc-coach-msg { margin-top: 0.25rem; }
+.chal-coach-pick { margin: 0.25rem 0 0.5rem; }
+.md-promo-card .chal-coach-pick .coach-bubble, .chal-coach-pick .coach-bubble { text-align: left; }
