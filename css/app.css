@@ -3724,7 +3724,8 @@ button.cal-item:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .pf-color:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 
 /* Kalender: Trainingsvorschlag aus der Performance (v4.82.0) */
-.cal-sug { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; border-radius: 1rem; background: linear-gradient(155deg, var(--md-sys-color-primary-container) 0%, var(--md-sys-color-surface-container) 80%); }
+.cal-sug { display: flex; flex-direction: column; gap: 0.6rem; }
+.cal-sug.off { padding: 0.85rem; border-radius: 1rem; }
 .cal-sug.off { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--md-sys-color-surface-container); }
 .cal-sug-kicker { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 800; color: var(--md-sys-color-primary); }
 [data-theme="dark"] .cal-sug-kicker { color: var(--gpt-accent); }
@@ -4682,3 +4683,7 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 /* Drills: größter Hebel als Coach-Nachricht (v4.142.0) */
 .drill-coach-tip { margin-top: 0.25rem; }
 .drill-coach-tip .coach-bubble-btns .md-filled-btn { height: 2.4rem; }
+
+/* Coach-Nachrichten im Kalender (v4.143.0) */
+.cal-coach-msg .cal-sug-title { font-size: 1.1rem; }
+.cal-coach-msg .cal-sug-why { font-size: 0.86rem; }

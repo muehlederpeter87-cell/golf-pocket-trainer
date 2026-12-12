@@ -875,7 +875,7 @@ function calPrepFormHtml() {
     <div class="cal-field"><span>Einheiten pro Woche</span>
       <div class="sc-chips" role="radiogroup" aria-label="Einheiten pro Woche">${CAL_PREP_PER_WEEK.map(n => `<button type="button" role="radio" class="sc-chip ${f.perWeek === n ? 'on' : ''}" aria-checked="${f.perWeek === n}" onclick="setPrepField('perWeek', ${n})">${n}×</button>`).join('')}</div>
     </div>
-    <div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span><span>Schwerpunkt der ersten Phase: <strong>${escRound(weakTxt)}</strong> – aus ${basis}.</span></div>
+    ${coachSaysHtml('Schwerpunkt', `<p>In der ersten Phase liegt der Schwerpunkt auf <strong>${escRound(weakTxt)}</strong>. Das sehe ich an ${basis}.</p>`, 'cal-coach-msg')}
     ${list.length ? `<ol class="cal-prep-list">${list.map(x => `<li class="${x.phase}">
         <span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(x.date)]}</small>${Number(x.date.slice(8))}.${Number(x.date.slice(5, 7))}.</span>
         <span class="cal-up-text"><strong>${CAL_PREP_PHASES[x.phase].label}</strong><span>${escRound(checkinFocusLabel(x.plan.f))} · ${x.plan.m} Min.</span></span>
@@ -1171,7 +1171,7 @@ function calOwnFormHtml() {
       <strong>${o.edit ? 'Plan anpassen' : 'Eigenen Plan erstellen'}</strong>
       <button type="button" class="md-icon-btn" aria-label="Schließen" onclick="closeOwnPlanForm()"><span class="material-symbols-rounded">close</span></button>
     </div>
-    ${o.from ? `<div class="cal-prep-why"><span class="material-symbols-rounded" aria-hidden="true">assignment</span><span>Vorschlag vom Coach: ${escRound(o.from)} Passe Tage, Orte und Dauer an, wie es für dich passt.</span></div>` : ''}
+    ${o.from ? coachSaysHtml('Mein Vorschlag', `<p>${escRound(o.from)} Passe Tage, Orte und Dauer an, wie es für dich passt.</p>`, 'cal-coach-msg') : ''}
     <label class="cal-field"><span>Name (optional)</span><input class="sc-input" type="text" maxlength="40" placeholder="${escRound(calOwnName({ f: o.f, name: '' }))}" value="${escRound(o.name)}" oninput="setOwnPlanField('name', this.value)" /></label>
     <div class="cal-field"><span>Schwerpunkt (bis zu 2)</span>
       <div class="sc-chips cal-sug-chips" role="group" aria-label="Schwerpunkt">${CHECKIN_FOCUS_VISIBLE.map(x => `<button type="button" class="sc-chip ${o.f.includes(x.key) ? 'on' : ''}" aria-pressed="${o.f.includes(x.key)}" onclick="toggleOwnPlanFocus('${x.key}')">${x.icon} ${escRound(x.label)}</button>`).join('')}</div>
@@ -1346,13 +1346,14 @@ function calSuggestionHtml(f) {
   const plan = f.plan || res.plan;
   const drills = calPlanDrills(plan);
   const isSuggested = plan.f.join() === res.plan.f.join();
+  // v4.143.0: Begründung als Nachricht vom Coach, darunter die Einstellungen
   return `<div class="cal-sug">
-    <span class="cal-sug-kicker"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>Vorschlag aus deiner Performance</span>
-    <strong class="cal-sug-title">${escRound(checkinFocusLabel(res.plan.f))}</strong>
-    <ul class="cal-sug-why">
-      ${picks.map(p => `<li><b>${escRound(byKey[p.key].label)}:</b> ${escRound(calSuggestionReason(p, byKey[p.key], res.basis, hcp))}</li>`).join('')}
-    </ul>
-    <span class="cal-sug-basis">Basis: ${basisTxt}.</span>
+    ${coachSaysHtml('Mein Vorschlag', `
+      <strong class="cal-sug-title">${escRound(checkinFocusLabel(res.plan.f))}</strong>
+      <ul class="cal-sug-why">
+        ${picks.map(p => `<li><b>${escRound(byKey[p.key].label)}:</b> ${escRound(calSuggestionReason(p, byKey[p.key], res.basis, hcp))}</li>`).join('')}
+      </ul>
+      <span class="cal-sug-basis">Basis: ${basisTxt}.</span>`, 'cal-coach-msg')}
     <div class="cal-field"><span>Fokus${isSuggested ? '' : ' · angepasst'}</span>
       <div class="sc-chips cal-sug-chips">${CHECKIN_FOCUS_VISIBLE.map(x => `<button type="button" class="sc-chip ${plan.f.includes(x.key) ? 'on' : ''}" aria-pressed="${plan.f.includes(x.key)}" onclick="setCalendarPlan('focus', '${x.key}')">${x.icon} ${x.label}${sugFocus.has(x.key) ? ' ★' : ''}</button>`).join('')}</div>
     </div>
