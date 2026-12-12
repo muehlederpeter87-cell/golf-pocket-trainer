@@ -9,7 +9,8 @@ const CHANGELOG_ENTRIES = [
     latest: true,
     notes: [
       'Beim Anlegen einer Runde öffnet der Pfeil im Feld „Golfplatz“ jetzt zuverlässig eine Liste aller Plätze – auch auf Android, wenn schon ein Platz eingetragen ist.',
-      'In der Liste stehen die hinterlegten Plätze (GC Sterngartl, GC Donau) zuerst, danach dein Heimatplatz und deine eigenen Plätze. Beim Tippen wird gefiltert.'
+      'In der Liste stehen die hinterlegten Plätze (GC Sterngartl, GC Donau) zuerst, danach dein Heimatplatz und deine eigenen Plätze. Beim Tippen wird gefiltert.',
+      'Dieselbe Liste gibt es jetzt auch beim Heimatplatz im Profil und beim Ort bzw. Platz eines Kalender-Termins (dort zusätzlich deine früheren Orte).'
     ]
   },
   {

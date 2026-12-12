@@ -102,6 +102,12 @@ function setProfileField(field, value) {
   else renderProfileHero();
 }
 
+// Heimatplatz: Auswahlliste mit allen Plätzen (v4.137.0)
+COMBO_SOURCES.pfHomeInput = {
+  options: () => courseComboOptions(),
+  pick: (name) => setProfileField('home', name)
+};
+
 function setProfileHcp(value) {
   if (setUserHcp(value) !== false) { renderProfileView(); renderProfileHeader(); }
   else renderProfileView();
@@ -252,8 +258,7 @@ function renderProfileView() {
   <article class="md-home-card pf-form">
     <label class="cal-field"><span>Name</span><input class="sc-input" type="text" maxlength="24" autocomplete="name" placeholder="Vor- und Nachname" value="${escRound(p.n)}" onchange="setProfileField('n', this.value)" /></label>
     <label class="cal-field"><span>Heimatclub</span><input class="sc-input" type="text" maxlength="60" placeholder="z. B. Golfclub am See" value="${escRound(p.club)}" onchange="setProfileField('club', this.value)" /></label>
-    <label class="cal-field"><span>Heimatplatz</span><input class="sc-input" type="text" maxlength="60" list="pfCourseList" placeholder="Wird bei neuen Runden vorgeschlagen" value="${escRound(p.home)}" onchange="setProfileField('home', this.value)" /></label>
-    <datalist id="pfCourseList">${[...new Set([...COURSE_PRESETS.map(c => c.name), ...savedCourses.map(c => c.name)])].map(n => `<option value="${escRound(n)}"></option>`).join('')}</datalist>
+    <div class="cal-field"><label for="pfHomeInput">Heimatplatz</label>${comboFieldHtml('pfHomeInput', { value: p.home, placeholder: 'Wird bei neuen Runden vorgeschlagen', label: 'Platzliste', onchange: "setProfileField('home', this.value)" })}</div>
     <div class="cal-form-row">
       <label class="cal-field"><span>Handicap-Index</span><input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 18,4" value="${typeof userHcp === 'number' ? formatHcp(userHcp) : ''}" onchange="setProfileHcp(this.value)" /></label>
       <label class="cal-field"><span>Ziel-Handicap</span><input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 12" value="${p.goal === null ? '' : formatHcp(p.goal)}" onchange="setProfileField('goal', this.value)" /></label>

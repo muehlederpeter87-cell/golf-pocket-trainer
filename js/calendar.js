@@ -1490,14 +1490,18 @@ function calItemHtml(it, date) {
   </div>`;
 }
 
+// Vorschläge fürs Feld „Ort/Platz“ (v4.137.0 als eigene Liste): Plätze, dann frühere Orte
 function calPlaceSuggestions() {
   const names = new Set();
-  COURSE_PRESETS.forEach(c => names.add(c.name));
-  savedCourses.forEach(c => names.add(c.name));
   scoredRounds.forEach(r => { if (r.course) names.add(r.course); });
   plannedEvents.forEach(e => { if (e.place) names.add(e.place); });
-  return [...names].sort((a, b) => a.localeCompare(b, 'de')).slice(0, 60);
+  return courseComboOptions([...names].sort((a, b) => a.localeCompare(b, 'de'))).slice(0, 60);
 }
+
+COMBO_SOURCES.calPlaceInput = {
+  options: calPlaceSuggestions,
+  pick: (name) => setCalendarFormField('place', name)
+};
 
 function calFormHtml() {
   const f = calendarUi.form;
@@ -1517,8 +1521,7 @@ function calFormHtml() {
       <label class="cal-field"><span>Uhrzeit (optional)</span><input class="sc-input" type="time" value="${f.time}" onchange="setCalendarFormField('time', this.value)" /></label>
     </div>
     <label class="cal-field"><span>Titel</span><input class="sc-input" type="text" maxlength="60" placeholder="${f.type === 'training' && f.plan && !f.planOff ? escRound(`Training: ${checkinFocusLabel(f.plan.f)}`) : t.defTitle}${f.type === 'training' && f.plan && !f.planOff ? '' : f.type === 'tournament' ? ' (z. B. Clubmeisterschaft)' : f.type === 'training' ? ' (z. B. Kurzspiel, Pro-Stunde)' : ''}" value="${escRound(f.title)}" oninput="setCalendarFormField('title', this.value)" /></label>
-    <label class="cal-field"><span>${f.type === 'training' ? 'Ort' : 'Platz'}</span><input class="sc-input" type="text" maxlength="60" list="calPlaceList" placeholder="${placeHint}" value="${escRound(f.place)}" oninput="setCalendarFormField('place', this.value)" /></label>
-    <datalist id="calPlaceList">${calPlaceSuggestions().map(n => `<option value="${escRound(n)}"></option>`).join('')}</datalist>
+    <div class="cal-field"><label for="calPlaceInput">${f.type === 'training' ? 'Ort' : 'Platz'}</label>${comboFieldHtml('calPlaceInput', { value: f.place, placeholder: placeHint, label: 'Ortsliste', oninput: "setCalendarFormField('place', this.value)" })}</div>
     <label class="cal-field"><span>Notiz</span><input class="sc-input" type="text" maxlength="200" placeholder="${f.type === 'tournament' ? 'z. B. Startzeit, Flight, Meldeschluss' : f.type === 'round' ? 'z. B. mit wem, Abschlagzeit' : 'z. B. Fokus der Einheit'}" value="${escRound(f.note)}" oninput="setCalendarFormField('note', this.value)" /></label>
     ${f.id ? '' : `<div class="cal-field"><span>Wiederholen</span>
       <div class="sc-chips" role="radiogroup" aria-label="Wiederholen">

@@ -385,7 +385,7 @@ function updateNewRoundForm(field, value) {
       renderRoundsView();
       const inp = document.getElementById('scCourseInput');
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-      if (roundsUi.courseCombo) renderCourseComboList(roundsUi.courseCombo === 'all');
+      restoreCombo();
       return;
     }
     const hint = document.getElementById('scCourseHint');
@@ -397,71 +397,101 @@ function updateNewRoundForm(field, value) {
   }
 }
 
-/* Platzauswahl beim Anlegen einer Runde (v4.137.0). Vorher eine <datalist>: Chrome auf Android zeigt
-   dort nur Vorschläge, die zum eingegebenen Text passen – mit ausgefülltem Feld blieb die Liste leer.
-   Jetzt eine eigene Liste: ▼ zeigt alle Plätze, Tippen filtert. Hinterlegte Plätze zuerst. */
-let courseComboItems = [];
+/* Auswahlliste für Platz-Felder (v4.137.0): Neue Runde, Heimatplatz im Profil, Ort im Kalender.
+   Vorher eine <datalist>: Chrome auf Android zeigt dort nur Vorschläge, die zum eingegebenen Text
+   passen – mit ausgefülltem Feld blieb die Liste leer. Jetzt eine eigene Liste: ▼ zeigt alle
+   Einträge, Tippen filtert. COMBO_SOURCES[id] liefert die Einträge und übernimmt die Wahl. */
+const COMBO_SOURCES = {};
+const comboUi = { id: null, all: false, items: [] };
 
-function courseComboOptions() {
-  const seen = new Set();
-  const out = [];
-  const add = (name, preset) => {
-    const k = String(name || '').trim().toLowerCase();
-    if (!k || seen.has(k)) return;
-    seen.add(k);
-    out.push({ name: String(name).trim(), preset });
-  };
-  COURSE_PRESETS.forEach(c => add(c.name, true));
-  if (userProfile.home && !presetFor(userProfile.home)) add(userProfile.home, false);
-  savedCourses.forEach(c => { if (!presetFor(c.name)) add(c.name, false); });
-  return out;
+function comboFieldHtml(id, { value = '', placeholder = '', maxlength = 60, oninput = '', onchange = '', label = 'Liste' } = {}) {
+  return `<div class="sc-combo" id="${id}-combo">
+      <input id="${id}" class="sc-input" type="text" maxlength="${maxlength}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="${id}-list" aria-expanded="false" placeholder="${placeholder}" value="${escRound(value)}" oninput="${oninput}; openCombo('${id}', false)" ${onchange ? `onchange="${onchange}"` : ''} onkeydown="if (event.key === 'Escape') closeCombo()" />
+      <button type="button" class="sc-combo-btn" aria-label="${label} öffnen" aria-controls="${id}-list" onpointerdown="event.preventDefault()" onclick="toggleCombo('${id}')"><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
+      <div class="sc-combo-list" id="${id}-list" role="listbox" aria-label="${label}" onpointerdown="event.preventDefault()" hidden></div>
+    </div>`;
 }
 
-function renderCourseComboList(all) {
-  const list = document.getElementById('scCourseList');
-  const inp = document.getElementById('scCourseInput');
-  if (!list || !inp) return;
+function renderComboList(id, all) {
+  const src = COMBO_SOURCES[id];
+  const list = document.getElementById(`${id}-list`);
+  const inp = document.getElementById(id);
+  if (!src || !list || !inp) return;
   const q = all ? '' : inp.value.trim().toLowerCase();
   const cur = inp.value.trim().toLowerCase();
-  courseComboItems = courseComboOptions().filter(o => !q || o.name.toLowerCase().includes(q) || (o.preset && (presetFor(o.name).aliases || []).some(a => a.includes(q))));
-  if (!courseComboItems.length) { closeCourseCombo(); return; }
-  list.innerHTML = courseComboItems.map((o, i) => `<button type="button" class="sc-combo-opt ${o.name.toLowerCase() === cur ? 'on' : ''}" role="option" aria-selected="${o.name.toLowerCase() === cur}" onclick="pickCourseCombo(${i})"><span class="material-symbols-rounded" aria-hidden="true">${o.preset ? 'verified' : 'golf_course'}</span><span>${escRound(o.name)}</span>${o.preset ? '<small>hinterlegt</small>' : ''}</button>`).join('');
+  comboUi.items = src.options().filter(o => !q || o.name.toLowerCase().includes(q) || (o.aliases || []).some(a => a.includes(q)));
+  if (!comboUi.items.length) { closeCombo(); return; }
+  list.innerHTML = comboUi.items.map((o, i) => `<button type="button" class="sc-combo-opt ${o.name.toLowerCase() === cur ? 'on' : ''}" role="option" aria-selected="${o.name.toLowerCase() === cur}" onclick="pickCombo('${id}', ${i})"><span class="material-symbols-rounded" aria-hidden="true">${o.preset ? 'verified' : o.icon || 'golf_course'}</span><span>${escRound(o.name)}</span>${o.preset ? '<small>hinterlegt</small>' : ''}</button>`).join('');
   list.hidden = false;
   inp.setAttribute('aria-expanded', 'true');
-  document.getElementById('scCourseCombo')?.classList.add('open');
+  document.getElementById(`${id}-combo`)?.classList.add('open');
 }
 
-function openCourseCombo(all) {
-  roundsUi.courseCombo = all ? 'all' : 'filter';
-  renderCourseComboList(all);
+function openCombo(id, all) {
+  if (comboUi.id && comboUi.id !== id) closeCombo();
+  comboUi.id = id;
+  comboUi.all = !!all;
+  renderComboList(id, all);
+  // Liste ganz zeigen, nicht unter der unteren Leiste (scroll-margin im CSS)
+  if (all) document.getElementById(`${id}-list`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-function closeCourseCombo() {
-  roundsUi.courseCombo = null;
-  const list = document.getElementById('scCourseList');
-  if (list) list.hidden = true;
-  document.getElementById('scCourseInput')?.setAttribute('aria-expanded', 'false');
-  document.getElementById('scCourseCombo')?.classList.remove('open');
+function closeCombo() {
+  document.querySelectorAll('.sc-combo.open').forEach(c => {
+    c.classList.remove('open');
+    c.querySelector('.sc-combo-list').hidden = true;
+    c.querySelector('input').setAttribute('aria-expanded', 'false');
+  });
+  comboUi.id = null;
 }
 
-function toggleCourseCombo() {
-  const list = document.getElementById('scCourseList');
-  if (list && !list.hidden) closeCourseCombo();
-  else openCourseCombo(true);
+function toggleCombo(id) {
+  const list = document.getElementById(`${id}-list`);
+  if (list && !list.hidden) closeCombo();
+  else openCombo(id, true);
 }
 
-function pickCourseCombo(i) {
-  const o = courseComboItems[i];
+function pickCombo(id, i) {
+  const o = comboUi.items[i];
   if (!o) return;
-  roundsUi.courseCombo = null;
-  updateNewRoundForm('pickPreset', o.name);
+  const inp = document.getElementById(id);
+  if (inp) inp.value = o.name;
+  closeCombo();
+  COMBO_SOURCES[id].pick(o.name);
+}
+
+// Nach einem Neuzeichnen die offene Liste wiederherstellen
+function restoreCombo() {
+  if (comboUi.id && document.getElementById(comboUi.id)) renderComboList(comboUi.id, comboUi.all);
 }
 
 // Tippen außerhalb schließt die Liste
 document.addEventListener('pointerdown', (e) => {
-  const combo = document.getElementById('scCourseCombo');
-  if (combo && combo.classList.contains('open') && !combo.contains(e.target)) closeCourseCombo();
+  const open = document.querySelector('.sc-combo.open');
+  if (open && !open.contains(e.target)) closeCombo();
 });
+
+// Plätze: hinterlegte zuerst, dann Heimatplatz und eigene; `more` hängt weitere Namen an
+function courseComboOptions(more = []) {
+  const seen = new Set();
+  const out = [];
+  const add = (name, preset) => {
+    const k = String(name || '').trim().toLowerCase();
+    if (!k || seen.has(k) || (!preset && presetFor(name))) return;
+    seen.add(k);
+    out.push({ name: String(name).trim(), preset: !!preset, aliases: preset ? preset.aliases : [] });
+  };
+  COURSE_PRESETS.forEach(c => add(c.name, c));
+  if (typeof userProfile !== 'undefined') add(userProfile.home, null);
+  savedCourses.forEach(c => add(c.name, null));
+  more.forEach(n => add(n, null));
+  return out;
+}
+
+COMBO_SOURCES.scCourseInput = {
+  options: () => courseComboOptions(),
+  pick: (name) => updateNewRoundForm('pickPreset', name)
+};
 
 function courseFor(name, holes) {
   const n = cleanCourseName(name).toLowerCase();
@@ -1483,11 +1513,7 @@ function renderNewRoundHtml() {
     </div>
     <div class="sc-field">
       <label for="scCourseInput">Golfplatz</label>
-      <div class="sc-combo" id="scCourseCombo">
-        <input id="scCourseInput" class="sc-input" type="text" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="scCourseList" aria-expanded="false" placeholder="z. B. GC Musterdorf" value="${escRound(f.course)}" oninput="updateNewRoundForm('course', this.value); openCourseCombo(false)" onkeydown="if (event.key === 'Escape') closeCourseCombo()" />
-        <button type="button" class="sc-combo-btn" aria-label="Platzliste öffnen" aria-controls="scCourseList" onclick="toggleCourseCombo()"><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-        <div class="sc-combo-list" id="scCourseList" role="listbox" aria-label="Golfplätze" hidden></div>
-      </div>
+      ${comboFieldHtml('scCourseInput', { value: f.course, placeholder: 'z. B. GC Musterdorf', label: 'Platzliste', oninput: "updateNewRoundForm('course', this.value)" })}
     </div>
     <div class="sc-row2">
       <label class="sc-field">Datum
