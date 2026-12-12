@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.140.0';
+const APP_VERSION = 'v4.141.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -858,7 +858,13 @@ function updateMenuBadges() {
   if (sc) sc.textContent = `${masteredScratchPillars.size}/${SCRATCH_PILLARS.length}`;
 }
 
+// v4.141.0: nächste Einheit im Start-Fenster (wie beim spontanen Training); ohne aktive Challenge zur Übersicht
 function openTodayChallenge() {
+  const sessions = challengeStatus !== 'none' && !isChallengePaused() ? getChallengeSessions() : [];
+  const running = typeof sessionTimer !== 'undefined' && sessionTimer && sessionTimer.kind === 'challenge'
+    ? sessions.find(s => challengeActivityRef(s.day) === sessionTimer.ref) : null;
+  const next = running || sessions.find(s => !completedChallengeDays.has(s.day));
+  if (next && typeof openStartSheet === 'function') { openStartSheet('challenge', next.day); return; }
   switchMainTab('challenge');
   jumpToNextChallengeSession();
 }
@@ -1067,6 +1073,9 @@ function closeChangelogModal() {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    // Video aus dem Start-Fenster: erst nur das Video schließen
+    const videoOpen = document.getElementById('videoPlayerModal')?.classList.contains('open');
+    if (!videoOpen && typeof closeStartSheet === 'function') closeStartSheet();
     closeToolsDropdown();
     closeChecklistDrawer();
     closeVideoModal();

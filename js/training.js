@@ -631,60 +631,25 @@ function renderDrillsView() {
     const nextLabel = m.next
       ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
       : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
+    // v4.141.0: kompakt – Details, Video und Start im Start-Fenster
+    const placeIcon = drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf';
     return `
-      <article id="drillcard-${d.id}" class="md-drill-card ${isDone ? 'completed' : ''}">
-        <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                <span class="md-assist-badge">${d.disciplineLabel}</span>
-                <span class="drill-place-badge"><span class="material-symbols-rounded" aria-hidden="true">${drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf'}</span>${drillPlaceLabel(d)}</span>
-                <span class="font-mono" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);">${d.durationBalls}</span>
-              </div>
-              <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800; margin-top: 0.35rem;">${d.title}</h2>
-            </div>
-
-            <div class="md-drill-thumb" onclick="openDrillVideo('${d.id}')" title="Video-Tutorial abspielen">
-              <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="${d.videoTitle}" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
-              <div class="md-drill-play-overlay">
-                <span class="material-symbols-rounded filled" style="color: #FFFFFF; font-size: 28px;">play_circle</span>
-              </div>
-            </div>
-          </div>
-
-          <div style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">
-            <strong>Aufbau:</strong> ${d.setupMaterial}
-          </div>
-
-          <ol style="padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.83rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.45;">
-            ${d.steps.map(st => `<li>${st}</li>`).join('')}
-          </ol>
-
-          <div class="md-pro-fix-box">
-            <span class="material-symbols-rounded filled" style="font-size: 18px; flex-shrink: 0;">flag</span>
-            <span><strong>Erfolgs-Ziel:</strong> ${d.successGoal}</span>
-          </div>
-
-          <div class="md-rep-box">
-            <div class="md-rep-head">
-              ${tierPill}
-              <span class="font-mono">${m.reps}× trainiert · ${lastLabel}</span>
-              ${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}
-            </div>
-            <div class="md-rep-track"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
-            <div class="md-rep-next">${nextLabel}</div>
-          </div>
-        </div>
-
-        <div style="padding: 0.85rem 1.25rem; border-top: 1px solid var(--md-sys-color-outline-variant); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; background-color: var(--md-sys-color-surface-container-low);">
-          <button type="button" onclick="openDrillVideo('${d.id}')" class="md-text-btn" title="${d.videoTitle.replace(/"/g, '&quot;')}">
-            <span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span>
-            <span>Video · ${d.videoChannel}</span>
-          </button>
-
-          <button type="button" onclick="toggleDrillCompleted('${d.id}')" class="${isDone ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2.15rem;" title="${isDone ? 'Tippen, um das heutige Training zurückzunehmen' : 'Jeder neue Trainingstag zählt als Wiederholung'}">
-            <span class="material-symbols-rounded" style="font-size: 17px;">${isDone ? 'check_circle' : 'add_circle'}</span>
-            <span>${isDone ? 'Heute trainiert' : `Training eintragen · +${gain} XP`}</span>
+      <article id="drillcard-${d.id}" class="md-drill-card drill-compact ${isDone ? 'completed' : ''}">
+        <button type="button" class="drill-c-main" onclick="openStartSheet('drill', '${d.id}')" aria-label="${d.title.replace(/"/g, '&quot;')} öffnen">
+          <span class="md-drill-thumb drill-c-thumb" aria-hidden="true">
+            <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
+          </span>
+          <span class="drill-c-text">
+            <span class="drill-c-meta"><span class="material-symbols-rounded" aria-hidden="true">${placeIcon}</span>${d.disciplineLabel} · ${d.durationBalls}</span>
+            <span class="drill-c-title font-display">${d.title}</span>
+            <span class="drill-c-rep">${tierPill}<span>${m.reps}× · ${lastLabel}</span>${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}</span>
+          </span>
+        </button>
+        <div class="drill-c-foot">
+          <div class="md-rep-track drill-c-track" title="${nextLabel}"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
+          <button type="button" class="${isDone ? 'md-tonal-btn' : 'md-filled-btn'} drill-c-start" onclick="openStartSheet('drill', '${d.id}')">
+            <span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">${isDone ? 'check_circle' : 'play_arrow'}</span>
+            <span>${isDone ? 'Heute trainiert' : 'Starten'}</span>${isDone ? '' : `<small>+${gain} XP</small>`}
           </button>
         </div>
       </article>
