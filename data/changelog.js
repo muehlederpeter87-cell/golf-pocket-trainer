@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.135.0',
+    version: 'v4.136.0',
     date: 'Aktuell',
-    title: 'Scorekarte in der Loch-Eingabe aufklappbar',
+    title: 'Spielform und Wertung aufklappbar',
     latest: true,
+    notes: [
+      'Spielt ihr mit Mitspielern, sind unter der Loch-Eingabe jetzt auch „Spielform“ und „Wertung · Einzel“ eingeklappt – wie die Scorekarte.',
+      'Zugeklappt zeigt die Spielform den Stand (z. B. „All Square nach 2 Loch“), die Wertung, wer führt.',
+      'Beim Ändern oder Anlegen eines Spiels bleibt die Spielform offen. Offen oder zu merkt sich die App je Bereich.'
+    ]
+  },
+  {
+    version: 'v4.135.0',
+    date: 'Vorherige Version',
+    title: 'Scorekarte in der Loch-Eingabe aufklappbar',
+    latest: false,
     notes: [
       'Die Scorekarte unter der Loch-Eingabe ist jetzt eingeklappt. Zugeklappt zeigt sie deinen Stand: Schläge, Ergebnis zum Par und gespielte Löcher.',
       'Ein Tipp klappt sie auf. Ob sie offen oder zu ist, merkt sich die App auf deinem Gerät.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.134.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kompaktere Loch-Eingabe',
     latest: false,
     notes: [

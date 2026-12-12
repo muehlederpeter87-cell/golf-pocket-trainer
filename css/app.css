@@ -4613,7 +4613,11 @@ body.on-course .sc-club-chips-dense .sc-chip { min-height: 38px; padding: 0; fon
 body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 
 /* Scorekarte in der Loch-Eingabe aufklappbar (v4.135.0) */
-.sc-card-fold { margin-top: 0.75rem; }
+.sc-card-fold { margin-top: 0; }
+.sc-card-fold + .sc-card-fold { margin-top: -0.4rem; }
 .sc-card-fold > summary .material-symbols-rounded { transition: transform 0.2s; }
 .sc-card-fold[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
 .sc-card-fold-body { padding: 0 0.4rem 0.5rem; overflow-x: auto; }
+/* Spiel und Wertung in der Loch-Eingabe aufklappbar (v4.136.0) */
+.sc-fold-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.sc-card-fold .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }

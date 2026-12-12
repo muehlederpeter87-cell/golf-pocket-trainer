@@ -490,13 +490,31 @@ function startScoredRound() {
   if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
 }
 
-/* Scorekarte in der Loch-Eingabe aufklappbar (v4.135.0), Zustand auf dem Gerät gemerkt; standardmäßig zu */
-function scorecardFoldOpen() {
-  try { return localStorage.getItem('gpg_play_card_open') === '1'; } catch (e) { return false; }
+/* Aufklappbare Bereiche unter der Loch-Eingabe (v4.135.0 Scorekarte, v4.136.0 Spiel und Wertung).
+   Standardmäßig zu; ob offen oder zu, wird je Bereich auf dem Gerät gemerkt. */
+const PLAY_FOLD_KEYS = { card: 'gpg_play_card_open', game: 'gpg_play_game_open', lb: 'gpg_play_lb_open' };
+
+function playFoldOpen(k) {
+  try { return localStorage.getItem(PLAY_FOLD_KEYS[k]) === '1'; } catch (e) { return false; }
 }
 
-function setScorecardFoldOpen(on) {
-  try { localStorage.setItem('gpg_play_card_open', on ? '1' : '0'); } catch (e) {}
+function setPlayFoldOpen(k, on) {
+  try { localStorage.setItem(PLAY_FOLD_KEYS[k], on ? '1' : '0'); } catch (e) {}
+}
+
+function playFoldHtml(k, title, sum, body, forceOpen) {
+  return `<details class="sc-extra sc-card-fold" ${forceOpen || playFoldOpen(k) ? 'open' : ''} ontoggle="setPlayFoldOpen('${k}', this.open)">
+    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>${title}</span>${sum ? `<span class="sc-extra-sum">${sum}</span>` : ''}</summary>
+    <div class="sc-card-fold-body">${body}</div>
+  </details>`;
+}
+
+// Kopfzeile der eingeklappten Wertung: wer führt
+function leaderboardFoldSum(r) {
+  const lb = roundLeaderboard(r);
+  const top = lb.rows[0];
+  if (!top || !top.played) return 'noch kein Loch';
+  return `${escRound(top.me ? 'Du führst' : `${top.name} führt`)} · ${lb.byStb ? `${top.stb} Pkt.` : formatToPar(top.toPar)}`;
 }
 
 /* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät.
@@ -1373,7 +1391,14 @@ function gameSectionHtml(r, live) {
   const startBtn = newOpen ? roundGameEditorHtml(r)
     : !running ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
       : '';
-  return `<div class="md-home-section">${res.length > 1 ? `Spiele (${res.length})` : 'Spielform'}</div>
+  const title = res.length > 1 ? `Spiele (${res.length})` : 'Spielform';
+  // In der Loch-Eingabe aufklappbar (v4.136.0); offen, solange ein Spiel bearbeitet oder angelegt wird
+  if (live) {
+    const lead = res.find(g => !g.issue && isGameRunning(g)) || res[res.length - 1];
+    const sum = !lead ? '' : lead.issue ? escRound(lead.label) : escRound(lead.headline);
+    return playFoldHtml('game', title, sum, `<div class="sc-fold-stack">${cards}${startBtn}</div>`, !!editingId || newOpen);
+  }
+  return `<div class="md-home-section">${title}</div>
     ${cards}
     ${startBtn}`;
 }
@@ -1584,11 +1609,8 @@ function renderRoundPlayHtml(r) {
   </article>
 
   ${gameSectionHtml(r, true)}
-  ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, true)}` : ''}
-  <details class="sc-extra sc-card-fold" ${scorecardFoldOpen() ? 'open' : ''} ontoggle="setScorecardFoldOpen(this.open)">
-    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Scorekarte</span><span class="sc-extra-sum">${st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch'}</span></summary>
-    <div class="sc-card-fold-body">${scorecardTableHtml(r, r.cur)}</div>
-  </details>
+  ${r.pl && r.pl.length && roundHasSingles(r) ? playFoldHtml('lb', 'Wertung · Einzel', leaderboardFoldSum(r), leaderboardHtml(r, true)) : ''}
+  ${playFoldHtml('card', 'Scorekarte', st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch', scorecardTableHtml(r, r.cur))}
 
   ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
