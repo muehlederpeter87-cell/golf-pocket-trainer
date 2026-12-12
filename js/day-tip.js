@@ -212,15 +212,21 @@ function dayTipHtml() {
   dayTipLast = tip;
   const avatar = typeof coachAvatarInner === 'function' ? `<span class="coach-avatar small${coachAvatarCls()}" aria-hidden="true">${coachAvatarInner()}</span>` : '';
   const name = typeof coachLabel === 'function' ? coachLabel() : 'Dein Coach';
-  return `
-    <div class="td-tip-head">${avatar}<span class="td-tip-who"><small>${escRound(name)} · Tipp für heute</small><strong class="font-display">${escRound(tip.title)}</strong></span></div>
-    <p class="td-focus-text">${escRound(tip.text)}</p>
-    <div class="td-tip-chips">${tip.chips.map(c => `<span class="td-tip-chip"><span class="material-symbols-rounded" aria-hidden="true">${c.icon}</span>${escRound(c.label)}</span>`).join('')}</div>
-    <div class="td-focus-btns">
-      <button type="button" class="md-filled-btn" onclick="startDayTip()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>${escRound(DAY_TIP_FOCUS_LABEL[tip.focus])} · ${tip.minutes} Min. ${escRound(tip.placeLabel)}</span></button>
-      <button type="button" class="md-tonal-btn" onclick="openSpontanSheet()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Selbst wählen</span></button>
-      <button type="button" class="md-text-btn" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Planen</span></button>
-    </div>`;
+  // v4.140.0: als grüne Sprechblase wie auf der Runde – Coach links, Blase eingerückt daneben
+  return `<div class="coach-tip td-tip" role="status">
+    ${avatar}
+    <div class="coach-bubble td-tip-bubble">
+      <div class="coach-kicker">${escRound(name)} · Tipp für heute</div>
+      <strong class="td-tip-title font-display">${escRound(tip.title)}</strong>
+      <p>${escRound(tip.text)}</p>
+      <div class="td-tip-chips">${tip.chips.map(c => `<span class="td-tip-chip"><span class="material-symbols-rounded" aria-hidden="true">${c.icon}</span>${escRound(c.label)}</span>`).join('')}</div>
+      <div class="td-focus-btns">
+        <button type="button" class="md-filled-btn" onclick="startDayTip()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>${escRound(DAY_TIP_FOCUS_LABEL[tip.focus])} · ${tip.minutes} Min. ${escRound(tip.placeLabel)}</span></button>
+        <button type="button" class="md-tonal-btn" onclick="openSpontanSheet()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Selbst wählen</span></button>
+        <button type="button" class="md-text-btn" onclick="openCalendarAt()"><span class="material-symbols-rounded" style="font-size: 18px;">event</span><span>Planen</span></button>
+      </div>
+    </div>
+  </div>`;
 }
 
 // Tipp übernehmen: Fokus, Ort und Dauer im Trainingsplan vorwählen und das Blatt öffnen

@@ -4639,13 +4639,15 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 /* Erinnerung an Profil und Coach auf „Heute“ (v4.138.0) */
 .md-today-sub { font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
 
-/* Tagestipp vom Coach auf „Heute“ (v4.139.0) */
-.td-tip-head { display: flex; align-items: center; gap: 0.7rem; }
-.td-tip-who { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-.td-tip-who small { font-size: 0.78rem; font-weight: 600; color: var(--md-sys-color-primary); }
-.td-tip-who strong { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+/* Tagestipp vom Coach auf „Heute“ (v4.139.0; v4.140.0 als grüne Sprechblase wie auf der Runde) */
+.td-focus.free.tip { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.td-tip { align-self: stretch; }
+.td-tip .coach-avatar { margin-bottom: 0.1rem; }
+.td-tip-bubble { gap: 0.45rem; padding: 0.95rem 1rem 1rem; }
+.td-tip-title { font-size: 1.2rem; font-weight: 800; line-height: 1.2; color: var(--md-sys-color-on-surface); }
 .td-tip-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.td-tip-chip { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 28px; padding: 0 0.6rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container); font-size: 0.76rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.td-tip-chip { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 28px; padding: 0 0.6rem; border-radius: 999px; background-color: rgba(255, 255, 255, 0.12); font-size: 0.76rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
 .td-tip-chip .material-symbols-rounded { font-size: 16px; }
-.td-focus.tip .td-focus-btns > .md-filled-btn { flex-basis: 100%; white-space: normal; text-align: center; }
-.td-focus.tip .td-focus-btns > .md-text-btn { flex: 0 0 auto; }
+.td-tip-bubble .td-focus-btns { margin-top: 0.2rem; }
+.td-tip-bubble .td-focus-btns > .md-filled-btn { flex-basis: 100%; white-space: normal; text-align: center; }
+.td-tip-bubble .td-focus-btns > .md-text-btn { flex: 0 0 auto; }

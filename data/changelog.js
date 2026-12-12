@@ -3,10 +3,19 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.139.0',
+    version: 'v4.140.0',
     date: 'Aktuell',
-    title: 'Tagestipp vom Coach',
+    title: 'Tagestipp als Sprechblase',
     latest: true,
+    notes: [
+      'Der Tagestipp auf „Heute“ sieht jetzt aus wie der Coach auf der Runde: grüne Sprechblase, eingerückt neben dem Bild deines Coaches.'
+    ]
+  },
+  {
+    version: 'v4.139.0',
+    date: 'Vorherige Version',
+    title: 'Tagestipp vom Coach',
+    latest: false,
     notes: [
       'Ist heute nichts geplant, schlägt dein Coach auf „Heute“ ein passendes Training vor – statt nur „Heute ist nichts geplant“.',
       'Der Tipp richtet sich nach deinen Runden (größte Schwäche, z. B. 3-Putts), den Bereichen, die du zuletzt vernachlässigt hast, deiner Trainingspause, anstehenden Turnieren, Runden und Challenge-Einheiten, der Jahreszeit und dem Wetter.',
@@ -16,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.138.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Erinnerung an Profil und Coach',
     latest: false,
     notes: [
