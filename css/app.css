@@ -4611,3 +4611,9 @@ div.ps-row { cursor: default; }
 .sc-club-chips-dense .sc-chip,
 body.on-course .sc-club-chips-dense .sc-chip { min-height: 38px; padding: 0; font-size: 0.76rem; border-radius: 0.6rem; }
 body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
+
+/* Scorekarte in der Loch-Eingabe aufklappbar (v4.135.0) */
+.sc-card-fold { margin-top: 0.75rem; }
+.sc-card-fold > summary .material-symbols-rounded { transition: transform 0.2s; }
+.sc-card-fold[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.sc-card-fold-body { padding: 0 0.4rem 0.5rem; overflow-x: auto; }

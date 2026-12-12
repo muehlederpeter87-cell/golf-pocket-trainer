@@ -490,6 +490,15 @@ function startScoredRound() {
   if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
 }
 
+/* Scorekarte in der Loch-Eingabe aufklappbar (v4.135.0), Zustand auf dem Gerät gemerkt; standardmäßig zu */
+function scorecardFoldOpen() {
+  try { return localStorage.getItem('gpg_play_card_open') === '1'; } catch (e) { return false; }
+}
+
+function setScorecardFoldOpen(on) {
+  try { localStorage.setItem('gpg_play_card_open', on ? '1' : '0'); } catch (e) {}
+}
+
 /* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät.
    Schnell: Fairway, Putts (ohne Abstand), Schläge, Strafe/Bunker.
    Detail: zusätzlich Schläger und Ergebnis des Schlags ins Grün sowie der Puttabstand. */
@@ -1576,8 +1585,10 @@ function renderRoundPlayHtml(r) {
 
   ${gameSectionHtml(r, true)}
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, true)}` : ''}
-  <div class="md-home-section">Scorekarte</div>
-  ${scorecardTableHtml(r, r.cur)}
+  <details class="sc-extra sc-card-fold" ${scorecardFoldOpen() ? 'open' : ''} ontoggle="setScorecardFoldOpen(this.open)">
+    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Scorekarte</span><span class="sc-extra-sum">${st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch'}</span></summary>
+    <div class="sc-card-fold-body">${scorecardTableHtml(r, r.cur)}</div>
+  </details>
 
   ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>

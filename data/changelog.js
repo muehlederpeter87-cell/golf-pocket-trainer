@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.134.0',
+    version: 'v4.135.0',
     date: 'Aktuell',
-    title: 'Kompaktere Loch-Eingabe',
+    title: 'Scorekarte in der Loch-Eingabe aufklappbar',
     latest: true,
+    notes: [
+      'Die Scorekarte unter der Loch-Eingabe ist jetzt eingeklappt. Zugeklappt zeigt sie deinen Stand: Schläge, Ergebnis zum Par und gespielte Löcher.',
+      'Ein Tipp klappt sie auf. Ob sie offen oder zu ist, merkt sich die App auf deinem Gerät.'
+    ]
+  },
+  {
+    version: 'v4.134.0',
+    date: 'Vorherige Version',
+    title: 'Kompaktere Loch-Eingabe',
+    latest: false,
     notes: [
       'Die Schläger beim Schlag ins Grün stehen enger und passen in zwei statt drei Reihen.',
       'Auf Par 3 fällt der leere Abschnitt „Abschlag – kein Fairway“ weg; der Titel heißt „Abschlag ins Grün · Par 3“.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.133.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Challenge aufgeräumt: eingeklappt und Fokus auf die Übung',
     latest: false,
     notes: [
