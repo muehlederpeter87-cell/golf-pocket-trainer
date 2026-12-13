@@ -2162,7 +2162,20 @@ function renderRoundsStartHtml(active) {
     <div class="md-home-section">Zuletzt gespielt</div>
     <div class="md-home-stack">${roundListItemHtml(last)}</div>` : '';
   // Warm-up vor der Runde (v4.73.0, bisher auf der Startseite)
-  const warmup = active ? '' : `
+  // v4.151.0: Warm-up hat keinen eigenen Reiter mehr – ein laufendes Warm-up hier wieder öffnen
+  const warmRunning = typeof isTimerRunning !== 'undefined' && isTimerRunning;
+  const warmup = active ? '' : warmRunning ? `
+    <div class="md-home-section">Warm-up</div>
+      <article class="md-home-card md-chal-promo" role="button" tabindex="0" onclick="switchMainTab('warmup')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('warmup');}">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Warm-up läuft</span>
+            <span class="md-today-title">Zurück zum Warm-up</span>
+          </span>
+          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+        </div>
+      </article>` : `
     <div class="md-home-section">Warm-up</div>
       <article class="md-home-card">
         <span class="md-today-label"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">timer</span> Zeit bis zum Abschlag</span>
