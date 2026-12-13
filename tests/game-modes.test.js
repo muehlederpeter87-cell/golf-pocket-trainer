@@ -390,3 +390,23 @@ test('Anzeigetafel 4-2-0: Punkte relativ zum Letzten', () => {
   assert.deepEqual(b.rows.map(x => [x.name, x.val, x.lead]), [['Ich', '4', true], ['Ben', '2', false], ['Anna', '0', false]]);
   assert.equal(b.meta, '4-2-0 · nach 2 Loch');
 });
+
+test('Saison-Cup: Platz, Abstand, Vorsprung und Cup-Sieger der Vorjahre', () => {
+  const row = (key, pts, rank, rounds = 4) => ({ key, name: key || 'Ich', me: !key, pts, rank, rounds });
+  const behind = G.seasonCupStatus({ rows: [row('anna', 5, 1), row('', 3.5, 2), row('ben', 1, 3)] });
+  assert.deepEqual([behind.rank, behind.gap, behind.leading, behind.of], [2, 1.5, false, 3]);
+  const ahead = G.seasonCupStatus({ rows: [row('', 5, 1), row('anna', 3, 2)] });
+  assert.deepEqual([ahead.leading, ahead.lead, ahead.gap], [true, 2, 0]);
+  const tied = G.seasonCupStatus({ rows: [row('anna', 3, 1), row('', 3, 1)] });
+  assert.deepEqual([tied.rank, tied.shared, tied.leading], [1, true, false]);
+  assert.equal(G.seasonCupStatus({ rows: [row('anna', 3, 1)] }), null);
+
+  const match = (date, me, an) => ({ ...round({ me, hi: 10, pl: [{ n: 'Anna', hi: 10, s: an }], fmt: { k: 'match', t: [0, 0] } }), date });
+  const rounds = [
+    match('2024-05-01', fill(4), fill(5)),   // 2024: ich gewinne
+    match('2025-05-01', fill(5), fill(4)),   // 2025: Anna gewinnt
+    match('2026-05-01', fill(4), fill(5))    // laufende Saison zählt nicht
+  ];
+  const champs = G.seasonCupChampions(rounds, 2026);
+  assert.deepEqual(champs.map(c => [c.year, c.names.join(','), c.me]), [['2025', 'Anna', false], ['2024', 'Ich', true]]);
+});

@@ -4860,3 +4860,29 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .pc-detail-val b { font-family: var(--gpt-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
 .pc-detail-val > span:not(.pc-badge):not(.pc-chip) { font-size: 0.88rem; color: var(--md-sys-color-on-surface-variant); }
 .pc-wide-btn { width: 100%; }
+
+/* ==========================================================================
+   Saison-Cup (v4.159.0): Stand der Saison, Podest, Cup-Sieger
+   ========================================================================== */
+.cup-hero { background: var(--gpt-hero, #0B3D2C); color: #FFFFFF; gap: 0.55rem; }
+.cup-kicker { display: flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gpt-accent); }
+.cup-kicker .material-symbols-rounded { font-size: 1.05rem; }
+.cup-title { font-family: var(--gpt-font-display); font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+.cup-me { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
+.cup-me b { font-family: var(--gpt-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.cup-me span { font-size: 0.85rem; opacity: 0.8; }
+.cup-text { margin: 0; font-size: 0.92rem; line-height: 1.45; opacity: 0.9; }
+.cup-hero .md-filled-btn { background-color: var(--gpt-accent); color: var(--gpt-on-accent); height: 3rem; }
+.cup-podium { list-style: none; margin: 0.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.cup-podium li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-radius: 0.8rem; background: rgba(255, 255, 255, 0.08); }
+.cup-podium li.me { background: rgba(255, 255, 255, 0.16); box-shadow: inset 3px 0 0 var(--gpt-accent); }
+.cup-medal { font-size: 1.15rem; }
+.cup-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cup-pts { font-family: var(--gpt-font-display); font-weight: 800; }
+.cup-champs { gap: 0; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+.cup-champ { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0; }
+.cup-champ + .cup-champ { border-top: 1px solid var(--md-sys-color-outline-variant); }
+.cup-champ-year { font-family: var(--gpt-font-display); font-weight: 800; color: var(--md-sys-color-on-surface-variant); }
+.cup-champ-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cup-champ.me .cup-champ-name { color: var(--md-sys-color-primary); }
+.cup-champ-pts { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
