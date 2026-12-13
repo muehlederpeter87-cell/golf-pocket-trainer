@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { perfAreaVerdict, coachPickChallenge, coachPlanDefaults, coachChallengeFits, coachPlanFits, coachOverviewHeadline, coachOverviewReason, coachTrainingLine } = require('../js/performance.js');
+const { perfAreaVerdict, coachPickChallenge, coachPlanDefaults, coachChallengeFits, coachPlanFits, coachOverviewHeadline, coachOverviewReason } = require('../js/performance.js');
 
 test('Bereich gegen das eigene Handicap', () => {
   assert.equal(perfAreaVerdict(15, 20.4), 'strong');
@@ -46,8 +46,3 @@ test('Begründung mit Handicap-Verlauf und Leck', () => {
   assert.equal(coachOverviewReason({}), '');
 });
 
-test('Coach-Zeile zum Training', () => {
-  assert.equal(coachTrainingLine(3, 3, 4), 'Wochenziel erreicht. Stark, so geht es voran!');
-  assert.equal(coachTrainingLine(1, 3, 4), 'Diese Woche 1 Einheit. Noch 2 bis Sonntag, dann passt dein Ziel.');
-  assert.equal(coachTrainingLine(0, 3, 2), 'Diese Woche noch kein Training. Das Wochenziel wird knapp, jede Einheit zählt.');
-});

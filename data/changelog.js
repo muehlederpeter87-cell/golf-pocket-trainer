@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.156.0',
+    version: 'v4.157.0',
     date: 'Aktuell',
-    title: 'Menü aufgeräumt',
+    title: 'Performance aufgeräumt',
     latest: true,
+    notes: [
+      'Übersicht: oben dein Handicap mit Ziel und Prognose („Prognose ansehen“ zeigt das Diagramm), darunter dein Coach mit dem größten Hebel und „Passendes Training“, dann deine Bereiche und die letzte Runde.',
+      'Tippst du auf einen Bereich, klappen die Zahlen und die Einschätzung des Coaches direkt darunter auf – kein Wechsel zur Statistik mehr.',
+      'Statistik: nur noch die Zahlen zum Vergleichen, mit einer Coach-Zeile oben. Monats- und Jahresreport findest du ganz unten.',
+      'Die Karte „Training“ gibt es hier nicht mehr – dein Training siehst du unter Activity.'
+    ]
+  },
+  {
+    version: 'v4.156.0',
+    date: 'Vorherige Version',
+    title: 'Menü aufgeräumt',
+    latest: false,
     notes: [
       'Das Menü ⋮ hat jetzt fünf kurze Gruppen: Wissen, Mein Golf (Bag, Plätze, Golffreunde), Coach, Einstellungen und Hilfe (App-Tour, Versionsverlauf).',
       'Sichern, Wiederherstellen und Zurücksetzen findest du gemeinsam unter „Daten & Backup“.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.155.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Strategie-Minute vom Coach',
     latest: false,
     notes: [
