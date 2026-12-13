@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.157.0';
+const APP_VERSION = 'v4.158.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -778,8 +778,10 @@ const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['calendar', 'Kalender']],
   // v4.153.0: Schlagtechnik ist Nachschlagewissen und steht im Menü unter „Wissen“
   drills: [['drills', 'Drills'], ['video', 'Video']],
-  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
-  performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste']],
+  // v4.158.0: Rangliste gehört zu den Runden (vorher unter Performance)
+  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden'], ['standings', 'Rangliste']],
+  // v4.158.0: Performance ist eine Seite ohne Reiter, Details öffnen als Unterseite (roundstats)
+  performance: [['performance', 'Performance']],
   // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
   play: [['rounds', 'Runde']]
 };
@@ -807,7 +809,12 @@ const SECTION_GROUP = {};
 Object.entries(NAV_GROUPS).forEach(([g, items]) => items.forEach(([key]) => { SECTION_GROUP[key] = g; }));
 // Unterseiten ohne eigenen Reiter (v4.151.0): gehören zum Bereich der Elternseite. „Zurück“ führt dorthin,
 // woher man kam (v4.152.0), sonst zur Elternseite.
-const CHILD_PAGES = { warmup: { parent: 'rounds', title: 'Warm-up' }, challenge: { parent: 'calendar', title: 'Challenge' } };
+const CHILD_PAGES = {
+  warmup: { parent: 'rounds', title: 'Warm-up' },
+  challenge: { parent: 'calendar', title: 'Challenge' },
+  // v4.158.0: Handicap, Score oder ein Bereich der Performance; der Titel hängt davon ab
+  roundstats: { parent: 'performance', title: () => perfDetailTitle() }
+};
 Object.entries(CHILD_PAGES).forEach(([key, c]) => { SECTION_GROUP[key] = SECTION_GROUP[c.parent]; });
 // Merkt sich pro Bereich den zuletzt offenen Teil
 const lastSectionInGroup = {};
@@ -815,8 +822,7 @@ const lastSectionInGroup = {};
 function openNavGroup(group) {
   const items = NAV_GROUPS[group];
   if (!items) return;
-  // Performance startet immer mit der Übersicht (v4.73.0)
-  switchMainTab(group === 'performance' ? items[0][0] : (lastSectionInGroup[group] || items[0][0]));
+  switchMainTab(lastSectionInGroup[group] || items[0][0]);
 }
 
 function renderSubNav(tabKey) {
@@ -836,7 +842,7 @@ function renderSubNav(tabKey) {
       <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>Zurück zu ${backLabel}</span>
     </button>
-    <span class="md-subnav-title">${child.title}</span>`;
+    <span class="md-subnav-title">${typeof child.title === 'function' ? child.title() : child.title}</span>`;
     return;
   }
   if (!group && MENU_PAGES[tabKey]) {

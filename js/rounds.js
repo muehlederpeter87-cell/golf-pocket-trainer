@@ -332,13 +332,16 @@ function syncRoundCreditForDay(day, keepManual) {
 }
 
 /* --- Aktionen --- */
-// v4.73.0: Die Runden-Seite gehört zu drei Bereichen –
-// Play → Runde (rounds), Activity → Runden (roundlog), Performance → Statistik (roundstats).
+// v4.73.0: Die Runden-Seite gehört zu mehreren Bereichen – Play → Runde (rounds), Activity → Runden (roundlog)
+// und Rangliste (standings, seit v4.158.0), Performance → Unterseite eines Bereichs (roundstats, v4.158.0).
 // Welcher Bereich zu einem Modus passt; null = im aktuellen Bereich bleiben.
 function roundsTabForMode(mode) {
   if (mode === 'play' || mode === 'new') return 'rounds';
-  if (mode === 'metric') return 'roundstats';
-  if (mode === 'detail') return currentMainTab === 'roundstats' || currentMainTab === 'standings' ? currentMainTab : 'roundlog';
+  if (mode === 'metric' || mode === 'detail') {
+    // Aus der Performance heraus bleibt man in deren Unterseite, „Zurück“ führt wieder dorthin
+    if (currentMainTab === 'performance') return 'roundstats';
+    return ['roundlog', 'roundstats', 'standings'].includes(currentMainTab) ? currentMainTab : 'roundlog';
+  }
   return ROUND_TABS.includes(currentMainTab) ? null : 'rounds';
 }
 
@@ -349,6 +352,13 @@ function openRoundsPage(mode) {
 }
 
 function setRoundsMode(mode, id) {
+  // Woher eine Runde oder ein Verlauf geöffnet wurde – dorthin führt „Zurück“ (v4.158.0)
+  if (mode === 'detail' || mode === 'metric') {
+    const inRounds = ROUND_TABS.includes(currentMainTab);
+    const from = inRounds && (roundsUi.mode === 'detail' || roundsUi.mode === 'metric') ? { mode: roundsUi.mode, id: roundsUi.id }
+      : { mode: currentMainTab === 'performance' ? 'perf' : 'list', id: null };
+    roundsUi.backStack = inRounds && from.mode !== 'list' ? (roundsUi.backStack || []).concat([from]) : [from];
+  } else roundsUi.backStack = [];
   const tab = roundsTabForMode(mode);
   const form = roundsUi.form;
   if (tab && tab !== currentMainTab) switchMainTab(tab);
@@ -893,6 +903,8 @@ function renderRoundsView() {
   else if (tab === 'roundstats') root.innerHTML = renderRoundStatsHtml();
   else if (tab === 'standings') root.innerHTML = renderStandingsPageHtml();
   else root.innerHTML = renderRoundsStartHtml(active);
+  // Titel der Unterseite (Bereich, „Runde“ oder „Verlauf“) mitziehen
+  if (tab === 'roundstats' && typeof renderSubNav === 'function') renderSubNav('roundstats');
   syncGpsWatch();
 }
 
@@ -1877,9 +1889,38 @@ function roundMissesDetails(r) {
   return r.src !== 'hole19' && r.h.some(x => x.s !== null && (x.p === null || !x.ap));
 }
 
+// „Zurück“ aus einer Runde oder einem Verlauf (v4.158.0): dorthin, woher man kam
+function roundsBackTarget() {
+  const st = roundsUi.backStack || [];
+  return st[st.length - 1] || { mode: 'list', id: null };
+}
+
+function roundsBackLabel() {
+  const b = roundsBackTarget();
+  if (b.mode === 'perf') return 'Performance';
+  if (b.mode === 'detail') return 'Runde';
+  if (b.mode === 'metric') return 'Verlauf';
+  if (currentMainTab === 'roundstats') return typeof PERF_DETAIL_TITLES !== 'undefined' ? PERF_DETAIL_TITLES[perfDetailKey] || 'Performance' : 'Performance';
+  return currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden';
+}
+
+function roundsGoBack() {
+  const b = roundsBackTarget();
+  roundsUi.backStack = (roundsUi.backStack || []).slice(0, -1);
+  if (b.mode === 'perf') { roundsUi.mode = 'list'; roundsUi.id = null; switchMainTab('performance'); window.scrollTo(0, 0); return; }
+  roundsUi.mode = b.mode === 'detail' || b.mode === 'metric' ? b.mode : 'list';
+  roundsUi.id = b.id || null;
+  renderRoundsView();
+  window.scrollTo(0, 0);
+}
+
+function roundsBackBtnHtml(cls) {
+  return `<button type="button" class="${cls}" onclick="roundsGoBack()"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${roundsBackLabel()}</span></button>`;
+}
+
 function roundDetailButtonsHtml(r) {
   return `  <div class="md-home-btns" style="flex-wrap: wrap;">
-    <button type="button" class="md-tonal-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>${currentMainTab === 'roundstats' ? 'Statistik' : currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden'}</span></button>
+    ${roundsBackBtnHtml('md-tonal-btn')}
   </div>
   <div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareRoundImage('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
@@ -1897,17 +1938,7 @@ function roundDetailButtonsHtml(r) {
 function openRoundMetric(key, hl) {
   if (!ROUND_METRICS[key]) return;
   roundsUi.metricHl = hl || null;
-  // v4.157.0: aus der Übersicht geöffnet → „Zurück“ führt dorthin
-  roundsUi.metricFrom = currentMainTab === 'performance' ? 'performance' : null;
   setRoundsMode('metric', key);
-}
-
-function backFromRoundMetric() {
-  roundsUi.mode = 'list';
-  roundsUi.id = null;
-  roundsUi.metricFrom = null;
-  switchMainTab('performance');
-  window.scrollTo(0, 0);
 }
 
 function setRoundMetricRange(n) {
@@ -2064,9 +2095,7 @@ function renderRoundMetricHtml(key) {
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
     </button>`).join('');
   return `
-  <div>${roundsUi.metricFrom === 'performance'
-    ? `<button type="button" class="md-text-btn" onclick="backFromRoundMetric()"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>Übersicht</span></button>`
-    : `<button type="button" class="md-text-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">arrow_back</span><span>Statistik</span></button>`}</div>
+  <div>${roundsBackBtnHtml('md-text-btn')}</div>
   <article class="md-home-card">
     <div>
       <div class="md-today-label">Verlauf</div>
@@ -2200,9 +2229,8 @@ function renderRoundsStartHtml(active) {
   return `${top}${warmup}${lastHtml}`;
 }
 
-/* Performance → Statistik (v4.120.0): die Zahlen im Detail, nach Bereichen.
-   Zeitraum oben wählbar; jede Kennzahl mit Vergleich zur HCP-Klasse in Worten. v4.157.0: nur noch eine Coach-Zeile
-   oben, keine Einschätzungen je Bereich (die stehen in der Übersicht beim aufgeklappten Bereich), keine Prognose mehr. */
+/* Performance → Unterseite eines Bereichs (v4.158.0; vorher Reiter „Statistik“ seit v4.120.0).
+   Zeitraum oben wählbar; jede Kennzahl mit Vergleich zur HCP-Klasse in Worten. */
 let perfStatsRange = 'r10';
 
 function perfStatsRanges() {
@@ -2237,7 +2265,7 @@ function perfStatRowHtml(key, label, v, ctx, fmtOverride) {
     : `<div class="ps-row">${inner}</div>`;
 }
 
-// Zeilen und Zusatzblöcke eines Bereichs – für Statistik und die aufgeklappte Kachel in der Übersicht (v4.157.0)
+// Zeilen und Zusatzblöcke eines Bereichs für dessen Unterseite (v4.157.0, seit v4.158.0 nur noch dort)
 function perfAreaDetail(areaKey, agg, ctx, rounds) {
   if (areaKey === 'tee') {
     const fwMiss = agg.fwLeft + agg.fwRight;
@@ -2291,73 +2319,122 @@ function perfScoreMixHtml(agg) {
   </div>`;
 }
 
+// Hauptwert eines Bereichs für Diagramm und Kopf (v4.158.0)
+const PERF_AREA_CHART = { score: 'toPar', tee: 'fw', approach: 'gir', short: 'ud', putting: 'putts' };
+
+function perfDetailChartHtml(key, rounds) {
+  const metric = PERF_AREA_CHART[key];
+  // Diagramm von alt nach neu; Zeitraum wie oben gewählt
+  const pts = roundMetricSeries(rounds.slice().reverse(), metric);
+  if (!pts.length) return '<p class="sc-hint" style="margin: 0;">Für diesen Bereich hast du in diesem Zeitraum noch nichts eingetragen.</p>';
+  const ctx = refContext();
+  const ref = ctx ? hcpClassReference(ctx.cls, metric) : null;
+  return metricTrendSvg(pts, metric, null, ref, ctx ? `Kl. ${ctx.cls.n}` : '', ctx ? `HCP-Klasse ${ctx.cls.n}` : '');
+}
+
+// Handicap-Seite: Prognose zum Ziel, Verlauf, Ziel ändern
+function renderPerfHcpHtml() {
+  const f = hcpForecastNow();
+  if (typeof f.current !== 'number') {
+    return `<article class="md-home-card">
+      <div class="md-today-label">Handicap-Index</div>
+      <p class="sc-hint" style="margin: 0;">Trag deinen Handicap-Index ein oder spiel ein paar Runden über 18 Loch, dann siehst du hier Verlauf und Prognose.</p>
+      ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
+    </article>`;
+  }
+  const txt = hcpForecastText(f);
+  const ctx = typeof perfOverviewContext === 'function' ? perfOverviewContext(f) : {};
+  const saving = ctx.saving && typeof f.goal === 'number' && f.status !== 'reached'
+    ? `Halbierst du ${ctx.leakKey === 'putting' ? 'die 3-Putts' : 'die Strafschläge'}, sparst du rund ${formatDec(ctx.saving)} ${ctx.saving === 1 ? 'Schlag' : 'Schläge'} pro Runde.` : '';
+  const chart = f.status !== 'need-data' ? hcpForecastChartSvg(f) : '';
+  const basis = f.status === 'need-data' ? '' : `<p class="sc-hint" style="margin: 0;">Schätzung aus ${f.n} ${f.source === 'hi' ? 'Runden mit Handicap-Index' : 'Score-Differentials'} im letzten Jahr${f.currentFrom === 'user' ? ', ausgehend von deinem eingetragenen Index' : ''}. Je tiefer das Handicap, desto langsamer geht es meist.</p>`;
+  const deltaChip = typeof ctx.hcpDelta === 'number' && Math.abs(ctx.hcpDelta) >= 0.1
+    ? `<span class="pc-chip ${ctx.hcpDelta < 0 ? 'good' : 'bad'}">${ctx.hcpDelta < 0 ? '−' : '+'}${formatDec(Math.abs(ctx.hcpDelta))} seit ${ctx.since}</span>` : '';
+  return `<article class="md-home-card pc-detail-head">
+      <div class="md-today-label">Handicap-Index</div>
+      <div class="pc-detail-val"><b>${formatHcp(f.current)}</b>${deltaChip}</div>
+      ${typeof f.goal === 'number' ? `<div class="md-home-meta">Ziel ${formatHcp(f.goal)}${f.status === 'reached' ? ' · erreicht' : ''}</div>` : ''}
+    </article>
+    <article class="md-home-card ps-card">
+      ${chart}
+      <p class="pc-hcp-text"><strong>${escRound(txt.title)}.</strong> ${escRound(txt.text)}</p>
+      ${saving ? `<p class="pc-hcp-text pc-hcp-saving"><span class="material-symbols-rounded" aria-hidden="true">savings</span><span>${escRound(saving)}</span></p>` : ''}
+      ${basis}
+    </article>
+    <button type="button" class="md-tonal-btn pc-wide-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Ziel-Handicap ändern' : 'Ziel-Handicap eintragen'}</span></button>`;
+}
+
+/* Unterseite eines Bereichs (v4.158.0, vorher „Statistik“ mit allem untereinander): Kopf mit Niveau,
+   Zeitraum, Verlauf des Hauptwerts, die Zahlen im Vergleich zur HCP-Klasse und darunter der Coach. */
 function renderRoundStatsHtml() {
+  const key = typeof perfDetailKey !== 'undefined' ? perfDetailKey : 'score';
+  if (key === 'hcp') return renderPerfHcpHtml();
   const done = statRounds();
   if (!done.length) {
     return `<article class="md-home-card">
-      <div class="md-home-row">
-        <span class="md-today-icon"><span class="material-symbols-rounded filled">insights</span></span>
-        <span class="md-today-text">
-          <span class="md-today-label">Statistik</span>
-          <span class="md-today-title">Noch keine Runden gespielt – nach deiner ersten Runde siehst du hier Schnitt, Fairways, Grüns, Putts und dein größtes Score-Leck.</span>
-        </span>
-      </div>
+      <p class="sc-hint" style="margin: 0;">Noch keine Runden gespielt – nach deiner ersten Runde siehst du hier deine Zahlen.</p>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
     </article>`;
-;
   }
   const { rounds, label } = perfStatsRounds(done);
-  const agg = computeRoundsAggregate(rounds);
   const ctx = refContext();
-  const t = coachTrendsNow();
-  const best = rounds.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes).sort((a, b) => a - b)[0];
-  const chips = perfStatsRanges().map(([k, l]) => `<button type="button" class="md-filter-chip ${perfStatsRange === k ? 'selected' : ''}" aria-pressed="${perfStatsRange === k}" onclick="setPerfStatsRange('${k}')">${l}</button>`).join('');
-  const big = (key, value, lbl) => `<button type="button" class="st-big" onclick="openRoundMetric('${key}')" aria-label="${escRound(`${lbl}: ${value}`)} – Verlauf anzeigen"><b>${value}</b><span>${lbl}</span></button>`;
-  const coach = (txt, kicker) => (txt && typeof perfCoachLineHtml === 'function' ? perfCoachLineHtml(escRound(txt), kicker) : '');
+  const chips = `<div class="ps-chips" role="group" aria-label="Zeitraum">${perfStatsRanges().map(([k, l]) => `<button type="button" class="md-filter-chip ${perfStatsRange === k ? 'selected' : ''}" aria-pressed="${perfStatsRange === k}" onclick="setPerfStatsRange('${k}')">${l}</button>`).join('')}</div>`;
   if (!rounds.length) {
-    return `<div class="ps-chips" role="group" aria-label="Zeitraum">${chips}</div>
-    <article class="md-home-card"><p class="sc-hint" style="margin: 0;">In diesem Zeitraum gibt es noch keine Runden.</p></article>`;
+    return `${chips}<article class="md-home-card"><p class="sc-hint" style="margin: 0;">In diesem Zeitraum gibt es noch keine Runden.</p></article>`;
   }
-  // v4.157.0: nur die Zahlen – die Einschätzung des Coaches steht in der Übersicht beim Bereich
-  const areaSection = area => {
+  const agg = computeRoundsAggregate(rounds);
+  const t = coachTrendsNow();
+  const area = PERF_AREAS.find(a => a.key === key);
+  const coachP = typeof coachPlanTopicNow === 'function' ? coachPlanTopicNow() : null;
+  const reco = typeof coachRecommendation === 'function' ? coachRecommendation() : null;
+  const basis = `${label} · ${ctx ? `Vergleich mit HCP-Klasse ${ctx.cls.n} (${ctx.cls.range})` : 'Mit Handicap-Index siehst du den Vergleich zu deiner Klasse.'}`;
+  let head, rows, extra = '', coachHtml = '';
+  if (!area) {
+    const best = rounds.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes).sort((a, b) => a - b)[0];
+    const v = agg.toPar18;
+    head = `<div class="pc-detail-val"><b>${v === null || v === undefined ? '–' : formatToPar(Math.round(v))}</b><span>über Par pro Runde</span></div>`;
+    rows = [perfStatRowHtml('toPar', 'Ø über Par', v, ctx, x => formatToPar(Math.round(x))),
+      agg.doubles18 !== null && agg.doubles18 !== undefined ? perfStatRowHtml('doubles', 'Doppel-Bogeys pro Runde', agg.doubles18, null) : '',
+      best !== undefined ? `<div class="ps-row"><span class="ps-row-text"><span>Beste Runde</span></span><b>${best}</b></div>` : ''].join('');
+    extra = perfScoreMixHtml(agg);
+    const txt = perfScoreCoachText(agg, t);
+    coachHtml = txt ? perfCoachLineHtml(escRound(txt), 'Aktuell') : '';
+  } else {
     const value = { fw: agg.fwPct, gir: agg.girPct, ud: agg.udPct, putts: agg.putts18 }[area.metric];
     const level = value === null || value === undefined ? null : hcpLevelForMetric(area.metric, value);
-    const d = perfAreaDetail(area.key, agg, ctx, rounds);
-    if (!d.rows && !d.extra) return '';
-    return `<div class="pc-section ps-section"><span>${area.label}</span><span>${level === null ? '' : `Niveau ≈ HCP ${Math.round(level)}`}</span></div>
-    <article class="md-home-card ps-card">
-      ${d.rows ? `<div class="ps-rows">${d.rows}</div>` : ''}
-      ${d.extra || ''}
-    </article>`;
-  };
+    const hi = typeof perfRefHcp === 'function' ? perfRefHcp() : null;
+    const verdict = level !== null && hi !== null ? perfAreaVerdict(level, hi) : null;
+    const v = verdict ? PERF_VERDICTS[verdict] : null;
+    head = `<div class="pc-detail-val"><b>${value === null || value === undefined ? '–' : PERF_AREA_METRIC_TEXT[key](value)}</b>${v ? `<span class="pc-badge ${verdict}">${v.mark} ${v.label}</span>` : ''}</div>
+      ${level !== null ? `<div class="md-home-meta">Niveau ≈ HCP ${Math.round(level)}</div>` : ''}`;
+    const d = perfAreaDetail(key, agg, ctx, rounds);
+    rows = d.rows;
+    extra = d.extra || '';
+    const isFocus = !!(coachP && coachP.topic === key);
+    const said = typeof perfAreaCoachText === 'function' ? perfAreaCoachText(key, verdict, isFocus, coachProfile(rounds)) : '';
+    const trend = t ? t.items.filter(i => i.topic === key || i.key === key) : [];
+    const trendTxt = trend.length ? trend.map(i => `${i.title}: ${i.text}`).join(' ') : '';
+    const leakKey = isFocus && coachP && coachP.leak ? coachP.leak.key : key;
+    const btn = isFocus && reco && reco.prog && !reco.chal
+      ? `<button type="button" class="md-filled-btn" style="width: 100%;" onclick="openCoachChallenge('${reco.chalKey}')"><span>${escRound(reco.prog.title)} starten</span></button>` : '';
+    coachHtml = (said || trendTxt) ? `${perfCoachLineHtml(`${escRound(said)}${trendTxt ? `${said ? ' ' : ''}${escRound(trendTxt)}` : ''}`, isFocus ? 'Fokus' : area.label)}${btn}${typeof perfStrategyLinkHtml === 'function' ? perfStrategyLinkHtml(leakKey) : ''}` : '';
+  }
   const tracked = agg.trackedHoles > 0;
+  const sg = (key === 'tee' || key === 'approach') && tracked ? sgCardHtml(done) : '';
+  const disp = key === 'tee' || key === 'approach' ? dispersionCardHtml(done) : '';
   return `
-    <div class="ps-chips" role="group" aria-label="Zeitraum">${chips}</div>
+    <article class="md-home-card pc-detail-head">${head}</article>
+    ${chips}
     <article class="md-home-card ps-card">
-      ${coach(perfScoreCoachText(agg, t), 'Aktuell')}
-      <div class="st-bigs">
-        ${big('toPar', agg.toPar18 === null ? '–' : formatToPar(Math.round(agg.toPar18)), 'Ø über Par')}
-        ${big('putts', agg.putts18 === null ? '–' : formatDec(agg.putts18), 'Ø Putts')}
-        ${big('toPar', best !== undefined ? best : '–', 'Beste Runde')}
-      </div>
-      <p class="sc-hint" style="margin: 0;">${label} · ${ctx ? `Vergleich mit HCP-Klasse ${ctx.cls.n} (${ctx.cls.range})` : 'Mit Handicap-Index siehst du den Vergleich zu deiner Klasse.'}</p>
+      ${perfDetailChartHtml(key, rounds)}
     </article>
-
-    <div class="pc-section ps-section"><span>Score</span><span></span></div>
     <article class="md-home-card ps-card">
-      ${roundsTrendSvg(rounds)}
-      ${perfScoreMixHtml(agg)}
+      ${rows ? `<div class="ps-rows">${rows}</div>` : ''}
+      ${extra}
+      <p class="sc-hint" style="margin: 0;">${basis}</p>
     </article>
-
-    ${PERF_AREAS.map(areaSection).join('')}
-
-    ${tracked ? sgCardHtml(done) : ''}
-    ${dispersionCardHtml(done)}
-    <div class="ps-reports">
-      <button type="button" class="md-tonal-btn" onclick="openCoachMonthReport()"><span class="material-symbols-rounded" style="font-size: 18px;">date_range</span><span>Monatsreport</span></button>
-      <button type="button" class="md-tonal-btn" onclick="openCoachYearReport()"><span class="material-symbols-rounded" style="font-size: 18px;">calendar_month</span><span>Jahresreport</span></button>
-    </div>
-    ${tracked ? '' : '<p class="sc-hint" style="margin: 0 0.25rem;">Strokes Gained erscheinen hier, sobald du Schläge per GPS trackst.</p>'}`;
+    ${coachHtml ? `<article class="md-home-card ps-card">${coachHtml}</article>` : ''}
+    ${sg}${disp}`;
 }
 
 // Jahreswertung (v4.84.0): alle Runden mit Mitspielern eines Jahres – Sieg 1 Punkt, geteilt ½
@@ -2412,7 +2489,7 @@ function standingsTitle(y) {
   return y.year ? `Jahreswertung ${y.year}` : 'Gesamtwertung';
 }
 
-// Tabelle auf der Seite Performance → Rangliste; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
+// Tabelle auf der Seite Activity → Rangliste; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
 function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
   if (!years.length) return '';
@@ -2445,7 +2522,7 @@ function yearStandingsHtml(done, withAll) {
     </article>`;
 }
 
-// Performance → Rangliste (v4.89.0): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
+// Activity → Rangliste (v4.89.0, seit v4.158.0 unter Activity): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
 function renderStandingsPageHtml() {
   const done = playedRounds();
   const table = yearStandingsHtml(done, true);

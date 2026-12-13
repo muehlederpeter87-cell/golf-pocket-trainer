@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.157.0',
+    version: 'v4.158.0',
     date: 'Aktuell',
-    title: 'Performance aufgeräumt',
+    title: 'Performance auf einer Seite',
     latest: true,
+    notes: [
+      'Performance hat keine Reiter mehr: oben dein Handicap, darunter dein Coach in einem Satz, dann „Deine Zahlen“ und die letzte Runde.',
+      'Dein Coach startet die passende Challenge direkt mit einem Knopf – oder du machst dir einen eigenen Plan.',
+      '„Deine Zahlen“ zeigt Score, Abschlag, Annäherung, Kurzspiel und Putten je in einer Zeile. Ein Tipp öffnet die Seite des Bereichs mit Verlauf, Vergleich zu deiner Handicap-Klasse und dem Coach; „Zurück“ führt wieder zur Performance.',
+      'Tippst du auf dein Handicap, siehst du die Prognose bis zum Ziel.',
+      'Die Rangliste mit deinen Golffreunden findest du jetzt unter Activity neben deinen Runden.'
+    ]
+  },
+  {
+    version: 'v4.157.0',
+    date: 'Vorherige Version',
+    title: 'Performance aufgeräumt',
+    latest: false,
     notes: [
       'Übersicht: oben dein Handicap mit Ziel und Prognose („Prognose ansehen“ zeigt das Diagramm), darunter dein Coach mit dem größten Hebel und „Passendes Training“, dann deine Bereiche und die letzte Runde.',
       'Tippst du auf einen Bereich, klappen die Zahlen und die Einschätzung des Coaches direkt darunter auf – kein Wechsel zur Statistik mehr.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.156.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Menü aufgeräumt',
     latest: false,
     notes: [
