@@ -57,7 +57,7 @@ const TOUR_AREAS = [
   { key: 'drills', icon: 'fitness_center', label: 'Drills', text: 'Übungen, Schlagtechnik und Schwung-Video.', goals: ['tech', 'train', 'pr'] },
   { key: 'activity', icon: 'history', label: 'Activity', text: 'Alles, was du trainiert und gespielt hast.', goals: [] },
   { key: 'performance', icon: 'insights', label: 'Performance', text: 'Statistik, Trends und Handicap – sobald du Runden hast.', goals: ['hcp'] },
-  { key: 'play', icon: 'golf_course', label: 'Play', text: 'Runde scoren, Warm-up und Plätze.', goals: ['play', 'hcp'] }
+  { key: 'play', icon: 'golf_course', label: 'Play', text: 'Runde scoren – mit Warm-up vor dem Abschlag.', goals: ['play', 'hcp'] }
 ];
 
 function tourAreasFor(goals) {
@@ -340,7 +340,7 @@ function renderTour() {
       <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
         <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Profil, Coach, Regeln, dein Bag, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Profil, Coach, Regeln, dein Bag, Plätze, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
   }
 
   if (k === 'welcome') {

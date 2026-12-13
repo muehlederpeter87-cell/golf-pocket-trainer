@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.150.0';
+const APP_VERSION = 'v4.151.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -778,7 +778,8 @@ const NAV_GROUPS = {
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
   performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste']],
-  play: [['rounds', 'Runde'], ['warmup', 'Warm-up'], ['courses', 'Plätze']]
+  // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
+  play: [['rounds', 'Runde']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];
@@ -790,6 +791,7 @@ const MENU_PAGES = {
   comparator: 'Schläger-Vergleich',
   bag: 'Mein Bag',
   friends: 'Golffreunde',
+  courses: 'Plätze',
   // v4.91.0: Level gehört zum Profil (vorher Performance → Level)
   progress: 'Level & Erfolge',
   data: 'Daten verwalten'
@@ -800,6 +802,9 @@ const menuParent = {};
 let lastNavSection = 'stats';
 const SECTION_GROUP = {};
 Object.entries(NAV_GROUPS).forEach(([g, items]) => items.forEach(([key]) => { SECTION_GROUP[key] = g; }));
+// Unterseiten ohne eigenen Reiter (v4.151.0): gehören zu einem Bereich, „Zurück“ führt zur Elternseite
+const CHILD_PAGES = { warmup: { parent: 'rounds', title: 'Warm-up' } };
+Object.entries(CHILD_PAGES).forEach(([key, c]) => { SECTION_GROUP[key] = SECTION_GROUP[c.parent]; });
 // Merkt sich pro Bereich den zuletzt offenen Teil
 const lastSectionInGroup = {};
 
@@ -815,6 +820,20 @@ function renderSubNav(tabKey) {
   if (!el) return;
   const group = SECTION_GROUP[tabKey];
   const items = NAV_GROUPS[group] || [];
+  const child = CHILD_PAGES[tabKey];
+  if (child) {
+    const backLabel = (NAV_GROUPS[group] || []).find(([k]) => k === child.parent)?.[1] || 'Zurück';
+    el.classList.remove('hidden');
+    el.classList.add('md-subnav-back');
+    el.removeAttribute('role');
+    el.innerHTML = `
+    <button type="button" class="md-subnav-backbtn" onclick="switchMainTab('${child.parent}')">
+      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+      <span>Zurück zu ${backLabel}</span>
+    </button>
+    <span class="md-subnav-title">${child.title}</span>`;
+    return;
+  }
   if (!group && MENU_PAGES[tabKey]) {
     const parent = menuParent[tabKey];
     const backTo = parent || lastNavSection;
@@ -884,7 +903,7 @@ function switchMainTab(tabKey) {
   currentMainTab = tabKey;
   if (!ROUND_TABS.includes(tabKey)) document.body.classList.remove('on-course');
   const group = SECTION_GROUP[tabKey];
-  if (group) { lastSectionInGroup[group] = tabKey; lastNavSection = tabKey; }
+  if (group && !CHILD_PAGES[tabKey]) { lastSectionInGroup[group] = tabKey; lastNavSection = tabKey; }
   document.querySelectorAll('.md-nav-destination').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.group === group);
     btn.setAttribute('aria-selected', btn.dataset.group === group ? 'true' : 'false');

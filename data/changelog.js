@@ -3,19 +3,30 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.150.0',
+    version: 'v4.151.0',
     date: 'Aktuell',
-    title: 'Setup-Check statt Range-Checkliste',
+    title: 'Play aufgeräumt',
     latest: true,
     notes: [
+      'Unter Play gibt es nur noch „Runde“ – ein Tipp, und du kannst loslegen.',
+      'Das Warm-up startest du wie bisher auf der Runden-Seite unter „Zeit bis zum Abschlag“ (5, 15 oder 45 Min.). „Zurück zu Runde“ bringt dich wieder hin.',
+      'Die Plätze (Par, Hcp, Längen, eigene Plätze) findest du jetzt im Menü ⋮ neben „Mein Bag“ und „Golffreunde“.'
+    ]
+  },
+  {
+    version: 'v4.150.0',
+    date: 'Vorherige Version',
+    title: 'Setup-Check statt Range-Checkliste',
+    latest: false,
+    notes: [
       'Die Range-Checkliste im Menü ist weg: Fast alles darin steckt schon im Warm-up, in den Drills und im Trainingsplan.',
-      'Ihr Kern ist jetzt der Setup-Check vor dem ersten Ball – Griff, Ausrichtung, Ballposition und Routine. Du findest ihn im Aufwärm-Block deines Trainings auf der Range und auf der Warm-up-Seite unter Play. Für Linkshänder passen die Seiten.',
+      'Ihr Kern ist jetzt der Setup-Check vor dem ersten Ball – Griff, Ausrichtung, Ballposition und Routine. Du findest ihn im Aufwärm-Block deines Trainings auf der Range und im Warm-up vor der Runde. Für Linkshänder passen die Seiten.',
       'Früher abgehakte Tage, die XP dafür und ein schon verdientes Abzeichen bleiben erhalten.'
     ]
   },
   {
     version: 'v4.149.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Die Idee der App in der Tour',
     latest: false,
     notes: [
