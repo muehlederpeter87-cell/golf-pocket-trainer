@@ -15,7 +15,7 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   warmups.js          Warm-up-Routinen
   drills.js           Drills und Material
   rules.js            Golfregeln
-  scratch.js          Weg zu Scratch
+  scratch.js          Spielstrategie · 8 Prinzipien (früher „Weg zu Scratch“)
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze, Schläger-Katalog
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
@@ -37,7 +37,7 @@ js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Sch
 js/swing-pose.js      Automatische Schwunganalyse (Körpererkennung, Schlüsselbilder, Tempo, Kopf, Haltung)
 js/swing-tracer.js    Flugkurve zum Antippen (Kurve durch 3 Punkte, mitwachsend, Clip-Export)
 js/training.js        Warm-up mit Timer, Drills (Rubriken nach Thema, Filter nach Ort)
-js/rules.js           Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen)
+js/rules.js           Golfregeln mit Skizzen, Spielstrategie (8 Prinzipien), Coach-Verweis aufs passende Prinzip
 js/progress.js        Level, XP, Abzeichen, Golf-Form, Bestwerte, Wochenkarte
 js/checkin.js         Täglicher Trainings-Check-in (Fokus, Ort, Dauer → Trainingsplan)
 js/coach.js           Coach auf der Runde (Briefing, Loch-Tipps, mentaler Reset, Turnier-Modus, Fazit) und im Training (Drill-Hinweise, Lob, Pause), Trends über Wochen, Jahresreport (wird am Jahresende gespeichert), Monatsreport

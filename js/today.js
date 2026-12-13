@@ -730,7 +730,7 @@ function exportStatsSummaryText() {
     `• Challenge: ${completedChallengeDays.size}/${challengeTotal()} Einheiten`,
     `• Trainings-Drills: ${completedDrills.size}/${TRAINING_DRILLS.length} trainiert · ${breakdown.drillReps} Wiederholungen · ${bronzePlus} auf Bronze oder höher`,
     `• Wochenziel (${XP_RULES.weeklyGoalDays} Trainingstage): ${breakdown.weeklyGoalsReached}× erreicht · diese Woche ${breakdown.weeklyState.currentWeekDays}/${XP_RULES.weeklyGoalDays}`,
-    `• Scratch (HCP 0) Säulen: ${masteredScratchPillars.size}/${SCRATCH_PILLARS.length} gemeistert`,
+    `• Spielstrategie: ${masteredScratchPillars.size}/${SCRATCH_PILLARS.length} Prinzipien „kann ich“`,
     `• Warm-up Phasen: ${breakdown.warmupReps}× absolviert${breakdown.checklistDays ? ` | Range-Checkliste (früher): an ${breakdown.checklistDays} Tagen komplett` : ''}`,
     `• Aktive Trainingstage: ${activeDays} (Aktuelle Serie: ${streak} Tage) · ~${estMins} Min. Trainingszeit`
   ].join('\n');
@@ -802,7 +802,7 @@ function renderStatsView() {
       // Range-Checkliste gibt es seit v4.150.0 nicht mehr: nur zeigen, wenn früher XP gesammelt wurden
       ...(breakdown.checklist ? [[`Range-Checkliste (früher) +${XP_RULES.checklistDay} je Tag`, breakdown.checklist]] : []),
       [`Challenge-Einheit (einmalig) +${XP_RULES.challenge}`, breakdown.challenge],
-      [`Scratch-Säule (einmalig) +${XP_RULES.scratch}`, breakdown.scratch],
+      [`Strategie-Prinzip „kann ich“ (einmalig) +${XP_RULES.scratch}`, breakdown.scratch],
       [`Golfrunde gespielt (9 / 18 Loch) +${XP_RULES.round9}/+${XP_RULES.round18}`, breakdown.round]
     ];
     rulesEl.innerHTML = rows.map(([label, xp]) => `<div><span>${label}</span><strong class="font-mono">${xp} XP</strong></div>`).join('');
@@ -929,7 +929,7 @@ function renderStatsView() {
     { label: challengeStatus === 'none' ? 'Challenge (keine aktiv)' : challengeDisplayName(), done: completedChallengeDays.size, total: challengeTotal(), color: '#0B7A43', tab: 'challenge' },
     { label: 'Trainings-Drills (mind. 1× trainiert)', done: completedDrills.size, total: TRAINING_DRILLS.length, color: '#2F6FED', tab: 'drills' },
     { label: 'Drills auf 🥉 Bronze oder höher', done: TRAINING_DRILLS.filter(d => drillMastery(d.id).tier).length, total: TRAINING_DRILLS.length, color: '#B7791F', tab: 'drills' },
-    { label: 'Scratch (HCP 0) Säulen', done: masteredScratchPillars.size, total: SCRATCH_PILLARS.length, color: '#E08A00', tab: 'scratch' },
+    { label: 'Spielstrategie', done: masteredScratchPillars.size, total: SCRATCH_PILLARS.length, color: '#E08A00', tab: 'scratch' },
     { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
   ];
 
@@ -998,7 +998,7 @@ function renderStatsView() {
       const catMeta = {
         challenge: { icon: 'calendar_month', label: 'Challenge' },
         drill: { icon: 'play_circle', label: 'Trainings-Drill' },
-        scratch: { icon: 'emoji_events', label: 'Scratch (HCP 0)' },
+        scratch: { icon: 'emoji_events', label: 'Spielstrategie' },
         warmup: { icon: 'timer', label: 'Warm-up' },
         checklist: { icon: 'fact_check', label: 'Checkliste' },
         checkin: { icon: 'today', label: 'Tages-Check-in' },

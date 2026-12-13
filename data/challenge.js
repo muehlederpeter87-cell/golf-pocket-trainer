@@ -406,7 +406,7 @@ const CHALLENGE_40_SESSIONS = [
       },
       advanced: {
         title: 'Tag 37: Scratch-Generalprobe (No-Double-Bogey)',
-        goal: 'Alle 8 Scratch-Säulen unter Wettkampfbedingungen verbinden.',
+        goal: 'Alle 8 Strategie-Prinzipien unter Wettkampfbedingungen verbinden.',
         exercises: [
           '<strong>15 Min. Pro-Warm-up kompakt:</strong> Rückwärts-Aufbau wie im 45-Min.-Turnier-Warm-up, nur gekürzt (Putts → Chips → Wedges → Eisen → Tee-1-Simulation).',
           '<strong>25 Min. 18-Loch-Score-Simulation:</strong> Komplette Runde mit Statistik-Tracking (GIR, Putts, Penalties).'
@@ -537,8 +537,8 @@ const CHALLENGE_PROGRAMS = [
   },
   {
     key: 'scratch', kind: 'hcp', icon: '🏆', title: 'Weg zu Scratch', range: 'HCP 9 und besser',
-    pitch: 'Die 8 Scratch-Säulen als 14-Tage-Plan: Jede Einheit trainiert ein bis zwei Säulen unter Druck.',
-    goals: ['Alle 8 Scratch-Säulen in 6 Einheiten', 'Training unter Wettkampfdruck', 'Benchmarks auf Scratch-Niveau'],
+    pitch: 'Die 8 Prinzipien der Spielstrategie als 14-Tage-Plan: Jede Einheit trainiert ein bis zwei davon unter Druck.',
+    goals: ['Alle 8 Strategie-Prinzipien in 6 Einheiten', 'Training unter Wettkampfdruck', 'Benchmarks auf Scratch-Niveau'],
     focus: ['course', 'longgame', 'shortgame'], level: 'advanced', perWeek: 3, slots: ['range', 'green', 'both'], minutes: 60, pillars: true
   },
   {

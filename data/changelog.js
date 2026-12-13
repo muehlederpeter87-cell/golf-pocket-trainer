@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.153.0',
+    version: 'v4.154.0',
     date: 'Aktuell',
-    title: 'Schlagtechnik unter Wissen',
+    title: 'Spielstrategie statt „Weg zu Scratch“',
     latest: true,
+    notes: [
+      'Aus „Weg zu Scratch · 8 Säulen“ wird „Spielstrategie · 8 Prinzipien“ (Menü ⋮ unter „Wissen“): was Scratch-Golfer anders machen – und was dir davon heute schon Schläge spart, egal mit welchem Handicap.',
+      'Die Prinzipien heißen jetzt deutsch, zum Beispiel „Grünmitte statt Fahne“ oder „Vom Tee nur eine Fehlerseite“. Der Fachbegriff steht klein darunter.',
+      'Statt „Säule gemeistert“ hakst du ab, was du schon kannst: „Kann ich schon“. Deine bisherigen Häkchen, XP und Abzeichen bleiben.',
+      'Dein Coach zeigt dir das Prinzip zu deiner größten Baustelle aus deinen Runden – oben auf der Seite und unter Performance › Übersicht, zum Beispiel bei vielen 3-Putts „Kurze Putts lochen, lange ans Loch legen“.'
+    ]
+  },
+  {
+    version: 'v4.153.0',
+    date: 'Vorherige Version',
+    title: 'Schlagtechnik unter Wissen',
+    latest: false,
     notes: [
       'Die Schlagtechnik – Technik pro Schläger und Profi-Schwung in Zeitlupe – findest du jetzt im Menü ⋮ unter „Wissen“, neben Golfregeln und Schläger-Vergleich.',
       'Unter Drills bleiben die Übungen und deine Video-Schwunganalyse.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.152.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Plans aufgeräumt',
     latest: false,
     notes: [

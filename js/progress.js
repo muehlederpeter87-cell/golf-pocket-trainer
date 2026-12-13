@@ -62,7 +62,7 @@ const XP_RULES = {
   challenge: 50,           // Challenge-Einheit (einmaliger Programm-Meilenstein)
   round9: 25,              // Golfrunde über 9 Loch (je Tag)
   round18: 40,             // Golfrunde über 18 Loch (je Tag)
-  scratch: 60              // Scratch-Säule (einmaliger Meilenstein)
+  scratch: 60              // Strategie-Prinzip „kann ich“ (einmaliger Meilenstein)
 };
 
 // Stufen je Drill, gezählt in verschiedenen Trainingstagen
@@ -296,7 +296,7 @@ function getGamificationAchievements() {
       id: 'ach-scratch-mind',
       icon: 'psychology',
       title: 'Scratch-Denkweise',
-      desc: 'Mindestens 4 Scratch-Blueprint-Säulen gemeistert.',
+      desc: 'Mindestens 4 Prinzipien der Spielstrategie mit „Kann ich“ abgehakt.',
       earned: masteredScratchPillars.size >= 4
     },
     {

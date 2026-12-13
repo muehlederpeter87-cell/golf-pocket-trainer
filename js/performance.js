@@ -302,7 +302,20 @@ function perfCoachHeroHtml(ctx, reco) {
     <div class="pc-kicker">${running.length ? 'Dein Training' : 'Mein Vorschlag'} · ${escRound(reco.title)}</div>
     ${body}
     <div class="pc-round-tip"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span><strong>Auf der nächsten Runde:</strong> ${escRound(reco.tip)}</span></div>
+    ${perfStrategyLinkHtml(ctx.leakKey)}
   </article>`;
+}
+
+// Verweis auf das passende Prinzip der Spielstrategie (v4.154.0)
+function perfStrategyLinkHtml(leakKey) {
+  const pillar = leakKey && typeof strategyPrincipleForLeak === 'function' ? strategyPrincipleForLeak(leakKey) : null;
+  if (!pillar) return '';
+  const t = strategyPrincipleParts(pillar);
+  return `<button type="button" class="pc-strat-link" onclick="openStrategyPrinciple('${pillar.id}')">
+      <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
+      <span>Passendes Prinzip: <strong>${t.num}. ${escRound(t.text)}</strong></span>
+      <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+    </button>`;
 }
 
 function perfHcpSparkSvg(index) {
