@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.147.0',
+    version: 'v4.148.0',
     date: 'Aktuell',
-    title: 'Spontanes Training abbrechen',
+    title: 'Tour beim ersten Start',
     latest: true,
+    notes: [
+      'Neu in der App? Eine kurze Tour erklärt, wofür der Golf Pocket Trainer da ist: trainieren, spielen, auswerten und dein Coach.',
+      'Fünf kurze Fragen stellen die App auf dich ein: was du mit ihr machen willst, wo du gerade stehst, dein Handicap und Ziel-Handicap, Name, Heimatplatz und Profilbild sowie Name und Bild deines Coaches.',
+      'Am Ende schlägt dir die App genau einen ersten Schritt vor und zeigt, welche Bereiche für dich wichtig sind.',
+      'Die Tour kannst du jederzeit wieder im Menü ⋮ unter „App-Tour“ ansehen und deine Antworten ändern.'
+    ]
+  },
+  {
+    version: 'v4.147.0',
+    date: 'Vorherige Version',
+    title: 'Spontanes Training abbrechen',
+    latest: false,
     notes: [
       'Ein gestartetes Training lässt sich jetzt abbrechen: „Training abbrechen“ unter dem Plan verwirft den Plan von heute und stoppt den Timer, ohne Zeit zu speichern.',
       'Schon abgehakte Übungen bleiben im Verlauf, die XP für den Check-in fallen weg. Danach kannst du sofort ein neues Training starten.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.146.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Schlag ins Grün Schritt für Schritt',
     latest: false,
     notes: [
