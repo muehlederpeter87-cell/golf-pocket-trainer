@@ -482,6 +482,7 @@ function renderDailyCheckinCard() {
             <div class="ck-title">${b.title}</div>
             <div class="ck-meta">${b.meta || 'Aufwärmen'} · ${b.min} Min.</div>
             ${isOpen ? `<ol class="ck-detail">${b.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            ${typeof setupCheckHtml === 'function' && setupCheckFitsPlace(entry.place) ? setupCheckHtml(true) : ''}
             ${b.gear && b.gear.length ? `<div class="ck-info"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
             ${b.key && GOLF_WARMUPS[b.key] && GOLF_WARMUPS[b.key].videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openGolfWarmupVideo('${b.key}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` : ''}
           </div>

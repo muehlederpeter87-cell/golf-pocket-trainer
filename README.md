@@ -10,7 +10,7 @@ index.html            HTML-Gerüst, lädt CSS, Inhaltsdaten und App-Logik
 css/app.css           gesamtes Design
 data/*.js             Inhalte als globale Konstanten (werden vor js/app.js geladen)
   changelog.js        Versionsverlauf (CHANGELOG_ENTRIES)
-  mental.js           Zitate, Range-Checkliste
+  mental.js           Zitate, frühere Range-Checkliste (nur für alte Einträge)
   technique.js        Schlagtechnik, Schläger-Vergleich
   warmups.js          Warm-up-Routinen
   drills.js           Drills und Material
@@ -52,8 +52,9 @@ js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen
 js/whats-new.js       Dialog „Was ist neu?“ – zeigt die neuen Einträge aus data/changelog.js
 js/tour.js            Tour beim ersten Start: wofür die App ist, 5 Fragen (Ziel, Spielstärke, Handicap, Profil, Coach), ein erster Schritt (getestet)
+js/setup-check.js     Setup-Check vor dem ersten Ball (Griff, Ausrichtung, Ballposition, Routine) im Warm-up und im Trainingsplan (getestet)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
-                      Range-Checkliste und der Start der App (wird als Letztes geladen)
+                      und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)

@@ -423,6 +423,7 @@ function renderWarmupView() {
   renderWarmupTimeline(routine, activeIdx);
 
   renderWarmupPhasesGrid(routine, activeIdx);
+  if (typeof renderWarmupSetupCheck === 'function') renderWarmupSetupCheck();
 }
 
 /* ========================================================================

@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.149.0',
+    version: 'v4.150.0',
     date: 'Aktuell',
-    title: 'Die Idee der App in der Tour',
+    title: 'Setup-Check statt Range-Checkliste',
     latest: true,
+    notes: [
+      'Die Range-Checkliste im Menü ist weg: Fast alles darin steckt schon im Warm-up, in den Drills und im Trainingsplan.',
+      'Ihr Kern ist jetzt der Setup-Check vor dem ersten Ball – Griff, Ausrichtung, Ballposition und Routine. Du findest ihn im Aufwärm-Block deines Trainings auf der Range und auf der Warm-up-Seite unter Play. Für Linkshänder passen die Seiten.',
+      'Früher abgehakte Tage, die XP dafür und ein schon verdientes Abzeichen bleiben erhalten.'
+    ]
+  },
+  {
+    version: 'v4.149.0',
+    date: 'Vorherige Version',
+    title: 'Die Idee der App in der Tour',
+    latest: false,
     notes: [
       'Die Tour zeigt jetzt gleich nach der Begrüßung, wie die App dich besser macht: Spielen → Auswerten → Coach plant → Trainieren – und wieder von vorn.',
       'Jede Station ist in einem Satz erklärt. Wer noch keine Runde hat, startet beim Training.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.148.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Tour beim ersten Start',
     latest: false,
     notes: [

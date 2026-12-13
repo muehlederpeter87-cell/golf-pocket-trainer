@@ -226,7 +226,7 @@ function getGamificationAchievements() {
       id: 'ach-range-pro',
       icon: 'fact_check',
       title: 'Range-Stratege',
-      desc: `An 5 Tagen alle ${CHECKLIST_ITEMS.length} Punkte der Range-Checkliste abgehakt (${Math.min(5, xp.checklistDays)}/5).`,
+      desc: `An 5 Tagen alle ${CHECKLIST_ITEMS.length} Punkte der früheren Range-Checkliste abgehakt.`,
       earned: xp.checklistDays >= 5
     },
     {
@@ -306,7 +306,8 @@ function getGamificationAchievements() {
       desc: 'An mindestens 3 verschiedenen Tagen aktiv trainiert.',
       earned: activeDays >= 3 || streak >= 3
     }
-  ];
+  // Range-Checkliste gibt es seit v4.150.0 nicht mehr: ihr Abzeichen nur zeigen, wenn es schon verdient ist
+  ].filter(a => a.id !== 'ach-range-pro' || a.earned);
 }
 
 /* ========================================================================
