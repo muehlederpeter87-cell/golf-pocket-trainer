@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.152.0';
+const APP_VERSION = 'v4.153.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -776,7 +776,8 @@ function openStatsTool() {
 const NAV_GROUPS = {
   // v4.152.0: Challenges sind eine Unterseite (Einstieg im Kalender, auf Heute und beim Coach)
   plans: [['stats', 'Heute'], ['calendar', 'Kalender']],
-  drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
+  // v4.153.0: Schlagtechnik ist Nachschlagewissen und steht im Menü unter „Wissen“
+  drills: [['drills', 'Drills'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
   performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste']],
   // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
@@ -786,6 +787,7 @@ const NAV_GROUPS = {
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];
 // Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
 const MENU_PAGES = {
+  technique: 'Schlagtechnik',
   profile: 'Mein Profil',
   rules: 'Golfregeln',
   scratch: 'Weg zu Scratch · 8 Säulen',

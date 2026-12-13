@@ -6,7 +6,7 @@
 const TOUR_GOALS = [
   { key: 'train', icon: 'fitness_center', label: 'Gezielt trainieren', sub: 'Ein Plan für Range, Übungsgrün oder Zuhause' },
   { key: 'play', icon: 'golf_course', label: 'Runden mitschreiben', sub: 'Loch für Loch scoren, mit GPS-Entfernungen' },
-  { key: 'tech', icon: 'videocam', label: 'Technik verbessern', sub: 'Drills, Schlagtechnik und Schwung-Video' },
+  { key: 'tech', icon: 'videocam', label: 'Technik verbessern', sub: 'Drills, Schwung-Video und Schlagtechnik' },
   { key: 'hcp', icon: 'trending_down', label: 'Handicap senken', sub: 'Sehen, wo du Schläge verlierst' },
   { key: 'pr', icon: 'school', label: 'Platzreife schaffen', sub: 'Schritt für Schritt aufs Spiel vorbereitet' }
 ];
@@ -54,7 +54,7 @@ function tourFirstStep(goals, level) {
 // Welche Bereiche der Leiste unten zu den Zielen passen
 const TOUR_AREAS = [
   { key: 'plans', icon: 'event_note', label: 'Plans', text: 'Heute und Kalender – was als Nächstes dran ist, auch deine Challenge.', goals: ['train', 'pr'] },
-  { key: 'drills', icon: 'fitness_center', label: 'Drills', text: 'Übungen, Schlagtechnik und Schwung-Video.', goals: ['tech', 'train', 'pr'] },
+  { key: 'drills', icon: 'fitness_center', label: 'Drills', text: 'Übungen mit Video und deine eigene Schwung-Analyse.', goals: ['tech', 'train', 'pr'] },
   { key: 'activity', icon: 'history', label: 'Activity', text: 'Alles, was du trainiert und gespielt hast.', goals: [] },
   { key: 'performance', icon: 'insights', label: 'Performance', text: 'Statistik, Trends und Handicap – sobald du Runden hast.', goals: ['hcp'] },
   { key: 'play', icon: 'golf_course', label: 'Play', text: 'Runde scoren – mit Warm-up vor dem Abschlag.', goals: ['play', 'hcp'] }
@@ -340,7 +340,7 @@ function renderTour() {
       <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
         <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Profil, Coach, Regeln, dein Bag, Plätze, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Schlagtechnik, Regeln, Profil, Coach, dein Bag, Plätze, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
   }
 
   if (k === 'welcome') {
