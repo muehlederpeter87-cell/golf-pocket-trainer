@@ -403,27 +403,8 @@ function renderScratchWedgeMatrix() {
   `;
 }
 
-function toggleScratchPillarMastered(pillarId) {
-  if (masteredScratchPillars.has(pillarId)) {
-    const pt = SCRATCH_PILLARS.find(x => x.id === pillarId);
-    if (!window.confirm(`„${pt ? pt.title : 'Prinzip'}“ wieder als offen markieren?\n\nDie XP dafür und der Eintrag im Verlauf werden entfernt.`)) return;
-    masteredScratchPillars.delete(pillarId);
-    removeActivityEvent(`scratch-${pillarId}`);
-  } else {
-    masteredScratchPillars.add(pillarId);
-    const p = SCRATCH_PILLARS.find(x => x.id === pillarId);
-    recordActivityEvent(
-      `scratch-${pillarId}`,
-      'scratch',
-      p ? `Kann ich: ${p.title}` : 'Strategie-Prinzip: kann ich',
-      p ? `Spielstrategie · ${p.categoryLabel}` : 'Spielstrategie',
-      20
-    );
-  }
-  savePersistedState();
-  renderScratchView();
-}
-
+/* Abhaken gibt es seit v4.155.0 nicht mehr (der Coach bringt die Prinzipien als Strategie-Minute).
+   Alte Häkchen samt XP lassen sich unter „Daten verwalten“ zurücksetzen. */
 function resetScratchMastered() {
   if (!confirmReset('Deine Häkchen bei der Spielstrategie')) return;
   masteredScratchPillars.forEach(id => removeActivityEvent(`scratch-${id}`));
@@ -433,9 +414,6 @@ function resetScratchMastered() {
 }
 
 function renderScratchView() {
-  const progBadge = document.getElementById('scratchProgressBadge');
-  if (progBadge) progBadge.textContent = `${masteredScratchPillars.size} / ${SCRATCH_PILLARS.length} kann ich`;
-
   const pillsEl = document.getElementById('scratchFilterPills');
   if (pillsEl) {
     pillsEl.innerHTML = SCRATCH_CATEGORIES.map(c => {
@@ -487,11 +465,10 @@ function renderScratchView() {
   if (focusEl) focusEl.innerHTML = strategyFocusHtml(focus);
 
   grid.innerHTML = filtered.map(p => {
-    const isMastered = masteredScratchPillars.has(p.id);
     const t = strategyPrincipleParts(p);
     const forYou = focus && focus.pillar.id === p.id;
     return `
-      <article id="principle-${p.id}" class="md-scratch-card ${isMastered ? 'mastered' : ''} ${forYou ? 'for-you' : ''}">
+      <article id="principle-${p.id}" class="md-scratch-card ${forYou ? 'for-you' : ''}">
         <div style="display: flex; flex-direction: column; gap: 0.7rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
             <span class="md-assist-badge">${forYou ? 'Für dich zuerst · ' : ''}${p.categoryLabel}</span>
@@ -517,10 +494,6 @@ function renderScratchView() {
             <span class="material-symbols-rounded filled" style="font-size: 18px; flex-shrink: 0;">emoji_events</span>
             <span><strong>So machen es Scratch-Golfer:</strong> ${p.benchmark}</span>
           </div>
-          <button type="button" onclick="toggleScratchPillarMastered('${p.id}')" class="${isMastered ? 'md-filled-btn' : 'md-outlined-btn'}" style="width: 100%;" aria-pressed="${isMastered}">
-            <span class="material-symbols-rounded" style="font-size: 18px;">${isMastered ? 'verified' : 'radio_button_unchecked'}</span>
-            <span>${isMastered ? 'Kann ich' : 'Kann ich schon'}</span>
-          </button>
         </div>
       </article>
     `;

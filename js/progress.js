@@ -296,7 +296,7 @@ function getGamificationAchievements() {
       id: 'ach-scratch-mind',
       icon: 'psychology',
       title: 'Strategie-Kopf',
-      desc: 'Mindestens 4 Prinzipien der Spielstrategie mit „Kann ich“ abgehakt.',
+      desc: 'Früher mindestens 4 Prinzipien der Spielstrategie abgehakt.',
       earned: masteredScratchPillars.size >= 4
     },
     {
@@ -307,7 +307,8 @@ function getGamificationAchievements() {
       earned: activeDays >= 3 || streak >= 3
     }
   // Range-Checkliste gibt es seit v4.150.0 nicht mehr: ihr Abzeichen nur zeigen, wenn es schon verdient ist
-  ].filter(a => a.id !== 'ach-range-pro' || a.earned);
+  // Spielstrategie wird seit v4.155.0 nicht mehr abgehakt: ihr Abzeichen ebenso
+  ].filter(a => (a.id !== 'ach-range-pro' && a.id !== 'ach-scratch-mind') || a.earned);
 }
 
 /* ========================================================================

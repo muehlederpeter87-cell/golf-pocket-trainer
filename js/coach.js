@@ -264,6 +264,7 @@ function loadCoachState() {
       coachState.name = coachCleanName(raw.name);
       coachState.wx = raw.wx !== false;
       coachState.snz = typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz) ? raw.snz : '';
+      if (raw.sm && typeof raw.sm === 'object') coachState.sm = Object.fromEntries(Object.entries(raw.sm).filter(([k, v]) => typeof k === 'string' && k.length < 60 && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)).slice(0, 20));
       if (raw.tr && typeof raw.tr.d === 'string' && Array.isArray(raw.tr.seen)) coachState.tr = { d: raw.tr.d, seen: raw.tr.seen.filter(x => typeof x === 'string').slice(0, 60) };
     }
   } catch (e) { /* Standardwerte behalten */ }
@@ -440,6 +441,7 @@ function coachBriefingHtml(round) {
     <span class="coach-why">${escRound(it.why)}</span>
   </div>`).join('')}
   ${(tr => (tr ? `<div class="coach-card coach-card-trend ${tr.better ? 'good' : 'warn'}"><strong><span class="material-symbols-rounded" aria-hidden="true">${tr.better ? 'trending_up' : 'trending_down'}</span> ${escRound(tr.title)}</strong><p>${escRound(tr.text)}</p><span class="coach-why">${escRound(tr.why)}</span></div>` : ''))(coachTrendBriefingItem(coachTrends(coachHistory().filter(r => r.id !== round.id), round.date), b.items.map(it => it.key)))}
+  ${typeof strategyBriefingHtml === 'function' ? strategyBriefingHtml(b.items.map(it => it.key)) : ''}
   ${b.fresh ? '<div class="coach-card"><strong>Noch zu wenig Daten</strong><p>Nach zwei abgeschlossenen Runden kennt der Coach deine Muster und gibt dir hier gezielte Hinweise.</p></div>' : ''}
   <div class="coach-card">
     <strong>Aufwärmen · 10 Min</strong>

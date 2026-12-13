@@ -25,15 +25,17 @@ function dataManageItems() {
       action: 'resetChallenge40Progress'
     });
   }
+  // Spielstrategie (bis v4.154.1 zum Abhaken): Zurücksetzen nur noch, solange es alte Häkchen gibt
   const sp = masteredScratchPillars.size;
-  items.push({
+  if (sp) items.push({
     key: 'scratch',
     icon: 'workspace_premium',
-    title: 'Spielstrategie',
-    what: 'Alle Prinzipien mit „Kann ich“.',
-    count: sp ? `${sp} von ${SCRATCH_PILLARS.length} Prinzipien` : '',
+    title: 'Spielstrategie (früher abgehakt)',
+    what: 'Deine früheren Häkchen bei den Prinzipien samt ihrer XP.',
+    count: `${sp} von ${SCRATCH_PILLARS.length} Prinzipien`,
     action: 'resetScratchMastered'
-  }, {
+  });
+  items.push({
     key: 'activity',
     icon: 'history',
     title: 'Activity-Verlauf',

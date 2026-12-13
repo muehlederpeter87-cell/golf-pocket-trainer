@@ -583,6 +583,7 @@ function renderTodayShortcuts() {
   if (typeof renderBackupCard === 'function') renderBackupCard();
   if (typeof renderCoachYearCard === 'function') renderCoachYearCard();
   if (typeof renderCoachMonthCard === 'function') renderCoachMonthCard();
+  if (typeof renderStrategyMinuteCard === 'function') renderStrategyMinuteCard();
   // Challenge-Karten stehen seit v4.107.0 im Kalender
   renderTodayChallengeCard();
   renderTodayPromoCard();
@@ -691,8 +692,9 @@ function formatTimelineTimestamp(isoStr) {
 function computeOverallModules() {
   const challengeTot = challengeStatus === 'none' ? 0 : challengeTotal();
   const challengeDone = challengeStatus === 'none' ? 0 : Math.min(completedChallengeDays.size, challengeTot);
-  const totalModules = challengeTot + TRAINING_DRILLS.length + SCRATCH_PILLARS.length + WARMUP_PHASE_TOTAL;
-  const doneModules = challengeDone + completedDrills.size + masteredScratchPillars.size + Math.min(completedPhases.size, WARMUP_PHASE_TOTAL);
+  // Die Spielstrategie zählt seit v4.155.0 nicht mehr mit: man hakt sie nicht mehr ab
+  const totalModules = challengeTot + TRAINING_DRILLS.length + WARMUP_PHASE_TOTAL;
+  const doneModules = challengeDone + completedDrills.size + Math.min(completedPhases.size, WARMUP_PHASE_TOTAL);
   return { totalModules, doneModules };
 }
 
@@ -738,7 +740,6 @@ function exportStatsSummaryText() {
     `• Challenge: ${completedChallengeDays.size}/${challengeTotal()} Einheiten`,
     `• Trainings-Drills: ${completedDrills.size}/${TRAINING_DRILLS.length} trainiert · ${breakdown.drillReps} Wiederholungen · ${bronzePlus} auf Bronze oder höher`,
     `• Wochenziel (${XP_RULES.weeklyGoalDays} Trainingstage): ${breakdown.weeklyGoalsReached}× erreicht · diese Woche ${breakdown.weeklyState.currentWeekDays}/${XP_RULES.weeklyGoalDays}`,
-    `• Spielstrategie: ${masteredScratchPillars.size}/${SCRATCH_PILLARS.length} Prinzipien „kann ich“`,
     `• Warm-up Phasen: ${breakdown.warmupReps}× absolviert${breakdown.checklistDays ? ` | Range-Checkliste (früher): an ${breakdown.checklistDays} Tagen komplett` : ''}`,
     `• Aktive Trainingstage: ${activeDays} (Aktuelle Serie: ${streak} Tage) · ~${estMins} Min. Trainingszeit`
   ].join('\n');
@@ -810,7 +811,8 @@ function renderStatsView() {
       // Range-Checkliste gibt es seit v4.150.0 nicht mehr: nur zeigen, wenn früher XP gesammelt wurden
       ...(breakdown.checklist ? [[`Range-Checkliste (früher) +${XP_RULES.checklistDay} je Tag`, breakdown.checklist]] : []),
       [`Challenge-Einheit (einmalig) +${XP_RULES.challenge}`, breakdown.challenge],
-      [`Strategie-Prinzip „kann ich“ (einmalig) +${XP_RULES.scratch}`, breakdown.scratch],
+      // Spielstrategie wird seit v4.155.0 nicht mehr abgehakt: nur zeigen, wenn früher XP gesammelt wurden
+      ...(breakdown.scratch ? [[`Spielstrategie abgehakt (früher) +${XP_RULES.scratch}`, breakdown.scratch]] : []),
       [`Golfrunde gespielt (9 / 18 Loch) +${XP_RULES.round9}/+${XP_RULES.round18}`, breakdown.round]
     ];
     rulesEl.innerHTML = rows.map(([label, xp]) => `<div><span>${label}</span><strong class="font-mono">${xp} XP</strong></div>`).join('');
@@ -937,7 +939,6 @@ function renderStatsView() {
     { label: challengeStatus === 'none' ? 'Challenge (keine aktiv)' : challengeDisplayName(), done: completedChallengeDays.size, total: challengeTotal(), color: '#0B7A43', tab: 'challenge' },
     { label: 'Trainings-Drills (mind. 1× trainiert)', done: completedDrills.size, total: TRAINING_DRILLS.length, color: '#2F6FED', tab: 'drills' },
     { label: 'Drills auf 🥉 Bronze oder höher', done: TRAINING_DRILLS.filter(d => drillMastery(d.id).tier).length, total: TRAINING_DRILLS.length, color: '#B7791F', tab: 'drills' },
-    { label: 'Spielstrategie', done: masteredScratchPillars.size, total: SCRATCH_PILLARS.length, color: '#E08A00', tab: 'scratch' },
     { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
   ];
 

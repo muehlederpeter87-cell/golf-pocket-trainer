@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.154.1',
+    version: 'v4.155.0',
     date: 'Aktuell',
-    title: 'Verlauf mit neuen Namen',
+    title: 'Strategie-Minute vom Coach',
     latest: true,
+    notes: [
+      'Etwa einmal pro Woche bringt dir dein Coach auf „Heute“ ein Prinzip der Spielstrategie als kurzen Theorie-Block: der Kern in zwei Sätzen und ein Tipp für die nächste Runde. Zuerst kommt das Prinzip zu deiner größten Baustelle aus den Runden, sonst geht es der Reihe nach.',
+      'Im Briefing vor der Runde steht jetzt „Strategie heute“ mit einem Satz aus dem passenden Prinzip.',
+      'Die Prinzipien werden nicht mehr abgehakt – die Seite unter „Wissen“ ist zum Nachlesen da. Früher gesammelte XP und das Abzeichen bleiben.'
+    ]
+  },
+  {
+    version: 'v4.154.1',
+    date: 'Vorherige Version',
+    title: 'Verlauf mit neuen Namen',
+    latest: false,
     notes: [
       'Ältere Einträge unter Activity › Verlauf und im Kalender zeigen jetzt die neuen Namen der Spielstrategie statt „Scratch-Säule“ oder „Road to HCP 0“.',
       'Das Abzeichen für 4 Prinzipien heißt jetzt „Strategie-Kopf“.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.154.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielstrategie statt „Weg zu Scratch“',
     latest: false,
     notes: [

@@ -4795,3 +4795,8 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .pc-strat-link .material-symbols-rounded { font-size: 18px; color: var(--gpt-accent); }
 @media (prefers-reduced-motion: reduce) { .md-scratch-card.flash { animation: none; outline: 2px solid var(--md-sys-color-primary); } }
 .md-scratch-card { scroll-margin-top: 6.5rem; }
+
+/* Strategie-Minute auf „Heute“ (v4.155.0) */
+.strat-minute-cue { display: flex; gap: 0.45rem; align-items: flex-start; }
+.strat-minute-cue .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); flex-shrink: 0; margin-top: 1px; }
+.strat-minute .coach-why { display: block; margin-top: 0.15rem; }
