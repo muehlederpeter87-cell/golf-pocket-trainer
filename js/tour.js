@@ -53,7 +53,7 @@ function tourFirstStep(goals, level) {
 
 // Welche Bereiche der Leiste unten zu den Zielen passen
 const TOUR_AREAS = [
-  { key: 'plans', icon: 'event_note', label: 'Plans', text: 'Heute, Kalender und Challenges – was als Nächstes dran ist.', goals: ['train', 'pr'] },
+  { key: 'plans', icon: 'event_note', label: 'Plans', text: 'Heute und Kalender – was als Nächstes dran ist, auch deine Challenge.', goals: ['train', 'pr'] },
   { key: 'drills', icon: 'fitness_center', label: 'Drills', text: 'Übungen, Schlagtechnik und Schwung-Video.', goals: ['tech', 'train', 'pr'] },
   { key: 'activity', icon: 'history', label: 'Activity', text: 'Alles, was du trainiert und gespielt hast.', goals: [] },
   { key: 'performance', icon: 'insights', label: 'Performance', text: 'Statistik, Trends und Handicap – sobald du Runden hast.', goals: ['hcp'] },

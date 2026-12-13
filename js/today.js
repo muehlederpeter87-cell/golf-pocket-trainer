@@ -419,6 +419,9 @@ function renderChallengePromo() {
         <span class="material-symbols-rounded" style="font-size: 18px;">autorenew</span><span>Anderer Vorschlag</span>
       </button>
     </div>
+    <button type="button" class="md-text-btn chal-all-btn" onclick="event.stopPropagation(); openChallengeLibraryFromToday()">
+      <span class="material-symbols-rounded" style="font-size: 18px;">list</span><span>Alle Challenges ansehen</span>
+    </button>
     ${isChallengePaused() ? '<div class="md-home-meta">Beendet deine pausierte Challenge – die XP bleiben.</div>' : ''}`;
 }
 
@@ -504,7 +507,10 @@ function renderTodayChallengeCard() {
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
     </div>
     <div class="md-mini-bar"><i style="width: ${pct}%;"></i></div>
-    <div class="md-home-meta">Einheit ${next.sessionNum} von ${total} · ${next.duration}${gearCount ? ` · 🎒 ${gearCount} Dinge bereitlegen` : ''}</div>`;
+    <div class="md-home-meta">Einheit ${next.sessionNum} von ${total} · ${next.duration}${gearCount ? ` · 🎒 ${gearCount} Dinge bereitlegen` : ''}</div>
+    <button type="button" class="md-text-btn chal-all-btn" onclick="event.stopPropagation(); switchMainTab('challenge')">
+      <span class="material-symbols-rounded" style="font-size: 18px;">checklist</span><span>${done} von ${total} Einheiten · Übersicht &amp; Einstellungen</span>
+    </button>`;
   return due;
 }
 
