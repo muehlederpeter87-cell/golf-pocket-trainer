@@ -65,12 +65,20 @@ function tourAreasFor(goals) {
   return TOUR_AREAS.map(a => ({ ...a, mine: a.goals.some(k => g.includes(k)) }));
 }
 
-// Ablauf (v4.148.0): Willkommen, fünf Fragen, erster Schritt
-const TOUR_STEP_KEYS = ['welcome', 'goals', 'level', 'hcp', 'you', 'coach', 'done'];
-const TOUR_QUESTIONS = TOUR_STEP_KEYS.filter(k => k !== 'welcome' && k !== 'done');
+// Ablauf (v4.148.0): Willkommen, die Idee (v4.149.0), fünf Fragen, erster Schritt
+const TOUR_STEP_KEYS = ['welcome', 'idea', 'goals', 'level', 'hcp', 'you', 'coach', 'done'];
+const TOUR_QUESTIONS = TOUR_STEP_KEYS.filter(k => !['welcome', 'idea', 'done'].includes(k));
+
+// Der Kreislauf der App, im Uhrzeigersinn
+const TOUR_LOOP = [
+  { icon: 'golf_course', label: 'Spielen', text: 'Du spielst eine Runde und schreibst sie Loch für Loch mit.' },
+  { icon: 'insights', label: 'Auswerten', text: 'Die App zeigt dir, wo du die meisten Schläge verlierst.' },
+  { icon: 'sports', label: 'Coach plant', text: 'Dein Coach stellt genau dafür ein Training zusammen.' },
+  { icon: 'fitness_center', label: 'Trainieren', text: 'Du übst gezielt – und siehst bei der nächsten Runde, ob es gewirkt hat.' }
+];
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TOUR_GOALS, TOUR_LEVELS, TOUR_STEP_KEYS, TOUR_QUESTIONS, tourCleanGoals, tourCleanLevel, tourShouldShow, tourFirstStep, tourAreasFor };
+  module.exports = { TOUR_GOALS, TOUR_LEVELS, TOUR_LOOP, TOUR_STEP_KEYS, TOUR_QUESTIONS, tourCleanGoals, tourCleanLevel, tourShouldShow, tourFirstStep, tourAreasFor };
 }
 
 
@@ -249,7 +257,7 @@ function renderTour() {
   if (dots) dots.innerHTML = TOUR_STEP_KEYS.map((_, i) => `<span class="${i === s ? 'cur' : i < s ? 'done' : ''}"></span>`).join('');
   const kicker = document.getElementById('tourKicker');
   const q = TOUR_QUESTIONS.indexOf(k);
-  if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
+  if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'idea' ? 'Die Idee' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
 
   if (k === 'welcome') {
     body.innerHTML = `
@@ -262,7 +270,20 @@ function renderTour() {
         <li><span class="material-symbols-rounded" aria-hidden="true">sports</span><span><strong>Dein Coach</strong> – sagt dir, was als Nächstes am meisten bringt.</span></li>
       </ul>
       <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Alles bleibt auf deinem Handy. Kein Konto, keine Anmeldung.</p>
-      <p class="tour-lead">Ein paar kurze Fragen, dann ist die App auf dich eingestellt und ich zeige dir, wo du anfangen kannst.</p>`;
+      <p class="tour-lead">Gleich zeige ich dir die Idee dahinter, dann stellen ein paar kurze Fragen die App auf dich ein.</p>`;
+  } else if (k === 'idea') {
+    const node = (i, pos) => `<div class="tour-loop-node ${pos}"><span class="material-symbols-rounded" aria-hidden="true">${TOUR_LOOP[i].icon}</span><strong>${TOUR_LOOP[i].label}</strong></div>`;
+    const arrow = (dir) => `<span class="tour-loop-arrow material-symbols-rounded" aria-hidden="true">${dir}</span>`;
+    body.innerHTML = `
+      <h2 id="tourTitle" class="tour-title font-display">So wirst du besser</h2>
+      <p class="tour-lead">Die App ist kein Sammelsurium aus Werkzeugen, sondern ein Kreislauf: Jede Runde zeigt dir, was du als Nächstes üben solltest.</p>
+      <div class="tour-loop" aria-hidden="true">
+        ${node(0, 'tl')}${arrow('arrow_forward')}${node(1, 'tr')}
+        ${arrow('arrow_upward')}<span class="tour-loop-center material-symbols-rounded">autorenew</span>${arrow('arrow_downward')}
+        ${node(3, 'bl')}${arrow('arrow_back')}${node(2, 'br')}
+      </div>
+      <ol class="tour-loop-list">${TOUR_LOOP.map(x => `<li><strong>${x.label}:</strong> ${x.text}</li>`).join('')}</ol>
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Noch keine Runde gespielt? Kein Problem – dann startest du beim Training, und der Kreislauf beginnt mit deiner ersten Runde.</p>`;
   } else if (k === 'goals') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Was willst du mit der App machen?</h2>
