@@ -316,7 +316,7 @@ function setCoachLogFilter(key) {
   coachSheetOpen(coachLogHtml());
 }
 
-// Für „Daten verwalten“
+// Für „Daten & Backup“
 function clearCoachLog() {
   if (typeof confirmReset === 'function' && !confirmReset('Den Coach-Verlauf (Empfehlungen, angenommene Vorschläge und Runden-Zusammenfassungen)')) return;
   coachLog = [];

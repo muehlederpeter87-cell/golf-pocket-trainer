@@ -404,7 +404,7 @@ function renderScratchWedgeMatrix() {
 }
 
 /* Abhaken gibt es seit v4.155.0 nicht mehr (der Coach bringt die Prinzipien als Strategie-Minute).
-   Alte Häkchen samt XP lassen sich unter „Daten verwalten“ zurücksetzen. */
+   Alte Häkchen samt XP lassen sich unter „Daten & Backup“ zurücksetzen. */
 function resetScratchMastered() {
   if (!confirmReset('Deine Häkchen bei der Spielstrategie')) return;
   masteredScratchPillars.forEach(id => removeActivityEvent(`scratch-${id}`));

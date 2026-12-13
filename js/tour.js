@@ -340,7 +340,7 @@ function renderTour() {
       <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
         <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Schlagtechnik, Regeln, Profil, Coach, dein Bag, Plätze, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Dein Profil öffnest du über dein Bild oben rechts. Im Menü ⋮ daneben findest du Wissen wie Schlagtechnik und Regeln, dein Bag, Plätze, Golffreunde, den Coach, Daten &amp; Backup und diese Tour.</p>`;
   }
 
   if (k === 'welcome') {

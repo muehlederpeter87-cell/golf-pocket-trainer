@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.155.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.155.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.156.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.156.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -78,14 +78,7 @@
           </button>
 
           <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Werkzeuge</div>
-          <button type="button" onclick="openProfile()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">account_circle</span>
-              <span>Mein Profil</span>
-            </span>
-            <span id="dropdownProfileBadge" class="md-menu-badge font-mono">Neu</span>
-          </button>
+          <div class="md-menu-heading" role="presentation">Mein Golf</div>
           <button type="button" onclick="openMenuPage('bag')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">backpack</span>
@@ -109,29 +102,7 @@
           </button>
 
           <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Einstellungen</div>
-          <button type="button" onclick="openTour()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">tour</span>
-              <span>App-Tour</span>
-            </span>
-          </button>
-          <button type="button" onclick="toggleTheme()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span id="themeSymbolIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">dark_mode</span>
-              <span id="themeMenuLabel">Dark Mode aktivieren</span>
-            </span>
-            <span id="themeStateBadge" class="md-menu-badge">Hell</span>
-          </button>
-
-          <button type="button" onclick="toggleSuccessSound()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span id="successSoundIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">volume_up</span>
-              <span>Ton bei Erfolgen</span>
-            </span>
-            <span id="successSoundBadge" class="md-menu-badge">An</span>
-          </button>
-
+          <div class="md-menu-heading" role="presentation">Coach</div>
           <button type="button" onclick="openCoachSettings()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">face</span>
@@ -139,14 +110,12 @@
             </span>
             <span id="coachMenuName" class="md-menu-badge">Bild &amp; Name</span>
           </button>
-
           <button type="button" onclick="openCoachLog()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">manage_history</span>
               <span>Coach-Verlauf</span>
             </span>
           </button>
-
           <button type="button" onclick="toggleCoachFromMenu()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span id="coachMenuIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">assignment</span>
@@ -155,35 +124,43 @@
             <span id="coachMenuBadge" class="md-menu-badge">An</span>
           </button>
 
-          <button type="button" onclick="exportBackup()" class="md-menu-item" role="menuitem">
+          <div class="md-menu-divider"></div>
+          <div class="md-menu-heading" role="presentation">Einstellungen</div>
+          <button type="button" onclick="toggleTheme()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">download</span>
-              <span>Daten sichern (Export)</span>
+              <span id="themeSymbolIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">dark_mode</span>
+              <span id="themeMenuLabel">Dark Mode aktivieren</span>
             </span>
-            <span class="md-menu-badge">JSON</span>
+            <span id="themeStateBadge" class="md-menu-badge">Hell</span>
           </button>
-
-          <button type="button" onclick="triggerImportBackup()" class="md-menu-item" role="menuitem">
+          <button type="button" onclick="toggleSuccessSound()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">upload_file</span>
-              <span>Daten wiederherstellen (Import)</span>
+              <span id="successSoundIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">volume_up</span>
+              <span>Ton bei Erfolgen</span>
             </span>
-            <span class="md-menu-badge">JSON</span>
+            <span id="successSoundBadge" class="md-menu-badge">An</span>
           </button>
-
           <button type="button" onclick="openMenuPage('data')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">manage_history</span>
-              <span>Daten verwalten</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">save</span>
+              <span>Daten &amp; Backup</span>
             </span>
           </button>
 
+          <div class="md-menu-divider"></div>
+          <div class="md-menu-heading" role="presentation">Hilfe</div>
+          <button type="button" onclick="openTour()" class="md-menu-item" role="menuitem">
+            <span class="md-menu-item-left">
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">tour</span>
+              <span>App-Tour</span>
+            </span>
+          </button>
           <button type="button" onclick="openChangelogModal()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.155.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.156.0</span>
           </button>
         </div>
       </div>
@@ -980,7 +957,7 @@
 
     <!-- GOLFFREUNDE (v4.76.0): feste Mitspieler -->
     <!-- MEIN PROFIL (v4.81.0): lokales Profil auf dem Gerät -->
-    <section id="tabData" class="hidden" role="tabpanel" aria-label="Daten verwalten" style="display: flex; flex-direction: column; gap: 1rem;">
+    <section id="tabData" class="hidden" role="tabpanel" aria-label="Daten &amp; Backup" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="dataRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
 
@@ -1111,7 +1088,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.155.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.156.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1266,7 +1243,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.155.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.156.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

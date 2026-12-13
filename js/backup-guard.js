@@ -117,7 +117,7 @@ function renderBackupCard() {
   </article>`;
 }
 
-// Text für „Daten verwalten“: wann zuletzt gesichert, ob der Speicher dauerhaft ist
+// Text für „Daten & Backup“: wann zuletzt gesichert, ob der Speicher dauerhaft ist
 function backupStatusHtml() {
   const s = backupState;
   let last = 'Noch nie gesichert.';

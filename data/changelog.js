@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.155.0',
+    version: 'v4.156.0',
     date: 'Aktuell',
-    title: 'Strategie-Minute vom Coach',
+    title: 'Menü aufgeräumt',
     latest: true,
+    notes: [
+      'Das Menü ⋮ hat jetzt fünf kurze Gruppen: Wissen, Mein Golf (Bag, Plätze, Golffreunde), Coach, Einstellungen und Hilfe (App-Tour, Versionsverlauf).',
+      'Sichern, Wiederherstellen und Zurücksetzen findest du gemeinsam unter „Daten & Backup“.',
+      'Dein Profil öffnest du über dein Bild oben rechts.'
+    ]
+  },
+  {
+    version: 'v4.155.0',
+    date: 'Vorherige Version',
+    title: 'Strategie-Minute vom Coach',
+    latest: false,
     notes: [
       'Etwa einmal pro Woche bringt dir dein Coach auf „Heute“ ein Prinzip der Spielstrategie als kurzen Theorie-Block: der Kern in zwei Sätzen und ein Tipp für die nächste Runde. Zuerst kommt das Prinzip zu deiner größten Baustelle aus den Runden, sonst geht es der Reihe nach.',
       'Im Briefing vor der Runde steht jetzt „Strategie heute“ mit einem Satz aus dem passenden Prinzip.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.154.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Verlauf mit neuen Namen',
     latest: false,
     notes: [

@@ -140,7 +140,7 @@ function skipProfileSetup(event) {
   userProfile.snz = setupSnoozeUntil(localDateKey());
   savePersistedState();
   renderTodayProfileCard();
-  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Dein Profil findest du jederzeit im Menü ⋮.`, 3200);
+  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Dein Profil öffnest du jederzeit über das Bild oben rechts.`, 3200);
 }
 
 function openProfile() {
@@ -187,8 +187,6 @@ function renderProfileHeader() {
       sub.textContent = `${profileGreeting(new Date().getHours())}, ${profileFirstName(userProfile.n)}${hcp}`;
     } else sub.textContent = 'Dein Trainings- & Platzbegleiter';
   }
-  const mb = document.getElementById('dropdownProfileBadge');
-  if (mb) mb.textContent = hasProfile() ? profileInitials(userProfile.n) : 'Neu';
 }
 
 // Heute: Hinweis, solange kein Profil bzw. kein Coach eingerichtet ist (v4.138.0: kommt nach
