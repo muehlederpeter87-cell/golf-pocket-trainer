@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.154.1';
+const APP_VERSION = 'v4.155.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -878,8 +878,6 @@ function updateMenuBadges() {
   if (fb) fb.textContent = String(golfFriends.length);
   const bb = document.getElementById('dropdownBagBadge');
   if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
-  const sc = document.getElementById('dropdownScratchBadge');
-  if (sc) sc.textContent = `${masteredScratchPillars.size}/${SCRATCH_PILLARS.length}`;
 }
 
 // v4.141.0: nächste Einheit im Start-Fenster (wie beim spontanen Training); ohne aktive Challenge zur Übersicht

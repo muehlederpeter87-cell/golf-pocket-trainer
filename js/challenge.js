@@ -1168,7 +1168,6 @@ function renderPillarOfSession(s) {
 
 function renderOnePillar(p) {
   if (!p) return '';
-  const done = masteredScratchPillars.has(p.id);
   return `<details class="md-lib-pillar md-fold" ${challengeFoldOpen.pillar ? 'open' : ''} ontoggle="challengeFoldOpen.pillar = this.open">
     <summary>
       <span class="md-lib-range"><span class="material-symbols-rounded filled" style="font-size: 16px; vertical-align: -3px;">emoji_events</span> Prinzip dieser Einheit · ${p.impactTag}</span>
@@ -1178,8 +1177,7 @@ function renderOnePillar(p) {
     <div class="md-chal-block-text">${p.actionSteps[0]}</div>
     <div class="md-chal-block-text"><strong>So machen es Scratch-Golfer:</strong> ${p.benchmark}</div>
     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-      <button type="button" class="md-text-btn" onclick="openStrategyPrinciple('${p.id}')">Alle Schritte ansehen</button>
-      <button type="button" class="${done ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2rem;" onclick="toggleScratchPillarMastered('${p.id}'); renderChallenge40View();">${done ? 'Kann ich ✓' : 'Kann ich schon'}</button>
+      <button type="button" class="md-text-btn" onclick="openStrategyPrinciple('${p.id}')">Mehr lesen</button>
     </div>
   </details>`;
 }

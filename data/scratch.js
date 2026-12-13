@@ -7,6 +7,7 @@
    XP und die Challenge „Weg zu Scratch“ daran hängen.
    term: der Fachbegriff, klein hinter dem Titel.
    leaks: Coach-Baustellen (coachLeaks), zu denen dieses Prinzip passt.
+   core: der Kern in ein, zwei Sätzen (Strategie-Minute auf „Heute“), cue: ein Satz fürs Runden-Briefing.
    ======================================================================== */
 const SCRATCH_CATEGORIES = [
   { key: 'all', label: 'Alle (8)' },
@@ -19,6 +20,8 @@ const SCRATCH_CATEGORIES = [
 const SCRATCH_PILLARS = [
   {
     id: 'scratch-no-doubles',
+    core: 'Scratch-Golfer machen kaum mehr Birdies als du – aber fast keine Doppelbogeys. Nach einem Fehler holen sie den Ball sicher zurück, statt das Wunder zu suchen.',
+    cue: 'Nach einem Fehlschlag sicher zurück aufs Fairway. Ein Bogey ist okay.',
     category: 'strategy',
     categoryLabel: 'Platzstrategie',
     impactTag: 'Spart ~3,5 Schläge / Runde',
@@ -35,6 +38,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-decade-targets',
+    core: 'Niemand trifft genau den Punkt. Zielst du auf die Grünmitte, landet auch ein ungenauer Schlag meist noch auf dem Grün – zielst du auf eine Fahne am Rand, oft im Bunker.',
+    cue: 'Ab 130 m auf die Grünmitte zielen, egal wo die Fahne steckt.',
     category: 'strategy',
     categoryLabel: 'Platzstrategie',
     impactTag: 'Spart ~2,0 Schläge / Runde',
@@ -51,6 +56,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-ott',
+    core: 'Wenn dein Ball nur zu einer Seite ausbricht, kannst du die ganze Fairwaybreite nutzen: Du zielst auf die Seite, von der er wegkurvt. So bleibt fast jeder Abschlag im Spiel.',
+    cue: 'Auf die Seite zielen, von der dein Ball wegkurvt. Wo es eng ist: Hybrid statt Driver.',
     category: 'longgame',
     categoryLabel: 'Abschlag & Eisen',
     impactTag: 'Mehr Fairways, weniger Strafen',
@@ -67,6 +74,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-wedge-matrix',
+    core: 'Zwischen 40 und 110 m verlieren viele Schläge, weil sie schätzen. Wer für jedes Wedge drei Rückschwung-Längen kennt, hat für fast jede Distanz einen festen Schlag.',
+    cue: 'Lieber auf deine Lieblings-Distanz vorlegen als einen halben Schlag dazwischen.',
     category: 'shortgame',
     categoryLabel: 'Wedges & Putten',
     impactTag: 'Bereich 40–110 m',
@@ -83,6 +92,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-scrambling',
+    core: 'Ein verfehltes Grün muss kein Bogey sein. Der einfachste Schlag ans Loch rettet am öftesten das Par: Putten vor Chippen vor Pitchen.',
+    cue: 'Rund ums Grün putten, wo es geht – sonst flach chippen.',
     category: 'shortgame',
     categoryLabel: 'Wedges & Putten',
     impactTag: 'Spart ~2,5 Schläge / Runde',
@@ -99,6 +110,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-putting',
+    core: 'Aus 1 m lochen gute Spieler fast alles, aus 6 m nur selten. Darum: kurze Putts sicher lochen und lange Putts nur nah ans Loch legen – dann gibt es kaum 3-Putts.',
+    cue: 'Bei langen Putts zählt nur das Tempo: Ziel ist ein 1-Meter-Kreis ums Loch.',
     category: 'shortgame',
     categoryLabel: 'Wedges & Putten',
     impactTag: 'Max. 29–30 Putts / Runde',
@@ -115,6 +128,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-practice',
+    core: 'Hundert Bälle mit demselben Schläger aufs selbe Ziel fühlen sich gut an, helfen auf dem Platz aber wenig. Wechsle Schläger und Ziel und gib jedem Ball eine Konsequenz.',
+    cue: 'Jeder Schlag ist ein Ernstfall: volle Routine, auch beim kurzen Putt.',
     category: 'mental',
     categoryLabel: 'Training & Kopf',
     impactTag: 'Von der Range auf den Platz',
@@ -131,6 +146,8 @@ const SCRATCH_PILLARS = [
   },
   {
     id: 'scratch-mental',
+    core: 'Ein schlechter Schlag passiert jedem. Gefährlich wird erst der Ärger, den du zum nächsten Schlag mitnimmst. Hinter dem Ball entscheiden, am Ball nur noch schwingen.',
+    cue: 'Nach einem Fehler 10 Sekunden ärgern, dann Schläger ins Bag und abhaken.',
     category: 'mental',
     categoryLabel: 'Training & Kopf',
     impactTag: 'Ruhe nach Fehlern',
