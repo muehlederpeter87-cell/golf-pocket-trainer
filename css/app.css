@@ -2456,6 +2456,7 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .ck-label em { font-style: normal; font-weight: 500; }
 .ck-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .ck-actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+.ck-cancel { display: flex; width: fit-content; margin: 0.6rem auto 0; color: var(--md-sys-color-error); }
 .ck-summary { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; padding: 0.75rem 0.9rem; border-radius: 1rem; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .ck-progress { height: 0.45rem; border-radius: 1rem; background: rgba(0,0,0,0.1); overflow: hidden; }
 .ck-progress-fill { height: 100%; background: var(--md-sys-color-primary); border-radius: 1rem; transition: width 0.3s ease; }
