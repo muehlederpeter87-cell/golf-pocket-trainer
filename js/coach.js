@@ -995,7 +995,7 @@ function coachAutoSaveYearReports() {
   yearReports = reports;
   savePersistedState();
   const last = Number(today.slice(0, 4)) - 1;
-  if (added.includes(last)) showToast(`Dein Jahresreport ${last} ist gespeichert. Du findest ihn in der Rundenstatistik.`, 4000);
+  if (added.includes(last)) showToast(`Dein Jahresreport ${last} ist gespeichert. Du findest ihn unter Performance ganz unten.`, 4000);
 }
 
 function resaveCoachYearReport(year) {
@@ -1135,7 +1135,7 @@ function dismissCoachYearCard(y) {
   if (!coachState.yr.includes(y)) coachState.yr.push(y);
   saveCoachState();
   renderCoachYearCard();
-  showToast('Den Jahresreport findest du jederzeit in der Rundenstatistik.', 3000);
+  showToast('Den Jahresreport findest du jederzeit unter Performance ganz unten.', 3000);
 }
 
 /* ---------- Monatsreport (v4.117.0) ---------- */
@@ -1308,7 +1308,7 @@ function dismissCoachMonthCard(ym) {
   if (!coachState.mr.includes(ym)) coachState.mr.push(ym);
   saveCoachState();
   renderCoachMonthCard();
-  showToast('Den Monatsreport findest du jederzeit in der Rundenstatistik.', 3000);
+  showToast('Den Monatsreport findest du jederzeit unter Performance ganz unten.', 3000);
 }
 
 /* ---------- Coach im Training (v4.112.0) ---------- */

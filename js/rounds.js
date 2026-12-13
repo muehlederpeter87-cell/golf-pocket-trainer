@@ -333,7 +333,7 @@ function syncRoundCreditForDay(day, keepManual) {
 
 /* --- Aktionen --- */
 // v4.73.0: Die Runden-Seite gehört zu mehreren Bereichen – Play → Runde (rounds), Activity → Runden (roundlog)
-// und Rangliste (standings, seit v4.158.0), Performance → Unterseite eines Bereichs (roundstats, v4.158.0).
+// Play → Saison-Cup (standings, seit v4.159.0), Performance → Unterseite eines Bereichs (roundstats, v4.158.0).
 // Welcher Bereich zu einem Modus passt; null = im aktuellen Bereich bleiben.
 function roundsTabForMode(mode) {
   if (mode === 'play' || mode === 'new') return 'rounds';
@@ -1901,7 +1901,7 @@ function roundsBackLabel() {
   if (b.mode === 'detail') return 'Runde';
   if (b.mode === 'metric') return 'Verlauf';
   if (currentMainTab === 'roundstats') return typeof PERF_DETAIL_TITLES !== 'undefined' ? PERF_DETAIL_TITLES[perfDetailKey] || 'Performance' : 'Performance';
-  return currentMainTab === 'standings' ? 'Rangliste' : 'Alle Runden';
+  return currentMainTab === 'standings' ? 'Saison-Cup' : 'Alle Runden';
 }
 
 function roundsGoBack() {
@@ -2486,10 +2486,10 @@ function standingsFor(done, year) {
 }
 
 function standingsTitle(y) {
-  return y.year ? `Jahreswertung ${y.year}` : 'Gesamtwertung';
+  return y.year ? `Saison-Cup ${y.year}` : 'Saison-Cup gesamt';
 }
 
-// Tabelle auf der Seite Activity → Rangliste; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
+// Tabelle auf der Seite Play → Saison-Cup; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
 function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
   if (!years.length) return '';
@@ -2498,7 +2498,7 @@ function yearStandingsHtml(done, withAll) {
   const y = standingsFor(done, year);
   const rec = (d) => `${d.w}–${d.h}–${d.l}`;
   const medal = ['🥇', '🥈', '🥉'];
-  return `<div class="md-home-section">${withAll ? 'Tabelle' : 'Jahreswertung'}</div>
+  return `<div class="md-home-section">${withAll ? 'Tabelle' : 'Saison-Cup'}</div>
     <article class="md-home-card">
       ${opts.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start; flex-wrap: wrap;">${opts.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v === 'all' ? 'Gesamt' : v}</button>`).join('')}</div>` : ''}
       <div class="md-today-label">${year === 'all' ? `Gesamt ${y.span}` : year} · ${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}</div>
@@ -2522,21 +2522,56 @@ function yearStandingsHtml(done, withAll) {
     </article>`;
 }
 
-// Activity → Rangliste (v4.89.0, seit v4.158.0 unter Activity): Tabelle je Jahr oder gesamt, Bilanz mit den Golffreunden
+/* Play → Saison-Cup (v4.159.0; vorher „Rangliste“, seit v4.89.0): oben der Stand der laufenden Saison mit
+   Podest und deinem Abstand, darunter die Tabelle je Jahr oder gesamt, die Cup-Sieger der Vorjahre und
+   die Bilanz mit den Golffreunden. Gewertet wird jedes Spiel mit Mitspielern: Sieg 1 Punkt, geteilt ½. */
+function seasonCupHeroHtml(done) {
+  const thisYear = localDateKey().slice(0, 4);
+  const years = standingsYears(done);
+  const year = years.includes(thisYear) ? thisYear : null;
+  if (!year) {
+    return `<article class="md-home-card cup-hero">
+      <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Saison-Cup ${thisYear}</div>
+      <div class="cup-title">Die Saison ist noch offen</div>
+      <p class="cup-text">Dein erstes Spiel mit Mitspielern in diesem Jahr eröffnet den Cup.</p>
+      <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+    </article>`;
+  }
+  const y = standingsFor(done, year);
+  const st = seasonCupStatus(y);
+  const name = x => (x.me ? 'Ich' : escRound(x.name));
+  const pts = p => `${formatHalf(p) || '0'} ${p === 1 ? 'Punkt' : 'Punkte'}`;
+  const podium = y.rows.filter(x => x.rank <= 3 && x.pts > 0).slice(0, 3);
+  const line = !st ? 'Du bist in dieser Saison noch nicht gewertet.'
+    : st.leading ? (st.lead ? `Du führst mit ${pts(st.lead)} Vorsprung.` : 'Du führst – punktgleich nur nach Schnitt.')
+    : st.shared ? 'Du teilst dir Platz 1.'
+    : `Noch ${pts(st.gap)} bis Platz 1.`;
+  return `<article class="md-home-card cup-hero">
+    <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Saison-Cup ${year}</div>
+    ${st ? `<div class="cup-me"><b>Platz ${st.rank}</b><span>von ${st.of} · ${pts(st.pts)} · ${st.games} ${st.games === 1 ? 'Spiel' : 'Spiele'}</span></div>` : ''}
+    <p class="cup-text">${line}</p>
+    ${podium.length ? `<ol class="cup-podium">${podium.map(x => `<li class="${x.me ? 'me' : ''}"><span class="cup-medal">${['🥇', '🥈', '🥉'][x.rank - 1]}</span><span class="cup-name">${name(x)}</span><span class="cup-pts">${formatHalf(x.pts)}</span></li>`).join('')}</ol>` : ''}
+  </article>`;
+}
+
+function seasonCupChampionsHtml(done) {
+  const champs = seasonCupChampions(done, localDateKey().slice(0, 4));
+  if (!champs.length) return '';
+  return `<div class="md-home-section">Cup-Sieger</div>
+    <article class="md-home-card cup-champs">
+      ${champs.map(c => `<div class="cup-champ${c.me ? ' me' : ''}"><span class="cup-champ-year">${c.year}</span><span class="cup-champ-name">🏆 ${c.names.map(escRound).join(' & ')}</span><span class="cup-champ-pts">${formatHalf(c.pts)} P.</span></div>`).join('')}
+    </article>`;
+}
+
 function renderStandingsPageHtml() {
   const done = playedRounds();
   const table = yearStandingsHtml(done, true);
   if (!table) {
-    return `<article class="md-home-card">
-      <div class="md-home-row">
-        <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
-        <span class="md-today-text">
-          <span class="md-today-label">Rangliste</span>
-          <span class="md-today-title">Noch keine gewertete Runde mit Mitspielern.</span>
-        </span>
-      </div>
-      <p class="sc-hint" style="margin: 0;">Spiel eine Runde mit Mitspielern – jedes Spiel kommt hier in die Tabelle.</p>
-      <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+    return `<article class="md-home-card cup-hero">
+      <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Saison-Cup</div>
+      <div class="cup-title">Wer holt den Cup?</div>
+      <p class="cup-text">Spiel eine Runde mit Mitspielern – jedes Spiel bringt Punkte: Sieg 1, geteilt ½. Am Jahresende steht der Cup-Sieger fest.</p>
+      <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
     </article>`;
   }
   const friends = typeof sortedFriends === 'function' ? sortedFriends() : [];
@@ -2555,7 +2590,7 @@ function renderStandingsPageHtml() {
       </table></div>
       <p class="sc-hint" style="margin: 0;">Alle Jahre, aus deiner Sicht.</p>
     </article>` : '';
-  return `${table}${friendsHtml}`;
+  return `${seasonCupHeroHtml(done)}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
 }
 
 function openFriendRecord(id) {
@@ -2570,8 +2605,8 @@ function renderRoundLogHtml() {
   const list = done.length ? `${hasStandings ? `<button type="button" class="md-home-card md-standings-link" onclick="switchMainTab('standings')">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Performance</span>
-        <span class="md-today-title">Zur Rangliste</span>
+        <span class="md-today-label">Play</span>
+        <span class="md-today-title">Zum Saison-Cup</span>
       </span>
       <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
     </button>` : ''}

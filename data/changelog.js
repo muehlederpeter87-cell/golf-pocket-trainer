@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.158.0',
+    version: 'v4.159.0',
     date: 'Aktuell',
-    title: 'Performance auf einer Seite',
+    title: 'Saison-Cup',
     latest: true,
+    notes: [
+      'Aus der Rangliste wird der Saison-Cup. Du findest ihn unter Play neben „Runde“, also dort, wo du gegen deine Golffreunde spielst.',
+      'Oben siehst du den Stand der laufenden Saison: deinen Platz, deine Punkte und wie viel dir zu Platz 1 fehlt oder wie weit du vorne liegst, dazu das Podest.',
+      'Darunter steht die Tabelle für jedes Jahr oder gesamt, dann die Cup-Sieger der vergangenen Saisons und deine Bilanz mit jedem Golffreund.',
+      'Gewertet wird wie bisher jedes Spiel mit Mitspielern: Sieg 1 Punkt, geteilt ½. Teilen als Bild heißt jetzt „Saison-Cup 2026“.',
+      'Läuft eine Runde, führt Play immer direkt zur Scorekarte.'
+    ]
+  },
+  {
+    version: 'v4.158.0',
+    date: 'Vorherige Version',
+    title: 'Performance auf einer Seite',
+    latest: false,
     notes: [
       'Performance hat keine Reiter mehr: oben dein Handicap, darunter dein Coach in einem Satz, dann „Deine Zahlen“ und die letzte Runde.',
       'Dein Coach startet die passende Challenge direkt mit einem Knopf – oder du machst dir einen eigenen Plan.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.157.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Performance aufgeräumt',
     latest: false,
     notes: [

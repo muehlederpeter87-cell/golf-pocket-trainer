@@ -19,14 +19,14 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze, Schläger-Katalog
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
-js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins), mehrere Spiele pro Runde (Start, Beenden) und Jahreswertung (getestet)
+js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins), mehrere Spiele pro Runde (Start, Beenden) und Saison-Cup (Jahreswertung, Cup-Sieger; getestet)
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
-js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
+js/share-card.js      Ergebnis und Saison-Cup als Bild teilen (Scorekarten-Grafik)
 js/day-tip.js         Tagestipp vom Coach auf „Heute“, wenn nichts geplant ist (Form, Trainings, Schwächen, Termine, Jahreszeit, Wetter von Open-Meteo am Heimatplatz; getestet)
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
                       Schlag messen, Schläge tracken, automatischer Lochwechsel

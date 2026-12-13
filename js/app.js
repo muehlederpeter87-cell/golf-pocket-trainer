@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.158.0';
+const APP_VERSION = 'v4.159.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -778,12 +778,12 @@ const NAV_GROUPS = {
   plans: [['stats', 'Heute'], ['calendar', 'Kalender']],
   // v4.153.0: Schlagtechnik ist Nachschlagewissen und steht im Menü unter „Wissen“
   drills: [['drills', 'Drills'], ['video', 'Video']],
-  // v4.158.0: Rangliste gehört zu den Runden (vorher unter Performance)
-  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden'], ['standings', 'Rangliste']],
+  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
   // v4.158.0: Performance ist eine Seite ohne Reiter, Details öffnen als Unterseite (roundstats)
   performance: [['performance', 'Performance']],
   // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
-  play: [['rounds', 'Runde']]
+  // v4.159.0: Saison-Cup (vorher „Rangliste“ unter Performance bzw. Activity) – gespielt wird auf dem Platz
+  play: [['rounds', 'Runde'], ['standings', 'Saison-Cup']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];
@@ -822,6 +822,8 @@ const lastSectionInGroup = {};
 function openNavGroup(group) {
   const items = NAV_GROUPS[group];
   if (!items) return;
+  // Läuft eine Runde, führt Play immer zur Scorekarte (v4.159.0)
+  if (group === 'play' && typeof activeScoredRound === 'function' && activeScoredRound()) { switchMainTab('rounds'); return; }
   switchMainTab(lastSectionInGroup[group] || items[0][0]);
 }
 

@@ -652,6 +652,31 @@ function standingsYears(rounds) {
   return [...new Set(rounds.filter(r => roundStandingsList(r).length).map(r => r.date.slice(0, 4)))].sort().reverse();
 }
 
+/* Saison-Cup (v4.159.0): Stand der Saison aus deiner Sicht – dein Platz, Abstand zum Ersten bzw. Vorsprung.
+   y = yearStandings(...). Liefert null, wenn du in der Saison noch nicht gewertet bist. */
+function seasonCupStatus(y) {
+  const me = y.rows.find(x => x.me);
+  if (!me) return null;
+  const leaders = y.rows.filter(x => x.rank === 1);
+  const others = y.rows.filter(x => !x.me);
+  if (me.rank === 1) {
+    const next = others.find(x => x.rank !== 1);
+    const shared = leaders.length > 1;
+    return { rank: 1, pts: me.pts, games: me.rounds, leading: !shared, shared, lead: !shared && next ? me.pts - next.pts : 0, gap: 0, of: y.rows.length };
+  }
+  return { rank: me.rank, pts: me.pts, games: me.rounds, leading: false, shared: false, lead: 0, gap: leaders[0].pts - me.pts, of: y.rows.length };
+}
+
+/* Cup-Sieger der abgeschlossenen Saisons (alle Jahre vor thisYear), neueste zuerst.
+   Bei Gleichstand teilen sich alle Ersten den Titel; Saisons ohne Punkte zählen nicht. */
+function seasonCupChampions(rounds, thisYear) {
+  return standingsYears(rounds).filter(y => y < String(thisYear)).map(year => {
+    const y = yearStandings(rounds, year);
+    const top = y.rows.filter(x => x.rank === 1 && x.pts > 0);
+    return { year, names: top.map(x => (x.me ? 'Ich' : x.name)), me: top.some(x => x.me), pts: top.length ? top[0].pts : 0 };
+  }).filter(c => c.names.length);
+}
+
 function formatGamePar(n) {
   return n === 0 ? '±0' : n > 0 ? `+${n}` : `−${-n}`;
 }
@@ -684,6 +709,8 @@ if (typeof module !== 'undefined' && module.exports) {
     yearStandings,
     roundStandingsGames,
     friendRecord,
-    standingsYears
+    standingsYears,
+    seasonCupStatus,
+    seasonCupChampions
   };
 }
