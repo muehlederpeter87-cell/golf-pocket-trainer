@@ -65,14 +65,20 @@ function tourAreasFor(goals) {
   return TOUR_AREAS.map(a => ({ ...a, mine: a.goals.some(k => g.includes(k)) }));
 }
 
+// Ablauf (v4.148.0): Willkommen, fünf Fragen, erster Schritt
+const TOUR_STEP_KEYS = ['welcome', 'goals', 'level', 'hcp', 'you', 'coach', 'done'];
+const TOUR_QUESTIONS = TOUR_STEP_KEYS.filter(k => k !== 'welcome' && k !== 'done');
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TOUR_GOALS, TOUR_LEVELS, tourCleanGoals, tourCleanLevel, tourShouldShow, tourFirstStep, tourAreasFor };
+  module.exports = { TOUR_GOALS, TOUR_LEVELS, TOUR_STEP_KEYS, TOUR_QUESTIONS, tourCleanGoals, tourCleanLevel, tourShouldShow, tourFirstStep, tourAreasFor };
 }
+
 
 /* ---------- App-Teil ---------- */
 
-const TOUR_STEPS = 5;
-const tourUi = { step: 0, goals: [], level: '', hcp: '', name: '' };
+const tourUi = { step: 0, goals: [], level: '', hcp: '', goal: '', name: '', home: '', av: '', coachName: '', coachAv: '', coachAuto: true };
+
+function tourKey() { return TOUR_STEP_KEYS[tourUi.step]; }
 
 function maybeStartTour() {
   const show = tourShouldShow({
@@ -86,14 +92,22 @@ function maybeStartTour() {
   return show;
 }
 
-// Auch aus dem Menü: mit den bisherigen Antworten
+// Auch aus dem Menü: mit den bisherigen Antworten und Einstellungen
 function openTour() {
   if (typeof closeToolsDropdown === 'function') closeToolsDropdown();
-  tourUi.step = 0;
-  tourUi.goals = tourCleanGoals(userProfile.why);
-  tourUi.level = tourCleanLevel(userProfile.lvl) || (userHcp === 'none' ? 'pr' : typeof userHcp === 'number' ? 'hcp' : '');
-  tourUi.hcp = typeof userHcp === 'number' ? formatHcp(userHcp) : '';
-  tourUi.name = userProfile.n || '';
+  Object.assign(tourUi, {
+    step: 0,
+    goals: tourCleanGoals(userProfile.why),
+    level: tourCleanLevel(userProfile.lvl) || (userHcp === 'none' ? 'pr' : typeof userHcp === 'number' ? 'hcp' : ''),
+    hcp: typeof userHcp === 'number' ? formatHcp(userHcp) : '',
+    goal: typeof userProfile.goal === 'number' ? formatHcp(userProfile.goal) : '',
+    name: userProfile.n || '',
+    home: userProfile.home || '',
+    av: userProfile.av || '',
+    coachName: typeof coachState !== 'undefined' ? coachState.name : '',
+    coachAv: typeof coachState !== 'undefined' ? coachState.av : '',
+    coachAuto: typeof coachState === 'undefined' || coachState.auto !== false
+  });
   renderTour();
   document.getElementById('tourModal')?.classList.add('open');
 }
@@ -107,31 +121,29 @@ function tourToggleGoal(key) {
   renderTour();
 }
 
-function tourSetLevel(key) {
-  tourUi.level = key;
-  renderTour();
-  if (key === 'hcp') requestAnimationFrame(() => document.getElementById('tourHcpInput')?.focus());
-}
-
+function tourSetLevel(key) { tourUi.level = key; renderTour(); }
+function tourSet(field, value) { tourUi[field] = value; renderTour(); }
 // Eingaben übernehmen, ohne neu zu zeichnen (Fokus bleibt)
 function tourInput(field, value) { tourUi[field] = value; }
 
+// Leer ist erlaubt, sonst ein gültiges Handicap
+function tourHcpOk(v) { return String(v || '').trim() === '' || parseHcpInput(v) !== null; }
+
 function tourCanGoOn() {
-  if (tourUi.step === 1) return tourUi.goals.length > 0;
-  if (tourUi.step === 2) {
-    if (!tourUi.level) return false;
-    if (tourUi.level === 'hcp') return tourUi.hcp.trim() === '' || parseHcpInput(tourUi.hcp) !== null;
-  }
+  const k = tourKey();
+  if (k === 'goals') return tourUi.goals.length > 0;
+  if (k === 'level') return !!tourUi.level;
   return true;
 }
 
 function tourNext() {
-  if (!tourCanGoOn()) {
-    if (tourUi.step === 2 && tourUi.level === 'hcp') showToast('Bitte ein Handicap zwischen +10 und 54 eingeben – oder leer lassen.', 2800);
+  if (!tourCanGoOn()) return;
+  if (tourKey() === 'hcp' && (!tourHcpOk(tourUi.goal) || (tourUi.level === 'hcp' && !tourHcpOk(tourUi.hcp)))) {
+    showToast('Bitte ein Handicap zwischen +10 und 54 eingeben – oder leer lassen.', 2800);
     return;
   }
-  if (tourUi.step === 3) tourSave();
-  tourUi.step = Math.min(TOUR_STEPS - 1, tourUi.step + 1);
+  if (tourKey() === 'coach') tourSave();
+  tourUi.step = Math.min(TOUR_STEP_KEYS.length - 1, tourUi.step + 1);
   renderTour();
   document.querySelector('#tourModal .md-dialog-body')?.scrollTo(0, 0);
 }
@@ -141,13 +153,17 @@ function tourBack() {
   renderTour();
 }
 
-// Antworten ins Profil (und Handicap) schreiben
+// Antworten in Profil, Handicap und Coach schreiben
 function tourSave() {
   userProfile.why = tourCleanGoals(tourUi.goals);
   userProfile.lvl = tourCleanLevel(tourUi.level);
   userProfile.tour = localDateKey();
   const name = profileCleanText(tourUi.name, 24);
   if (name) userProfile.n = name;
+  const home = profileCleanText(tourUi.home, 60);
+  if (home) userProfile.home = home;
+  userProfile.av = typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(tourUi.av) ? tourUi.av : '';
+  userProfile.goal = String(tourUi.goal || '').trim() ? parseHcpInput(tourUi.goal) : null;
   if (tourUi.level === 'new' || tourUi.level === 'pr') userHcp = 'none';
   else if (tourUi.level === 'hcp') {
     const h = parseHcpInput(tourUi.hcp);
@@ -159,6 +175,15 @@ function tourSave() {
   if (!userProfile.n) { userProfile.skip = true; userProfile.snz = setupSnoozeUntil(localDateKey()); }
   saveProfile();
   if (typeof refreshHcpViews === 'function') refreshHcpViews();
+  if (typeof coachState !== 'undefined') {
+    coachState.name = coachCleanName(tourUi.coachName);
+    coachState.av = typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(tourUi.coachAv) ? tourUi.coachAv : '';
+    coachState.auto = tourUi.coachAuto !== false;
+    // Auch ohne Name und Bild: eingerichtet ist eingerichtet, nicht gleich wieder fragen
+    if (!coachConfigured()) coachState.snz = setupSnoozeUntil(localDateKey());
+    saveCoachState();
+    if (typeof coachRefreshViews === 'function') coachRefreshViews();
+  }
 }
 
 // Überspringen: nicht wieder fragen, Tour bleibt im Menü
@@ -172,6 +197,7 @@ function skipTour() {
 }
 
 function closeTour() {
+  if (typeof closeCombo === 'function') closeCombo();
   document.getElementById('tourModal')?.classList.remove('open');
   if (typeof renderStatsView === 'function' && currentMainTab === 'stats') renderStatsView();
 }
@@ -185,6 +211,12 @@ function tourStartFirstStep() {
   else openSpontanSheet();
 }
 
+// Heimatplatz: dieselbe Platzliste wie im Profil
+if (typeof COMBO_SOURCES !== 'undefined') COMBO_SOURCES.tourHomeInput = {
+  options: () => courseComboOptions(),
+  pick: (name) => { tourUi.home = name; }
+};
+
 function tourOptionHtml(sel, onclick, icon, label, sub, multi) {
   return `<button type="button" class="tour-opt ${sel ? 'selected' : ''}" onclick="${onclick}" ${multi ? `role="checkbox" aria-checked="${sel}"` : `role="radio" aria-checked="${sel}"`}>
       <span class="tour-opt-icon material-symbols-rounded ${sel ? 'filled' : ''}" aria-hidden="true">${icon}</span>
@@ -193,17 +225,33 @@ function tourOptionHtml(sel, onclick, icon, label, sub, multi) {
     </button>`;
 }
 
+// Bildauswahl für Profil und Coach; none = Inhalt für „kein Bild“
+function tourAvatarPicks(field, none, noneLabel) {
+  const cur = tourUi[field];
+  const pick = (key, inner, label) => `<button type="button" role="radio" class="pf-avatar-pick ${cur === key ? 'on' : ''}" aria-checked="${cur === key}" aria-label="${tourEsc(label)}" title="${tourEsc(label)}" onclick="tourSet('${field}', '${key}')">${inner}</button>`;
+  return `<div class="pf-avatars tour-avatars" role="radiogroup">
+      ${pick('', none, noneLabel)}
+      ${GOLFER_AVATARS.map(a => pick(a.key, `<span class="pf-avatar has-img">${golferAvatarHtml(a.key)}</span>`, a.label)).join('')}
+    </div>`;
+}
+
+function tourHcpField(id, field, label, placeholder) {
+  return `<label class="cal-field tour-field"><span>${label}</span><input id="${id}" class="sc-input" type="text" inputmode="decimal" placeholder="${placeholder}" value="${tourEsc(tourUi[field])}" oninput="tourInput('${field}', this.value)" /></label>`;
+}
+
 function renderTour() {
   const body = document.getElementById('tourBody');
   const actions = document.getElementById('tourActions');
   const dots = document.getElementById('tourDots');
   if (!body || !actions) return;
   const s = tourUi.step;
-  if (dots) dots.innerHTML = Array.from({ length: TOUR_STEPS }, (_, i) => `<span class="${i === s ? 'cur' : i < s ? 'done' : ''}"></span>`).join('');
+  const k = tourKey();
+  if (dots) dots.innerHTML = TOUR_STEP_KEYS.map((_, i) => `<span class="${i === s ? 'cur' : i < s ? 'done' : ''}"></span>`).join('');
   const kicker = document.getElementById('tourKicker');
-  if (kicker) kicker.textContent = s === 0 ? 'Willkommen' : s <= 3 ? `Frage ${s} von 3` : 'Los geht’s';
+  const q = TOUR_QUESTIONS.indexOf(k);
+  if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
 
-  if (s === 0) {
+  if (k === 'welcome') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Dein Golf-Trainer für die Hosentasche</h2>
       <p class="tour-lead">Der Golf Pocket Trainer hilft dir, gezielter zu üben und besser zu spielen – mit Plan statt wahllos Bälle zu schlagen.</p>
@@ -214,24 +262,48 @@ function renderTour() {
         <li><span class="material-symbols-rounded" aria-hidden="true">sports</span><span><strong>Dein Coach</strong> – sagt dir, was als Nächstes am meisten bringt.</span></li>
       </ul>
       <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Alles bleibt auf deinem Handy. Kein Konto, keine Anmeldung.</p>
-      <p class="tour-lead">Drei kurze Fragen, dann zeige ich dir, wo du anfangen kannst.</p>`;
-  } else if (s === 1) {
+      <p class="tour-lead">Ein paar kurze Fragen, dann ist die App auf dich eingestellt und ich zeige dir, wo du anfangen kannst.</p>`;
+  } else if (k === 'goals') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Was willst du mit der App machen?</h2>
       <p class="tour-lead">Wähle alles, was passt. Das, was dir am wichtigsten ist, zuerst.</p>
       <div class="tour-opts" role="group" aria-labelledby="tourTitle">${TOUR_GOALS.map(g => tourOptionHtml(tourUi.goals.includes(g.key), `tourToggleGoal('${g.key}')`, g.icon, g.label, g.sub, true)).join('')}</div>`;
-  } else if (s === 2) {
+  } else if (k === 'level') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Wo stehst du gerade?</h2>
       <p class="tour-lead">Damit Trainingspläne, Challenges und Coach zu dir passen.</p>
-      <div class="tour-opts" role="radiogroup" aria-labelledby="tourTitle">${TOUR_LEVELS.map(l => tourOptionHtml(tourUi.level === l.key, `tourSetLevel('${l.key}')`, l.icon, l.label, l.sub, false)).join('')}</div>
-      ${tourUi.level === 'hcp' ? `<label class="cal-field tour-field"><span>Handicap-Index (freiwillig)</span><input id="tourHcpInput" class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 24,3" value="${tourEsc(tourUi.hcp)}" oninput="tourInput('hcp', this.value)" /></label>` : ''}`;
-  } else if (s === 3) {
+      <div class="tour-opts" role="radiogroup" aria-labelledby="tourTitle">${TOUR_LEVELS.map(l => tourOptionHtml(tourUi.level === l.key, `tourSetLevel('${l.key}')`, l.icon, l.label, l.sub, false)).join('')}</div>`;
+  } else if (k === 'hcp') {
+    const has = tourUi.level === 'hcp';
     body.innerHTML = `
-      <h2 id="tourTitle" class="tour-title font-display">Wie dürfen wir dich nennen?</h2>
-      <p class="tour-lead">Für die Begrüßung und wenn du Ergebnisse teilst. Kannst du auch leer lassen.</p>
-      <label class="cal-field tour-field"><span>Vorname</span><input id="tourNameInput" class="sc-input" type="text" maxlength="24" autocomplete="given-name" placeholder="z. B. Anna" value="${tourEsc(tourUi.name)}" oninput="tourInput('name', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();tourNext();}" /></label>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">tune</span>Heimatplatz, Abschlag und mehr kannst du später unter „Mein Profil“ ergänzen.</p>`;
+      <h2 id="tourTitle" class="tour-title font-display">${has ? 'Dein Handicap' : 'Dein Ziel'}</h2>
+      <p class="tour-lead">${has
+        ? 'Mit deinem Handicap-Index passen Spielvorgabe, Challenge-Vorschläge und Coach. Das Ziel zeigt dir, wie weit du noch hast.'
+        : 'Noch kein Handicap – kein Problem. Wenn du schon ein Ziel hast, trag es ein: Fortschritt und Vorschläge richten sich danach.'}</p>
+      ${has ? tourHcpField('tourHcpInput', 'hcp', 'Aktueller Handicap-Index', 'z. B. 24,3') : ''}
+      ${tourHcpField('tourGoalInput', 'goal', 'Ziel-Handicap (freiwillig)', has ? 'z. B. 18' : 'z. B. 54')}
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">info</span>Plus-Handicap mit „+“, z. B. +1,2. Später kannst du beides im Profil ändern; nach Runden mit Handicap schlägt die App den neuen Wert vor.</p>`;
+  } else if (k === 'you') {
+    body.innerHTML = `
+      <h2 id="tourTitle" class="tour-title font-display">Über dich</h2>
+      <p class="tour-lead">Alles freiwillig – für die Begrüßung, neue Runden und wenn du Ergebnisse teilst.</p>
+      <label class="cal-field tour-field"><span>Vorname</span><input id="tourNameInput" class="sc-input" type="text" maxlength="24" autocomplete="given-name" placeholder="z. B. Anna" value="${tourEsc(tourUi.name)}" oninput="tourInput('name', this.value)" /></label>
+      <div class="cal-field tour-field"><label for="tourHomeInput">Heimatplatz</label>${comboFieldHtml('tourHomeInput', { value: tourUi.home, placeholder: 'Wird bei neuen Runden vorgeschlagen', label: 'Platzliste', oninput: "tourInput('home', this.value)" })}</div>
+      <div class="cal-field tour-field"><span>Profilbild</span>${tourAvatarPicks('av', `<span class="pf-avatar">${tourEsc(profileInitials(tourUi.name)) || '<span class="material-symbols-rounded">person</span>'}</span>`, 'Kein Bild – Initialen')}</div>`;
+  } else if (k === 'coach') {
+    const coachInner = tourUi.coachAv ? golferAvatarHtml(tourUi.coachAv) : COACH_ICON;
+    body.innerHTML = `
+      <h2 id="tourTitle" class="tour-title font-display">Dein Coach</h2>
+      <div class="tour-coach">
+        <span class="coach-avatar${tourUi.coachAv ? ' has-img' : ''}" aria-hidden="true">${coachInner}</span>
+        <p><strong id="tourCoachPreview">${tourEsc(coachCleanName(tourUi.coachName) || 'Dein Coach')}</strong> begleitet dich: Tipp für heute, Briefing vor der Runde, Hinweise Loch für Loch, Pausen im Training und Auswertung danach.</p>
+      </div>
+      <label class="cal-field tour-field"><span>Name</span><input id="tourCoachName" class="sc-input" type="text" maxlength="20" placeholder="z. B. Coach Max" value="${tourEsc(tourUi.coachName)}" oninput="tourInput('coachName', this.value); document.getElementById('tourCoachPreview').textContent = coachCleanName(this.value) || 'Dein Coach'" /></label>
+      <div class="cal-field tour-field"><span>Bild</span>${tourAvatarPicks('coachAv', `<span class="coach-avatar coach-avatar-pick">${COACH_ICON}</span>`, 'Klemmbrett (Standard)')}</div>
+      <label class="cal-prep-pause coach-auto">
+        <input type="checkbox" ${tourUi.coachAuto ? 'checked' : ''} onchange="tourInput('coachAuto', this.checked)" />
+        <span><strong>Hinweise von selbst</strong><small>Briefing, Loch-Tipps, Reset und Tipps im Training. Abschalten geht jederzeit im Menü ⋮.</small></span>
+      </label>`;
   } else {
     const first = tourFirstStep(tourUi.goals, tourUi.level);
     const name = profileFirstName(tourUi.name);
@@ -247,18 +319,18 @@ function renderTour() {
       <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
         <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Regeln, dein Bag, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Profil, Coach, Regeln, dein Bag, Golffreunde und diese Tour findest du im Menü oben rechts.</p>`;
   }
 
-  if (s === 0) {
+  if (k === 'welcome') {
     actions.innerHTML = `
       <button type="button" class="md-text-btn" onclick="skipTour()">Überspringen</button>
       <button type="button" class="md-filled-btn" onclick="tourNext()"><span>Los geht’s</span><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_forward</span></button>`;
-  } else if (s < TOUR_STEPS - 1) {
+  } else if (k !== 'done') {
     const ok = tourCanGoOn();
     actions.innerHTML = `
       <button type="button" class="md-text-btn" onclick="tourBack()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_back</span><span>Zurück</span></button>
-      <button type="button" class="md-filled-btn" onclick="tourNext()" ${ok ? '' : 'disabled aria-disabled="true"'}><span>Weiter</span><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_forward</span></button>`;
+      <button type="button" class="md-filled-btn" onclick="tourNext()" ${ok ? '' : 'disabled aria-disabled="true"'}><span>${k === 'coach' ? 'Fertig' : 'Weiter'}</span><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_forward</span></button>`;
   } else {
     const first = tourFirstStep(tourUi.goals, tourUi.level);
     actions.innerHTML = `

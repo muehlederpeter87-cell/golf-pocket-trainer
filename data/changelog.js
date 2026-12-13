@@ -9,7 +9,8 @@ const CHANGELOG_ENTRIES = [
     latest: true,
     notes: [
       'Neu in der App? Eine kurze Tour erklärt, wofür der Golf Pocket Trainer da ist: trainieren, spielen, auswerten und dein Coach.',
-      'Drei Fragen – was du mit der App machen willst, wo du gerade stehst und wie du heißt – und du bekommst genau einen ersten Schritt vorgeschlagen.',
+      'Fünf kurze Fragen stellen die App auf dich ein: was du mit ihr machen willst, wo du gerade stehst, dein Handicap und Ziel-Handicap, Name, Heimatplatz und Profilbild sowie Name und Bild deines Coaches.',
+      'Am Ende schlägt dir die App genau einen ersten Schritt vor und zeigt, welche Bereiche für dich wichtig sind.',
       'Die Tour kannst du jederzeit wieder im Menü ⋮ unter „App-Tour“ ansehen und deine Antworten ändern.'
     ]
   },

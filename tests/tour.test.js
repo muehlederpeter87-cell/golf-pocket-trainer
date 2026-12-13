@@ -51,3 +51,9 @@ test('Tour-Antworten im Profil', () => {
   assert.deepEqual(bad.why, []);
   assert.equal(bad.lvl, '');
 });
+
+test('Ablauf: Willkommen, fünf Fragen, erster Schritt', () => {
+  assert.equal(T.TOUR_STEP_KEYS[0], 'welcome');
+  assert.equal(T.TOUR_STEP_KEYS[T.TOUR_STEP_KEYS.length - 1], 'done');
+  assert.deepEqual(T.TOUR_QUESTIONS, ['goals', 'level', 'hcp', 'you', 'coach']);
+});
