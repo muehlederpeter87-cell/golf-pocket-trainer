@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.151.0',
+    version: 'v4.152.0',
     date: 'Aktuell',
-    title: 'Play aufgeräumt',
+    title: 'Plans aufgeräumt',
     latest: true,
+    notes: [
+      'Unter Plans gibt es nur noch „Heute“ und „Kalender“. Fällige Challenge-Einheiten stehen wie bisher auf Heute.',
+      'Deine Challenge findest du im Kalender unter „Challenge“: mit „Übersicht & Einstellungen“ zu allen Einheiten, Tests, Pause und Wechsel. Ohne Challenge zeigt dir „Alle Challenges ansehen“ die ganze Auswahl.',
+      '„Zurück“ auf der Challenge-Seite führt dorthin, woher du kamst.'
+    ]
+  },
+  {
+    version: 'v4.151.0',
+    date: 'Vorherige Version',
+    title: 'Play aufgeräumt',
+    latest: false,
     notes: [
       'Unter Play gibt es nur noch „Runde“ – ein Tipp, und du kannst loslegen.',
       'Das Warm-up startest du wie bisher auf der Runden-Seite unter „Zeit bis zum Abschlag“ (5, 15 oder 45 Min.). „Zurück zu Runde“ bringt dich wieder hin.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.150.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Setup-Check statt Range-Checkliste',
     latest: false,
     notes: [

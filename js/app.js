@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.151.0';
+const APP_VERSION = 'v4.152.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -774,7 +774,8 @@ function openStatsTool() {
 // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
 // v4.73.0: Plans · Drills · Activity · Performance · Play
 const NAV_GROUPS = {
-  plans: [['stats', 'Heute'], ['calendar', 'Kalender'], ['challenge', 'Challenges']],
+  // v4.152.0: Challenges sind eine Unterseite (Einstieg im Kalender, auf Heute und beim Coach)
+  plans: [['stats', 'Heute'], ['calendar', 'Kalender']],
   drills: [['drills', 'Drills'], ['technique', 'Schlagtechnik'], ['video', 'Video']],
   activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
   performance: [['performance', 'Übersicht'], ['roundstats', 'Statistik'], ['standings', 'Rangliste']],
@@ -802,8 +803,9 @@ const menuParent = {};
 let lastNavSection = 'stats';
 const SECTION_GROUP = {};
 Object.entries(NAV_GROUPS).forEach(([g, items]) => items.forEach(([key]) => { SECTION_GROUP[key] = g; }));
-// Unterseiten ohne eigenen Reiter (v4.151.0): gehören zu einem Bereich, „Zurück“ führt zur Elternseite
-const CHILD_PAGES = { warmup: { parent: 'rounds', title: 'Warm-up' } };
+// Unterseiten ohne eigenen Reiter (v4.151.0): gehören zum Bereich der Elternseite. „Zurück“ führt dorthin,
+// woher man kam (v4.152.0), sonst zur Elternseite.
+const CHILD_PAGES = { warmup: { parent: 'rounds', title: 'Warm-up' }, challenge: { parent: 'calendar', title: 'Challenge' } };
 Object.entries(CHILD_PAGES).forEach(([key, c]) => { SECTION_GROUP[key] = SECTION_GROUP[c.parent]; });
 // Merkt sich pro Bereich den zuletzt offenen Teil
 const lastSectionInGroup = {};
@@ -822,12 +824,13 @@ function renderSubNav(tabKey) {
   const items = NAV_GROUPS[group] || [];
   const child = CHILD_PAGES[tabKey];
   if (child) {
-    const backLabel = (NAV_GROUPS[group] || []).find(([k]) => k === child.parent)?.[1] || 'Zurück';
+    const backTo = SECTION_GROUP[lastNavSection] && !CHILD_PAGES[lastNavSection] ? lastNavSection : child.parent;
+    const backLabel = (NAV_GROUPS[SECTION_GROUP[backTo]] || []).find(([k]) => k === backTo)?.[1] || 'Zurück';
     el.classList.remove('hidden');
     el.classList.add('md-subnav-back');
     el.removeAttribute('role');
     el.innerHTML = `
-    <button type="button" class="md-subnav-backbtn" onclick="switchMainTab('${child.parent}')">
+    <button type="button" class="md-subnav-backbtn" onclick="switchMainTab('${backTo}')">
       <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>Zurück zu ${backLabel}</span>
     </button>
