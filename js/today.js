@@ -677,8 +677,8 @@ function formatTimelineTimestamp(isoStr) {
 function computeOverallModules() {
   const challengeTot = challengeStatus === 'none' ? 0 : challengeTotal();
   const challengeDone = challengeStatus === 'none' ? 0 : Math.min(completedChallengeDays.size, challengeTot);
-  const totalModules = challengeTot + TRAINING_DRILLS.length + SCRATCH_PILLARS.length + WARMUP_PHASE_TOTAL + CHECKLIST_ITEMS.length;
-  const doneModules = challengeDone + completedDrills.size + masteredScratchPillars.size + Math.min(completedPhases.size, WARMUP_PHASE_TOTAL) + checklistIdsOn().size;
+  const totalModules = challengeTot + TRAINING_DRILLS.length + SCRATCH_PILLARS.length + WARMUP_PHASE_TOTAL;
+  const doneModules = challengeDone + completedDrills.size + masteredScratchPillars.size + Math.min(completedPhases.size, WARMUP_PHASE_TOTAL);
   return { totalModules, doneModules };
 }
 
@@ -725,7 +725,7 @@ function exportStatsSummaryText() {
     `• Trainings-Drills: ${completedDrills.size}/${TRAINING_DRILLS.length} trainiert · ${breakdown.drillReps} Wiederholungen · ${bronzePlus} auf Bronze oder höher`,
     `• Wochenziel (${XP_RULES.weeklyGoalDays} Trainingstage): ${breakdown.weeklyGoalsReached}× erreicht · diese Woche ${breakdown.weeklyState.currentWeekDays}/${XP_RULES.weeklyGoalDays}`,
     `• Scratch (HCP 0) Säulen: ${masteredScratchPillars.size}/${SCRATCH_PILLARS.length} gemeistert`,
-    `• Warm-up Phasen: ${breakdown.warmupReps}× absolviert | Range-Checkliste: an ${breakdown.checklistDays} Tagen komplett`,
+    `• Warm-up Phasen: ${breakdown.warmupReps}× absolviert${breakdown.checklistDays ? ` | Range-Checkliste (früher): an ${breakdown.checklistDays} Tagen komplett` : ''}`,
     `• Aktive Trainingstage: ${activeDays} (Aktuelle Serie: ${streak} Tage) · ~${estMins} Min. Trainingszeit`
   ].join('\n');
 
@@ -793,7 +793,8 @@ function renderStatsView() {
       [`Wochenziel (${XP_RULES.weeklyGoalDays} Trainingstage) +${XP_RULES.weeklyGoal}`, breakdown.weekly],
       [`Trainings-Check-in (je Tag) +${XP_RULES.checkin}`, breakdown.checkin],
       [`Warm-up-Phase (je Tag) +${XP_RULES.warmupPhase}`, breakdown.warmup],
-      [`Range-Checkliste komplett (je Tag) +${XP_RULES.checklistDay}`, breakdown.checklist],
+      // Range-Checkliste gibt es seit v4.150.0 nicht mehr: nur zeigen, wenn früher XP gesammelt wurden
+      ...(breakdown.checklist ? [[`Range-Checkliste (früher) +${XP_RULES.checklistDay} je Tag`, breakdown.checklist]] : []),
       [`Challenge-Einheit (einmalig) +${XP_RULES.challenge}`, breakdown.challenge],
       [`Scratch-Säule (einmalig) +${XP_RULES.scratch}`, breakdown.scratch],
       [`Golfrunde gespielt (9 / 18 Loch) +${XP_RULES.round9}/+${XP_RULES.round18}`, breakdown.round]
@@ -923,8 +924,7 @@ function renderStatsView() {
     { label: 'Trainings-Drills (mind. 1× trainiert)', done: completedDrills.size, total: TRAINING_DRILLS.length, color: '#2F6FED', tab: 'drills' },
     { label: 'Drills auf 🥉 Bronze oder höher', done: TRAINING_DRILLS.filter(d => drillMastery(d.id).tier).length, total: TRAINING_DRILLS.length, color: '#B7791F', tab: 'drills' },
     { label: 'Scratch (HCP 0) Säulen', done: masteredScratchPillars.size, total: SCRATCH_PILLARS.length, color: '#E08A00', tab: 'scratch' },
-    { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' },
-    { label: 'Driving-Range Checkliste (heute)', done: checklistIdsOn().size, total: CHECKLIST_ITEMS.length, color: '#56615A', tab: null }
+    { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
   ];
 
   const modEl = document.getElementById('statsModuleBreakdown');

@@ -4759,3 +4759,20 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .tour-loop-arrow { font-size: 22px; color: var(--md-sys-color-primary); }
 .tour-loop-center { font-size: 30px; color: var(--md-sys-color-primary); opacity: 0.55; }
 .tour-loop-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.86rem; line-height: 1.4; }
+
+/* Setup-Check vor dem ersten Ball (v4.150.0) */
+.setup-check { display: flex; flex-direction: column; gap: 0.5rem; }
+.setup-check.compact { margin-top: 0.6rem; padding: 0.7rem 0.75rem; border-radius: 1rem; background: color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent); }
+.setup-check-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; line-height: 1.25; }
+.setup-check.compact .setup-check-head { font-size: 0.86rem; }
+.setup-check-head .material-symbols-rounded { color: var(--md-sys-color-primary); }
+.setup-check-count { margin-left: auto; font-size: 0.75rem; font-weight: 800; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--md-sys-color-surface-container-highest); }
+.setup-check-count.all { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.setup-check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.setup-check-item { display: flex; align-items: flex-start; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0.45rem 0.4rem; text-align: left; border-radius: 0.8rem; background: none; border: 0; color: inherit; }
+.setup-check-item:hover { background-color: var(--md-state-hover); }
+.setup-check-item > .material-symbols-rounded { flex: none; font-size: 22px; color: var(--md-sys-color-primary); }
+.setup-check-item > span:last-child { display: flex; flex-direction: column; gap: 0.1rem; }
+.setup-check-item strong { font-size: 0.86rem; }
+.setup-check-item small { font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
+.setup-check-item.on strong { text-decoration: line-through; opacity: 0.7; }

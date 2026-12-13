@@ -192,3 +192,13 @@ const GOLF_WARMUPS = {
     videoChannel: 'GOLFSTUN.DE'
   }
 };
+
+/* Setup-Check vor dem ersten vollen Schlag (v4.150.0): der Kern der früheren Range-Checkliste.
+   Steht im Aufwärm-Block von Trainings auf der Range und auf der Warm-up-Seite.
+   {lead} = vordere Seite (Rechtshänder: links), {trail} = hintere Seite. */
+const SETUP_CHECK_ITEMS = [
+  { id: 'setup-grip', icon: 'back_hand', label: 'Griff', text: 'Neutraler Griff: 2 Knöchel der {lead}en Hand sichtbar, Griffdruck locker – etwa 4 von 10.' },
+  { id: 'setup-align', icon: 'straighten', label: 'Ausrichtung', text: 'Erst das Schlägerblatt aufs Ziel, dann Füße, Hüfte und Schultern parallel zur Ziellinie. Ein Stick am Boden hilft.' },
+  { id: 'setup-ball', icon: 'sports_golf', label: 'Ballposition', text: 'Wedge mittig, mittlere Eisen eine Ballbreite {lead}s der Mitte, Driver an der Innenseite der {lead}en Ferse.' },
+  { id: 'setup-routine', icon: 'replay', label: 'Routine', text: 'Jeden 5. Ball mit kompletter Pre-Shot-Routine und neuem Ziel schlagen – wie auf dem Platz.' }
+];

@@ -40,6 +40,8 @@ const MENTAL_QUOTES = [
 /* ========================================================================
    10-POINT DRIVING RANGE CHECKLIST
    ======================================================================== */
+// Frühere Range-Checkliste (bis v4.149.0): bleibt nur, damit alte Einträge, XP und das Abzeichen erhalten bleiben.
+// Ihr Kern lebt im Setup-Check (SETUP_CHECK_ITEMS in data/warmups.js) weiter.
 const CHECKLIST_ITEMS = [
   { id: 'chk-1', cat: 'Aufwärmen', text: '5 Min. dynamische Mobilisation (Brustwirbelsäule, Hüfte, Schultern) vor dem ersten Ball.' },
   { id: 'chk-2', cat: 'Griff-Check', text: 'Neutraler 2-Knöchel-Griff der linken Hand & lockerer Griffdruck (4 von 10) geprüft.' },

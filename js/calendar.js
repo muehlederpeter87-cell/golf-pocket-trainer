@@ -881,7 +881,7 @@ function calPrepFormHtml() {
         <span class="cal-up-text"><strong>${CAL_PREP_PHASES[x.phase].label}</strong><span>${escRound(checkinFocusLabel(x.plan.f))} · ${x.plan.m} Min.</span></span>
       </li>`).join('')}
       <li class="event"><span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(ev.date)]}</small>${Number(ev.date.slice(8))}.${Number(ev.date.slice(5, 7))}.</span>
-        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>Warm-up vorher · Range-Checkliste</span></span></li>
+        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>Warm-up vorher · Setup-Check</span></span></li>
     </ol>` : '<p class="sc-hint" style="margin: 0;">Bis zum Termin bleibt keine Zeit mehr für eine Vorbereitung.</p>'}
     ${calPrepCanPauseChallenge() && list.length ? `<label class="cal-prep-pause">
       <input type="checkbox" ${f.pauseChal ? 'checked' : ''} onchange="togglePrepPauseChallenge()" />

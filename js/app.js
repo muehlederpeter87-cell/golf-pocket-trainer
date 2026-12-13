@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.149.0';
+const APP_VERSION = 'v4.150.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -602,7 +602,7 @@ function refreshDerivedRepSets() {
   });
 }
 
-// Range-Checkliste gilt pro Trainingstag
+// Range-Checkliste (bis v4.149.0) galt pro Trainingstag; nur noch für alte Einträge
 function checklistIdsOn(day = localDateKey()) {
   return new Set(CHECKLIST_ITEMS.filter(item => hasRepOn('chk', item.id, day)).map(item => item.id));
 }
@@ -947,87 +947,8 @@ function switchMainTab(tabKey) {
 }
 
 /* ========================================================================
-   CHECKLIST DRAWER, VIDEO MODAL & CHANGELOG DIALOG
+   VIDEO MODAL & CHANGELOG DIALOG
    ======================================================================== */
-function updateChecklistBadges() {
-  const count = checklistIdsOn().size;
-  const total = CHECKLIST_ITEMS.length;
-  const str = `${count}/${total}`;
-  const topCounter = document.getElementById('toolsChecklistCounter');
-  const dropBadge = document.getElementById('dropdownCheckBadge');
-  const drawerTxt = document.getElementById('drawerProgressText');
-  const drawerBar = document.getElementById('drawerProgressBar');
-  if (topCounter) topCounter.textContent = str;
-  if (dropBadge) dropBadge.textContent = str;
-  if (drawerTxt) drawerTxt.textContent = `${count} von ${total} Punkten heute erledigt${count === total ? ' · +25 XP' : ''}`;
-  if (drawerBar) drawerBar.style.width = `${Math.round((count / total) * 100)}%`;
-}
-
-function renderChecklistItems() {
-  const container = document.getElementById('checklistItems');
-  if (!container) return;
-  const todayChecked = checklistIdsOn();
-  container.innerHTML = CHECKLIST_ITEMS.map(item => {
-    const checked = todayChecked.has(item.id);
-    return `
-      <div class="md-check-tile ${checked ? 'checked' : ''}" onclick="toggleChecklistItem('${item.id}')">
-        <div class="md-checkbox-box">
-          ${checked ? '<span class="material-symbols-rounded" style="font-size: 16px;">check</span>' : ''}
-        </div>
-        <div>
-          <div style="font-size: 0.72rem; font-weight: 700; color: var(--md-sys-color-primary);">${item.cat}</div>
-          <div class="md-check-label" style="font-size: 0.85rem; margin-top: 0.1rem;">${item.text}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-  updateChecklistBadges();
-}
-
-// Die Range-Checkliste gilt pro Trainingstag: jeden Tag frisch abarbeiten.
-function toggleChecklistItem(id) {
-  const today = localDateKey();
-  if (hasRepOn('chk', id, today)) {
-    removeRep('chk', id, today);
-    removeActivityEvent(`chk-${id}@${today}`);
-  } else {
-    const c = CHECKLIST_ITEMS.find(x => x.id === id);
-    withXpFeedback(() => {
-      addRep('chk', id, today);
-      recordActivityEvent(
-        `chk-${id}@${today}`,
-        'checklist',
-        c ? `Checkliste: ${c.cat}` : 'Range-Checkliste',
-        c ? c.text : 'Punkt abgehakt',
-        5
-      );
-    }, (before, after) => after.breakdown.checklistDays > before.breakdown.checklistDays ? 'Checkliste komplett ✓' : '');
-  }
-  savePersistedState();
-  renderChecklistItems();
-}
-
-function resetChecklist() {
-  if (!confirmReset('Die heutige Checkliste')) return;
-  const today = localDateKey();
-  checklistIdsOn(today).forEach(id => {
-    removeRep('chk', id, today);
-    removeActivityEvent(`chk-${id}@${today}`);
-  });
-  savePersistedState();
-  renderChecklistItems();
-}
-
-function openChecklistDrawer() {
-  closeToolsDropdown();
-  renderChecklistItems();
-  document.getElementById('checklistDrawer')?.classList.add('open');
-}
-
-function closeChecklistDrawer() {
-  document.getElementById('checklistDrawer')?.classList.remove('open');
-}
-
 function openVideoModal(videoId, title, discLabel, channel) {
   const modal = document.getElementById('videoPlayerModal');
   const iframe = document.getElementById('youtubeEmbedIframe');
@@ -1077,7 +998,6 @@ document.addEventListener('keydown', (e) => {
     const videoOpen = document.getElementById('videoPlayerModal')?.classList.contains('open');
     if (!videoOpen && typeof closeStartSheet === 'function') closeStartSheet();
     closeToolsDropdown();
-    closeChecklistDrawer();
     closeVideoModal();
     closeChangelogModal();
     closeChallengePromoModal();
@@ -1097,7 +1017,6 @@ window.addEventListener('DOMContentLoaded', () => {
   challengeAutoResume();
   initSessionTimer();
   updateSuccessSoundMenu();
-  updateChecklistBadges();
   updateChallengeMenuBadge();
   updateStatsMenuBadge();
   renderProfileHeader();
@@ -1106,7 +1025,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderClubView();
   setComparator(2);
   switchMainTab('stats');
-  // Neue Nutzer bekommen die Tour (v4.149.0), alle anderen ggf. „Was ist neu?“
+  // Neue Nutzer bekommen die Tour (v4.148.0), alle anderen ggf. „Was ist neu?“
   setTimeout(() => { openChallengePromoModal(); maybeStartTour(); }, 350);
   window.addEventListener('load', registerServiceWorker);
 });
