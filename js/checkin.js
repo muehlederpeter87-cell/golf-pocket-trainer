@@ -259,6 +259,32 @@ function submitDailyCheckin() {
   renderStatsView();
 }
 
+/* Training abbrechen (v4.147.0): der Plan von heute verschwindet wieder, der Timer läuft ohne Zeit aus,
+   die 25 XP für den Check-in fallen weg. Schon abgehakte Übungen bleiben als einzelne Übungen im Verlauf. */
+function cancelTodayCheckin() {
+  const todayKey = localDateKey();
+  const entry = dailyCheckins[todayKey];
+  if (!entry) return;
+  // Nur abgehakte Übungen stehen einzeln im Verlauf (das Aufwärmen nicht)
+  const blocks = Array.isArray(entry.focusKeys) ? buildTrainingPlan(entry.focusKeys, entry.place, entry.minutes, entry.reshuffle).blocks : [];
+  const doneCount = (entry.done || []).filter(i => blocks[i] && blocks[i].type === 'drill').length;
+  const msg = doneCount
+    ? `Training abbrechen?\n\nDer Plan von heute wird verworfen. ${doneCount === 1 ? 'Die erledigte Übung bleibt' : `Die ${doneCount} erledigten Übungen bleiben`} im Verlauf.`
+    : 'Training abbrechen?\n\nDer Plan von heute wird verworfen.';
+  if (!window.confirm(msg)) return;
+  delete dailyCheckins[todayKey];
+  removeActivityEvent(`checkin-${todayKey}`);
+  if (typeof isSessionTimerRunning === 'function' && isSessionTimerRunning('checkin', `checkin-${todayKey}`)) stopSessionTimer({ reason: 'cancel' });
+  checkinUi.editing = false;
+  checkinUi.loadedFromEntry = false;
+  checkinUi.open = -1;
+  checkinUi.showDone = false;
+  savePersistedState();
+  renderStatsView();
+  if (typeof closeSpontanSheet === 'function') closeSpontanSheet();
+  showToast('Training abgebrochen.', 2600);
+}
+
 function reshuffleTodayPlan() {
   const entry = dailyCheckins[localDateKey()];
   if (!entry) return;
@@ -513,5 +539,6 @@ function renderDailyCheckinCard() {
       <button type="button" class="md-text-btn" onclick="editDailyCheckin()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Anpassen</span></button>
       <button type="button" class="md-tonal-btn" onclick="reshuffleTodayPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">shuffle</span><span>Neu mischen</span></button>
     </div>
+    ${doneCount < plan.blocks.length ? `<button type="button" class="md-text-btn ck-cancel" onclick="cancelTodayCheckin()"><span class="material-symbols-rounded" style="font-size: 18px;">close</span><span>Training abbrechen</span></button>` : ''}
     ${typeof coachTrainingOffHtml === 'function' ? coachTrainingOffHtml() : ''}`;
 }

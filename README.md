@@ -55,6 +55,7 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
                       Range-Checkliste und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
+tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

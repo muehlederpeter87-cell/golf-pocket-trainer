@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.146.0',
+    version: 'v4.147.0',
     date: 'Aktuell',
-    title: 'Schlag ins Grün Schritt für Schritt',
+    title: 'Spontanes Training abbrechen',
     latest: true,
+    notes: [
+      'Ein gestartetes Training lässt sich jetzt abbrechen: „Training abbrechen“ unter dem Plan verwirft den Plan von heute und stoppt den Timer, ohne Zeit zu speichern.',
+      'Schon abgehakte Übungen bleiben im Verlauf, die XP für den Check-in fallen weg. Danach kannst du sofort ein neues Training starten.'
+    ]
+  },
+  {
+    version: 'v4.146.0',
+    date: 'Vorherige Version',
+    title: 'Schlag ins Grün Schritt für Schritt',
+    latest: false,
     notes: [
       'In der Detail-Eingabe fragt „Schlag ins Grün“ jetzt wie bei den Putts nacheinander: zuerst „Mit welchem Schläger?“, danach klappt „Wo ging der Ball hin?“ (Grün, Kurz, Lang, Links, Rechts) auf.',
       'Schon eingetragene Ergebnisse ohne Schläger bleiben sichtbar und lassen sich weiter ändern.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.145.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Übersicht: Trends vom Coach',
     latest: false,
     notes: [

@@ -1,0 +1,34 @@
+{
+ "_hinweis": "Ausgedachte Beispieldaten im vermuteten Garmin-Format, keine echte Runde. Bitte mit einer echten Scorecard abgleichen.",
+ "scorecardDetails": [{
+  "scorecard": {
+   "id": 123456789,
+   "courseSnapshotId": 555,
+   "startTime": "2026-06-14T07:30:00.000Z",
+   "formattedStartTime": "2026-06-14T09:30:00",
+   "inProgress": false,
+   "teeBox": "Gelb",
+   "teeBoxRating": 70.4,
+   "teeBoxSlope": 127,
+   "holes": [
+    {"number": 1, "strokes": 5, "putts": 2, "penalties": 0, "fairwayShotOutcome": "LEFT"},
+    {"number": 2, "strokes": 4, "putts": 2, "penalties": 0, "fairwayShotOutcome": "HIT"},
+    {"number": 3, "strokes": 3, "putts": 1, "penalties": 0, "fairwayShotOutcome": "HIT"},
+    {"number": 4, "strokes": 7, "putts": 9, "penalties": 1, "fairwayShotOutcome": "RIGHT"},
+    {"number": 5, "strokes": 5, "putts": 2, "fairwayShotOutcome": "SHORT"},
+    {"number": 6, "strokes": 5, "putts": 2},
+    {"number": 7, "strokes": 4, "putts": 2},
+    {"number": 8, "strokes": 5, "putts": 3},
+    {"number": 9, "strokes": 6, "putts": 2},
+    {"number": 10, "strokes": 5, "putts": 2},
+    {"number": 11}
+   ]
+  },
+  "courseSnapshots": [{
+   "courseSnapshotId": 555,
+   "name": "Beispielplatz  Donau",
+   "holePars": "443454345443544345",
+   "holeHandicaps": "7,1,17,3,11,13,15,9,5,8,2,18,4,12,14,16,10,6"
+  }]
+ }]
+}
