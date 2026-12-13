@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.152.0',
+    version: 'v4.153.0',
     date: 'Aktuell',
-    title: 'Plans aufgeräumt',
+    title: 'Schlagtechnik unter Wissen',
     latest: true,
+    notes: [
+      'Die Schlagtechnik – Technik pro Schläger und Profi-Schwung in Zeitlupe – findest du jetzt im Menü ⋮ unter „Wissen“, neben Golfregeln und Schläger-Vergleich.',
+      'Unter Drills bleiben die Übungen und deine Video-Schwunganalyse.'
+    ]
+  },
+  {
+    version: 'v4.152.0',
+    date: 'Vorherige Version',
+    title: 'Plans aufgeräumt',
+    latest: false,
     notes: [
       'Unter Plans gibt es nur noch „Heute“ und „Kalender“. Fällige Challenge-Einheiten stehen wie bisher auf Heute.',
       'Deine Challenge findest du im Kalender unter „Challenge“: mit „Übersicht & Einstellungen“ zu allen Einheiten, Tests, Pause und Wechsel. Ohne Challenge zeigt dir „Alle Challenges ansehen“ die ganze Auswahl.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.151.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Play aufgeräumt',
     latest: false,
     notes: [
