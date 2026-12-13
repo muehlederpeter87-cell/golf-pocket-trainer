@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.147.0';
+const APP_VERSION = 'v4.148.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -1082,6 +1082,7 @@ document.addEventListener('keydown', (e) => {
     closeChangelogModal();
     closeChallengePromoModal();
     closeSpontanSheet();
+    if (document.getElementById('tourModal')?.classList.contains('open')) skipTour();
     if (typeof closeCoachSheet === 'function') closeCoachSheet();
   }
 });
@@ -1105,6 +1106,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderClubView();
   setComparator(2);
   switchMainTab('stats');
-  setTimeout(openChallengePromoModal, 350);
+  // Neue Nutzer bekommen die Tour (v4.148.0), alle anderen ggf. „Was ist neu?“
+  setTimeout(() => { openChallengePromoModal(); maybeStartTour(); }, 350);
   window.addEventListener('load', registerServiceWorker);
 });

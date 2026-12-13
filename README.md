@@ -51,6 +51,7 @@ js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschaf
 js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen
 js/whats-new.js       Dialog „Was ist neu?“ – zeigt die neuen Einträge aus data/changelog.js
+js/tour.js            Tour beim ersten Start: wofür die App ist, 3 Fragen (Ziel, Spielstärke, Name), ein erster Schritt (getestet)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       Range-Checkliste und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner

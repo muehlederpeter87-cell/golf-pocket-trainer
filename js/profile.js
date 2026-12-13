@@ -16,7 +16,7 @@ function profileCleanText(v, max) {
 }
 
 function emptyProfile() {
-  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, av: '', since: '', skip: false, snz: '' };
+  return { n: '', club: '', home: '', tee: 'gelb', g: 'm', hand: 'r', goal: null, col: 0, av: '', since: '', skip: false, snz: '', tour: '', why: [], lvl: '' };
 }
 
 function sanitizeProfile(raw) {
@@ -35,6 +35,10 @@ function sanitizeProfile(raw) {
   if (typeof raw.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.since)) p.since = raw.since;
   p.skip = raw.skip === true;
   if (typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz)) p.snz = raw.snz;
+  // Tour beim ersten Start (v4.148.0): Tag der Tour, Ziele und Spielstärke
+  if (typeof raw.tour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.tour)) p.tour = raw.tour;
+  if (Array.isArray(raw.why)) p.why = [...new Set(raw.why.filter(k => typeof k === 'string' && /^[a-z]{2,8}$/.test(k)))].slice(0, 8);
+  if (['new', 'pr', 'hcp'].includes(raw.lvl)) p.lvl = raw.lvl;
   return p;
 }
 
