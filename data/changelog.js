@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.148.0',
+    version: 'v4.149.0',
     date: 'Aktuell',
-    title: 'Tour beim ersten Start',
+    title: 'Die Idee der App in der Tour',
     latest: true,
+    notes: [
+      'Die Tour zeigt jetzt gleich nach der Begrüßung, wie die App dich besser macht: Spielen → Auswerten → Coach plant → Trainieren – und wieder von vorn.',
+      'Jede Station ist in einem Satz erklärt. Wer noch keine Runde hat, startet beim Training.'
+    ]
+  },
+  {
+    version: 'v4.148.0',
+    date: 'Vorherige Version',
+    title: 'Tour beim ersten Start',
+    latest: false,
     notes: [
       'Neu in der App? Eine kurze Tour erklärt, wofür der Golf Pocket Trainer da ist: trainieren, spielen, auswerten und dein Coach.',
       'Fünf kurze Fragen stellen die App auf dich ein: was du mit ihr machen willst, wo du gerade stehst, dein Handicap und Ziel-Handicap, Name, Heimatplatz und Profilbild sowie Name und Bild deines Coaches.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.147.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spontanes Training abbrechen',
     latest: false,
     notes: [

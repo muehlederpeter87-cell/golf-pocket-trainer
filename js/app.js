@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.148.0';
+const APP_VERSION = 'v4.149.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -1106,7 +1106,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderClubView();
   setComparator(2);
   switchMainTab('stats');
-  // Neue Nutzer bekommen die Tour (v4.148.0), alle anderen ggf. „Was ist neu?“
+  // Neue Nutzer bekommen die Tour (v4.149.0), alle anderen ggf. „Was ist neu?“
   setTimeout(() => { openChallengePromoModal(); maybeStartTour(); }, 350);
   window.addEventListener('load', registerServiceWorker);
 });
