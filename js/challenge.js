@@ -820,7 +820,7 @@ function renderChallengeProgramCard(prog, activeKey, recKey) {
     <div class="md-lib-focus">${focusLabels}</div>
     <div class="md-lib-range">${CHALLENGE_PROGRAM_DAYS} Tage · ${challengeScheduleDays(3, CHALLENGE_PROGRAM_DAYS).length} Einheiten · 3× pro Woche</div>
     <div class="md-lib-actions">
-      ${prog.pillars ? `<button type="button" class="md-text-btn" onclick="openMenuPage('scratch')">8 Säulen ansehen</button>` : ''}
+      ${prog.pillars ? `<button type="button" class="md-text-btn" onclick="openMenuPage('scratch')">8 Prinzipien ansehen</button>` : ''}
       <button type="button" class="${isActive ? 'md-outlined-btn' : 'md-filled-btn'}" onclick="openChallengeSetup('${prog.key}')">${isActive ? 'Anpassen' : 'Auswählen'}</button>
     </div>
   </article>`;
@@ -1161,7 +1161,7 @@ function renderCustomSessionDetail(s) {
 `;
 }
 
-// Weg zu Scratch: Säule dieser Einheit
+// Weg zu Scratch: Prinzip(e) der Spielstrategie dieser Einheit
 function renderPillarOfSession(s) {
   return (s.pillars || []).map(id => renderOnePillar(SCRATCH_PILLARS.find(x => x.id === id))).join('');
 }
@@ -1171,15 +1171,15 @@ function renderOnePillar(p) {
   const done = masteredScratchPillars.has(p.id);
   return `<details class="md-lib-pillar md-fold" ${challengeFoldOpen.pillar ? 'open' : ''} ontoggle="challengeFoldOpen.pillar = this.open">
     <summary>
-      <span class="md-lib-range"><span class="material-symbols-rounded filled" style="font-size: 16px; vertical-align: -3px;">emoji_events</span> Scratch-Säule dieser Einheit · ${p.impactTag}</span>
+      <span class="md-lib-range"><span class="material-symbols-rounded filled" style="font-size: 16px; vertical-align: -3px;">emoji_events</span> Prinzip dieser Einheit · ${p.impactTag}</span>
       <strong>${p.title}</strong>
       <span class="material-symbols-rounded md-fold-chev" aria-hidden="true">expand_more</span>
     </summary>
     <div class="md-chal-block-text">${p.actionSteps[0]}</div>
-    <div class="md-chal-block-text"><strong>Benchmark:</strong> ${p.benchmark}</div>
+    <div class="md-chal-block-text"><strong>So machen es Scratch-Golfer:</strong> ${p.benchmark}</div>
     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-      <button type="button" class="md-text-btn" onclick="openMenuPage('scratch')">Alle Schritte ansehen</button>
-      <button type="button" class="${done ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2rem;" onclick="toggleScratchPillarMastered('${p.id}'); renderChallenge40View();">${done ? 'Säule gemeistert ✓' : 'Säule als gemeistert markieren'}</button>
+      <button type="button" class="md-text-btn" onclick="openStrategyPrinciple('${p.id}')">Alle Schritte ansehen</button>
+      <button type="button" class="${done ? 'md-filled-btn' : 'md-outlined-btn'}" style="height: 2rem;" onclick="toggleScratchPillarMastered('${p.id}'); renderChallenge40View();">${done ? 'Kann ich ✓' : 'Kann ich schon'}</button>
     </div>
   </details>`;
 }

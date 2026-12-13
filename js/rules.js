@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Golfregeln mit Skizzen, Weg zu Scratch (8 Säulen).
+/* Golf Pocket Trainer – Golfregeln mit Skizzen, Spielstrategie (8 Prinzipien, früher „Weg zu Scratch“).
    Klassisches Skript (global), geladen vor js/app.js. */
 
 /* ========================================================================
@@ -355,7 +355,7 @@ function toggleScratchGuideBox() {
   const lbl = document.getElementById('btnScratchGuideLabel');
   if (!box) return;
   const hidden = box.classList.toggle('hidden');
-  if (lbl) lbl.textContent = hidden ? 'So nutzt du die 8 Säulen' : 'Anleitung ausblenden';
+  if (lbl) lbl.textContent = hidden ? 'Wo fange ich an?' : 'Ausblenden';
 }
 
 function setScratchPwMax(pwMeters) {
@@ -406,7 +406,7 @@ function renderScratchWedgeMatrix() {
 function toggleScratchPillarMastered(pillarId) {
   if (masteredScratchPillars.has(pillarId)) {
     const pt = SCRATCH_PILLARS.find(x => x.id === pillarId);
-    if (!window.confirm(`„${pt ? pt.title : 'Säule'}“ wieder als offen markieren?\n\nDie XP dieser Säule und der Eintrag im Verlauf werden entfernt.`)) return;
+    if (!window.confirm(`„${pt ? pt.title : 'Prinzip'}“ wieder als offen markieren?\n\nDie XP dafür und der Eintrag im Verlauf werden entfernt.`)) return;
     masteredScratchPillars.delete(pillarId);
     removeActivityEvent(`scratch-${pillarId}`);
   } else {
@@ -415,8 +415,8 @@ function toggleScratchPillarMastered(pillarId) {
     recordActivityEvent(
       `scratch-${pillarId}`,
       'scratch',
-      p ? p.title : 'Scratch-Säule gemeistert',
-      p ? `${p.categoryLabel} · ${p.impactTag}` : 'Road to HCP 0',
+      p ? `Kann ich: ${p.title}` : 'Strategie-Prinzip: kann ich',
+      p ? `Spielstrategie · ${p.categoryLabel}` : 'Spielstrategie',
       20
     );
   }
@@ -425,7 +425,7 @@ function toggleScratchPillarMastered(pillarId) {
 }
 
 function resetScratchMastered() {
-  if (!confirmReset('Deinen Scratch-Fortschritt')) return;
+  if (!confirmReset('Deine Häkchen bei der Spielstrategie')) return;
   masteredScratchPillars.forEach(id => removeActivityEvent(`scratch-${id}`));
   masteredScratchPillars.clear();
   savePersistedState();
@@ -434,7 +434,7 @@ function resetScratchMastered() {
 
 function renderScratchView() {
   const progBadge = document.getElementById('scratchProgressBadge');
-  if (progBadge) progBadge.textContent = `${masteredScratchPillars.size} / ${SCRATCH_PILLARS.length} Säulen gemeistert`;
+  if (progBadge) progBadge.textContent = `${masteredScratchPillars.size} / ${SCRATCH_PILLARS.length} kann ich`;
 
   const pillsEl = document.getElementById('scratchFilterPills');
   if (pillsEl) {
@@ -452,7 +452,7 @@ function renderScratchView() {
   const dispEl = document.getElementById('scratchDispersionDiagram');
   if (dispEl) {
     dispEl.innerHTML = `
-      <svg viewBox="0 0 460 220" role="img" aria-label="DECADE Shot Dispersion Vergleich">
+      <svg viewBox="0 0 460 220" role="img" aria-label="Streuung: auf die Fahne gezielt gegen auf die Grünmitte gezielt">
         <ellipse cx="230" cy="116" rx="138" ry="74" fill="var(--svg-turf-fill)" stroke="var(--svg-turf-stroke)" stroke-width="2.2" />
         <text x="150" y="32" text-anchor="middle" fill="var(--svg-turf-stroke)" font-size="10.5" font-weight="800">GRÜN (30 m Breite)</text>
 
@@ -465,11 +465,11 @@ function renderScratchView() {
         <text x="316" y="134" text-anchor="middle" fill="#BA1A1A" font-size="9" font-weight="800">Randfahne</text>
 
         <circle cx="316" cy="116" r="56" fill="rgba(186, 26, 26, 0.12)" stroke="#BA1A1A" stroke-width="1.8" stroke-dasharray="4 3" />
-        <text x="355" y="54" text-anchor="middle" fill="#BA1A1A" font-size="9" font-weight="700">Direkt auf Fahne: 40% Bunker</text>
+        <text x="355" y="54" text-anchor="middle" fill="#BA1A1A" font-size="9" font-weight="700">Auf die Fahne: 40 % im Bunker</text>
 
         <circle cx="236" cy="116" r="56" fill="rgba(20, 108, 56, 0.14)" stroke="#146C38" stroke-width="2.2" />
         <circle cx="236" cy="116" r="4.5" fill="#146C38" />
-        <text x="155" y="178" text-anchor="middle" fill="#146C38" font-size="9.5" font-weight="800">DECADE-Ziel (Grünmitte): 92% GIR</text>
+        <text x="155" y="178" text-anchor="middle" fill="#146C38" font-size="9.5" font-weight="800">Auf die Grünmitte: 92 % auf dem Grün</text>
       </svg>
     `;
   }
@@ -482,17 +482,25 @@ function renderScratchView() {
 
   const grid = document.getElementById('scratchPillarsGrid');
   if (!grid) return;
+  const focus = strategyFocusNow();
+  const focusEl = document.getElementById('strategyCoachFocus');
+  if (focusEl) focusEl.innerHTML = strategyFocusHtml(focus);
 
   grid.innerHTML = filtered.map(p => {
     const isMastered = masteredScratchPillars.has(p.id);
+    const t = strategyPrincipleParts(p);
+    const forYou = focus && focus.pillar.id === p.id;
     return `
-      <article class="md-scratch-card ${isMastered ? 'mastered' : ''}">
+      <article id="principle-${p.id}" class="md-scratch-card ${isMastered ? 'mastered' : ''} ${forYou ? 'for-you' : ''}">
         <div style="display: flex; flex-direction: column; gap: 0.7rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="md-assist-badge">${p.categoryLabel}</span>
+            <span class="md-assist-badge">${forYou ? 'Für dich zuerst · ' : ''}${p.categoryLabel}</span>
             <span class="font-mono" style="font-size: 0.74rem; font-weight: 700; color: var(--md-sys-color-primary);">${p.impactTag}</span>
           </div>
-          <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800;">${p.title}</h2>
+          <div>
+            <h2 class="font-display" style="font-size: 1.05rem; font-weight: 800;">${t.num ? `${t.num}. ` : ''}${t.text}</h2>
+            ${p.term ? `<span class="strat-term">Fachbegriff: ${p.term}</span>` : ''}
+          </div>
           <p style="font-size: 0.84rem; color: var(--md-sys-color-on-surface-variant);">${p.summary}</p>
           <ul class="md-tip-list" style="margin-top: 0.2rem;">
             ${p.actionSteps.map(st => `
@@ -507,14 +515,71 @@ function renderScratchView() {
         <div style="display: flex; flex-direction: column; gap: 0.65rem;">
           <div class="md-pro-fix-box">
             <span class="material-symbols-rounded filled" style="font-size: 18px; flex-shrink: 0;">emoji_events</span>
-            <span><strong>Scratch-Benchmark:</strong> ${p.benchmark}</span>
+            <span><strong>So machen es Scratch-Golfer:</strong> ${p.benchmark}</span>
           </div>
-          <button type="button" onclick="toggleScratchPillarMastered('${p.id}')" class="${isMastered ? 'md-filled-btn' : 'md-outlined-btn'}" style="width: 100%;">
+          <button type="button" onclick="toggleScratchPillarMastered('${p.id}')" class="${isMastered ? 'md-filled-btn' : 'md-outlined-btn'}" style="width: 100%;" aria-pressed="${isMastered}">
             <span class="material-symbols-rounded" style="font-size: 18px;">${isMastered ? 'verified' : 'radio_button_unchecked'}</span>
-            <span>${isMastered ? 'Säule gemeistert' : 'Als Fokus-Ziel abhaken'}</span>
+            <span>${isMastered ? 'Kann ich' : 'Kann ich schon'}</span>
           </button>
         </div>
       </article>
     `;
   }).join('');
 }
+
+/* Coach-Verknüpfung (v4.154.0): größte Baustelle aus den Runden → passendes Prinzip */
+function strategyFocusNow() {
+  if (typeof coachProfile !== 'function' || typeof coachHistory !== 'function') return null;
+  const p = coachProfile(coachHistory());
+  if (!p || p.n < (typeof COACH_MIN_ROUNDS === 'number' ? COACH_MIN_ROUNDS : 2)) return null;
+  for (const leak of p.leaks) {
+    const pillar = strategyPrincipleForLeak(leak.key);
+    if (pillar) return { pillar, leak, p };
+  }
+  return null;
+}
+
+function strategyFocusHtml(focus) {
+  if (!focus) {
+    return `<div class="strat-focus quiet"><span class="material-symbols-rounded" aria-hidden="true">insights</span>
+      <span>Sobald du zwei Runden gescort hast, zeigt dir dein Coach hier, welches Prinzip dir die meisten Schläge spart.</span></div>`;
+  }
+  const t = strategyPrincipleParts(focus.pillar);
+  const why = typeof coachLeakSentence === 'function' ? coachLeakSentence(focus.leak, focus.p) : '';
+  return `<div class="strat-focus">
+    <span class="coach-avatar small${typeof coachAvatarCls === 'function' ? coachAvatarCls() : ''}" aria-hidden="true">${typeof coachAvatarInner === 'function' ? coachAvatarInner() : ''}</span>
+    <div class="strat-focus-text">
+      <span class="strat-focus-kicker">${typeof coachLabel === 'function' ? escRound(coachLabel()) : 'Coach'} · Für dich zuerst</span>
+      <strong>${t.num}. ${t.text}</strong>
+      ${why ? `<span>${escRound(why)}</span>` : ''}
+    </div>
+    <button type="button" class="md-tonal-btn" onclick="openStrategyPrinciple('${focus.pillar.id}')">Lesen</button>
+  </div>`;
+}
+
+/* Öffnet die Strategie-Seite beim passenden Prinzip (auch vom Coach auf der Übersicht) */
+function openStrategyPrinciple(id) {
+  currentScratchFilter = 'all';
+  if (typeof openMenuPage === 'function' && !document.getElementById('tabScratch')?.offsetParent) openMenuPage('scratch');
+  else renderScratchView();
+  setTimeout(() => {
+    const card = document.getElementById(`principle-${id}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1600);
+  }, 60);
+}
+
+/* Das Prinzip zur größten Baustelle des Coachs (putting, tee, approach, penalty, doubles) */
+function strategyPrincipleForLeak(key) {
+  return SCRATCH_PILLARS.find(p => (p.leaks || []).includes(key)) || null;
+}
+
+/* „6. Kurze Putts …“ → { num: '6', text: 'Kurze Putts …' } */
+function strategyPrincipleParts(p) {
+  const m = /^(\d+)\.\s*(.*)$/.exec(p.title);
+  return m ? { num: m[1], text: m[2] } : { num: '', text: p.title };
+}
+
+

@@ -1,6 +1,6 @@
 /* Golf Pocket Trainer – Daten verwalten (v4.95.0).
    Der einzige Ort, an dem sich Fortschritt im Ganzen zurücksetzen lässt (Menü ⋮ → Einstellungen).
-   Vorher standen diese Knöpfe auf den Seiten Drills, Challenge, Weg zu Scratch und Activity –
+   Vorher standen diese Knöpfe auf den Seiten Drills, Challenge, Weg zu Scratch (heute Spielstrategie) und Activity –
    zu nah an Knöpfen, die man täglich benutzt. Jeder Punkt sagt, was genau gelöscht wird. */
 
 function dataManageItems() {
@@ -29,9 +29,9 @@ function dataManageItems() {
   items.push({
     key: 'scratch',
     icon: 'workspace_premium',
-    title: 'Weg zu Scratch',
-    what: 'Alle als gemeistert markierten Säulen.',
-    count: sp ? `${sp} von ${SCRATCH_PILLARS.length} Säulen gemeistert` : '',
+    title: 'Spielstrategie',
+    what: 'Alle Prinzipien mit „Kann ich“.',
+    count: sp ? `${sp} von ${SCRATCH_PILLARS.length} Prinzipien` : '',
     action: 'resetScratchMastered'
   }, {
     key: 'activity',

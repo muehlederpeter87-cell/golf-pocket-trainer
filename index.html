@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.153.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Scratch-Blueprint-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.153.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.154.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.154.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -67,7 +67,7 @@
           <button type="button" onclick="openMenuPage('scratch')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">emoji_events</span>
-              <span>Weg zu Scratch · 8 Säulen</span>
+              <span>Spielstrategie · 8 Prinzipien</span>
             </span>
           </button>
           <button type="button" onclick="openMenuPage('comparator')" class="md-menu-item" role="menuitem">
@@ -183,7 +183,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.153.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.154.0</span>
           </button>
         </div>
       </div>
@@ -588,20 +588,21 @@
     </section>
 
     <!-- ======================================================================
-         TAB 6: SCRATCH HANDICAP BLUEPRINT (HCP 0.0)
+         TAB 6: SPIELSTRATEGIE · 8 PRINZIPIEN (früher „Weg zu Scratch“, seit v4.154.0)
          ====================================================================== -->
     <section id="tabScratch" class="hidden" style="display: flex; flex-direction: column; gap: 1.15rem;">
       <article class="md-card-elevated md-card-pad" style="display: flex; flex-direction: column; gap: 0.9rem;">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
           <div>
-            <span class="md-assist-badge">Road to Handicap 0.0</span>
-            <h2 class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;">Scratch Golfer Blueprint: Die 8 Säulen</h2>
+            <span class="md-assist-badge">Wissen</span>
+            <h2 class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;">Spielstrategie · 8 Prinzipien</h2>
+            <p style="font-size: 0.86rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.25rem;">Was Scratch-Golfer anders machen – und was dir davon heute schon Schläge spart.</p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-            <span id="scratchProgressBadge" class="md-assist-badge font-mono">0 / 8 Säulen gemeistert</span>
+            <span id="scratchProgressBadge" class="md-assist-badge font-mono">0 / 8 kann ich</span>
             <button type="button" onclick="toggleScratchGuideBox()" class="md-tonal-btn" style="height: 2.15rem;">
               <span class="material-symbols-rounded" style="font-size: 17px;">help</span>
-              <span id="btnScratchGuideLabel">So nutzt du die 8 Säulen</span>
+              <span id="btnScratchGuideLabel">Wo fange ich an?</span>
             </button>
           </div>
         </div>
@@ -609,13 +610,14 @@
         <div class="md-pro-fix-box" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <span class="material-symbols-rounded filled" style="font-size: 19px;">stairs</span>
-            <span>Oberste Stufe der Handicap-Wege: Die 14-Tage-Challenge „Weg zu Scratch“ trainiert in 6 Einheiten alle 8 Säulen.</span>
+            <span>Für Fortgeschrittene (HCP 9 und besser): Die 14-Tage-Challenge „Weg zu Scratch“ trainiert alle 8 Prinzipien in 6 Einheiten.</span>
           </div>
           <button type="button" onclick="startProgramFromScratchPage()" class="md-text-btn" style="height: 1.9rem;">Als Challenge starten</button>
         </div>
 
         <div id="scratchHowToGuideBox" class="md-scratch-guide-box hidden">
-          <div style="font-weight: 800; font-size: 0.88rem; color: var(--md-sys-color-primary);">4-Schritte-Fahrplan zum Single- &amp; Scratch-Handicap:</div>
+          <div style="font-weight: 800; font-size: 0.88rem; color: var(--md-sys-color-primary);">Egal welches Handicap: Diese vier sparen dir die meisten Schläge.</div>
+          <div style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: -0.2rem;">Hake ein Prinzip mit „Kann ich schon“ ab, wenn es auf der Runde klappt.</div>
           <div class="md-scratch-steps-row">
             <div class="md-scratch-step-tile">
               <strong style="font-size: 0.82rem;">1. Strafschläge stoppen</strong>
@@ -623,11 +625,11 @@
             </div>
             <div class="md-scratch-step-tile">
               <strong style="font-size: 0.82rem;">2. Grünmitte anspielen</strong>
-              <span style="font-size: 0.77rem; color: var(--md-sys-color-on-surface-variant);">Nutze DECADE-Zielwahl statt riskanter Fahnen-Attacken.</span>
+              <span style="font-size: 0.77rem; color: var(--md-sys-color-on-surface-variant);">Ziele nach deiner Streuung, nicht auf die Fahne.</span>
             </div>
             <div class="md-scratch-step-tile">
               <strong style="font-size: 0.82rem;">3. Wedge-Matrix bauen</strong>
-              <span style="font-size: 0.77rem; color: var(--md-sys-color-on-surface-variant);">Kalibriere 12 exakte Carry-Zahlen zwischen 40 und 115 m.</span>
+              <span style="font-size: 0.77rem; color: var(--md-sys-color-on-surface-variant);">Miss deine Wedge-Längen einmal aus, dann musst du nicht mehr schätzen.</span>
             </div>
             <div class="md-scratch-step-tile">
               <strong style="font-size: 0.82rem;">4. 1,5-m-Putts lochen</strong>
@@ -636,21 +638,23 @@
           </div>
         </div>
 
+        <div id="strategyCoachFocus"></div>
+
         <div id="scratchFilterPills" class="md-chip-row"></div>
       </article>
 
       <div class="md-warmup-grid">
         <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">DECADE Streuungskegel-Prinzip</h3>
-          <p style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">Warum die Grünmitte bei Randfahnen deutlich mehr Greens in Regulation bringt.</p>
+          <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Grünmitte statt Fahne</h3>
+          <p style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">Zu Prinzip 2: Warum du bei einer Fahne am Rand mit Ziel Grünmitte viel öfter auf dem Grün landest.</p>
           <div id="scratchDispersionDiagram" class="md-svg-grid" style="border-radius: 1rem;"></div>
         </article>
 
         <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
             <div>
-              <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Interaktive Wedge-Matrix (Uhren-System)</h3>
-              <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Wähle deine volle Pitching-Wedge-Carry-Distanz:</p>
+              <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Deine Wedge-Längen</h3>
+              <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Zu Prinzip 4: Wie weit fliegt dein Pitching Wedge mit vollem Schwung?</p>
             </div>
             <div class="md-segmented-group">
               <button type="button" class="md-segmented-btn pw-preset-btn" data-pw="100" onclick="setScratchPwMax(100)" style="height: 2rem; padding: 0 0.65rem;">100m</button>
@@ -1106,7 +1110,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.153.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.154.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1261,7 +1265,7 @@
       <div class="md-dialog-header">
         <div>
           <span class="md-assist-badge" style="background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">Release Notes &amp; Wartung</span>
-          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.153.0)</h2>
+          <h2 id="changelogTitle" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem;">Versionsverlauf (v1.0.0 – v4.154.0)</h2>
         </div>
         <button type="button" onclick="closeChangelogModal()" class="md-icon-btn" aria-label="Schließen">
           <span class="material-symbols-rounded">close</span>

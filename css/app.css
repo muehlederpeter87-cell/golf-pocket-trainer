@@ -4777,3 +4777,21 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .setup-check-item small { font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
 .setup-check-item.on strong { text-decoration: line-through; opacity: 0.7; }
 .chal-all-btn { align-self: flex-start; margin-top: 0.15rem; padding-left: 0.4rem; }
+
+/* Spielstrategie · 8 Prinzipien (v4.154.0) */
+.strat-term { display: block; font-size: 0.72rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); margin-top: 0.15rem; letter-spacing: 0.01em; }
+.strat-focus { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.85rem; border-radius: 1rem; background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container)); }
+.strat-focus.quiet { background: var(--md-sys-color-surface-container); font-size: 0.82rem; color: var(--md-sys-color-on-surface-variant); }
+.strat-focus.quiet .material-symbols-rounded { color: var(--md-sys-color-primary); font-size: 20px; flex-shrink: 0; }
+.strat-focus-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+.strat-focus-text strong { font-size: 0.92rem; color: var(--md-sys-color-on-surface); }
+.strat-focus-kicker { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--md-sys-color-primary); }
+.strat-focus .md-tonal-btn { flex-shrink: 0; height: 2.1rem; }
+.md-scratch-card.for-you { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.md-scratch-card.flash { animation: strat-flash 1.6s ease-out; }
+@keyframes strat-flash { 0%, 40% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent); } 100% { box-shadow: none; } }
+.pc-strat-link { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left; font: inherit; font-size: 0.82rem; line-height: 1.35; color: inherit; padding: 0.55rem 0.7rem; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 0.9rem; background: transparent; cursor: pointer; }
+.pc-strat-link > span:nth-child(2) { flex: 1; }
+.pc-strat-link .material-symbols-rounded { font-size: 18px; color: var(--gpt-accent); }
+@media (prefers-reduced-motion: reduce) { .md-scratch-card.flash { animation: none; outline: 2px solid var(--md-sys-color-primary); } }
+.md-scratch-card { scroll-margin-top: 6.5rem; }

@@ -2,23 +2,29 @@
    Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar. */
 
 /* ========================================================================
-   SCRATCH HANDICAP BLUEPRINT (8 PILLARS TO HCP 0.0)
+   SPIELSTRATEGIE · 8 PRINZIPIEN (früher „Weg zu Scratch · 8 Säulen“)
+   Was Scratch-Golfer anders machen. Die ids bleiben (scratch-…), weil Fortschritt,
+   XP und die Challenge „Weg zu Scratch“ daran hängen.
+   term: der Fachbegriff, klein hinter dem Titel.
+   leaks: Coach-Baustellen (coachLeaks), zu denen dieses Prinzip passt.
    ======================================================================== */
 const SCRATCH_CATEGORIES = [
-  { key: 'all', label: 'Alle Säulen (8)' },
-  { key: 'strategy', label: 'Course Management' },
-  { key: 'longgame', label: 'Tee & Approach' },
-  { key: 'shortgame', label: 'Wedges & Putting' },
-  { key: 'mental', label: 'Training & Mindset' }
+  { key: 'all', label: 'Alle (8)' },
+  { key: 'strategy', label: 'Platzstrategie' },
+  { key: 'longgame', label: 'Abschlag & Eisen' },
+  { key: 'shortgame', label: 'Wedges & Putten' },
+  { key: 'mental', label: 'Training & Kopf' }
 ];
 
 const SCRATCH_PILLARS = [
   {
     id: 'scratch-no-doubles',
     category: 'strategy',
-    categoryLabel: 'Course Management',
+    categoryLabel: 'Platzstrategie',
     impactTag: 'Spart ~3,5 Schläge / Runde',
-    title: '1. Die „No-Double-Bogey“-Regel & Penalty-Eliminierung',
+    title: '1. Keine Doppelbogeys, keine Strafschläge',
+    term: 'No-Double-Bogey-Regel',
+    leaks: ['penalty', 'doubles'],
     summary: 'Der größte Unterschied zwischen HCP 10 und Scratch liegt nicht in der Anzahl der Birdies (ca. 2 pro Runde), sondern darin, dass Doppelbogeys und Strafschläge nahezu komplett verschwinden.',
     actionSteps: [
       'Spiele vom Tee nur einen Schläger, mit dem deine Streuung innerhalb der Fairway- bzw. Rough-Breite bleibt – niemals den Driver erzwingen, wenn bei 230 m Aus oder Wasser lauert.',
@@ -30,9 +36,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-decade-targets',
     category: 'strategy',
-    categoryLabel: 'Course Management',
+    categoryLabel: 'Platzstrategie',
     impactTag: 'Spart ~2,0 Schläge / Runde',
-    title: '2. DECADE Target Selection (Streuungskegel statt Fahne)',
+    title: '2. Grünmitte statt Fahne: Zielen nach deiner Streuung',
+    term: 'DECADE-Zielwahl',
+    leaks: ['approach'],
     summary: 'Kein Mensch schlägt einen Golfball auf den Punkt. Scratch-Golfer kennen ihren realen Streuungskreis (ca. 16–20 m aus 140 m) und platzieren die Mitte dieses Kreises so, dass beide Ränder sicher liegen.',
     actionSteps: [
       'Ziele bei Annäherungen über 130 m grundsätzlich auf die Mitte des Grüns – unabhängig davon, wo die Fahne steckt.',
@@ -44,9 +52,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-ott',
     category: 'longgame',
-    categoryLabel: 'Tee & Approach',
-    impactTag: 'Strokes Gained: Off-the-Tee',
-    title: '3. Distanz + Ein-Weg-Kurve vom Tee (One-Way Miss)',
+    categoryLabel: 'Abschlag & Eisen',
+    impactTag: 'Mehr Fairways, weniger Strafen',
+    title: '3. Vom Tee nur eine Fehlerseite',
+    term: 'One-Way Miss',
+    leaks: ['tee'],
     summary: 'Ein Scratch-Golfer eliminiert eine Seite des Golfplatzes komplett (entweder spielt er nur einen kontrollierten Fade oder nur einen Draw), sodass der Ball niemals nach links UND rechts ausbricht.',
     actionSteps: [
       'Lege dich auf eine Standard-Flugkurve vom Tee fest (z. B. leichter Fade) und ziele konsequent auf die linke Fairwayseite.',
@@ -58,9 +68,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-wedge-matrix',
     category: 'shortgame',
-    categoryLabel: 'Wedges & Putting',
-    impactTag: 'Scoring Zone (40–110 m)',
-    title: '4. Kalibrierte Wedge-Matrix (12 exakte Carry-Distanzen)',
+    categoryLabel: 'Wedges & Putten',
+    impactTag: 'Bereich 40–110 m',
+    title: '4. Feste Wedge-Längen statt Schätzen',
+    term: 'Wedge-Matrix · Uhren-System',
+    leaks: [],
     summary: 'Zwischen 40 und 110 Metern dürfen keine Schätzschläge passieren. Scratch-Golfer haben für ihre 3–4 Wedges jeweils 3 feste Rückschwung-Längen (Uhren-System) auf dem Launch Monitor vermessen.',
     actionSteps: [
       'Vermesse deine 4 Wedges (PW, 52°, 56°, 60°) mit Hüft- (8 Uhr), Brust- (9 Uhr) und Schulter-Rückschwung (10 Uhr) – das ergibt 12 feste Carry-Zahlen.',
@@ -72,9 +84,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-scrambling',
     category: 'shortgame',
-    categoryLabel: 'Wedges & Putting',
+    categoryLabel: 'Wedges & Putten',
     impactTag: 'Spart ~2,5 Schläge / Runde',
-    title: '5. Up & Down Scrambling & Par-5-Pflichtpunkte',
+    title: '5. Rund ums Grün retten und Par 5 nutzen',
+    term: 'Up & Down · Scrambling',
+    leaks: [],
     summary: 'Wenn ein Scratch-Golfer 7 Grüns verfehlt, rettet er auf 4 dieser 7 Löcher dennoch das Par – und nutzt Par-5-Löcher konsequent als Scoring-Chancen.',
     actionSteps: [
       'Spiele rund ums Grün immer den Schlag mit dem geringsten Risiko: Putter vor Chip mit Eisen 8/9 vor Lob Wedge.',
@@ -86,9 +100,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-putting',
     category: 'shortgame',
-    categoryLabel: 'Wedges & Putting',
+    categoryLabel: 'Wedges & Putten',
     impactTag: 'Max. 29–30 Putts / Runde',
-    title: '6. 1,5-Meter-Dominanz & 3-Putt-Vermeidung (Lag Putting)',
+    title: '6. Kurze Putts lochen, lange ans Loch legen',
+    term: 'Lag Putting',
+    leaks: ['putting'],
     summary: 'Tour- und Scratch-Spieler lochen aus 6 Metern nur ca. 15 % ihrer Putts – aber aus 1 m lochen sie fast alles, aus 1,5 m rund drei Viertel, und 3-Putts sind selten.',
     actionSteps: [
       'Trainiere den „1,5-Meter-Uhr-Drill“ (8 Bälle rund ums Loch): Verlasse das Übungsgrün erst, wenn 16 Putts in Folge gelocht wurden.',
@@ -100,9 +116,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-practice',
     category: 'mental',
-    categoryLabel: 'Training & Mindset',
-    impactTag: 'Transfer Range → Platz',
-    title: '7. 70/30-Trainingsregel: Drucktraining statt Bälleklopfen',
+    categoryLabel: 'Training & Kopf',
+    impactTag: 'Von der Range auf den Platz',
+    title: '7. Unter Druck üben statt Bälle klopfen',
+    term: '70/30-Trainingsregel',
+    leaks: [],
     summary: 'Wer auf der Range 100 Bälle mit demselben Eisen auf dasselbe Ziel schlägt, trainiert ohne Konsequenzen. Scratch-Golfer verbringen 70 % ihrer Zeit unter simuliertem Platzdruck.',
     actionSteps: [
       '30 % Block-Training (Technik mit Alignment-Sticks & Video), 70 % Random- & Druck-Training (bei jedem Ball Schläger und Ziel wechseln).',
@@ -114,9 +132,11 @@ const SCRATCH_PILLARS = [
   {
     id: 'scratch-mental',
     category: 'mental',
-    categoryLabel: 'Training & Mindset',
-    impactTag: 'Emotionale Stabilität',
-    title: '8. Die 10-Sekunden-Regel & „Think Box / Play Box“',
+    categoryLabel: 'Training & Kopf',
+    impactTag: 'Ruhe nach Fehlern',
+    title: '8. Nach dem Fehler: 10 Sekunden, dann abhaken',
+    term: 'Think Box / Play Box',
+    leaks: [],
     summary: 'Ein Bogey oder ein unglücklicher Bounce gehört zu jeder 72er-Runde. Scratch-Golfer verhindern, dass aus einem Bogey durch Frust ein Doppelbogey auf dem nächsten Tee wird.',
     actionSteps: [
       'Think Box (hinter dem Ball): Hier analysierst du Wind, Lage, Distanz und Schlägerwahl – sobald du die Linie über den Ball trittst, wird nicht mehr gezweifelt.',

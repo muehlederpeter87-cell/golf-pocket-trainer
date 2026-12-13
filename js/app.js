@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.153.0';
+const APP_VERSION = 'v4.154.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -664,8 +664,8 @@ function syncLegacyItemsIntoActivityLog() {
         id: `sync-${ref}`,
         refId: ref,
         category: 'scratch',
-        title: p ? p.title : 'Scratch-Säule gemeistert',
-        detail: p ? p.categoryLabel : 'Road to HCP 0',
+        title: p ? `Kann ich: ${p.title}` : 'Strategie-Prinzip: kann ich',
+        detail: p ? `Spielstrategie · ${p.categoryLabel}` : 'Spielstrategie',
         minutes: 20,
         timestamp: fallbackTs
       });
@@ -790,7 +790,7 @@ const MENU_PAGES = {
   technique: 'Schlagtechnik',
   profile: 'Mein Profil',
   rules: 'Golfregeln',
-  scratch: 'Weg zu Scratch · 8 Säulen',
+  scratch: 'Spielstrategie',
   comparator: 'Schläger-Vergleich',
   bag: 'Mein Bag',
   friends: 'Golffreunde',
