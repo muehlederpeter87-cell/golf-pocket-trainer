@@ -1613,7 +1613,7 @@ function renderCalendarView() {
     ${selItems.map(it => calItemHtml(it, sel)).join('')}
     ${selActive.length ? `<button type="button" class="cal-item act" onclick="switchMainTab('activity')">
       <span class="cal-item-icon"><span class="material-symbols-rounded filled">bolt</span></span>
-      <span class="cal-item-text"><span class="cal-item-meta">Aktiv · ${selActive.length} ${selActive.length === 1 ? 'Eintrag' : 'Einträge'} im Verlauf</span><strong>${escRound(selActive[0].title)}${selActive.length > 1 ? ` + ${selActive.length - 1} weitere` : ''}</strong></span>
+      <span class="cal-item-text"><span class="cal-item-meta">Aktiv · ${selActive.length} ${selActive.length === 1 ? 'Eintrag' : 'Einträge'} im Verlauf</span><strong>${escRound((typeof timelineItemNow === 'function' ? timelineItemNow(selActive[0]) : selActive[0]).title)}${selActive.length > 1 ? ` + ${selActive.length - 1} weitere` : ''}</strong></span>
       <span class="material-symbols-rounded cal-item-chev" aria-hidden="true">chevron_right</span></button>` : ''}
     ${!selItems.length && !selActive.length ? `<p class="sc-hint cal-empty">${sel < today ? 'An diesem Tag ist nichts eingetragen.' : 'Noch nichts geplant – tippe oben auf Training, Runde oder Turnier.'}</p>` : ''}
   </div>

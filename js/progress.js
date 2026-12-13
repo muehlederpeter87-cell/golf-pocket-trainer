@@ -103,7 +103,7 @@ function weekKeyOf(day) {
   return localDateKey(dt);
 }
 
-// Trainingstage = Tage mit eingetragenem Drill, Warm-up, Checkliste, Check-in, Challenge oder Scratch-Säule
+// Trainingstage = Tage mit eingetragenem Drill, Warm-up, Checkliste, Check-in, Challenge oder Strategie-Prinzip
 function trainingDaySet() {
   const days = new Set();
   Object.values(repLog).forEach(list => list.forEach(d => days.add(d)));
@@ -295,7 +295,7 @@ function getGamificationAchievements() {
     {
       id: 'ach-scratch-mind',
       icon: 'psychology',
-      title: 'Scratch-Denkweise',
+      title: 'Strategie-Kopf',
       desc: 'Mindestens 4 Prinzipien der Spielstrategie mit „Kann ich“ abgehakt.',
       earned: masteredScratchPillars.size >= 4
     },
