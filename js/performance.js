@@ -1,11 +1,7 @@
-/* Golf Pocket Trainer – Performance → Übersicht (v4.120.0, vorher v4.73.0; v4.157.0 aufgeräumt).
-   „Wo stehe ich, und was mache ich jetzt?“ – von oben nach unten:
-   1. Handicap mit Verlauf, Ziel und Prognose (Diagramm zum Aufklappen).
-   2. Coach-Kasten: Lage in einem Satz, was er in den letzten Runden sieht, und „Passendes Training“
-      (Challenge oder eigener Plan im Fenster). Läuft schon etwas, begleitet er das.
-   3. Bereiche als 2×2-Kacheln in Handicap-Sprache; Tippen klappt die Details darunter auf.
-   4. Die letzte Runde mit dem Fazit des Coaches.
-   Die Zahlen im Detail stehen unter Statistik (js/rounds.js), ohne Verweise hierher.
+/* Golf Pocket Trainer – Performance (v4.120.0, vorher v4.73.0; v4.158.0 eine Seite ohne Reiter).
+   Von oben nach unten: Handicap (Tippen: Prognose und Verlauf), der Coach in einem Satz mit einem Knopf
+   zur passenden Challenge, „Deine Zahlen“ (Score und vier Bereiche, je eine Zeile), letzte Runde, Reports.
+   Jede Zeile öffnet genau eine Unterseite mit „Zurück“ – nichts klappt auf, keine zweite Ebene.
    Klassisches Skript (global), geladen vor js/app.js. */
 const PERF_ROUNDS = 10;
 
@@ -224,8 +220,8 @@ function perfCoachLineHtml(html, kicker = '') {
   return coachSaysHtml(kicker, `<p>${html}</p>`, 'pc-coach-msg');
 }
 
+// v4.158.0: Coach in einem Satz plus ein Knopf, der direkt die passende Challenge startet – ohne Fenster dazwischen
 function perfCoachHeroHtml(ctx, reco) {
-  const basis = ctx.rounds ? `aus ${ctx.rounds} ${ctx.rounds === 1 ? 'Runde' : 'Runden'} und deinem Training` : 'Dein Start';
   const prog = reco.prog;
   const row = (icon, kicker, title, sub, action, pct) => `<li><button type="button" class="pc-reco-row" onclick="${action}">
       <span class="pc-reco-icon" aria-hidden="true"><span class="material-symbols-rounded">${icon}</span></span>
@@ -239,73 +235,31 @@ function perfCoachHeroHtml(ctx, reco) {
   const fits = (reco.chal && reco.chal.fits) || (reco.plan && reco.plan.fits);
   let body;
   if (!running.length) {
-    // v4.157.0: die Wahl Challenge oder eigener Plan erst nach dem Tippen, im Fenster
-    body = `<div class="pc-btns"><button type="button" class="md-filled-btn" onclick="openCoachTrainingSheet()"><span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span><span>Passendes Training</span></button></div>`;
+    body = `<div class="pc-btns pc-hero-btns">
+      ${prog ? `<button type="button" class="md-filled-btn" onclick="openCoachChallenge('${reco.chalKey}')"><span>${escRound(prog.title)} starten</span></button>` : ''}
+      <button type="button" class="pc-hero-link" onclick="openCoachPlan('${reco.topic}')">${prog ? 'oder eigener Plan' : `Plan ${escRound(reco.title)}`}</button>
+    </div>`;
   } else {
-    const line = !ctx.rounds
-      ? 'Sobald du Runden scorest, sage ich dir, ob dein Training zu deinem größten Hebel passt.'
-      : fits
-      ? `Passt: ${reco.chal && reco.chal.fits ? 'Deine Challenge' : 'Dein Plan'} trainiert genau deinen größten Hebel. Dranbleiben!`
-      : `Dein größter Hebel ist gerade ${reco.title}. ${reco.chal ? `Nach der Challenge wäre „${prog ? prog.title : 'eine passende Challenge'}“ dran – oder du nimmst ${reco.title} in einen eigenen Plan.` : 'Passe deinen Plan an oder starte eine passende Challenge.'}`;
+    const line = !ctx.rounds ? ''
+      : fits ? `Passt: ${reco.chal && reco.chal.fits ? 'deine Challenge' : 'dein Plan'} trainiert genau deinen größten Hebel.`
+      : `Dein größter Hebel ist gerade ${reco.title}.`;
     const extra = [];
-    if (!ctx.rounds) { /* ohne Runden kein Hebel: nichts Neues vorschlagen */ }
-    else if (!reco.plan) extra.push(`<button type="button" class="md-outlined-btn" onclick="openCoachPlan('${reco.topic}')"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>${reco.chal && reco.chal.fits ? 'Zusätzlich eigener Plan' : `Plan ${escRound(reco.title)}`}</span></button>`);
-    else if (!reco.plan.fits) extra.push(`<button type="button" class="md-outlined-btn" onclick="openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">tune</span><span>Plan anpassen</span></button>`);
-    if (ctx.rounds && !reco.chal && !fits && prog) extra.push(`<button type="button" class="md-outlined-btn" onclick="openCoachChallenge('${reco.chalKey}')"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${escRound(prog.title)}</span></button>`);
+    if (ctx.rounds && !fits && !reco.plan) extra.push(`<button type="button" class="pc-hero-link" onclick="openCoachPlan('${reco.topic}')">Plan ${escRound(reco.title)}</button>`);
+    if (ctx.rounds && reco.plan && !reco.plan.fits) extra.push(`<button type="button" class="pc-hero-link" onclick="openOwnPlanForm()">Plan anpassen</button>`);
+    if (ctx.rounds && !reco.chal && !fits && prog) extra.push(`<button type="button" class="pc-hero-link" onclick="openCoachChallenge('${reco.chalKey}')">${escRound(prog.title)}</button>`);
     body = `<ul class="pc-plan pc-reco">${running.join('')}</ul>
-    <p class="pc-reason">${escRound(line)}</p>
-    ${extra.length ? `<div class="pc-btns">${extra.join('')}</div>` : ''}`;
+    ${line ? `<p class="pc-reason">${escRound(line)}</p>` : ''}
+    ${extra.length ? `<div class="pc-btns pc-hero-btns">${extra.join('')}</div>` : ''}`;
   }
   return `<article class="pc-hero">
     <div class="pc-hero-head">
       <button type="button" class="pc-avatar${coachAvatarCls()}" onclick="openCoachSettings()" aria-label="Coach anpassen: Bild und Name">${coachAvatarInner()}</button>
-      <div><div class="pc-kicker">${escRound(coachLabel())}</div><div class="pc-basis">${basis}</div></div>
+      <div class="pc-kicker">${escRound(coachLabel())}</div>
     </div>
     <h2 class="pc-headline">${escRound(ctx.headline)}</h2>
     ${ctx.reason ? `<p class="pc-reason">${escRound(ctx.reason)}</p>` : ''}
-    ${perfTrendLinesHtml(ctx.trends, reco.topic)}
-    <div class="pc-kicker">${running.length ? 'Dein Training' : 'Mein Vorschlag'} · ${escRound(reco.title)}</div>
     ${body}
-    <div class="pc-round-tip"><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span><strong>Auf der nächsten Runde:</strong> ${escRound(reco.tip)}</span></div>
-    ${perfStrategyLinkHtml(ctx.leakKey)}
   </article>`;
-}
-
-// Fenster „Passendes Training“: Challenge oder eigener Plan zum größten Hebel (v4.157.0, vorher direkt in der Übersicht)
-function openCoachTrainingSheet() {
-  const reco = coachRecommendation();
-  const prog = reco.prog;
-  const row = (icon, kicker, title, sub, action) => `<button type="button" class="coach-reco-row" onclick="closeCoachSheet(); ${action}">
-      <span class="coach-reco-icon" aria-hidden="true"><span class="material-symbols-rounded">${icon}</span></span>
-      <span class="coach-reco-text"><small>${kicker}</small><strong>${escRound(title)}</strong><span>${escRound(sub)}</span></span>
-      <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-    </button>`;
-  coachSheetOpen(`<div class="coach-head">
-    <span class="coach-avatar${coachAvatarCls()}">${coachAvatarInner()}</span>
-    <div style="flex: 1; min-width: 0;">
-      <div class="coach-kicker">${escRound(coachLabel())} · Training</div>
-      <h2 id="coachTitle" class="font-display coach-title">${escRound(reco.title)} trainieren</h2>
-    </div>
-  </div>
-  <p class="coach-sheet-text">Zwei Wege: eine fertige Challenge mit Eingangs- und Abschlusstest oder ein eigener Plan mit festen Trainingstagen, den du anpasst.</p>
-  <div class="coach-reco-list">
-    ${prog ? row('flag', 'Challenge · 14 Tage · 3× pro Woche', prog.title, prog.pitch, `openCoachChallenge('${reco.chalKey}')`) : ''}
-    ${row('event_note', 'Eigener Plan · 4 Wochen · 2× pro Woche', `Plan ${reco.title}`, 'Tage, Orte, Dauer und Schwerpunkt passt du an.', `openCoachPlan('${reco.topic}')`)}
-  </div>
-  <div class="coach-actions"><button type="button" class="md-text-btn" onclick="closeCoachSheet()">Später</button></div>`);
-}
-
-// Was der Coach in den letzten Runden sieht – als kurze Liste im Coach-Kasten (v4.157.0, vorher eigene Karte)
-function perfTrendLinesHtml(t, planTopic) {
-  const items = t ? t.items.slice(0, 2) : [];
-  if (!items.length) return '';
-  const span = t.byDate ? 'letzte 4 Wochen' : `letzte ${t.recentN} Runden`;
-  return `<div class="pc-trends"><div class="pc-kicker">Was ich sehe · ${span}</div>${items.map(i => {
-    const lowerBetter = (COACH_TREND_AREAS.find(a => a.key === i.key) || {}).lowerBetter;
-    const arrow = lowerBetter ? (i.better ? 'south' : 'north') : (i.better ? 'north' : 'south');
-    const follow = i.better ? (COACH_SEES_FOLLOW[i.key] || '') : (i.topic && i.topic === planTopic ? 'Genau da setzt mein Vorschlag an.' : '');
-    return `<div class="pc-trend"><span class="pc-trend-icon ${i.better ? 'good' : 'bad'}"><span class="material-symbols-rounded" aria-hidden="true">${arrow}</span></span><div><strong>${escRound(i.title)}</strong><p>${escRound(i.text)}${follow ? ` ${escRound(follow)}` : ''}</p></div></div>`;
-  }).join('')}</div>`;
 }
 
 // Verweis auf das passende Prinzip der Spielstrategie (v4.154.0)
@@ -333,14 +287,7 @@ function perfHcpSparkSvg(index) {
   return `<svg class="pc-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Handicap-Verlauf von ${formatHcp(vals[0])} auf ${formatHcp(vals[vals.length - 1])}"><path d="${path}"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.5"/></svg>`;
 }
 
-let perfHcpOpen = false;
-
-function togglePerfHcp() {
-  perfHcpOpen = !perfHcpOpen;
-  renderPerformanceOverview();
-}
-
-// Handicap mit Ziel und Prognose in einer Karte (v4.157.0: die Prognose stand vorher unter Statistik)
+// Handicap-Karte (v4.158.0): Tippen öffnet die Seite mit Prognose und Verlauf
 function perfHcpCardHtml(f, ctx) {
   const cur = typeof f.current === 'number' ? f.current : null;
   if (cur === null) {
@@ -358,42 +305,22 @@ function perfHcpCardHtml(f, ctx) {
     const pct = start > f.goal ? Math.max(0, Math.min(100, ((start - cur) / (start - f.goal)) * 100)) : 100;
     const when = f.status === 'eta' ? ` · etwa ${hcpfMonthLabel(f.eta)}` : f.status === 'reached' ? ' · erreicht' : '';
     const rest = Math.max(0, Math.round((cur - f.goal) * 10) / 10);
-    goal = `<div class="pc-goal"><span><b>Ziel ${formatHcp(f.goal)}</b>${when}</span><span>${rest ? `noch ${formatDec(rest)}` : ''}</span></div>
-      <div class="pc-bar"><i style="width: ${pct.toFixed(0)}%;"></i></div>`;
+    goal = `<span class="pc-goal"><span><b>Ziel ${formatHcp(f.goal)}</b>${when}</span><span>${rest ? `noch ${formatDec(rest)}` : ''}</span></span>
+      <span class="pc-bar"><i style="width: ${pct.toFixed(0)}%;"></i></span>`;
+  } else {
+    goal = '<span class="pc-hcp-text">Ziel-Handicap eintragen und Prognose ansehen</span>';
   }
-  const txt = typeof hcpForecastText === 'function' ? hcpForecastText(f) : null;
-  const saving = ctx.saving && typeof f.goal === 'number' && f.status !== 'reached'
-    ? `Halbierst du ${ctx.leakKey === 'putting' ? 'die 3-Putts' : 'die Strafschläge'}, sparst du rund ${formatDec(ctx.saving)} ${ctx.saving === 1 ? 'Schlag' : 'Schläge'} pro Runde.` : '';
-  const chart = f.status !== 'need-data' && typeof hcpForecastChartSvg === 'function' ? hcpForecastChartSvg(f) : '';
-  const basis = f.status === 'need-data' ? '' : `<p class="sc-hint" style="margin: 0;">Schätzung aus ${f.n} ${f.source === 'hi' ? 'Runden mit Handicap-Index' : 'Score-Differentials'} im letzten Jahr${f.currentFrom === 'user' ? ', ausgehend von deinem eingetragenen Index' : ''}. Je tiefer das Handicap, desto langsamer geht es meist.</p>`;
-  const goalBtn = typeof f.goal !== 'number' || f.status === 'reached'
-    ? `<button type="button" class="md-text-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Neues Ziel setzen' : 'Ziel-Handicap eintragen'}</span></button>` : '';
-  return `<article class="md-home-card pc-hcp">
-    <div class="pc-hcp-top">
-      <div style="flex: 1; min-width: 0;">
-        <div class="pc-hcp-label">Handicap-Index</div>
-        <div class="pc-hcp-val"><b>${formatHcp(cur)}</b>${deltaChip}</div>
-      </div>
+  return `<button type="button" class="md-home-card pc-hcp pc-hcp-btn" onclick="openPerfDetail('hcp')" aria-label="Handicap ${formatHcp(cur)} – Prognose und Verlauf">
+    <span class="pc-hcp-top">
+      <span style="flex: 1; min-width: 0;">
+        <span class="pc-hcp-label">Handicap-Index</span>
+        <span class="pc-hcp-val"><b>${formatHcp(cur)}</b>${deltaChip}</span>
+      </span>
       ${perfHcpSparkSvg(f.index)}
-    </div>
+      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+    </span>
     ${goal}
-    ${txt ? `<p class="pc-hcp-text">${['eta', 'reached'].includes(f.status) ? '' : `<strong>${escRound(txt.title)}.</strong> `}${escRound(txt.text)}</p>` : ''}
-    ${saving ? `<p class="pc-hcp-text pc-hcp-saving"><span class="material-symbols-rounded" aria-hidden="true">savings</span><span>${escRound(saving)}</span></p>` : ''}
-    ${perfHcpOpen ? `${chart}${basis}` : ''}
-    <div class="pc-hcp-btns">
-      ${chart ? `<button type="button" class="md-text-btn" onclick="togglePerfHcp()" aria-expanded="${perfHcpOpen}"><span class="material-symbols-rounded" style="font-size: 18px;">${perfHcpOpen ? 'expand_less' : 'show_chart'}</span><span>${perfHcpOpen ? 'Prognose ausblenden' : 'Prognose ansehen'}</span></button>` : ''}
-      ${goalBtn}
-    </div>
-  </article>`;
-}
-
-let perfOpenArea = null;
-
-function togglePerfArea(key) {
-  perfOpenArea = perfOpenArea === key ? null : key;
-  renderPerformanceOverview();
-  const el = document.getElementById('perfAreaDetail');
-  if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+  </button>`;
 }
 
 // Einschätzung des Coaches zu einem Bereich (v4.157.0 aus Statistik hierher, ohne Verweis auf andere Seiten)
@@ -401,69 +328,62 @@ function perfAreaCoachText(areaKey, verdict, isFocus, p) {
   const leaks = typeof coachLeaks === 'function' ? coachLeaks(p) : [];
   const pattern = leaks.find(l => l.key === areaKey);
   const lead = { strong: 'Deine Stärke.', even: 'Auf deinem Niveau.', weak: 'Etwas schwächer als dein Handicap.', focus: 'Deutlich schwächer als dein Handicap.' }[verdict] || '';
-  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Genau hier setzt mein Vorschlag oben an.`.replace(/\s+/g, ' ').trim();
+  if (isFocus) return `${verdict === 'focus' || verdict === 'weak' ? 'Hier liegt am meisten drin.' : lead} ${pattern ? pattern.tip : ''} Genau hier setzt mein Vorschlag an.`.replace(/\s+/g, ' ').trim();
   if (pattern) return `${lead} ${pattern.tip}`.trim();
   if (verdict === 'strong') return `${lead} So weitermachen.`;
   return lead;
 }
 
-function perfAreaDetailHtml(area, verdict, isFocus) {
+// „Deine Zahlen“ (v4.158.0): eine Zeile je Bereich, Tippen öffnet dessen Seite – nichts klappt auf
+function perfScoreRow() {
   const recent = statRounds().slice(0, PERF_ROUNDS);
   const agg = computeRoundsAggregate(recent);
-  const d = perfAreaDetail(area.key, agg, refContext(), recent);
-  const txt = perfAreaCoachText(area.key, verdict, isFocus, coachProfile(recent));
-  return `<article id="perfAreaDetail" class="md-home-card ps-card pc-area-detail">
-    <div class="pc-card-head"><strong>${area.label}</strong><span>letzte ${recent.length} ${recent.length === 1 ? 'Runde' : 'Runden'} · Tippen zeigt den Verlauf</span></div>
-    ${d.rows ? `<div class="ps-rows">${d.rows}</div>` : ''}
-    ${d.extra}
-    ${txt ? perfCoachLineHtml(escRound(txt), area.label) : ''}
-  </article>`;
+  const ctx = refContext();
+  const v = agg.toPar18;
+  const ref = ctx && v !== null && v !== undefined ? hcpClassReference(ctx.cls, 'toPar') : null;
+  const cmp = ref !== null ? compareToReference('toPar', v, ref) : null;
+  return { value: v, text: v === null || v === undefined ? 'Noch keine Werte' : `${formatToPar(Math.round(v))} über Par`, cmp };
 }
 
-function perfAreasHtml(rows, planTopic, hi) {
-  const open = rows.find(r => r.area.key === perfOpenArea && r.value !== null && r.value !== undefined);
-  const tiles = rows.map(({ area, value, level, verdict }) => {
-    const v = verdict ? PERF_VERDICTS[verdict] : null;
-    const focus = area.key === planTopic;
-    const none = value === null || value === undefined;
-    const isOpen = open && open.area.key === area.key;
-    const action = none ? `openRoundsPage('auto')` : `togglePerfArea('${area.key}')`;
-    return `<button type="button" class="pc-tile ${verdict || 'none'} ${focus ? 'coachfocus' : ''} ${isOpen ? 'open' : ''}" onclick="${action}" ${none ? '' : `aria-expanded="${!!isOpen}"`} aria-label="${area.label}: ${level === null ? 'noch keine Werte' : `Niveau ${perfLevelText(level)}${v ? `, ${v.label}` : ''}`}${focus ? ', Coach-Fokus' : ''}">
-      <span class="pc-tile-name">${area.label}</span>
-      <span class="pc-tile-lvl">${level === null ? '–' : perfLevelText(level)}</span>
-      <span class="pc-tile-metric">${none ? 'Noch keine Werte' : PERF_AREA_METRIC_TEXT[area.key](value)}</span>
-      ${v ? `<span class="pc-badge ${verdict}">${v.mark} ${v.label}</span>` : ''}
-      ${focus ? '<span class="pc-focus"><span class="material-symbols-rounded" aria-hidden="true">assignment</span>Coach-Fokus</span>' : ''}
-      ${none ? '' : `<span class="material-symbols-rounded pc-tile-chev" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span>`}
+const PERF_CMP_BADGE = { better: ['strong', '▲ besser'], same: ['even', 'gleich'], worse: ['weak', '▼ schwächer'] };
+
+function perfNumbersHtml(rows, planTopic, hi) {
+  if (!statRounds().length) return '';
+  const score = perfScoreRow();
+  const line = (key, label, text, badgeCls, badgeTxt, focus, none) => `<button type="button" class="pc-num-row" onclick="${none ? "openRoundsPage('auto')" : `openPerfDetail('${key}')`}">
+      <span class="pc-num-text"><strong>${label}${focus ? '<span class="pc-num-focus">● Coach-Fokus</span>' : ''}</strong><span>${text}</span></span>
+      ${badgeTxt ? `<span class="pc-badge ${badgeCls}">${badgeTxt}</span>` : ''}
+      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
     </button>`;
+  const scoreBadge = score.cmp ? PERF_CMP_BADGE[score.cmp] : null;
+  const areaLines = rows.map(({ area, value, verdict }) => {
+    const none = value === null || value === undefined;
+    const v = verdict ? PERF_VERDICTS[verdict] : null;
+    return line(area.key, area.label, none ? 'Noch keine Werte' : PERF_AREA_METRIC_TEXT[area.key](value), verdict, v ? `${v.mark} ${v.label}` : '', area.key === planTopic, none);
   }).join('');
-  return `<div class="pc-section"><span>Deine Bereiche</span><span>${hi !== null ? `vs. dein HCP ${formatHcp(hi)}` : 'Niveau als Handicap'}</span></div>
-    <div class="pc-tiles">${tiles}</div>
-    ${open ? perfAreaDetailHtml(open.area, open.verdict, open.area.key === planTopic) : `<p class="sc-hint" style="margin: 0 0.25rem;">Die Zahl ist das Niveau des Bereichs als Handicap, aus deinen letzten ${PERF_ROUNDS} Runden. Tippe auf einen Bereich für die Details.</p>`}`;
+  const n = Math.min(PERF_ROUNDS, statRounds().length);
+  return `<div class="pc-section"><span>Deine Zahlen</span><span>${n ? `letzte ${n} ${n === 1 ? 'Runde' : 'Runden'}` : ''}${hi !== null ? ` · vs. HCP ${formatHcp(hi)}` : ''}</span></div>
+    <div class="md-home-card pc-nums">
+      ${line('score', 'Score', score.text, scoreBadge ? scoreBadge[0] : '', scoreBadge ? scoreBadge[1] : '', false, score.value === null || score.value === undefined)}
+      ${areaLines}
+    </div>`;
 }
-
-const COACH_SEES_FOLLOW = {
-  pen: 'Die sicheren Ziele wirken, bleib dabei.',
-  fw: 'Dein Abschlag trägt dich gerade.',
-  threePutts: 'Das Putt-Training zahlt sich aus.',
-  putts: 'Das Putt-Training zahlt sich aus.',
-  gir: 'Deine Eisen werden verlässlicher.',
-  scramble: 'Dein Kurzspiel rettet mehr Pars.'
-};
 
 function perfLastRoundHtml() {
   const active = activeScoredRound();
   if (active) {
     const st = computeRoundStats(active);
-    return `<article class="md-home-card pc-last">
-      <div class="pc-last-top"><div style="flex: 1; min-width: 0;"><div class="pc-hcp-label">Runde läuft · ${escRound(active.course)}</div><div>Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} (${formatToPar(st.toPar)})` : ''}</div></div>
-      <button type="button" class="md-filled-btn" onclick="openRoundsPage('play')">Weiter scoren</button></div>
-    </article>`;
+    return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="openRoundsPage('play')">
+      <span class="pc-num-text"><span class="pc-hcp-label">Runde läuft · ${escRound(active.course)}</span><strong>Weiter mit Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} (${formatToPar(st.toPar)})` : ''}</strong></span>
+      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+    </button>`;
   }
   const last = finishedRounds()[0];
-  const scoreBtn = `<button type="button" class="md-filled-btn" onclick="openRoundsPage('auto'); openNewRoundForm();"><span class="material-symbols-rounded" style="font-size: 18px;">scoreboard</span><span>Runde scoren</span></button>`;
   if (!last) {
-    return `<article class="md-home-card pc-last"><div class="pc-last-top"><div style="flex: 1;">Noch keine Runde gescort.</div>${scoreBtn}</div></article>`;
+    return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="openRoundsPage('auto'); openNewRoundForm();">
+      <span class="pc-num-text"><span class="pc-hcp-label">Noch keine Runde gescort</span><strong>Erste Runde scoren</strong></span>
+      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+    </button>`;
   }
   const st = computeRoundStats(last);
   const base = coachProfile(coachHistory().filter(r => r.id !== last.id && r.date <= last.date));
@@ -471,11 +391,10 @@ function perfLastRoundHtml() {
   const first = d && d.lines.length ? d.lines[0] : null;
   const ago = daysBetweenKeys(last.date, localDateKey());
   const when = ago === 0 ? 'heute' : ago === 1 ? 'gestern' : `vor ${ago} Tagen`;
-  return `<article class="md-home-card pc-last">
-    <button type="button" class="pc-last-main" onclick="setRoundsMode('detail', '${last.id}')"><span class="pc-hcp-label">Letzte Runde · ${when}</span><span><b>${st.strokes}</b> (${formatToPar(st.toPar)}) · ${escRound(last.course)}</span></button>
-    ${first ? `<button type="button" class="pc-line-btn" onclick="setRoundsMode('detail', '${last.id}')">${perfCoachLineHtml(`${escRound(first.title)}. ${escRound(first.text)} <b>Fazit lesen ›</b>`, 'Fazit')}</button>` : ''}
-    <div class="pc-btns">${scoreBtn}</div>
-  </article>`;
+  return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="setRoundsMode('detail', '${last.id}')">
+    <span class="pc-num-text"><span class="pc-hcp-label">Letzte Runde · ${when}</span><strong>${st.strokes} (${formatToPar(st.toPar)}) · ${escRound(last.course)}</strong>${first ? `<span class="pc-last-coach">${escRound(coachLabel())}: ${escRound(first.title)}.</span>` : ''}</span>
+    <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+  </button>`;
 }
 
 function perfOverviewContext(f) {
@@ -512,8 +431,30 @@ function renderPerformanceOverview() {
   root.innerHTML = `
     ${perfHcpCardHtml(f, ctx)}
     ${perfCoachHeroHtml(ctx, plan)}
-    ${perfAreasHtml(perfAreaRows(), plan.topic, perfRefHcp())}
-    ${perfLastRoundHtml()}`;
+    ${perfNumbersHtml(perfAreaRows(), plan.topic, perfRefHcp())}
+    ${perfLastRoundHtml()}
+    ${statRounds().length ? `<div class="pc-links">
+      <button type="button" class="md-text-btn" onclick="openCoachMonthReport()">Monatsreport ›</button>
+      <button type="button" class="md-text-btn" onclick="openCoachYearReport()">Jahresreport ›</button>
+    </div>` : ''}`;
+}
+
+/* ---------- Seiten eines Bereichs (v4.158.0) ----------
+   Performance hat keine Reiter mehr: Handicap und jede Zeile unter „Deine Zahlen“ öffnen eine Unterseite
+   (Abschnitt roundstats, siehe renderPerfDetailHtml in js/rounds.js) mit „Zurück“ zur Performance. */
+const PERF_DETAIL_TITLES = { hcp: 'Handicap', score: 'Score', tee: 'Abschlag', approach: 'Annäherung', short: 'Kurzspiel', putting: 'Putten' };
+let perfDetailKey = 'score';
+
+function openPerfDetail(key) {
+  perfDetailKey = PERF_DETAIL_TITLES[key] ? key : 'score';
+  switchMainTab('roundstats');
+  window.scrollTo(0, 0);
+}
+
+function perfDetailTitle() {
+  if (typeof roundsUi !== 'undefined' && roundsUi.mode === 'detail') return 'Runde';
+  if (typeof roundsUi !== 'undefined' && roundsUi.mode === 'metric') return 'Verlauf';
+  return PERF_DETAIL_TITLES[perfDetailKey] || 'Performance';
 }
 
 if (typeof module !== 'undefined' && module.exports) {

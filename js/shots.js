@@ -1,5 +1,5 @@
 /* Golf Pocket Trainer – Auswertung getrackter Schläge (v4.75.0):
-   Strokes Gained nach Bereichen und Streuung je Schläger (Performance → Statistik),
+   Strokes Gained nach Bereichen und Streuung je Schläger (Performance → Abschlag bzw. Annäherung),
    getrackte Weiten für „Mein Bag“. Klassisches Skript (global), geladen vor js/app.js. */
 const SG_AREAS = [
   { key: 'ott', metric: 'sgOtt', label: 'Abschlag' },

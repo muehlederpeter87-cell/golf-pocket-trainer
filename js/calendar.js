@@ -1253,7 +1253,7 @@ function areaTrainingWeeks(area) {
   return weeks.map(w => perWeek.get(w).size);
 }
 
-// Bereiche wie unter Performance → Übersicht: Niveau aus den letzten Runden, Strokes Gained, Training je Woche
+// Bereiche wie unter Performance: Niveau aus den letzten Runden, Strokes Gained, Training je Woche
 function calPerformanceAreas() {
   const recent = statRounds().slice(0, PERF_ROUNDS);
   const agg = computeRoundsAggregate(recent);
