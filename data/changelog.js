@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.154.0',
+    version: 'v4.154.1',
     date: 'Aktuell',
-    title: 'Spielstrategie statt „Weg zu Scratch“',
+    title: 'Verlauf mit neuen Namen',
     latest: true,
+    notes: [
+      'Ältere Einträge unter Activity › Verlauf und im Kalender zeigen jetzt die neuen Namen der Spielstrategie statt „Scratch-Säule“ oder „Road to HCP 0“.',
+      'Das Abzeichen für 4 Prinzipien heißt jetzt „Strategie-Kopf“.'
+    ]
+  },
+  {
+    version: 'v4.154.0',
+    date: 'Vorherige Version',
+    title: 'Spielstrategie statt „Weg zu Scratch“',
+    latest: false,
     notes: [
       'Aus „Weg zu Scratch · 8 Säulen“ wird „Spielstrategie · 8 Prinzipien“ (Menü ⋮ unter „Wissen“): was Scratch-Golfer anders machen – und was dir davon heute schon Schläge spart, egal mit welchem Handicap.',
       'Die Prinzipien heißen jetzt deutsch, zum Beispiel „Grünmitte statt Fahne“ oder „Vom Tee nur eine Fehlerseite“. Der Fachbegriff steht klein darunter.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.153.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Schlagtechnik unter Wissen',
     latest: false,
     notes: [

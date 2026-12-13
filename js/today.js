@@ -663,6 +663,14 @@ function setStatsTimelineFilter(rangeKey) {
   renderStatsView();
 }
 
+/* Einträge der Spielstrategie (früher „Weg zu Scratch“) mit dem heutigen Namen zeigen –
+   ältere Einträge haben noch die alten Titel gespeichert (v4.154.1) */
+function timelineItemNow(item) {
+  if (!item || item.category !== 'scratch' || typeof SCRATCH_PILLARS === 'undefined') return item;
+  const p = SCRATCH_PILLARS.find(x => `scratch-${x.id}` === item.refId);
+  return { ...item, title: p ? `Kann ich: ${p.title}` : 'Strategie-Prinzip: kann ich', detail: p ? `Spielstrategie · ${p.categoryLabel}` : 'Spielstrategie' };
+}
+
 function formatTimelineTimestamp(isoStr) {
   try {
     const d = new Date(isoStr);
@@ -1005,7 +1013,8 @@ function renderStatsView() {
         round: { icon: 'golf_course', label: 'Golfrunde' }
       };
 
-      listEl.innerHTML = filteredLog.map(item => {
+      listEl.innerHTML = filteredLog.map(raw => {
+        const item = timelineItemNow(raw);
         const meta = catMeta[item.category] || { icon: 'check_circle', label: 'Aktivität' };
         return `
           <div class="md-timeline-item cat-${item.category}">
