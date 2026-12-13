@@ -489,7 +489,7 @@ function toggleCoachAuto(id) {
   if (round) coachSheetOpen(coachBriefingHtml(round));
 }
 
-/* Menü ⋮ → Einstellungen: Coach-Hinweise an/aus (v4.113.0) */
+/* Menü ⋮ → Coach: Coach-Hinweise an/aus (v4.113.0) */
 function updateCoachMenu() {
   const icon = document.getElementById('coachMenuIcon');
   const badge = document.getElementById('coachMenuBadge');

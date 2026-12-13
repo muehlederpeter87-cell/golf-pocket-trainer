@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.155.0';
+const APP_VERSION = 'v4.156.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -797,7 +797,7 @@ const MENU_PAGES = {
   courses: 'Plätze',
   // v4.91.0: Level gehört zum Profil (vorher Performance → Level)
   progress: 'Level & Erfolge',
-  data: 'Daten verwalten'
+  data: 'Daten & Backup'
 };
 // Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
 const menuParent = {};

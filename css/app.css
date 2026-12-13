@@ -4800,3 +4800,6 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .strat-minute-cue { display: flex; gap: 0.45rem; align-items: flex-start; }
 .strat-minute-cue .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); flex-shrink: 0; margin-top: 1px; }
 .strat-minute .coach-why { display: block; margin-top: 0.15rem; }
+
+/* Daten & Backup (v4.156.0): Sichern und Wiederherstellen nebeneinander */
+.dm-backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }

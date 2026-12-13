@@ -1,5 +1,6 @@
-/* Golf Pocket Trainer – Daten verwalten (v4.95.0).
-   Der einzige Ort, an dem sich Fortschritt im Ganzen zurücksetzen lässt (Menü ⋮ → Einstellungen).
+/* Golf Pocket Trainer – Daten & Backup (v4.95.0, bis v4.155.0 „Daten verwalten“).
+   Sichern, Wiederherstellen und Zurücksetzen an einem Ort (Menü ⋮ → Einstellungen).
+   Der einzige Ort, an dem sich Fortschritt im Ganzen zurücksetzen lässt.
    Vorher standen diese Knöpfe auf den Seiten Drills, Challenge, Weg zu Scratch (heute Spielstrategie) und Activity –
    zu nah an Knöpfen, die man täglich benutzt. Jeder Punkt sagt, was genau gelöscht wird. */
 
@@ -56,7 +57,7 @@ function dataManageItems() {
 function runDataReset(action) {
   const fn = window[action];
   if (typeof fn === 'function') fn();
-  // Die Reset-Funktionen zeichnen ihre eigene Seite neu – hier bleibt „Daten verwalten“ offen
+  // Die Reset-Funktionen zeichnen ihre eigene Seite neu – hier bleibt „Daten & Backup“ offen
   if (currentMainTab === 'data') {
     ['tabDrills', 'tabChallenge', 'tabScratch'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     document.getElementById('tabData')?.classList.remove('hidden');
@@ -78,13 +79,19 @@ function renderDataManageView() {
       </span>
     </div>
     ${typeof backupStatusHtml === 'function' ? backupStatusHtml() : ''}
-    <p class="sc-hint" style="margin: 0;">Zurücksetzen lässt sich nicht rückgängig machen. Mit einem Backup holst du alles über „Daten wiederherstellen“ zurück.</p>
-    <button type="button" class="md-filled-btn" style="justify-content: center;" onclick="exportBackup()">
-      <span class="material-symbols-rounded" style="font-size: 18px;">download</span><span>Backup sichern</span>
-    </button>
+    <p class="sc-hint" style="margin: 0;">Das Backup ist eine Datei mit all deinen Daten. Speichere sie zum Beispiel in deiner Cloud – mit „Wiederherstellen“ holst du alles zurück, auch auf einem neuen Handy.</p>
+    <div class="dm-backup-btns">
+      <button type="button" class="md-filled-btn" style="justify-content: center;" onclick="exportBackup()">
+        <span class="material-symbols-rounded" style="font-size: 18px;">download</span><span>Sichern</span>
+      </button>
+      <button type="button" class="md-outlined-btn" style="justify-content: center;" onclick="triggerImportBackup()">
+        <span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Wiederherstellen</span>
+      </button>
+    </div>
   </article>
 
   <div class="md-home-section">Zurücksetzen</div>
+  <p class="sc-hint" style="margin: -0.4rem 0.25rem 0;">Lässt sich nicht rückgängig machen – sichere vorher ein Backup.</p>
   <article class="md-home-card dm-list">
     ${items.map(it => `
     <div class="dm-item">
