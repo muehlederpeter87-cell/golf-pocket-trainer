@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.159.0';
+const APP_VERSION = 'v4.160.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -955,7 +955,7 @@ function switchMainTab(tabKey) {
 
   if (tabKey === 'technique') renderClubView();
   if (tabKey === 'warmup') renderWarmupView();
-  if (tabKey === 'drills') { showDrillsGuideOnFirstVisit(); renderDrillsView(); }
+  if (tabKey === 'drills') renderDrillsView();
   if (tabKey === 'comparator') setComparator(parseInt(document.getElementById('compSlider')?.value || '2', 10));
   if (tabKey === 'rules') renderRulesView();
   if (tabKey === 'scratch') renderScratchView();

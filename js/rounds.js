@@ -624,11 +624,17 @@ function leaderboardFoldSum(r) {
   return `${escRound(top.me ? 'Du führst' : `${top.name} führt`)} · ${lb.byStb ? `${top.stb} Pkt.` : formatToPar(top.toPar)}`;
 }
 
-/* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät.
+/* Schnell- oder Detail-Eingabe (v4.126.0), gemerkt auf dem Gerät. Start für Neue: Schnell (v4.160.0).
    Schnell: Fairway, Putts (ohne Abstand), Schläge, Strafe/Bunker.
    Detail: zusätzlich Schläger und Ergebnis des Schlags ins Grün sowie der Puttabstand. */
 function quickEntryWanted() {
-  try { return localStorage.getItem('gpg_entry_quick') === '1'; } catch (e) { return false; }
+  try {
+    const stored = localStorage.getItem('gpg_entry_quick');
+    const quick = entryQuickDefault(stored, scoredRounds.some(r => r.status === 'done'));
+    // v4.160.0: Neue starten mit „Schnell“; die Wahl wird gemerkt, damit sie nach der ersten Runde nicht kippt
+    if (stored !== '1' && stored !== '0') localStorage.setItem('gpg_entry_quick', quick ? '1' : '0');
+    return quick;
+  } catch (e) { return true; }
 }
 
 function setQuickEntry(on) {

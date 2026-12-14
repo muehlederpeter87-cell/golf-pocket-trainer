@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.159.0',
+    version: 'v4.160.0',
     date: 'Aktuell',
-    title: 'Saison-Cup',
+    title: 'Leichter einsteigen',
     latest: true,
+    notes: [
+      'Drills: Oben stehen jetzt drei Drills „Für dich empfohlen“ – passend zu deinem größten Hebel aus den Runden, sonst zu deiner Spielstärke aus der Tour. Im Winter bevorzugt solche für zuhause.',
+      'Darunter zeigt „Alle Drills“ zuerst sechs Übungen, der Rest kommt mit „Alle Drills zeigen“. Mit Thema oder Ort gefiltert siehst du wie bisher alles.',
+      'Die Anleitung „So trainierst du effektiv“ klappt nicht mehr von selbst auf – sie liegt hinter dem ?-Knopf.',
+      'Scorekarte: Wer neu ist, trägt Löcher zuerst mit „Schnell“ ein – Schläge, Putts, Fairway und Strafen. „Detail“ ist einen Tipp entfernt, deine Wahl bleibt gemerkt. Wer schon Runden gespielt hat, behält seine Einstellung.',
+      'Activity: Solange noch nichts eingetragen ist, siehst du statt Diagrammen voller Nullen eine Karte mit „Training starten“, „Drill aussuchen“ und „Runde starten“.'
+    ]
+  },
+  {
+    version: 'v4.159.0',
+    date: 'Vorherige Version',
+    title: 'Saison-Cup',
+    latest: false,
     notes: [
       'Aus der Rangliste wird der Saison-Cup. Du findest ihn unter Play neben „Runde“, also dort, wo du gegen deine Golffreunde spielst.',
       'Oben siehst du den Stand der laufenden Saison: deinen Platz, deine Punkte und wie viel dir zu Platz 1 fehlt oder wie weit du vorne liegst, dazu das Podest.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.158.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Performance auf einer Seite',
     latest: false,
     notes: [
