@@ -56,6 +56,26 @@ function gameSetupIssue(k, t, n) {
   return (n === 2 && a === 2) || (n === 4 && a === 2) ? null : `${label}: ein Mitspieler (ihr als Team) oder drei Mitspieler, 2 gegen 2.`;
 }
 
+/* Welche Spielformen die Auswahl zeigt (v4.161.0). Vorher standen immer alle neun da – auch für
+   jemanden ohne Mitspieler. Jetzt: „Nur Einzel“, der Vorschlag für die Spielerzahl und die gewählte Form;
+   „Weitere Spielformen“ zeigt alle, die mit dieser Spielerzahl gehen. Ohne Mitspieler: keine Auswahl.
+   Liefert { keys, more }: die sichtbaren Schlüssel in der Reihenfolge von GAME_MODES und wie viele
+   passende Formen hinter „Weitere“ liegen. */
+function suggestedGameMode(n) {
+  return n === 2 ? 'match' : n === 3 ? 'p420' : 'fourball';
+}
+
+function visibleGameModes(n, selected, showAll, noStroke) {
+  const fitting = GAME_MODE_KEYS.filter(k => k !== 'stroke' && !gameSetupIssue(k, defaultGameTeams(n), n));
+  const show = new Set(noStroke ? [] : ['stroke']);
+  if (showAll) fitting.forEach(k => show.add(k));
+  else if (fitting.includes(suggestedGameMode(n))) show.add(suggestedGameMode(n));
+  else if (fitting.length) show.add(fitting[0]);
+  if (GAME_MODE_KEYS.includes(selected) && !(noStroke && selected === 'stroke')) show.add(selected);
+  const keys = GAME_MODE_KEYS.filter(k => show.has(k));
+  return { keys, more: fitting.filter(k => !show.has(k)).length };
+}
+
 function sanitizeGameFormat(raw, n) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !GAME_MODE_KEYS.includes(raw.k) || raw.k === 'stroke') return null;
   const def = defaultGameTeams(n);
@@ -691,6 +711,8 @@ if (typeof module !== 'undefined' && module.exports) {
     isTeamBallMode,
     defaultGameTeams,
     gameSetupIssue,
+    suggestedGameMode,
+    visibleGameModes,
     sanitizeGameFormat,
     sanitizeRoundGames,
     rawRoundGames,

@@ -39,7 +39,7 @@ function dataManageItems() {
   items.push({
     key: 'activity',
     icon: 'history',
-    title: 'Activity-Verlauf',
+    title: 'Aktivitäten-Verlauf',
     what: 'Alle Einträge im Zeitverlauf. XP, Drill-Stufen und Wiederholungen bleiben erhalten.',
     count: activityLog.length ? `${activityLog.length} ${activityLog.length === 1 ? 'Eintrag' : 'Einträge'}` : '',
     action: 'clearActivityLogHistory'

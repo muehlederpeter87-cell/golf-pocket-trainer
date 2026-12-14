@@ -53,11 +53,11 @@ function tourFirstStep(goals, level) {
 
 // Welche Bereiche der Leiste unten zu den Zielen passen
 const TOUR_AREAS = [
-  { key: 'plans', icon: 'event_note', label: 'Plans', text: 'Heute und Kalender – was als Nächstes dran ist, auch deine Challenge.', goals: ['train', 'pr'] },
-  { key: 'drills', icon: 'fitness_center', label: 'Drills', text: 'Übungen mit Video und deine eigene Schwung-Analyse.', goals: ['tech', 'train', 'pr'] },
-  { key: 'activity', icon: 'history', label: 'Activity', text: 'Alles, was du trainiert und gespielt hast.', goals: [] },
-  { key: 'performance', icon: 'insights', label: 'Performance', text: 'Statistik, Trends und Handicap – sobald du Runden hast.', goals: ['hcp'] },
-  { key: 'play', icon: 'golf_course', label: 'Play', text: 'Runde scoren – mit Warm-up vor dem Abschlag.', goals: ['play', 'hcp'] }
+  { key: 'plans', icon: 'event_note', label: 'Plan', text: 'Heute und Kalender – was als Nächstes dran ist, auch deine Challenge.', goals: ['train', 'pr'] },
+  { key: 'drills', icon: 'fitness_center', label: 'Training', text: 'Drills mit Video und deine eigene Schwung-Analyse.', goals: ['tech', 'train', 'pr'] },
+  { key: 'activity', icon: 'history', label: 'Verlauf', text: 'Alles, was du trainiert und gespielt hast.', goals: [] },
+  { key: 'performance', icon: 'insights', label: 'Statistik', text: 'Deine Zahlen, Trends und Handicap – sobald du Runden hast.', goals: ['hcp'] },
+  { key: 'play', icon: 'golf_course', label: 'Spielen', text: 'Runde scoren – mit Warm-up vor dem Abschlag.', goals: ['play', 'hcp'] }
 ];
 
 function tourAreasFor(goals) {
