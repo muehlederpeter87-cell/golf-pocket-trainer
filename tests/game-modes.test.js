@@ -410,3 +410,24 @@ test('Saison-Cup: Platz, Abstand, Vorsprung und Cup-Sieger der Vorjahre', () => 
   const champs = G.seasonCupChampions(rounds, 2026);
   assert.deepEqual(champs.map(c => [c.year, c.names.join(','), c.me]), [['2025', 'Anna', false], ['2024', 'Ich', true]]);
 });
+
+test('Spielform-Auswahl: Vorschlag je Spielerzahl, Rest hinter „Weitere“ (v4.161.0)', () => {
+  assert.deepEqual(G.visibleGameModes(1, 'stroke', false), { keys: ['stroke'], more: 0 });
+  const two = G.visibleGameModes(2, 'stroke', false);
+  assert.deepEqual(two.keys, ['stroke', 'match']);
+  assert.ok(two.more > 0);
+  assert.deepEqual(G.visibleGameModes(3, 'stroke', false).keys, ['stroke', 'p420']);
+  assert.deepEqual(G.visibleGameModes(4, 'stroke', false).keys, ['stroke', 'fourball']);
+});
+
+test('Spielform-Auswahl: ausgeklappt nur passende Formen, gewählte bleibt sichtbar', () => {
+  const all = G.visibleGameModes(3, 'stroke', true);
+  assert.equal(all.more, 0);
+  for (const k of all.keys) if (k !== 'stroke') assert.equal(G.gameSetupIssue(k, G.defaultGameTeams(3), 3), null, k);
+  assert.ok(!all.keys.includes('match'), 'Matchplay geht zu dritt nicht');
+  // gewählte Form bleibt, auch wenn sie nicht mehr passt (z. B. Mitspieler entfernt)
+  assert.ok(G.visibleGameModes(1, 'match', false).keys.includes('match'));
+  assert.ok(G.visibleGameModes(2, 'skins', false).keys.includes('skins'));
+  // ohne Einzel (laufende Runde: weiteres Spiel)
+  assert.ok(!G.visibleGameModes(2, 'match', false, true).keys.includes('stroke'));
+});

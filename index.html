@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.160.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.160.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.161.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.161.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -160,7 +160,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.160.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.161.0</span>
           </button>
         </div>
       </div>
@@ -168,30 +168,30 @@
   </header>
 
   <!-- ========================================================================
-       MATERIAL 3 MAIN NAVIGATION BAR (5 PRIMARY TABS: PLANS · DRILLS · ACTIVITY · PERFORMANCE · PLAY)
+       MATERIAL 3 MAIN NAVIGATION BAR (5 PRIMARY TABS: PLAN · TRAINING · VERLAUF · STATISTIK · SPIELEN, intern plans · drills · activity · performance · play)
        ======================================================================== -->
   <nav class="md-nav-section" aria-label="Hauptnavigation">
     <div class="md-container">
       <div class="md-nav-bar" role="tablist" aria-label="Bereiche">
         <button type="button" class="md-nav-destination" data-group="plans" role="tab" aria-selected="false" onclick="openNavGroup('plans')">
           <span class="material-symbols-rounded" style="font-size: 18px;">event_note</span>
-          <span>Plans</span>
+          <span>Plan</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="drills" role="tab" aria-selected="false" onclick="openNavGroup('drills')">
           <span class="material-symbols-rounded" style="font-size: 18px;">fitness_center</span>
-          <span>Drills</span>
+          <span>Training</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="activity" role="tab" aria-selected="false" onclick="openNavGroup('activity')">
           <span class="material-symbols-rounded" style="font-size: 18px;">history</span>
-          <span>Activity</span>
+          <span>Verlauf</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="performance" role="tab" aria-selected="false" onclick="openNavGroup('performance')">
           <span class="material-symbols-rounded" style="font-size: 18px;">insights</span>
-          <span>Performance</span>
+          <span>Statistik</span>
         </button>
         <button type="button" class="md-nav-destination" data-group="play" role="tab" aria-selected="false" onclick="openNavGroup('play')">
           <span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span>
-          <span>Play</span>
+          <span>Spielen</span>
         </button>
       </div>
     </div>
@@ -867,7 +867,7 @@
     <!-- ======================================================================
          TAB 9: TOOL – PERSÖNLICHE STATISTIK, GAMIFICATION & ZEITVERLAUF
          ====================================================================== -->
-    <section id="tabStats" role="tabpanel" aria-label="Plans · Heute" style="display: flex; flex-direction: column; gap: 1rem;">
+    <section id="tabStats" role="tabpanel" aria-label="Plan · Heute" style="display: flex; flex-direction: column; gap: 1rem;">
       <!-- Kopf: Datum + Golf-Form kompakt (v4.110.0) -->
       <div id="todayHeader" class="td-header"></div>
       <!-- Hinweis: Profil anlegen (v4.81.0) -->
@@ -897,14 +897,14 @@
     <!-- ======================================================================
          PERFORMANCE (v4.158.0 eine Seite ohne Reiter): Handicap, Coach, Deine Zahlen, letzte Runde
          ====================================================================== -->
-    <section id="tabPerformance" class="hidden" role="tabpanel" aria-label="Performance" style="display: flex; flex-direction: column; gap: 1rem;">
+    <section id="tabPerformance" class="hidden" role="tabpanel" aria-label="Statistik" style="display: flex; flex-direction: column; gap: 1rem;">
       <!-- Handicap, Coach, Deine Zahlen, letzte Runde (js/performance.js); Details als Unterseite roundstats -->
       <div id="perfOverview" class="perf-overview"></div>
     </section>
     <!-- ======================================================================
          ACTIVITY · VERLAUF (v4.73.0): 14-Tage-Verlauf, Bereiche, Zeitverlauf
          ====================================================================== -->
-    <section id="tabActivity" class="hidden" role="tabpanel" aria-label="Activity · Verlauf" style="display: flex; flex-direction: column; gap: 1.15rem;">
+    <section id="tabActivity" class="hidden" role="tabpanel" aria-label="Verlauf · Aktivitäten" style="display: flex; flex-direction: column; gap: 1.15rem;">
       <!-- Leerer Verlauf (v4.160.0): statt lauter Nullen eine Karte mit drei Startknöpfen -->
       <article id="statsEmpty" class="md-card-outlined act-empty hidden">
         <span class="act-empty-icon" aria-hidden="true"><span class="material-symbols-rounded filled">history</span></span>
@@ -977,7 +977,7 @@
     </section>
 
     <!-- PLANS · KALENDER (v4.82.0): Challenge-Einheiten, geplante Trainings, Runden und Turniere -->
-    <section id="tabCalendar" class="hidden" role="tabpanel" aria-label="Plans · Kalender" style="display: flex; flex-direction: column; gap: 1rem;">
+    <section id="tabCalendar" class="hidden" role="tabpanel" aria-label="Plan · Kalender" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="calendarRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
       <div class="md-home-section">Challenge</div>
       <!-- Challenge: laufende Einheit bzw. Vorschlag (v4.110.0, vorher auf Heute) -->
@@ -1099,7 +1099,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.160.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.161.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>

@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.160.0',
+    version: 'v4.161.0',
     date: 'Aktuell',
-    title: 'Leichter einsteigen',
+    title: 'Navigation auf Deutsch',
     latest: true,
+    notes: [
+      'Die Leiste unten heißt jetzt Plan, Training, Verlauf, Statistik und Spielen (vorher Plans, Drills, Activity, Performance, Play). Inhalt und Reihenfolge bleiben gleich.',
+      'Unter Verlauf heißen die Reiter „Aktivitäten“ und „Runden“.',
+      'Neue Runde: Ohne Mitspieler gibt es keine Spielform-Auswahl mehr – du spielst einfach dein Einzel.',
+      'Mit Mitspielern siehst du „Nur Einzel“ und die Spielform, die zu eurer Anzahl passt (zu zweit Matchplay, zu dritt 4-2-0, zu viert Vierball). Alle anderen passenden Formen kommen mit „Weitere Spielformen“.',
+      'Die Auswahl passt sich schon beim Eintippen eines Mitspieler-Namens an.'
+    ]
+  },
+  {
+    version: 'v4.160.0',
+    date: 'Vorherige Version',
+    title: 'Leichter einsteigen',
+    latest: false,
     notes: [
       'Drills: Oben stehen jetzt drei Drills „Für dich empfohlen“ – passend zu deinem größten Hebel aus den Runden, sonst zu deiner Spielstärke aus der Tour. Im Winter bevorzugt solche für zuhause.',
       'Darunter zeigt „Alle Drills“ zuerst sechs Übungen, der Rest kommt mit „Alle Drills zeigen“. Mit Thema oder Ort gefiltert siehst du wie bisher alles.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.159.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Saison-Cup',
     latest: false,
     notes: [

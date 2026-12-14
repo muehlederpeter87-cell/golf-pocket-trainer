@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.160.0';
+const APP_VERSION = 'v4.161.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -772,15 +772,15 @@ function openStatsTool() {
 }
 
 // Bereiche der Tab-Leiste und ihre Teile (Unter-Navigation)
-// v4.73.0: Plans · Drills · Activity · Performance · Play
+// v4.73.0: Plans · Drills · Activity · Performance · Play – seit v4.161.0 auf Deutsch: Plan · Training · Verlauf · Statistik · Spielen
 const NAV_GROUPS = {
   // v4.152.0: Challenges sind eine Unterseite (Einstieg im Kalender, auf Heute und beim Coach)
   plans: [['stats', 'Heute'], ['calendar', 'Kalender']],
   // v4.153.0: Schlagtechnik ist Nachschlagewissen und steht im Menü unter „Wissen“
   drills: [['drills', 'Drills'], ['video', 'Video']],
-  activity: [['activity', 'Verlauf'], ['roundlog', 'Runden']],
+  activity: [['activity', 'Aktivitäten'], ['roundlog', 'Runden']],
   // v4.158.0: Performance ist eine Seite ohne Reiter, Details öffnen als Unterseite (roundstats)
-  performance: [['performance', 'Performance']],
+  performance: [['performance', 'Statistik']],
   // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
   // v4.159.0: Saison-Cup (vorher „Rangliste“ unter Performance bzw. Activity) – gespielt wird auf dem Platz
   play: [['rounds', 'Runde'], ['standings', 'Saison-Cup']]

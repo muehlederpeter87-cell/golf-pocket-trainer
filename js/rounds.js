@@ -375,6 +375,7 @@ function setRoundsMode(mode, id) {
 function openNewRoundForm() {
   if (activeScoredRound()) { setRoundsMode('play'); return; }
   const last = finishedRounds()[0];
+  gameModesShowAll = false;
   roundsUi.form = { date: localDateKey(), course: last ? last.course : userProfile.home, holes: last ? last.holes : 18, tee: userProfile.tee, gender: userProfile.g, hi: typeof userHcp === 'number' ? formatHcp(userHcp) : '', pl: [], k: 'stroke', t: null, gross: false };
   setRoundsMode('new');
 }
@@ -994,6 +995,11 @@ function rememberPartnersAsFriends(pl) {
 function updateFormPartner(i, field, value) {
   const f = roundsUi.form;
   if (f && f.pl[i]) f.pl[i][field] = value;
+  // v4.161.0: Spielformen passen sich beim Tippen an – nur dieser Abschnitt, damit das Eingabefeld den Fokus behält
+  if (field === 'n') {
+    const box = document.getElementById('newRoundGame');
+    if (box) box.innerHTML = newRoundGameHtml();
+  }
 }
 
 function removeFormPartner(i) {
@@ -1189,9 +1195,12 @@ function gameEditorHtml({ k, t, gross, names, canNet, act, noStroke }) {
         ${names.slice(1).map((nm, j) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="${act.team(j + 1)}"><span class="material-symbols-rounded">swap_horiz</span>${escRound(nm)} → ${t[j + 1] ? 'Team A' : 'Team B'}</button>`).join('')}
       </div>`
     : '';
+  // v4.161.0: nur die passenden Spielformen, der Rest hinter „Weitere Spielformen“
+  const vis = visibleGameModes(n, k, gameModesShowAll, noStroke);
   return `<div class="sc-field">Spielform
       <div class="sc-chips sc-game-chips" role="group" aria-label="Spielform wählen">
-        ${GAME_MODES.filter(m => !noStroke || m.k !== 'stroke').map(m => `<button type="button" class="sc-chip ${k === m.k ? 'on' : ''} ${gameSetupIssue(m.k, defaultGameTeams(n), n) ? 'dim' : ''}" aria-pressed="${k === m.k}" onclick="${act.game(m.k)}"><span class="material-symbols-rounded">${m.icon}</span>${m.k === 'stroke' ? 'Nur Einzel' : m.short}</button>`).join('')}
+        ${vis.keys.map(gameModeInfo).map(m => `<button type="button" class="sc-chip ${k === m.k ? 'on' : ''} ${gameSetupIssue(m.k, defaultGameTeams(n), n) ? 'dim' : ''}" aria-pressed="${k === m.k}" onclick="${act.game(m.k)}"><span class="material-symbols-rounded">${m.icon}</span>${m.k === 'stroke' ? 'Nur Einzel' : m.short}</button>`).join('')}
+        ${vis.more ? `<button type="button" class="sc-chip sc-game-more" onclick="showAllGameModes()"><span class="material-symbols-rounded">expand_more</span>Weitere Spielformen (${vis.more})</button>` : ''}
       </div>
       ${k !== 'stroke' ? `<p class="sc-hint" style="margin: 0;">${info.desc}</p>` : ''}
       ${issue ? `<p class="sc-hint sc-game-issue" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${issue}</p>` : ''}
@@ -1204,8 +1213,18 @@ function gameEditorHtml({ k, t, gross, names, canNet, act, noStroke }) {
     </div>`;
 }
 
+// Ausgeklappt bleibt die Auswahl, bis ein neues Formular oder ein neues Spiel geöffnet wird
+let gameModesShowAll = false;
+
+function showAllGameModes() {
+  gameModesShowAll = true;
+  renderRoundsView();
+}
+
 function newRoundGameHtml() {
   const f = roundsUi.form;
+  // v4.161.0: ohne Mitspieler gibt es nur das Einzel – dann keine Spielform-Auswahl
+  if (!f.pl.some(p => p.n.trim()) && (f.k || 'stroke') === 'stroke') return '';
   return `${gameEditorHtml({
     k: f.k || 'stroke',
     t: formTeams(f),
@@ -1263,11 +1282,6 @@ function keptTeams(k, t) {
   return GAME_TEAM_MODES.includes(k) && !gameSetupIssue(k, t, t.length) ? t.slice() : defaultGameTeams(t.length);
 }
 
-// Passende Spielform für die Spielerzahl als Vorschlag
-function suggestedGameMode(n) {
-  return n === 2 ? 'match' : n === 3 ? 'p420' : 'fourball';
-}
-
 /* --- Neues Spiel starten --- */
 function openNewGame(rid) {
   const r = scoredRounds.find(x => x.id === rid);
@@ -1275,6 +1289,7 @@ function openNewGame(rid) {
   const n = 1 + (r.pl || []).length;
   const last = roundGameList(r).slice(-1)[0];
   const k = last && !gameSetupIssue(last.k, last.t, n) ? last.k : suggestedGameMode(n);
+  gameModesShowAll = false;
   roundsUi.gameNew = { rid, k, t: last ? keptTeams(k, last.t) : defaultGameTeams(n), gross: last ? last.gross : false, from: r.status === 'active' ? r.cur : 0 };
   roundsUi.gameEdit = null;
   renderRoundsView();
@@ -1546,7 +1561,7 @@ function renderNewRoundHtml() {
     ${newRoundPresetFieldsHtml()}
     <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
     ${newRoundPartnersHtml()}
-    ${newRoundGameHtml()}
+    <div id="newRoundGame" style="display: contents;">${newRoundGameHtml()}</div>
     <div class="md-home-btns">
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
@@ -1903,10 +1918,10 @@ function roundsBackTarget() {
 
 function roundsBackLabel() {
   const b = roundsBackTarget();
-  if (b.mode === 'perf') return 'Performance';
+  if (b.mode === 'perf') return 'Statistik';
   if (b.mode === 'detail') return 'Runde';
   if (b.mode === 'metric') return 'Verlauf';
-  if (currentMainTab === 'roundstats') return typeof PERF_DETAIL_TITLES !== 'undefined' ? PERF_DETAIL_TITLES[perfDetailKey] || 'Performance' : 'Performance';
+  if (currentMainTab === 'roundstats') return typeof PERF_DETAIL_TITLES !== 'undefined' ? PERF_DETAIL_TITLES[perfDetailKey] || 'Statistik' : 'Statistik';
   return currentMainTab === 'standings' ? 'Saison-Cup' : 'Alle Runden';
 }
 
@@ -2611,7 +2626,7 @@ function renderRoundLogHtml() {
   const list = done.length ? `${hasStandings ? `<button type="button" class="md-home-card md-standings-link" onclick="switchMainTab('standings')">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">emoji_events</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Play</span>
+        <span class="md-today-label">Spielen</span>
         <span class="md-today-title">Zum Saison-Cup</span>
       </span>
       <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
@@ -2625,7 +2640,7 @@ function renderRoundLogHtml() {
         <span class="md-today-icon"><span class="material-symbols-rounded filled">history</span></span>
         <span class="md-today-text">
           <span class="md-today-label">Runden</span>
-          <span class="md-today-title">Noch keine Runden gespeichert. Starte eine Runde unter Play oder importiere eine Runden-Datei.</span>
+          <span class="md-today-title">Noch keine Runden gespeichert. Starte eine Runde unter Spielen oder importiere eine Runden-Datei.</span>
         </span>
       </div>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>

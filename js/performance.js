@@ -454,7 +454,7 @@ function openPerfDetail(key) {
 function perfDetailTitle() {
   if (typeof roundsUi !== 'undefined' && roundsUi.mode === 'detail') return 'Runde';
   if (typeof roundsUi !== 'undefined' && roundsUi.mode === 'metric') return 'Verlauf';
-  return PERF_DETAIL_TITLES[perfDetailKey] || 'Performance';
+  return PERF_DETAIL_TITLES[perfDetailKey] || 'Statistik';
 }
 
 if (typeof module !== 'undefined' && module.exports) {
