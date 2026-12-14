@@ -31,6 +31,7 @@ js/day-tip.js         Tagestipp vom Coach auf „Heute“, wenn nichts geplant i
 js/gps.js             GPS in der Loch-Eingabe: Entfernungen (Grün, Hindernisse), Einmessen, Schlägervorschlag,
                       Schlag messen, Schläge tracken, automatischer Lochwechsel
 js/shots.js           Getrackte Schläge: Strokes Gained nach Bereichen, Streuung je Schläger
+js/newcomer.js        Einstieg für Neue: Schnell-Eingabe als Start, „Für dich empfohlen“ bei den Drills (getestet)
 js/hcp.js             Handicap-Index (Eingabe, Anzeige, aus Runden übernehmen)
 js/challenge.js       Challenges (40-Tage, Themen, eigene Challenge, Titelbilder, Ausrüstung)
 js/technique.js       Schlagtechnik, Profi-Video, Schläger-Vergleich, Video-Schwunganalyse

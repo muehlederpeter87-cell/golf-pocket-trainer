@@ -483,17 +483,6 @@ function setDrillPlace(placeKey) {
   renderDrillsView();
 }
 
-// Die Anleitung klappt nur beim allerersten Besuch des Drills-Tabs automatisch auf
-function showDrillsGuideOnFirstVisit() {
-  try {
-    if (localStorage.getItem('gpg_drills_guide_seen') === '1') return;
-    localStorage.setItem('gpg_drills_guide_seen', '1');
-  } catch (e) { return; }
-  const box = document.getElementById('drillsHowToGuideBox');
-  if (box) box.classList.remove('hidden');
-  setDrillsGuideButton(true);
-}
-
 // Hilfe-Knopf (v4.102.0): nur ein ?-Symbol, Zustand über aria-expanded und Beschriftung
 function setDrillsGuideButton(open) {
   const btn = document.getElementById('btnDrillsGuide');
@@ -625,40 +614,104 @@ function renderDrillsView() {
   const emptyNote = filtered.length ? '' : `
     <article class="md-home-card"><p class="sc-hint" style="margin: 0;">Für „${meta.label}“ gibt es am Ort „${place.label}“ keine Übungen. <button type="button" class="md-text-btn" onclick="setDrillPlace('any')">Alle Orte zeigen</button></p></article>`;
 
-  grid.innerHTML = fitnessNote + emptyNote + filtered.map(d => {
-    const isDone = hasRepOn('drill', d.id);
-    const m = drillMastery(d.id);
-    const gain = isDone ? 0 : drillGainIfLoggedToday(d.id);
-    const due = !isDone && m.last && daysBetweenKeys(m.last, localDateKey()) >= XP_RULES.consistencyWindowDays;
-    const tierPill = m.tier
-      ? `<span class="md-rep-tier tier-${m.tier.key}">${m.tier.icon} ${m.tier.label}</span>`
-      : `<span class="md-rep-tier">${m.reps ? 'Im Aufbau' : 'Neu'}</span>`;
-    const lastLabel = m.last ? `zuletzt ${relativeDayLabel(m.last)}` : 'noch nicht trainiert';
-    const nextLabel = m.next
-      ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
-      : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
-    // v4.141.0: kompakt – Details, Video und Start im Start-Fenster
-    const placeIcon = drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf';
-    return `
-      <article id="drillcard-${d.id}" class="md-drill-card drill-compact ${isDone ? 'completed' : ''}">
-        <button type="button" class="drill-c-main" onclick="openStartSheet('drill', '${d.id}')" aria-label="${d.title.replace(/"/g, '&quot;')} öffnen">
-          <span class="md-drill-thumb drill-c-thumb" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
-          </span>
-          <span class="drill-c-text">
-            <span class="drill-c-meta"><span class="material-symbols-rounded" aria-hidden="true">${placeIcon}</span>${d.disciplineLabel} · ${d.durationBalls}</span>
-            <span class="drill-c-title font-display">${d.title}</span>
-            <span class="drill-c-rep">${tierPill}<span>${m.reps}× · ${lastLabel}</span>${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}</span>
-          </span>
-        </button>
-        <div class="drill-c-foot">
-          <div class="md-rep-track drill-c-track" title="${nextLabel}"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
-          <button type="button" class="${isDone ? 'md-tonal-btn' : 'md-filled-btn'} drill-c-start" onclick="openStartSheet('drill', '${d.id}')">
-            <span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">${isDone ? 'check_circle' : 'play_arrow'}</span>
-            <span>${isDone ? 'Heute trainiert' : 'Starten'}</span>${isDone ? '' : `<small>+${gain} XP</small>`}
-          </button>
-        </div>
-      </article>
-    `;
-  }).join('');
+  // v4.160.0: ungefiltert oben drei Drills „Für dich empfohlen“ und nur die ersten Drills der Liste,
+  // der Rest kommt mit „Alle zeigen“ – vorher war die Seite rund 24 Bildschirme lang
+  const unfiltered = currentTrainingFilter === 'all' && currentDrillPlace === 'any';
+  const picks = unfiltered ? drillPicksForYouNow() : [];
+  const forYou = picks.length ? `
+    <section class="drill-foryou" aria-labelledby="drillForYouTitle">
+      <div class="drill-foryou-head">
+        <span class="material-symbols-rounded filled" aria-hidden="true">recommend</span>
+        <div><h3 id="drillForYouTitle" class="font-display">Für dich empfohlen</h3><p>${escRound(drillPicksReason())}</p></div>
+      </div>
+      ${picks.map(d => drillCardHtml(d, false)).join('')}
+    </section>
+    <h3 class="drill-all-title font-display">Die ganze Liste</h3>` : '';
+  const capped = unfiltered && !drillsShowAll && filtered.length > DRILLS_PREVIEW_COUNT;
+  const shown = capped ? filtered.slice(0, DRILLS_PREVIEW_COUNT) : filtered;
+  const moreBtn = capped ? `
+    <button type="button" class="md-tonal-btn drill-show-all" onclick="showAllDrills()">
+      <span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">expand_more</span>
+      <span>Alle ${filtered.length} Drills zeigen</span>
+    </button>
+    <p class="drill-show-all-hint">Oder oben nach Thema und Ort filtern.</p>` : '';
+
+  grid.innerHTML = fitnessNote + emptyNote + forYou + shown.map(d => drillCardHtml(d)).join('') + moreBtn;
 }
+
+let drillsShowAll = false;
+
+function showAllDrills() {
+  drillsShowAll = true;
+  renderDrillsView();
+}
+
+// Ziele und Spielstärke aus der Tour, größter Hebel aus den Runden
+function drillPicksContext() {
+  const prof = typeof userProfile === 'object' && userProfile ? userProfile : {};
+  const tip = drillPerformanceTip();
+  // Nur Tage vor heute zählen: so bleibt die Empfehlung den Tag über gleich, auch nach dem Training
+  const today = localDateKey();
+  const reps = {};
+  TRAINING_DRILLS.forEach(d => { reps[d.id] = repDates('drill', d.id).filter(k => k < today).length; });
+  return {
+    tipKey: tip ? tip.key : '',
+    tipLabel: tip ? tip.label : '',
+    level: prof.lvl || '',
+    goals: Array.isArray(prof.why) ? prof.why : [],
+    month: new Date().getMonth() + 1,
+    placesOf: drillPlaces,
+    reps
+  };
+}
+
+function drillPicksForYouNow() {
+  return drillPicksForYou(TRAINING_DRILLS, drillPicksContext());
+}
+
+function drillPicksReason() {
+  const c = drillPicksContext();
+  if (c.tipKey) return `Dort holst du laut deinen Runden am meisten: ${c.tipLabel}.`;
+  if (c.level === 'new' || c.goals.includes('pr')) return 'Für den Anfang: Grundlagen, Putten und Kurzspiel.';
+  if (drillPickIsWinter(c.month)) return 'Passend zur Jahreszeit – möglichst für zuhause.';
+  return 'Putten und Kurzspiel bringen am schnellsten Schläge.';
+}
+
+// Eine Drill-Karte (kompakt, v4.141.0); auch für „Für dich empfohlen“ (v4.160.0)
+function drillCardHtml(d, withId = true) {
+  const isDone = hasRepOn('drill', d.id);
+  const m = drillMastery(d.id);
+  const gain = isDone ? 0 : drillGainIfLoggedToday(d.id);
+  const due = !isDone && m.last && daysBetweenKeys(m.last, localDateKey()) >= XP_RULES.consistencyWindowDays;
+  const tierPill = m.tier
+    ? `<span class="md-rep-tier tier-${m.tier.key}">${m.tier.icon} ${m.tier.label}</span>`
+    : `<span class="md-rep-tier">${m.reps ? 'Im Aufbau' : 'Neu'}</span>`;
+  const lastLabel = m.last ? `zuletzt ${relativeDayLabel(m.last)}` : 'noch nicht trainiert';
+  const nextLabel = m.next
+    ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
+    : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
+  // v4.141.0: kompakt – Details, Video und Start im Start-Fenster
+  const placeIcon = drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf';
+  return `
+    <article ${withId ? `id="drillcard-${d.id}" ` : ''}class="md-drill-card drill-compact ${isDone ? 'completed' : ''}">
+      <button type="button" class="drill-c-main" onclick="openStartSheet('drill', '${d.id}')" aria-label="${d.title.replace(/"/g, '&quot;')} öffnen">
+        <span class="md-drill-thumb drill-c-thumb" aria-hidden="true">
+          <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
+        </span>
+        <span class="drill-c-text">
+          <span class="drill-c-meta"><span class="material-symbols-rounded" aria-hidden="true">${placeIcon}</span>${d.disciplineLabel} · ${d.durationBalls}</span>
+          <span class="drill-c-title font-display">${d.title}</span>
+          <span class="drill-c-rep">${tierPill}<span>${m.reps}× · ${lastLabel}</span>${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}</span>
+        </span>
+      </button>
+      <div class="drill-c-foot">
+        <div class="md-rep-track drill-c-track" title="${nextLabel}"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
+        <button type="button" class="${isDone ? 'md-tonal-btn' : 'md-filled-btn'} drill-c-start" onclick="openStartSheet('drill', '${d.id}')">
+          <span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">${isDone ? 'check_circle' : 'play_arrow'}</span>
+          <span>${isDone ? 'Heute trainiert' : 'Starten'}</span>${isDone ? '' : `<small>+${gain} XP</small>`}
+        </button>
+      </div>
+    </article>
+  `;
+}
+

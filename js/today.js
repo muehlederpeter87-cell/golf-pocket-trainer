@@ -888,6 +888,11 @@ function renderStatsView() {
     }
   }
 
+  // v4.160.0: noch nichts eingetragen – eine Karte mit Startknöpfen statt Diagrammen voller Nullen
+  const statsEmpty = activityLog.length === 0;
+  document.getElementById('statsEmpty')?.classList.toggle('hidden', !statsEmpty);
+  document.getElementById('statsGrid')?.classList.toggle('hidden', statsEmpty);
+
   // 1. 14-Day Bar Chart
   const days14 = [];
   const countByDay = new Map();

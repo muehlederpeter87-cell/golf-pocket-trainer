@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.159.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.159.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.160.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.160.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -160,7 +160,7 @@
               <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
               <span>Versionsverlauf</span>
             </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.159.0</span>
+            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.160.0</span>
           </button>
         </div>
       </div>
@@ -905,8 +905,19 @@
          ACTIVITY · VERLAUF (v4.73.0): 14-Tage-Verlauf, Bereiche, Zeitverlauf
          ====================================================================== -->
     <section id="tabActivity" class="hidden" role="tabpanel" aria-label="Activity · Verlauf" style="display: flex; flex-direction: column; gap: 1.15rem;">
+      <!-- Leerer Verlauf (v4.160.0): statt lauter Nullen eine Karte mit drei Startknöpfen -->
+      <article id="statsEmpty" class="md-card-outlined act-empty hidden">
+        <span class="act-empty-icon" aria-hidden="true"><span class="material-symbols-rounded filled">history</span></span>
+        <h3 class="font-display">Hier entsteht dein Verlauf</h3>
+        <p>Sobald du trainierst oder eine Runde spielst, siehst du hier deine aktiven Tage, deinen Fortschritt und alles, was du gemacht hast.</p>
+        <div class="act-empty-btns">
+          <button type="button" class="md-filled-btn" onclick="openSpontanSheet()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">bolt</span><span>Training starten</span></button>
+          <button type="button" class="md-tonal-btn" onclick="openNavGroup('drills')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">fitness_center</span><span>Drill aussuchen</span></button>
+          <button type="button" class="md-tonal-btn" onclick="openRoundsPage('auto'); openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">golf_course</span><span>Runde starten</span></button>
+        </div>
+      </article>
       <!-- Charts & Timeline -->
-      <div class="md-stats-grid">
+      <div id="statsGrid" class="md-stats-grid">
         <div style="display: flex; flex-direction: column; gap: 1.15rem;">
           <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -1088,7 +1099,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.159.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.160.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
@@ -1297,6 +1308,7 @@
   <script src="js/technique.js"></script>
   <script src="js/swing-pose.js"></script>
   <script src="js/swing-tracer.js"></script>
+  <script src="js/newcomer.js"></script>
   <script src="js/training.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/progress.js"></script>
