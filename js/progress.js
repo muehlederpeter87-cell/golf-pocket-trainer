@@ -504,9 +504,9 @@ async function renderWeekShareImage(w = weekShareSummary()) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const F = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+  const F = 'Roboto, "Helvetica Neue", Arial, sans-serif';
   const FD = F;
-  try { await Promise.all(['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Archivo`))); } catch (e) { /* Systemschrift */ }
+  try { await Promise.all(['400', '700', '800'].map(wt => document.fonts.load(`${wt} 40px Roboto`))); } catch (e) { /* Systemschrift */ }
 
   ctx.fillStyle = '#0B3324';
   ctx.fillRect(0, 0, W, H);

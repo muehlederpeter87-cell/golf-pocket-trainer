@@ -5,7 +5,7 @@
 const SHARE_CARD = {
   w: 1080,
   pad: 60,
-  font: "Archivo, 'Plus Jakarta Sans', Roboto, -apple-system, sans-serif",
+  font: "Roboto, -apple-system, sans-serif",
   c: {
     bg: '#F4F1E8', head: '#0B3324', headSub: '#B9D8C4', ink: '#14211A', sub: '#5B6B61', line: '#D9D3C2',
     tile: '#FFFFFF', accent: '#C7A548', good: '#1C7A3E', bad: '#B3261E', me: '#E4EFE7', teamB: '#2F6FED', half: '#EFEBDF'
@@ -296,7 +296,7 @@ function roundShareFileName(r) {
 }
 
 async function shareFontsReady() {
-  try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`800 64px Archivo`), new Promise(res => setTimeout(res, 1500))]); } catch (e) {}
+  try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`800 64px Roboto`), new Promise(res => setTimeout(res, 1500))]); } catch (e) {}
 }
 
 // Canvas als PNG teilen – oder herunterladen, wenn das Gerät keine Dateien teilen kann
