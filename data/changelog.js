@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.161.0',
+    version: 'v4.162.0',
     date: 'Aktuell',
-    title: 'Navigation auf Deutsch',
+    title: 'Neue Schrift: Roboto',
     latest: true,
+    notes: [
+      'Die App nutzt jetzt Roboto statt der breiten Archivo – für Text, Überschriften und große Zahlen wie „Loch 1“ oder deinen Score.',
+      'Das wirkt ruhiger, und weil Roboto schmaler läuft, passen lange Platz- und Mitspielernamen besser in eine Zeile.',
+      'Auch geteilte Ergebnisbilder, die Level-Karte und die Skizzen in der Schlagtechnik verwenden die neue Schrift.'
+    ]
+  },
+  {
+    version: 'v4.161.0',
+    date: 'Vorherige Version',
+    title: 'Navigation auf Deutsch',
+    latest: false,
     notes: [
       'Die Leiste unten heißt jetzt Plan, Training, Verlauf, Statistik und Spielen (vorher Plans, Drills, Activity, Performance, Play). Inhalt und Reihenfolge bleiben gleich.',
       'Unter Verlauf heißen die Reiter „Aktivitäten“ und „Runden“.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.160.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Leichter einsteigen',
     latest: false,
     notes: [
