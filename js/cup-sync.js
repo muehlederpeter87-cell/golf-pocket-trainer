@@ -22,8 +22,10 @@ function cupCleanCode(code) {
 
 /* Cup-Einträge aus den eigenen Runden einer Saison: [{ key, roundId, payload }].
    payload = { v: 1, date, course, games: [{ label, ps: [{ n, s, r }]}] } mit s = Seite, r = Platz im Spiel.
-   Spielt dieselbe Gruppe am selben Tag mehrmals, bekommt jede weitere Runde #2, #3 … (nach Startzeit). */
-function cupEntriesFromRounds(rounds, meName, season) {
+   Spielt dieselbe Gruppe am selben Tag mehrmals, bekommt jede weitere Runde #2, #3 … (nach Startzeit).
+   alias = { name in Kleinbuchstaben: Name im Cup } aus „Namen zuordnen“ (v4.166.0), gilt nur für den Cup. */
+function cupEntriesFromRounds(rounds, meName, season, alias) {
+  const map = alias && typeof alias === 'object' ? alias : {};
   const me = cupCleanName(meName, 24);
   if (!me) return [];
   const list = rounds
@@ -31,7 +33,7 @@ function cupEntriesFromRounds(rounds, meName, season) {
     .map(r => {
       const games = roundStandingsGames(r).map(g => ({
         label: g.label,
-        ps: g.ps.map(p => ({ n: p.key ? cupCleanName(p.name, 24) : me, s: p.side, r: p.rank }))
+        ps: g.ps.map(p => ({ n: p.key ? cupCleanName(map[cupNameKey(p.name)] || p.name, 24) : me, s: p.side, r: p.rank }))
       }));
       if (!games.length) return null;
       const group = [...new Set(games[0].ps.map(p => cupNameKey(p.n)))].sort().join(',');
@@ -97,6 +99,34 @@ function cupGuessName(names, profileName) {
   return names.find(n => cupNameKey(n) === full) || names.find(n => cupNameKey(n) === first) || '';
 }
 
+/* Namen zuordnen (v4.166.0): Mitspieler auf diesem Handy, die in den Einträgen der anderen nicht vorkommen
+   (z. B. hier „Maxi“, im Cup „Max“). Dann wäre er zweimal in der Tabelle und gemeinsame Runden zählten doppelt.
+   Liefert [{ name, key, to, open, options }]: to = aktuelle Zuordnung, open = noch nicht entschieden,
+   options = Cup-Namen, ähnliche zuerst. */
+function cupNameMatches(rounds, season, meName, entries, alias) {
+  const map = alias && typeof alias === 'object' ? alias : {};
+  const meKey = cupNameKey(meName);
+  const cupNames = cupNamesFromEntries((entries || []).filter(e => e && !e.mine)).filter(n => cupNameKey(n) !== meKey);
+  const cupKeys = new Set(cupNames.map(cupNameKey));
+  const local = new Map();
+  rounds.filter(r => r && r.status === 'done' && typeof r.date === 'string' && r.date.startsWith(String(season))).forEach(r => {
+    roundStandingsGames(r).forEach(g => g.ps.forEach(p => {
+      const name = cupCleanName(p.name, 24);
+      if (p.key && cupNameKey(name) && !local.has(cupNameKey(name))) local.set(cupNameKey(name), name);
+    }));
+  });
+  const prefix = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+  return [...local.entries()]
+    .filter(([key]) => key !== meKey && (map[key] !== undefined || !cupKeys.has(key)))
+    .map(([key, name]) => ({
+      name, key,
+      to: map[key] || name,
+      open: map[key] === undefined,
+      options: cupNames.slice().sort((a, b) => prefix(cupNameKey(b), key) - prefix(cupNameKey(a), key) || a.localeCompare(b, 'de'))
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
 /* Abgleich planen: was hochladen, was löschen? sent = { roundId: { k, h } } (zuletzt gesendet). */
 function cupSyncPlan(entries, sent) {
   const upload = [];
@@ -115,7 +145,7 @@ function cupSyncPlan(entries, sent) {
 /* ---------- App-Teil (Browser) ---------- */
 
 let cupState = null;
-const cupUi = { form: null, pending: null, busy: false, error: '' };
+const cupUi = { form: null, pending: null, matches: null, busy: false, error: '' };
 
 function cupConfigured() {
   return typeof CUP_CONFIG !== 'undefined' && /^https:\/\/[a-z0-9.-]+$/i.test(String(CUP_CONFIG.url || '').replace(/\/+$/, '')) && !!CUP_CONFIG.key;
@@ -170,7 +200,7 @@ async function cupSync(quiet) {
   cupUi.error = '';
   cupRerender();
   try {
-    const plan = cupSyncPlan(cupEntriesFromRounds(playedRounds(), s.me, s.season), s.sent);
+    const plan = cupSyncPlan(cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), s.sent);
     for (const d of plan.remove) {
       await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: d.key });
       if (!d.keep) delete s.sent[d.roundId];
@@ -281,7 +311,7 @@ async function cupSubmitForm() {
     }
     const info = kind === 'create' ? await cupRpc('cup_create', { p_name: cupName, p_season: Number(year) }) : cupUi.pending.info;
     const s = loadCupState();
-    Object.assign(s, { code: info.code, name: info.name, season: info.season, me, sent: {}, entries: [], syncedAt: null });
+    Object.assign(s, { code: info.code, name: info.name, season: info.season, me, sent: {}, alias: {}, entries: [], syncedAt: null });
     saveCupState();
     cupUi.form = null;
     cupUi.pending = null;
@@ -293,6 +323,55 @@ async function cupSubmitForm() {
     cupUi.error = e.message === 'notfound' ? 'Diesen Cup-Code gibt es nicht. Bitte prüfen.' : 'Das hat nicht geklappt. Bist du online?';
     cupRerender();
   }
+}
+
+// Zuordnung setzen: to = Cup-Name oder der eigene Name (= eigener Spieler im Cup)
+function cupSetAlias(i, j) {
+  const s = loadCupState();
+  const m = (cupUi.matches || [])[i];
+  if (!m) return;
+  if (!s.alias || typeof s.alias !== 'object') s.alias = {};
+  s.alias[m.key] = j < 0 ? m.name : m.options[j];
+  saveCupState();
+  cupUi.matches = cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias);
+  cupRerender();
+}
+
+function cupOpenNames() {
+  const s = loadCupState();
+  cupUi.matches = cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias);
+  cupUi.form = 'names';
+  cupUi.error = '';
+  cupRerender();
+}
+
+async function cupCloseNames() {
+  cupUi.form = null;
+  cupUi.matches = null;
+  await cupSync(true);
+}
+
+function cupNamesFormHtml(err, busy) {
+  const list = cupUi.matches || [];
+  return `<div class="md-home-section">Gemeinsamer Cup</div>
+  <article class="md-home-card">
+    <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">link</span>Namen zuordnen</div>
+    <p class="sc-hint" style="margin: 0;">Diese Mitspieler heißen auf deinem Handy anders als bei den anderen im Cup. Tipp an, wer gemeint ist – sonst stehen sie zweimal in der Tabelle und gemeinsame Runden zählen doppelt. Deine Runden am Handy bleiben, wie sie sind.</p>
+    ${list.length ? list.map((m, i) => `<div style="display: flex; flex-direction: column; gap: 0.35rem;">
+      <div class="md-today-label">Bei dir „${escRound(m.name)}“ – im Cup:</div>
+      <div class="sc-chips" role="group" aria-label="${escRound(m.name)} zuordnen" style="justify-content: flex-start; flex-wrap: wrap;">
+        ${m.options.map((n, j) => {
+          const on = !m.open && cupNameKey(m.to) === cupNameKey(n);
+          return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupSetAlias(${i}, ${j})">${escRound(n)}</button>`;
+        }).join('')}
+        <button type="button" class="sc-chip ${!m.open && cupNameKey(m.to) === m.key ? 'on' : ''}" aria-pressed="${!m.open && cupNameKey(m.to) === m.key}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupSetAlias(${i}, -1)">Eigener Spieler</button>
+      </div>
+    </div>`).join('') : '<p class="cup-text" style="margin: 0;">Alle deine Mitspieler passen zu den Namen im Cup.</p>'}
+    ${err}
+    <div class="md-home-btns">
+      <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupCloseNames()"${busy}><span>Fertig</span></button>
+    </div>
+  </article>`;
 }
 
 function cupShareCode() {
@@ -385,6 +464,9 @@ function cupCardHtml() {
     </article>`;
   }
   if (cupUi.form === 'rename') return cupFormHtml(err, busy);
+  if (cupUi.form === 'names') return cupNamesFormHtml(err, busy);
+  const others = (s.entries || []).some(e => !e.mine);
+  const openNames = others ? cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias).filter(m => m.open) : [];
   const y = cupStandings(s.entries, s.me, s.season);
   const medal = ['🥇', '🥈', '🥉'];
   const rec = d => `${d.w}–${d.h}–${d.l}`;
@@ -403,16 +485,22 @@ function cupCardHtml() {
         <td><b>${formatHalf(x.pts) || '0'}</b></td>
       </tr>`).join('')}
     </table></div>` : `<p class="cup-text" style="margin: 0;">Noch keine Spiele im Cup. Beende eine Runde mit Mitspielern – sie wird automatisch eingetragen.</p>`}
+    ${openNames.length ? `<div class="cup-names-note">
+      <span class="material-symbols-rounded" aria-hidden="true">help</span>
+      <span>${openNames.length === 1 ? `„${escRound(openNames[0].name)}“ kommt` : `${openNames.length} deiner Mitspieler kommen`} bei den anderen im Cup nicht vor. Gleicher Spieler mit anderem Namen?</span>
+      <button type="button" class="md-filled-btn" onclick="cupOpenNames()"><span>Zuordnen</span></button>
+    </div>` : ''}
     <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${synced ? ` Stand: ${synced}.` : ''}</p>
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
+      ${others ? `<button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">link</span><span>Namen</span></button>` : ''}
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupLeave()"${busy}><span>Verlassen</span></button>
     </div>
   </article>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }

@@ -5,12 +5,14 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.166.0',
     date: 'Aktuell',
-    title: 'Cup: Namen zum Antippen',
+    title: 'Cup: Namen antippen und zuordnen',
     latest: true,
     notes: [
       'Beim Beitreten zum gemeinsamen Cup gibst du zuerst den Code ein. Danach zeigt die App alle Namen, die im Cup schon vorkommen, und du tippst auf deinen – so landen alle Runden beim selben Spieler.',
       'Passt dein Profilname zu einem Namen im Cup, ist er schon ausgewählt. Wer noch nicht vorkommt, gibt seinen Namen wie bisher ein.',
-      'Den eigenen Namen im Cup kannst du später über „ändern“ neben deinem Namen wechseln; deine eingetragenen Runden ziehen mit.'
+      'Den eigenen Namen im Cup kannst du später über „ändern“ neben deinem Namen wechseln; deine eingetragenen Runden ziehen mit.',
+      'Neu: Namen zuordnen. Heißt ein Mitspieler bei dir anders als bei den anderen im Cup (z. B. „Maxi“ statt „Max“), weist die App darauf hin. Du tippst an, wer gemeint ist – dann steht er nur einmal in der Tabelle und eure gemeinsame Runde zählt nicht doppelt.',
+      'Die Zuordnung gilt nur für den Cup; deine Runden und Golffreunde am Handy bleiben, wie sie sind. Ändern kannst du sie jederzeit über „Namen“ in der Cup-Karte.'
     ]
   },
   {
