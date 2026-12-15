@@ -152,11 +152,96 @@ function cupGameLog(entries, season) {
         others: rest.map(x => cupCleanName(x.n, 24)),
         draw: !rest.length,
         team: win.length > 1 && new Set(win.map(x => x.s)).size === 1,
-        mine: !!e.mine
+        mine: !!e.mine,
+        manual: !!p.manual
       });
     });
   });
   return out.sort((a, b) => (a.date === b.date ? (a.key < b.key ? 1 : a.key > b.key ? -1 : 0) : a.date < b.date ? 1 : -1));
+}
+
+/* Cup-Stand als Nachricht (v4.168.0), z. B. für die WhatsApp-Gruppe: Tabelle, die letzten Spiele, Code.
+   day = Datumsformat (optional), url = Link zur App (optional). */
+function cupStandingsText(state, day, url) {
+  const s = state || {};
+  const y = cupStandings(s.entries, s.me, s.season);
+  const fmt = typeof formatHalf === 'function' ? formatHalf : (x => String(x).replace('.5', '½'));
+  const medal = ['🥇', '🥈', '🥉'];
+  const title = String(s.name || 'Saison-Cup') + (String(s.name || '').includes(String(s.season)) ? '' : ` ${s.season}`);
+  const lines = [`🏆 ${title} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
+  if (!y.rows.length) lines.push('Noch keine Spiele eingetragen.');
+  y.rows.forEach(x => {
+    const pts = fmt(x.pts) || '0';
+    lines.push(`${x.rank <= 3 && x.pts ? medal[x.rank - 1] : `${x.rank}.`} ${x.name} – ${pts} ${pts === '1' ? 'Punkt' : 'Punkte'} (${x.rounds} ${x.rounds === 1 ? 'Spiel' : 'Spiele'}, ${x.w}–${x.h}–${x.l})`);
+  });
+  const log = cupGameLog(s.entries, s.season).slice(0, 3);
+  if (log.length) {
+    lines.push('', 'Letzte Spiele:');
+    log.forEach(g => {
+      const res = g.draw ? `Unentschieden (${g.winners.join(', ')})`
+        : `${g.winners.join(g.team ? ' & ' : ', ')}${g.winners.length > 1 && !g.team ? ' (geteilt)' : ''}${g.others.length ? ` vor ${g.others.join(', ')}` : ''}`;
+      lines.push(`• ${day ? day(g.date) : g.date} ${g.course}, ${g.label}: ${res}`);
+    });
+  }
+  lines.push('', 'Sieg = 1 Punkt, geteilt = ½');
+  lines.push(`Mitmachen im Golf Pocket Trainer: Saison-Cup → Gemeinsamer Cup → Beitreten, Code ${s.code}${url ? `\n${url}` : ''}`);
+  return lines.join('\n');
+}
+
+/* Ergebnis nachtragen (v4.168.0): Spiele, die nicht mit der App gezählt wurden.
+   form = { date, course, label, team, players: [{ n, side, win }], result: 'a' | 'b' | 'draw' }.
+   Einzel: angetippte Sieger Platz 1, alle anderen Platz 2 (alle angetippt = Unentschieden).
+   Team: Seite 0 = Team A, 1 = Team B; result entscheidet. Liefert { payload, base } oder { error }. */
+const CUP_MANUAL_LABELS = ['Einzel · Stableford', 'Einzel · Zählspiel', 'Matchplay', 'Vierball-Bestball', 'Bestball-Aggregat', 'Vierer', 'Greensome', 'Scramble', 'Sonstiges'];
+
+function cupManualPayload(form, season) {
+  const f = form || {};
+  const date = String(f.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Bitte ein Datum wählen.' };
+  if (!date.startsWith(String(season))) return { error: `Der Cup gilt für ${season} – bitte ein Datum aus dieser Saison wählen.` };
+  const seen = new Set();
+  const players = [];
+  (Array.isArray(f.players) ? f.players : []).forEach(p => {
+    const n = cupCleanName(p && p.n, 24);
+    const key = cupNameKey(n);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    players.push({ n, side: p.side === 1 ? 1 : 0, win: !!p.win });
+  });
+  if (players.length < 2) return { error: 'Es braucht mindestens zwei Spieler.' };
+  if (players.length > 8) return { error: 'Höchstens acht Spieler pro Spiel.' };
+  let ps;
+  if (f.team) {
+    const a = players.filter(p => p.side === 0).length;
+    if (!a || a === players.length) return { error: 'Teile die Spieler auf zwei Teams auf.' };
+    if (!['a', 'b', 'draw'].includes(f.result)) return { error: 'Wähle, welches Team gewonnen hat.' };
+    const winSide = f.result === 'a' ? 0 : f.result === 'b' ? 1 : -1;
+    ps = players.map(p => ({ n: p.n, s: p.side, r: winSide < 0 || p.side === winSide ? 1 : 2 }));
+  } else {
+    if (!players.some(p => p.win)) return { error: 'Tipp an, wer gewonnen hat.' };
+    ps = players.map((p, i) => ({ n: p.n, s: i, r: p.win ? 1 : 2 }));
+  }
+  const label = cupCleanName(f.label, 60) || (f.team ? 'Teamspiel' : 'Einzel');
+  const group = [...new Set(ps.map(p => cupNameKey(p.n)))].sort().join(',');
+  return {
+    base: `${date}|${group}`,
+    payload: { v: 1, date, course: cupCleanName(f.course, 60) || 'Golfrunde', manual: true, games: [{ label, ps }] }
+  };
+}
+
+// Freier Schlüssel: base, sonst base#2, #3 … (wenn an dem Tag schon ein Spiel derselben Gruppe im Cup ist)
+function cupFreeKey(base, usedKeys) {
+  const used = new Set(usedKeys || []);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}#${n}`)) n++;
+  return `${base}#${n}`;
+}
+
+// Nachgetragene Spiele als Cup-Einträge (für den Abgleich wie Runden aus der App)
+function cupManualEntries(state) {
+  const m = state && state.manual && typeof state.manual === 'object' ? state.manual : {};
+  return Object.keys(m).filter(id => m[id] && m[id].key && m[id].payload).map(id => ({ key: m[id].key, roundId: id, payload: m[id].payload }));
 }
 
 /* Abgleich planen: was hochladen, was löschen? sent = { roundId: { k, h } } (zuletzt gesendet). */
@@ -177,7 +262,7 @@ function cupSyncPlan(entries, sent) {
 /* ---------- App-Teil (Browser) ---------- */
 
 let cupState = null;
-const cupUi = { form: null, pending: null, matches: null, logOpen: false, logAll: false, busy: false, error: '' };
+const cupUi = { form: null, pending: null, matches: null, manual: null, logOpen: false, logAll: false, busy: false, error: '' };
 
 function cupConfigured() {
   return typeof CUP_CONFIG !== 'undefined' && /^https:\/\/[a-z0-9.-]+$/i.test(String(CUP_CONFIG.url || '').replace(/\/+$/, '')) && !!CUP_CONFIG.key;
@@ -232,7 +317,7 @@ async function cupSync(quiet) {
   cupUi.error = '';
   cupRerender();
   try {
-    const plan = cupSyncPlan(cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), s.sent);
+    const plan = cupSyncPlan([...cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), ...cupManualEntries(s)], s.sent);
     for (const d of plan.remove) {
       await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: d.key });
       if (!d.keep) delete s.sent[d.roundId];
@@ -343,7 +428,7 @@ async function cupSubmitForm() {
     }
     const info = kind === 'create' ? await cupRpc('cup_create', { p_name: cupName, p_season: Number(year) }) : cupUi.pending.info;
     const s = loadCupState();
-    Object.assign(s, { code: info.code, name: info.name, season: info.season, me, sent: {}, alias: {}, entries: [], syncedAt: null });
+    Object.assign(s, { code: info.code, name: info.name, season: info.season, me, sent: {}, alias: {}, manual: {}, entries: [], syncedAt: null });
     saveCupState();
     cupUi.form = null;
     cupUi.pending = null;
@@ -404,6 +489,17 @@ function cupNamesFormHtml(err, busy) {
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupCloseNames()"${busy}><span>Fertig</span></button>
     </div>
   </article>`;
+}
+
+// Stand direkt in WhatsApp öffnen (App am Handy, WhatsApp Web am Computer)
+function cupShareWhatsApp() {
+  const s = loadCupState();
+  if (!s.code) return;
+  const day = d => { const [, m, dd] = d.split('-'); return `${dd}.${m}.`; };
+  const text = cupStandingsText(s, day, location.origin + location.pathname);
+  const win = window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  if (win) { try { win.opener = null; } catch (e) { /* egal */ } return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('WhatsApp ging nicht auf – Text ist kopiert, einfach einfügen.')).catch(() => {});
 }
 
 function cupShareCode() {
@@ -478,6 +574,132 @@ function cupFormHtml(err, busy) {
   </article>`;
 }
 
+function cupOpenManual() {
+  const s = loadCupState();
+  const today = localDateKey();
+  cupUi.manual = {
+    date: today.startsWith(String(s.season)) ? today : `${s.season}-12-31` < today ? `${s.season}-12-31` : `${s.season}-01-01`,
+    course: '', label: CUP_MANUAL_LABELS[0], team: false, result: '',
+    players: [{ n: s.me, side: 0, win: false }]
+  };
+  cupUi.form = 'manual';
+  cupUi.error = '';
+  cupRerender();
+}
+
+function cupManualSet(field, value) {
+  const m = cupUi.manual;
+  if (!m) return;
+  m[field] = value;
+  if (cupUi.error) { cupUi.error = ''; cupRerender(); return; }
+  if (field === 'team' || field === 'result' || field === 'label') cupRerender();
+}
+
+function cupManualToggle(name) {
+  const m = cupUi.manual;
+  if (!m) return;
+  cupUi.error = '';
+  const i = m.players.findIndex(p => cupNameKey(p.n) === cupNameKey(name));
+  if (i >= 0) m.players.splice(i, 1);
+  else m.players.push({ n: name, side: m.players.filter(p => p.side === 0).length > m.players.filter(p => p.side === 1).length ? 1 : 0, win: false });
+  cupRerender();
+}
+
+function cupManualAdd() {
+  const input = document.getElementById('cupManualNew');
+  const n = cupCleanName(input && input.value, 24);
+  if (!n || !cupUi.manual) return;
+  if (!cupUi.manual.players.some(p => cupNameKey(p.n) === cupNameKey(n))) cupManualToggle(n);
+}
+
+function cupManualPlayer(i, field) {
+  const p = cupUi.manual && cupUi.manual.players[i];
+  if (!p) return;
+  cupUi.error = '';
+  if (field === 'win') p.win = !p.win;
+  else p.side = p.side ? 0 : 1;
+  cupRerender();
+}
+
+async function cupSaveManual() {
+  const s = loadCupState();
+  const res = cupManualPayload(cupUi.manual, s.season);
+  if (res.error) { cupUi.error = res.error; cupRerender(); return; }
+  const used = (s.entries || []).map(e => e.key).concat(cupManualEntries(s).map(e => e.key));
+  if (used.includes(res.base) && !window.confirm('Für diesen Tag und diese Spieler ist schon ein Ergebnis im Cup.\n\nWar das ein weiteres Spiel? Dann OK – sonst Abbrechen, damit nichts doppelt zählt.')) return;
+  if (!s.manual || typeof s.manual !== 'object') s.manual = {};
+  s.manual[`m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`] = { key: cupFreeKey(res.base, used), payload: res.payload };
+  saveCupState();
+  cupUi.form = null;
+  cupUi.manual = null;
+  showToast('Ergebnis eingetragen.');
+  await cupSync(true);
+}
+
+async function cupDeleteManual(key) {
+  const s = loadCupState();
+  const id = Object.keys(s.manual || {}).find(k => s.manual[k].key === key);
+  if (!id || !window.confirm('Nachgetragenes Ergebnis aus dem Cup löschen?')) return;
+  delete s.manual[id];
+  saveCupState();
+  await cupSync(true);
+}
+
+function cupManualFormHtml(err, busy) {
+  const s = loadCupState();
+  const m = cupUi.manual;
+  const chosen = new Set(m.players.map(p => cupNameKey(p.n)));
+  const names = cupNamesFromEntries(s.entries);
+  if (!names.some(n => cupNameKey(n) === cupNameKey(s.me))) names.unshift(s.me);
+  m.players.forEach(p => { if (!names.some(n => cupNameKey(n) === cupNameKey(p.n))) names.push(p.n); });
+  const courses = typeof COURSE_PRESETS !== 'undefined' ? COURSE_PRESETS.map(c => c.name) : [];
+  const chip = (on, label, click, extra = '') => `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${click}"${extra}>${label}</button>`;
+  const playerRows = m.players.map((p, i) => `<div class="cup-man-row">
+      <span class="cup-man-name">${escRound(p.n)}</span>
+      ${m.team
+        ? `<button type="button" class="sc-chip cup-team ${p.side ? 'cup-team-b' : 'on'}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupManualPlayer(${i}, 'side')" aria-label="${escRound(p.n)}: ${p.side ? 'Team B' : 'Team A'}, antippen wechselt">${p.side ? 'Team B' : 'Team A'}</button>`
+        : chip(p.win, p.win ? '🏆 Sieger' : 'Sieger?', `cupManualPlayer(${i}, 'win')`)}
+    </div>`).join('');
+  return `<div class="md-home-section">Gemeinsamer Cup</div>
+  <article class="md-home-card">
+    <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">edit_note</span>Ergebnis nachtragen</div>
+    <p class="sc-hint" style="margin: 0;">Für Spiele, die nicht mit der App gezählt wurden. Gewertet wird nur, wer gewonnen hat.</p>
+    <div class="cup-man-grid">
+      <label class="md-today-label" for="cupManDate">Datum</label>
+      <input id="cupManDate" class="sc-input" type="date" min="${s.season}-01-01" max="${s.season}-12-31" value="${escRound(m.date)}" onchange="cupManualSet('date', this.value)">
+      <label class="md-today-label" for="cupManCourse">Platz</label>
+      <input id="cupManCourse" class="sc-input" list="cupManCourses" maxlength="60" autocomplete="off" placeholder="z. B. GC Regau" value="${escRound(m.course)}" oninput="cupManualSet('course', this.value)">
+      <datalist id="cupManCourses">${courses.map(n => `<option value="${escRound(n)}"></option>`).join('')}</datalist>
+      <label class="md-today-label" for="cupManLabel">Spielform</label>
+      <select id="cupManLabel" class="sc-input" onchange="cupManualSet('label', this.value)">${CUP_MANUAL_LABELS.map(l => `<option${l === m.label ? ' selected' : ''}>${escRound(l)}</option>`).join('')}</select>
+    </div>
+    <div class="sc-chips" role="group" aria-label="Wertung" style="justify-content: flex-start;">
+      ${chip(!m.team, 'Jeder für sich', "cupManualSet('team', false)")}
+      ${chip(m.team, 'Zwei Teams', "cupManualSet('team', true)")}
+    </div>
+    <div class="md-today-label">Wer hat mitgespielt?</div>
+    <div class="sc-chips" role="group" aria-label="Spieler wählen" style="justify-content: flex-start; flex-wrap: wrap;">
+      ${names.map(n => chip(chosen.has(cupNameKey(n)), escRound(n), `cupManualToggle(${escRound(JSON.stringify(n))})`)).join('')}
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <input id="cupManualNew" class="sc-input" maxlength="24" autocomplete="off" placeholder="Weiterer Name" onkeydown="if (event.key === 'Enter') cupManualAdd()">
+      <button type="button" class="md-tonal-btn" style="flex: none;" onclick="cupManualAdd()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Dazu</span></button>
+    </div>
+    ${m.players.length ? `<div class="md-today-label">${m.team ? 'Teams einteilen (antippen wechselt)' : 'Wer hat gewonnen? (mehrere = geteilt)'}</div><div class="cup-man-list">${playerRows}</div>` : ''}
+    ${m.team ? `<div class="md-today-label">Ergebnis</div>
+    <div class="sc-chips" role="group" aria-label="Ergebnis" style="justify-content: flex-start; flex-wrap: wrap;">
+      ${chip(m.result === 'a', 'Team A gewinnt', "cupManualSet('result', 'a')")}
+      ${chip(m.result === 'b', 'Team B gewinnt', "cupManualSet('result', 'b')")}
+      ${chip(m.result === 'draw', 'Unentschieden', "cupManualSet('result', 'draw')")}
+    </div>` : ''}
+    ${err}
+    <div class="md-home-btns">
+      <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="cupSaveManual()"${busy}><span>Eintragen</span></button>
+      <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupUi.manual = null; cupOpenForm(null)"${busy}><span>Abbrechen</span></button>
+    </div>
+  </article>`;
+}
+
 const CUP_LOG_SHORT = 5;
 
 function cupToggleLog(what) {
@@ -500,11 +722,12 @@ function cupGameLogHtml(s) {
   if (!cupUi.logOpen) return toggle;
   return `${toggle}
     <ol class="cup-log">${shown.map(g => `<li>
-      <div class="cup-log-head"><span>${escRound(day(g.date))} · ${escRound(g.course)}</span>${g.mine ? '<span class="cup-log-mine">von dir</span>' : ''}</div>
+      <div class="cup-log-head"><span>${escRound(day(g.date))} · ${escRound(g.course)}</span>${g.mine ? `<span class="cup-log-mine">${g.manual ? 'von dir nachgetragen' : 'von dir'}</span>` : g.manual ? '<span class="cup-log-mine">nachgetragen</span>' : ''}</div>
       <div class="cup-log-game">${escRound(g.label)}</div>
       <div class="cup-log-res">${g.draw
         ? `<span class="material-symbols-rounded" aria-hidden="true">handshake</span><span>Unentschieden: ${g.winners.map(nm).join(', ')}</span>`
         : `<span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span><span>${g.winners.map(nm).join(g.team ? ' &amp; ' : ', ')}${g.winners.length > 1 && !g.team ? ' <span class="cup-log-rest">(geteilt)</span>' : ''}${g.others.length ? ` <span class="cup-log-rest">vor ${g.others.map(nm).join(', ')}</span>` : ''}</span>`}</div>
+      ${g.mine && g.manual ? `<button type="button" class="cup-link" style="align-self: flex-start; font-size: 0.8rem;" onclick="cupDeleteManual(${escRound(JSON.stringify(g.key))})">löschen</button>` : ''}
     </li>`).join('')}</ol>
     ${log.length > CUP_LOG_SHORT ? `<button type="button" class="cup-link" style="align-self: flex-start;" onclick="cupToggleLog('all')">${cupUi.logAll ? 'Weniger anzeigen' : `Alle ${log.length} anzeigen`}</button>` : ''}`;
 }
@@ -528,6 +751,7 @@ function cupCardHtml() {
   }
   if (cupUi.form === 'rename') return cupFormHtml(err, busy);
   if (cupUi.form === 'names') return cupNamesFormHtml(err, busy);
+  if (cupUi.form === 'manual' && cupUi.manual) return cupManualFormHtml(err, busy);
   const others = (s.entries || []).some(e => !e.mine);
   const openNames = others ? cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias).filter(m => m.open) : [];
   const y = cupStandings(s.entries, s.me, s.season);
@@ -558,6 +782,8 @@ function cupCardHtml() {
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>
+      <button type="button" class="md-tonal-btn" style="flex: 1 1 100%;" onclick="cupOpenManual()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">edit_note</span><span>Ergebnis nachtragen</span></button>
+      <button type="button" class="md-tonal-btn cup-wa-btn" style="flex: 1 1 100%;" onclick="cupShareWhatsApp()"><span class="material-symbols-rounded" style="font-size: 18px;">chat</span><span>Stand per WhatsApp</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
       ${others ? `<button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">link</span><span>Namen</span></button>` : ''}
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupLeave()"${busy}><span>Verlassen</span></button>
@@ -566,5 +792,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }

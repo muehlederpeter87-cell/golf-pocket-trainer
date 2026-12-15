@@ -4899,6 +4899,14 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .cup-log-res { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.92rem; color: var(--md-sys-color-on-surface); overflow-wrap: anywhere; }
 .cup-log-res .material-symbols-rounded { font-size: 1.1rem; color: var(--gpt-accent); flex: none; }
 .cup-log-rest { color: var(--md-sys-color-on-surface-variant); }
+.cup-wa-btn { background-color: #25D366; color: #0B3D1E; }
+.cup-wa-btn:hover { background-color: #20BD5A; }
+.cup-man-grid { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.75rem; align-items: center; }
+.cup-man-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.cup-man-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.cup-man-name { font-weight: 700; overflow-wrap: anywhere; }
+.cup-team { min-width: 6.2rem; justify-content: center; }
+.cup-team-b { background-color: var(--md-sys-color-tertiary-container); border-color: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary-container); }
 .cup-title { font-family: var(--gpt-font-display); font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
 .cup-me { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
 .cup-me b { font-family: var(--gpt-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
