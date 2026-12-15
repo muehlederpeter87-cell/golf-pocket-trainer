@@ -14,6 +14,8 @@ Zwei Schritte, auch einzeln aufrufbar:
   python3 garmin_export.py fetch --email du@example.com
   python3 garmin_export.py convert --out garmin-runden.json
   python3 garmin_export.py sync --email du@example.com     # beides nacheinander
+  python3 garmin_export.py pruefen    # Prüfbericht: was gelesen wurde, was fehlt
+  python3 garmin_export.py teilen     # anonymisierte ZIP zum Verschicken (garmin-pruefen.zip)
 
 Die Runden-Datei lädst du in der App unter „Runden importieren“. Runden, die es dort
 schon gibt (gleiches Datum, gleich viele Löcher, gleiche Schlagzahl), werden nicht
@@ -173,6 +175,112 @@ def convert_scorecard(sc: dict, snapshot: dict | None = None):
     return rnd, None
 
 
+# ---------------------------------------------------------------- Prüfen
+
+# Felder pro Loch, die convert_scorecard liest. Alles andere zeigt der Prüfbericht als „nicht genutzt“,
+# damit umbenannte Felder bei einer echten Scorecard sofort auffallen.
+HOLE_FIELDS_USED = {'number', 'holeNumber', 'strokes', 'score', 'putts', 'fairwayShotOutcome', 'penalties'}
+
+
+def check_scorecard(sc: dict, snap: dict | None, rnd: dict | None) -> list[str]:
+    """Was aus einer Scorecard gelesen wurde und was fehlt, als lesbare Zeilen (für den Prüfbericht)."""
+    notes = []
+    holes_in = [x for x in (sc.get('holes') or []) if isinstance(x, dict)]
+    keys = sorted({k for x in holes_in for k in x})
+    unused = [k for k in keys if k not in HOLE_FIELDS_USED]
+    notes.append('Felder pro Loch bei Garmin: ' + (', '.join(keys) or '–'))
+    if unused:
+        notes.append('  davon nicht übernommen: ' + ', '.join(unused))
+    if rnd is None:
+        return notes
+    played = [x for x in rnd['h'] if x['s'] is not None]
+    pars = _digits(_get(snap, 'holePars', 'pars') or _get(sc, 'holePars'))
+    if len(pars) < rnd['holes']:
+        notes.append('! Par nicht gefunden: Standard-Pars verwendet, bitte in der App prüfen')
+    if 'si' not in rnd:
+        notes.append('! Stroke Index (Hcp-Reihenfolge) nicht gefunden')
+    if not _get(snap, 'name', 'courseName') and not _get(sc, 'courseName', 'name'):
+        notes.append('! Platzname nicht gefunden')
+    if not _get(sc, 'formattedStartTime', 'startTimeLocal'):
+        notes.append('! Keine Ortszeit: Datum aus UTC berechnet, kann bei Abendrunden um einen Tag abweichen')
+    putts = sum(x['p'] is not None for x in played)
+    if played and not putts:
+        notes.append('! Keine Putts gefunden')
+    fw_raw = sorted({str(x.get('fairwayShotOutcome')).upper() for x in holes_in if x.get('fairwayShotOutcome')})
+    unknown_fw = [v for v in fw_raw if v not in FAIRWAY and v not in ('SHORT', 'LONG')]
+    if unknown_fw:
+        notes.append('! Unbekannte Fairway-Werte: ' + ', '.join(unknown_fw))
+    if 'tee' not in rnd:
+        notes.append('  Abschlag ohne Course Rating/Slope')
+    return notes
+
+
+def round_line(rnd: dict, hide_course=False) -> str:
+    played = [x for x in rnd['h'] if x['s'] is not None]
+    fw_holes = [x for x in played if x['par'] > 3]
+    course = '(Platz)' if hide_course else rnd['course']
+    return (f"{rnd['date']}  {course}  ·  {len(played)} Löcher  ·  {sum(x['s'] for x in played)} Schläge"
+            f"  ·  Putts {sum(x['p'] is not None for x in played)}/{len(played)}"
+            f"  ·  Fairways {sum(x['fw'] is not None for x in fw_holes)}/{len(fw_holes)}"
+            f"  ·  Strafen {sum(x['pen'] for x in played)}")
+
+
+def check_report(raw_dir: Path, hide_course=False) -> str:
+    """Prüfbericht über alle gespeicherten Scorecards: je Runde eine Zeile und Hinweise."""
+    lines = []
+    for f in sorted(raw_dir.glob('scorecard-*.json')):
+        try:
+            detail = json.loads(f.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            lines += [f.name, '  ! nicht lesbar', '']
+            continue
+        for sc, snap in scorecards_from_detail(detail):
+            rnd, why = convert_scorecard(sc, snap)
+            lines.append(round_line(rnd, hide_course) if rnd else f'{f.name}: übersprungen ({why})')
+            lines += ['  ' + n for n in check_scorecard(sc, snap, rnd)]
+            lines.append('')
+    return '\n'.join(lines) if lines else f'Keine Scorecards in {raw_dir}/ – zuerst „fetch“ oder „sync“ ausführen.'
+
+
+# ---------------------------------------------------------------- Teilen (anonymisiert)
+
+# Schlüssel mit einem dieser Wortteile enthalten Persönliches oder Orte: Wert wird entfernt, der Name bleibt.
+PRIVATE_PARTS = {'name', 'nickname', 'display', 'lat', 'lon', 'lng', 'latitude', 'longitude', 'geo', 'coord',
+                 'coordinates', 'location', 'position', 'city', 'country', 'province', 'address', 'postal', 'zip',
+                 'player', 'user', 'customer', 'profile', 'owner', 'email', 'phone', 'photo', 'image', 'url',
+                 'avatar', 'friend', 'note', 'notes', 'comment', 'description'}
+
+
+def _key_parts(key: str) -> set[str]:
+    return {p.lower() for p in re.findall(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+', str(key))}
+
+
+def redact(obj, hide=False):
+    """Entfernt Namen, Orte und Personen-IDs, lässt Aufbau und Feldnamen stehen."""
+    if isinstance(obj, dict):
+        return {k: redact(v, hide or bool(_key_parts(k) & PRIVATE_PARTS)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [redact(v, hide) for v in obj]
+    if not hide or obj is None or isinstance(obj, bool):
+        return obj
+    return 0 if isinstance(obj, (int, float)) else '(entfernt)'
+
+
+def share_bundle(raw_dir: Path, out: Path) -> int:
+    """Packt Rohdaten (anonymisiert) und Prüfbericht in eine ZIP-Datei zum Verschicken."""
+    import zipfile
+    files = sorted(raw_dir.glob('*.json'))
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            try:
+                data = json.loads(f.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            z.writestr(f.name, json.dumps(redact(data), indent=1, ensure_ascii=False))
+        z.writestr('pruefbericht.txt', check_report(raw_dir, hide_course=True))
+    return len(files)
+
+
 def _snapshots(entry):
     snaps = entry.get('courseSnapshots') if isinstance(entry, dict) else None
     out = {}
@@ -232,6 +340,21 @@ def login(email, tokens):
         from garminconnect import Garmin
     except ImportError:
         sys.exit('Bitte zuerst installieren: pip install garminconnect')
+    try:
+        return _login(Garmin, email, tokens)
+    except KeyboardInterrupt:
+        sys.exit('\nAbgebrochen.')
+    except Exception as e:  # Klartext statt Stacktrace
+        name = type(e).__name__
+        if 'TooManyRequests' in name:
+            sys.exit('Garmin lässt gerade keine Anmeldung zu (zu viele Versuche). Bitte in einer Stunde nochmal probieren.')
+        if 'Authentication' in name:
+            sys.exit('Anmeldung bei Garmin fehlgeschlagen: E-Mail, Passwort oder MFA-Code stimmt nicht.')
+        sys.exit(f'Keine Verbindung zu Garmin ({name}: {e}). Internet prüfen oder später nochmal probieren; '
+                 f'hilft das nicht: pip install -U garminconnect')
+
+
+def _login(Garmin, email, tokens):
     tokens = str(Path(tokens).expanduser())
     Path(tokens).mkdir(parents=True, exist_ok=True)
     try:
@@ -259,6 +382,9 @@ def fetch(api, raw_dir: Path, shots=False, refresh=False, pause=1.0):
             break
         start += 100
     (raw_dir / 'summary.json').write_text(json.dumps(summaries, indent=1, ensure_ascii=False), encoding='utf-8')
+    if not summaries:
+        print('Garmin Connect hat keine Golfrunden geliefert. Sind die Runden von der Uhr schon '
+              'synchronisiert (Garmin Connect oder Garmin Golf App)?')
     new = 0
     for s in summaries:
         sid = _get(s, 'id', 'scorecardId')
@@ -280,7 +406,8 @@ def fetch(api, raw_dir: Path, shots=False, refresh=False, pause=1.0):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Garmin-Golf-Scorecards → Runden-Datei des Golf Pocket Trainers')
-    ap.add_argument('cmd', choices=['fetch', 'convert', 'sync'])
+    ap.add_argument('cmd', choices=['fetch', 'convert', 'sync', 'pruefen', 'teilen'],
+                    help='sync = holen und umwandeln; pruefen = Prüfbericht; teilen = anonymisierte ZIP zum Verschicken')
     ap.add_argument('--email', default=os.getenv('GARMIN_EMAIL'))
     ap.add_argument('--tokens', default=os.getenv('GARMINTOKENS', '~/.garminconnect'))
     ap.add_argument('--raw', default='garmin-raw', help='Ordner für die Rohdaten (Standard: garmin-raw)')
@@ -288,6 +415,7 @@ def main(argv=None):
     ap.add_argument('--since', help='nur Runden ab diesem Tag (JJJJ-MM-TT)')
     ap.add_argument('--shots', action='store_true', help='Schlagdaten pro Loch mitspeichern (noch nicht umgewandelt)')
     ap.add_argument('--refresh', action='store_true', help='schon geladene Scorecards neu holen')
+    ap.add_argument('--zip', default='garmin-pruefen.zip', help='Datei für „teilen“ (Standard: garmin-pruefen.zip)')
     a = ap.parse_args(argv)
     raw_dir = Path(a.raw)
 
@@ -298,9 +426,16 @@ def main(argv=None):
         if a.since:
             rounds = [r for r in rounds if r['date'] >= a.since]
         Path(a.out).write_text(json.dumps(build_payload(rounds), ensure_ascii=False, indent=1), encoding='utf-8')
-        print(f'{len(rounds)} Runden → {a.out}')
+        for r in rounds:
+            print('  ' + round_line(r))
         for name, why in skipped:
             print(f'  übersprungen: {name} ({why})')
+        print(f'{len(rounds)} Runden → {a.out}  (in der App: Verlauf → Runden → Runden importieren)')
+    if a.cmd == 'pruefen':
+        print(check_report(raw_dir))
+    if a.cmd == 'teilen':
+        n = share_bundle(raw_dir, Path(a.zip))
+        print(f'{n} Dateien ohne Namen, Orte und Personen-Daten → {a.zip}')
 
 
 if __name__ == '__main__':

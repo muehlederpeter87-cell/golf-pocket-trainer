@@ -1,13 +1,16 @@
 # Garmin-Golf-Import
 
 Holt deine Golfrunden aus Garmin Connect und macht daraus eine Runden-Datei, die du in der App
-unter **Runden → Runden importieren** lädst. Das Skript läuft auf deinem Rechner oder Heimserver,
+unter **Verlauf → Runden → Runden importieren** lädst. Das Skript läuft auf deinem Rechner oder Heimserver,
 nicht in der App: Die App hat keinen Server und soll dein Garmin-Passwort nie sehen.
 
 > **Inoffiziell.** Garmin hat keine offizielle Schnittstelle für Golfdaten. Das Skript nutzt die
 > Bibliothek [`garminconnect`](https://pypi.org/project/garminconnect/), die dieselben internen
 > Adressen abfragt wie die Garmin-Connect-Website. Garmin kann das jederzeit ändern, dann hilft
 > meist ein Update der Bibliothek (`pip install -U garminconnect`).
+
+Zum Weitergeben an jemanden ohne Programmier-Erfahrung: [ANLEITUNG.md](ANLEITUNG.md) (Schritt für Schritt,
+Windows und Mac).
 
 ## Einrichten
 
@@ -34,6 +37,8 @@ Einzelne Schritte und Optionen:
 |---|---|
 | `fetch` | nur von Garmin holen |
 | `convert` | nur die Rohdaten in `garmin-runden.json` umwandeln (ohne Netz) |
+| `pruefen` | Prüfbericht: je Runde, was gelesen wurde, welche Felder Garmin liefert und was fehlt (ohne Netz) |
+| `teilen` | `garmin-pruefen.zip` zum Verschicken: Rohdaten ohne Namen, Orte, GPS und Personen-IDs, dazu der Prüfbericht |
 | `--since 2026-01-01` | nur Runden ab diesem Tag in die Datei |
 | `--shots` | Schlagdaten pro Loch mitspeichern (werden noch nicht umgewandelt) |
 | `--refresh` | alle Scorecards neu holen |
@@ -57,7 +62,8 @@ Laufende Runden und Scorecards ohne Schläge werden übersprungen. Gibt es eine 
 ergänzt nur leere Felder. Deine eigenen Einträge bleiben unverändert.
 
 **Noch nicht geprüft:** Die Feldnamen stammen aus Community-Skripten, nicht aus einer echten Scorecard.
-Wenn bei dir Werte fehlen, schick eine Datei aus `garmin-raw/` (Name und Ort kannst du vorher löschen).
+Wenn bei dir Werte fehlen, schick die Datei aus `teilen`. Der Prüfbericht markiert Lücken mit `!` und
+listet Felder pro Loch, die das Skript nicht übernimmt: So fallen umbenannte Felder sofort auf.
 
 ## Tests
 
