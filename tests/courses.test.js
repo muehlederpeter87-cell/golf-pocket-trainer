@@ -1,0 +1,83 @@
+// Prüft die hinterlegten Plätze (data/courses.js). Ausführen: node --test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const { COURSE_PRESETS } = new Function(`${read('data/courses.js')}; return { COURSE_PRESETS };`)();
+
+// presetFor und cleanCourseName so, wie sie in der App stehen (js/rounds.js)
+const roundsSrc = read('js/rounds.js');
+const fnSrc = name => roundsSrc.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}\\n`))[0];
+const presetFor = new Function('COURSE_PRESETS', `${fnSrc('cleanCourseName')}${fnSrc('presetFor')}; return presetFor;`)(COURSE_PRESETS);
+
+// Gesamtlänge je Abschlag laut Vorgabenrechner auf golf.at (Stand 15.12.2026), bei 9-Loch-Plätzen für 18 Loch
+const OFFICIAL_LEN = {
+  'sterngartl': { weiss: 5725, gelb: 5405, blau: 5076, rot: 4767 },
+  'donau-championship': { weiss: 6095, gelb: 5864, blau: 5400, rot: 5064 },
+  'donau-academy': { gelb: 3276, rot: 2918 },
+  'linz-st-florian': { weiss: 6096, gelb: 5864, blau: 5386, rot: 5187 },
+  'luftenberg': { weiss: 6038, gelb: 5827, blau: 5304, rot: 5070 },
+  'drachenwand': { gelb: 5340, rot: 4766 },
+  'sonnberg': { gelb: 5262, rot: 4644 },
+  'passau': { gelb: 4016, rot: 3552 },
+  'metzenhof': { gelb: 5515, rot: 4711 },
+  'regau': { weiss: 6392, gelb: 6150, blau: 5908, rot: 5348 },
+  'traunsee-almtal': { gelb: 5327, rot: 4670 }
+};
+
+const range = n => Array.from({ length: n }, (_, i) => i + 1);
+const sorted = a => [...a].sort((x, y) => x - y);
+
+test('jeder Platz hat eine eindeutige id und ist geprüft', () => {
+  const ids = COURSE_PRESETS.map(c => c.id);
+  assert.equal(new Set(ids).size, ids.length, 'doppelte id');
+  for (const id of ids) assert.ok(OFFICIAL_LEN[id], `${id}: keine offizielle Länge im Test hinterlegt`);
+});
+
+test('Par und Hcp-Reihenfolge', () => {
+  for (const c of COURSE_PRESETS) {
+    const n = c.loop9 ? 9 : 18;
+    assert.equal(c.pars.length, n, `${c.id}: Anzahl Pars`);
+    assert.ok(c.pars.every(p => p >= 3 && p <= 5), `${c.id}: Par außerhalb 3–5`);
+    assert.deepEqual(sorted(c.si), range(n), `${c.id}: Hcp ist keine Reihenfolge 1–${n}`);
+    if (c.loop9) {
+      assert.deepEqual(sorted(c.si18), range(18), `${c.id}: si18 ist keine Reihenfolge 1–18`);
+      // si (9 Loch) ist die Reihenfolge der ersten Runde aus si18
+      const order = range(9).map(i => i - 1).sort((a, b) => c.si18[a] - c.si18[b]);
+      assert.deepEqual(range(9).map(i => order.indexOf(i - 1) + 1), c.si, `${c.id}: si passt nicht zu si18`);
+    }
+  }
+});
+
+test('Abschläge: Längen ergeben die Länge auf golf.at, Wertung plausibel', () => {
+  for (const c of COURSE_PRESETS) {
+    const keys = c.tees.map(t => t.key);
+    assert.equal(new Set(keys).size, keys.length, `${c.id}: doppelter Abschlag`);
+    assert.deepEqual(keys.sort(), Object.keys(OFFICIAL_LEN[c.id]).sort(), `${c.id}: andere Abschläge als im Test`);
+    for (const t of c.tees) {
+      assert.equal(t.len.length, c.pars.length, `${c.id}/${t.key}: Anzahl Längen`);
+      const total = t.len.reduce((a, b) => a + b, 0) * (c.loop9 ? 2 : 1);
+      assert.equal(total, OFFICIAL_LEN[c.id][t.key], `${c.id}/${t.key}: Summe der Längen`);
+      assert.ok(t.m, `${c.id}/${t.key}: Herrenwertung fehlt`);
+      for (const r of [t.m, t.w].filter(Boolean)) {
+        assert.ok(r.cr >= 50 && r.cr <= 80, `${c.id}/${t.key}: CR ${r.cr}`);
+        assert.ok(Number.isInteger(r.slope) && r.slope >= 55 && r.slope <= 155, `${c.id}/${t.key}: Slope ${r.slope}`);
+      }
+    }
+  }
+});
+
+test('Suchnamen sind eindeutig und werden gefunden', () => {
+  const owner = new Map();
+  for (const c of COURSE_PRESETS) {
+    assert.equal(presetFor(c.name), c, `${c.id}: Name wird nicht gefunden`);
+    for (const a of c.aliases) {
+      assert.ok(!owner.has(a), `Suchname „${a}“ bei ${owner.get(a)} und ${c.id}`);
+      owner.set(a, c.id);
+      assert.equal(presetFor(a), c, `${c.id}: Suchname „${a}“ wird nicht gefunden`);
+    }
+    if (c.loc) assert.ok(c.loc.lat > 46 && c.loc.lat < 49.1 && c.loc.lon > 9.5 && c.loc.lon < 17.2, `${c.id}: Ort nicht in Österreich`);
+  }
+});

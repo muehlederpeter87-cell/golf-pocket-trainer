@@ -17,7 +17,7 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   rules.js            Golfregeln
   scratch.js          Spielstrategie · 8 Prinzipien (früher „Weg zu Scratch“)
   challenge.js        40-Tage- und Themen-Challenges
-  courses.js          hinterlegte Plätze, Schläger-Katalog
+  courses.js          hinterlegte Plätze (Sterngartl, Donau, 8 in Oberösterreich; Quellen im Kommentar, getestet), Schläger-Katalog
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins), mehrere Spiele pro Runde (Start, Beenden) und Saison-Cup (Jahreswertung, Cup-Sieger; getestet)
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
