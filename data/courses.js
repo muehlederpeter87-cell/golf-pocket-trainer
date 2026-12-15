@@ -2,7 +2,10 @@
    Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar. */
 
 /* Hinterlegte Plätze (v4.47.0). Quelle GC Sterngartl: golf-sterngartl.at/anlage/golfplatz (Stand 29.11.2026).
-   si = Handicap-Reihenfolge (Hcp) je Loch, len = Längen in Metern, Wertung = Course Rating / Slope. */
+   si = Handicap-Reihenfolge (Hcp) je Loch, len = Längen in Metern, Wertung = Course Rating / Slope.
+   Oberösterreich (v4.164.0): Par, Hcp und Längen von der Scorekarte des Clubs, Course Rating und Slope
+   vom Vorgabenrechner auf golf.at. Übernommen nur, wenn die Längen je Abschlag in Summe genau
+   die Länge auf golf.at ergeben (tests/courses.test.js prüft Par, Hcp und Längen). */
 const COURSE_PRESETS = [
   {
     id: 'sterngartl',
@@ -48,6 +51,292 @@ const COURSE_PRESETS = [
     tees: [
       { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [114, 261, 246, 154, 126, 247, 157, 146, 187], m: { cr: 56.6, slope: 91 }, w: { cr: 60.0, slope: 92 } },
       { key: 'rot', label: 'Rot', color: '#D23B3B', len: [99, 254, 208, 141, 119, 239, 115, 118, 166], m: { cr: 54.9, slope: 85 }, w: { cr: 57.6, slope: 91 } }
+    ]
+  },
+  {
+    id: 'salzkammergut',
+    name: 'GC Salzkammergut Bad Ischl',
+    loc: { lat: 47.72, lon: 13.53, place: 'St. Wolfgang' },
+    aliases: ['gc salzkammergut bad ischl', 'gc salzkammergut', 'golfclub salzkammergut', 'salzkammergut golfclub', 'golfclub salzkammergut bad ischl', 'gc bad ischl', 'golfclub bad ischl'],
+    source: 'gcsalzkammergut.at/platz (Scorekarte); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [5, 4, 4, 3, 4, 5, 4, 3, 4, 5, 3, 4, 4, 5, 3, 4, 3, 4],
+    si: [7, 3, 1, 15, 13, 11, 9, 17, 5, 6, 16, 2, 12, 10, 18, 8, 4, 14],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [442, 390, 329, 164, 225, 454, 343, 129, 403, 486, 159, 383, 355, 442, 136, 333, 176, 358], m: { cr: 71.0, slope: 132 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [421, 350, 329, 154, 225, 454, 343, 129, 383, 428, 159, 327, 355, 442, 136, 290, 150, 331], m: { cr: 69.5, slope: 126 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [410, 317, 287, 134, 211, 407, 313, 107, 342, 418, 128, 327, 337, 420, 104, 281, 142, 318], m: { cr: 67.1, slope: 118 }, w: { cr: 72.3, slope: 130 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [372, 266, 240, 113, 211, 407, 313, 107, 342, 386, 128, 308, 337, 386, 104, 239, 130, 318], m: { cr: 65.5, slope: 113 }, w: { cr: 70.6, slope: 124 } }
+    ]
+  },
+  {
+    id: 'linz-st-florian',
+    name: 'GC Linz-St. Florian',
+    loc: { lat: 48.20, lon: 14.39, place: 'St. Florian' },
+    aliases: ['gc linz st florian', 'golfclub linz st florian', 'golf club linz st florian', 'linz st florian'],
+    source: 'gclinz.at/golfplatz/scorecard (Scorekarte 2021); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [5, 5, 3, 5, 4, 4, 3, 5, 4, 4, 3, 5, 4, 3, 4, 3, 4, 4],
+    si: [3, 13, 17, 7, 1, 11, 9, 5, 15, 14, 18, 8, 10, 16, 2, 12, 6, 4],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [501, 461, 157, 501, 382, 322, 161, 517, 284, 328, 137, 471, 354, 141, 412, 157, 388, 422], m: { cr: 72.4, slope: 138 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [491, 435, 157, 501, 372, 310, 150, 500, 265, 294, 137, 455, 343, 128, 367, 157, 388, 414], m: { cr: 71.0, slope: 135 }, w: { cr: 76.8, slope: 137 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [442, 435, 138, 446, 334, 293, 150, 438, 265, 274, 118, 411, 309, 128, 367, 136, 337, 365], m: { cr: 68.5, slope: 129 }, w: { cr: 74.0, slope: 132 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [442, 388, 129, 446, 334, 283, 136, 438, 255, 261, 118, 385, 309, 106, 319, 136, 337, 365], m: { cr: 67.5, slope: 125 }, w: { cr: 72.6, slope: 132 } }
+    ]
+  },
+  {
+    id: 'luftenberg',
+    name: 'Linzer GC Luftenberg',
+    loc: { lat: 48.27, lon: 14.41, place: 'Luftenberg' },
+    aliases: ['linzer gc luftenberg', 'linzer golfclub luftenberg', 'gc luftenberg', 'golfclub luftenberg', 'luftenberg'],
+    source: 'gclinz-luftenberg.at/scorecard (Scorekarte); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 5, 4, 3, 4, 4, 3, 5, 4, 4, 4, 5, 3, 4, 3, 4, 3, 5],
+    si: [9, 5, 1, 17, 11, 15, 13, 3, 7, 4, 6, 8, 14, 10, 16, 2, 18, 12],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [315, 517, 363, 169, 359, 322, 161, 444, 334, 380, 382, 511, 185, 396, 149, 366, 178, 507], m: { cr: 72.0, slope: 126 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [315, 503, 356, 155, 351, 308, 148, 428, 320, 369, 367, 492, 166, 368, 149, 366, 168, 498], m: { cr: 70.7, slope: 125 }, w: { cr: 77.0, slope: 130 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [289, 447, 309, 143, 317, 282, 139, 390, 291, 348, 331, 453, 161, 337, 127, 354, 157, 429], m: { cr: 67.8, slope: 122 }, w: { cr: 73.7, slope: 122 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [274, 435, 309, 143, 290, 282, 139, 368, 273, 333, 311, 433, 161, 337, 127, 291, 154, 410], m: { cr: 66.6, slope: 117 }, w: { cr: 72.4, slope: 119 } }
+    ]
+  },
+  {
+    id: 'boehmerwald',
+    name: 'Golfpark Böhmerwald',
+    loc: { lat: 48.68, lon: 13.91, place: 'Ulrichsberg' },
+    aliases: ['golfpark böhmerwald', 'golfpark boehmerwald', 'gc böhmerwald', 'golfclub böhmerwald', 'böhmerwald', 'hochwaldcourse'],
+    source: 'Scorecard des Clubs, Hochwaldcourse (PDF); Rot Loch 16 dort 103 m, korrigiert auf 151 m (= golf.at-Gesamtlänge); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 3, 4, 5, 4, 5, 3, 4, 4, 5, 4, 4, 3, 4, 3, 5, 4],
+    si: [3, 9, 13, 7, 11, 15, 1, 17, 5, 2, 16, 14, 4, 18, 12, 10, 6, 8],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [357, 366, 184, 374, 455, 342, 480, 152, 339, 400, 482, 277, 352, 160, 379, 186, 463, 350], m: { cr: 72.3, slope: 128 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [344, 349, 174, 358, 444, 323, 457, 152, 327, 387, 471, 267, 341, 160, 367, 159, 423, 331], m: { cr: 70.9, slope: 129 }, w: { cr: 76.9, slope: 137 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [301, 317, 174, 327, 402, 298, 457, 139, 304, 387, 432, 248, 321, 138, 367, 151, 410, 331], m: { cr: 69.2, slope: 124 }, w: { cr: 74.8, slope: 131 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [301, 317, 165, 318, 402, 291, 427, 139, 289, 355, 432, 248, 321, 128, 337, 151, 397, 318], m: { cr: 68.3, slope: 123 }, w: { cr: 73.9, slope: 127 } }
+    ]
+  },
+  {
+    id: 'herzog-tassilo',
+    name: 'GC Herzog Tassilo',
+    loc: { lat: 48.03, lon: 14.21, place: 'Bad Hall' },
+    aliases: ['gc herzog tassilo', 'golfclub herzog tassilo', 'golf club herzog tassilo', 'herzog tassilo'],
+    source: 'gcherzogtassilo.at/scorekarte (Scorekarte 2019); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 3, 5, 5, 4, 4, 3, 4, 4, 5, 3, 5, 4, 3, 4, 4, 3],
+    si: [9, 7, 11, 15, 5, 13, 3, 17, 1, 14, 16, 10, 4, 2, 18, 12, 8, 6],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [396, 334, 179, 462, 458, 260, 329, 130, 410, 398, 470, 189, 440, 314, 145, 283, 366, 212], m: { cr: 70.9, slope: 130 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [340, 315, 179, 462, 458, 260, 329, 130, 398, 398, 455, 189, 440, 314, 145, 283, 321, 212], m: { cr: 70.1, slope: 129 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [340, 285, 145, 436, 435, 246, 304, 119, 342, 380, 427, 159, 421, 295, 124, 265, 284, 192], m: { cr: 67.8, slope: 119 }, w: { cr: 73.2, slope: 127 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [328, 285, 145, 405, 403, 246, 304, 119, 342, 345, 400, 159, 397, 266, 124, 265, 284, 172], m: { cr: 66.7, slope: 119 }, w: { cr: 71.9, slope: 123 } }
+    ]
+  },
+  {
+    // 9-Loch-Platz: 18 Loch = zwei Runden; Rating gilt für 18 Loch
+    id: 'drachenwand',
+    name: 'GC Drachenwand',
+    loc: { lat: 47.84, lon: 13.37, place: 'Mondsee' },
+    aliases: ['gc drachenwand', 'golfclub drachenwand', 'gc drachenwand mondsee', 'gc drachenwand st lorenz', 'drachenwand'],
+    source: 'golf-drachenwand.com/golfplatz/scrorecard (Scorecard); Wertung: golf.at (Stand 15.12.2026)',
+    loop9: true,
+    pars: [4, 3, 4, 3, 5, 4, 3, 5, 4],
+    si: [4, 8, 6, 7, 1, 2, 9, 5, 3],
+    si18: [7, 15, 11, 13, 1, 3, 17, 9, 5, 8, 16, 12, 14, 2, 4, 18, 10, 6],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [323, 153, 311, 150, 478, 334, 125, 450, 346], m: { cr: 68.4, slope: 125 }, w: { cr: 74.0, slope: 125 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [305, 125, 289, 115, 432, 322, 105, 410, 280], m: { cr: 65.3, slope: 113 }, w: { cr: 70.1, slope: 122 } }
+    ]
+  },
+  {
+    id: 'st-oswald',
+    name: 'GC Mühlviertel St. Oswald-Freistadt',
+    loc: { lat: 48.50, lon: 14.58, place: 'St. Oswald bei Freistadt' },
+    aliases: ['gc mühlviertel st oswald freistadt', 'golfclub mühlviertel st oswald freistadt', 'gc st oswald freistadt', 'golfclub st oswald freistadt', 'gc st oswald', 'golfclub st oswald'],
+    source: 'gcstoswald.at/golfplatz/spielvorgaben-und-platzregeln-und-birdiebook (Scorecard 2024); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 5, 3, 5, 4, 5, 3, 4, 4, 4, 5, 3, 4, 3, 4, 4, 4],
+    si: [1, 5, 13, 15, 7, 3, 11, 17, 9, 6, 4, 10, 12, 8, 14, 2, 16, 18],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [364, 372, 481, 177, 612, 351, 459, 135, 316, 303, 413, 445, 183, 332, 142, 398, 320, 272], m: { cr: 72.7, slope: 140 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [348, 344, 427, 171, 564, 332, 429, 135, 316, 303, 395, 436, 167, 313, 142, 352, 320, 272], m: { cr: 71.1, slope: 137 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [336, 336, 417, 133, 518, 295, 409, 116, 300, 287, 382, 421, 167, 313, 129, 311, 306, 266], m: { cr: 69.5, slope: 132 }, w: { cr: 75.5, slope: 135 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [325, 303, 405, 133, 470, 282, 400, 102, 234, 282, 382, 365, 136, 274, 119, 295, 242, 196], m: { cr: 66.9, slope: 124 }, w: { cr: 72.1, slope: 131 } },
+      { key: 'orange', label: 'Orange', color: '#F28C28', len: [278, 274, 363, 127, 470, 282, 400, 102, 234, 282, 325, 365, 136, 274, 119, 256, 242, 196], m: { cr: 65.6, slope: 121 }, w: { cr: 70.7, slope: 129 } }
+    ]
+  },
+  {
+    id: 'kremstal',
+    name: 'Golf Resort Kremstal (A+B)',
+    loc: { lat: 48.11, lon: 14.19, place: 'Kematen an der Krems' },
+    aliases: ['golf resort kremstal', 'golfresort kremstal', 'golf resort kremstal (a+b)', 'gc kremstal', 'golfclub kremstal', 'golf club kremstal', 'kremstal'],
+    source: 'golfresort-kremstal.at (Scorekarte 27 Loch 2023, A-Bergergutkurs + B-Panoramakurs); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 3, 5, 4, 4, 4, 5, 3, 4, 4, 3, 5, 4, 4, 4, 4, 3, 5],
+    si: [5, 15, 3, 1, 7, 17, 11, 13, 9, 2, 12, 8, 16, 6, 10, 4, 18, 14],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [350, 169, 545, 416, 399, 259, 481, 195, 252, 404, 209, 489, 335, 374, 343, 389, 133, 497], m: { cr: 73.3, slope: 128 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [343, 154, 493, 404, 343, 259, 481, 180, 252, 384, 190, 465, 304, 344, 333, 368, 133, 473], m: { cr: 71.3, slope: 127 }, w: { cr: 77.8, slope: 136 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [343, 154, 456, 390, 330, 227, 450, 156, 229, 364, 170, 438, 304, 300, 304, 357, 121, 450], m: { cr: 69.3, slope: 122 }, w: { cr: 75.4, slope: 130 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [321, 138, 446, 345, 269, 227, 450, 146, 216, 346, 150, 409, 248, 263, 284, 313, 121, 429], m: { cr: 67.2, slope: 117 }, w: { cr: 72.4, slope: 128 } }
+    ]
+  },
+  {
+    id: 'pischelsdorf',
+    name: 'GC Pischelsdorf Gut Kaltenhausen',
+    loc: { lat: 48.13, lon: 13.08, place: 'Pischelsdorf am Engelbach' },
+    aliases: ['gc pischelsdorf gut kaltenhausen', 'golfclub pischelsdorf gut kaltenhausen', 'gc pischelsdorf', 'golfclub pischelsdorf', 'gut kaltenhausen', 'golfclub innviertel'],
+    source: 'golfclub-pischelsdorf.at/anlage/golfplatz (Lochtabelle); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 4, 4, 5, 4, 3, 5, 3, 4, 3, 5, 4, 4, 4, 5, 3, 4],
+    si: [11, 3, 9, 5, 7, 15, 13, 1, 17, 4, 14, 12, 16, 18, 10, 2, 8, 6],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [308, 389, 317, 344, 480, 306, 192, 513, 201, 363, 209, 453, 320, 297, 353, 550, 152, 362], m: { cr: 72.1, slope: 122 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [292, 374, 317, 330, 470, 306, 178, 513, 149, 363, 185, 453, 305, 280, 339, 517, 152, 362], m: { cr: 70.8, slope: 123 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [292, 374, 279, 330, 470, 273, 178, 452, 134, 329, 185, 390, 305, 280, 324, 517, 138, 309], m: { cr: 69.0, slope: 123 }, w: { cr: 75.2, slope: 130 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [266, 354, 279, 297, 430, 273, 168, 452, 123, 329, 164, 390, 283, 266, 309, 481, 138, 309], m: { cr: 67.3, slope: 111 }, w: { cr: 73.8, slope: 124 } }
+    ]
+  },
+  {
+    id: 'sonnberg',
+    name: 'GC Sonnberg',
+    loc: { lat: 48.12, lon: 13.27, place: 'St. Johann am Walde' },
+    aliases: ['gc sonnberg', 'golfclub sonnberg', 'golf club sonnberg', 'sonnberg'],
+    source: 'gcsonnberg.at/platz/scorecard (Scorekarte 2024); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 4, 3, 4, 4, 3, 4, 5, 4, 4, 4, 3, 5, 4, 3, 4, 5],
+    si: [13, 7, 9, 17, 3, 1, 11, 15, 5, 14, 8, 10, 6, 18, 2, 12, 16, 4],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [314, 364, 285, 98, 330, 375, 140, 242, 456, 272, 336, 283, 131, 425, 375, 140, 240, 456], m: { cr: 69.5, slope: 128 }, w: { cr: 74.3, slope: 131 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [265, 290, 265, 98, 305, 310, 128, 230, 404, 265, 264, 225, 124, 393, 310, 128, 236, 404], m: { cr: 66.2, slope: 122 }, w: { cr: 70.9, slope: 125 } }
+    ]
+  },
+  {
+    // 9-Loch-Platz: 18 Loch = zwei Runden; Rating gilt für 18 Loch
+    id: 'passau',
+    name: 'GC Über den Dächern von Passau',
+    loc: { lat: 48.54, lon: 13.42, place: 'Freinberg' },
+    aliases: ['gc über den dächern von passau', 'golfclub über den dächern von passau', 'gc passau', 'golfclub passau'],
+    source: 'golfclub-passau.com/golfplatz/scorekarte; Wertung: golf.at (Stand 15.12.2026)',
+    loop9: true,
+    pars: [4, 3, 4, 3, 4, 3, 4, 4, 4],
+    si: [4, 5, 1, 8, 3, 6, 7, 2, 9],
+    si18: [7, 9, 1, 15, 5, 11, 13, 3, 17, 8, 10, 2, 16, 6, 12, 14, 4, 18],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [251, 116, 306, 145, 234, 123, 236, 319, 278], m: { cr: 63.2, slope: 111 }, w: { cr: 66.8, slope: 115 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [179, 105, 287, 131, 213, 111, 210, 291, 249], m: { cr: 61.7, slope: 112 }, w: { cr: 64.1, slope: 114 } }
+    ]
+  },
+  {
+    // 9-Loch-Platz: 18 Loch = zwei Runden; Rating gilt für 18 Loch
+    id: 'weyregg',
+    name: 'Attersee GC Weyregg',
+    loc: { lat: 47.90, lon: 13.57, place: 'Weyregg am Attersee' },
+    aliases: ['attersee gc weyregg', 'attersee golfclub weyregg', 'gc weyregg', 'golfclub weyregg', 'weyregg'],
+    source: 'gcweyregg.com (Scorekarte 2025); Wertung: golf.at (Stand 15.12.2026)',
+    loop9: true,
+    pars: [5, 3, 3, 5, 3, 4, 3, 4, 4],
+    si: [8, 9, 7, 6, 3, 2, 4, 1, 5],
+    si18: [15, 17, 13, 11, 5, 3, 7, 1, 9, 16, 18, 14, 12, 6, 4, 8, 2, 10],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [478, 138, 119, 430, 169, 288, 156, 350, 266], m: { cr: 66.6, slope: 122 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [459, 134, 119, 425, 143, 273, 121, 317, 261], m: { cr: 65.6, slope: 116 }, w: { cr: 69.5, slope: 121 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [459, 119, 100, 419, 138, 256, 121, 299, 254], m: { cr: 64.8, slope: 112 }, w: { cr: 69.1, slope: 120 } },
+      { key: 'orange', label: 'Orange', color: '#F28C28', len: [435, 116, 100, 352, 114, 244, 113, 258, 226], m: { cr: 63.2, slope: 110 }, w: { cr: 66.3, slope: 112 } }
+    ]
+  },
+  {
+    id: 'metzenhof',
+    name: 'Golfpark Metzenhof',
+    loc: { lat: 48.14, lon: 14.46, place: 'Kronstorf' },
+    aliases: ['golfpark metzenhof', 'gc metzenhof', 'golfclub metzenhof', 'metzenhof'],
+    source: 'metzenhof.at/unser-golfplatz (Scorekarte 2020; Weiß/Blau dort veraltet, nicht übernommen); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [5, 4, 3, 5, 3, 4, 3, 4, 4, 4, 4, 5, 3, 4, 3, 4, 4, 5],
+    si: [2, 4, 10, 14, 16, 6, 12, 8, 18, 13, 7, 9, 17, 3, 11, 15, 1, 5],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [495, 333, 143, 450, 142, 334, 153, 292, 303, 295, 337, 460, 167, 387, 131, 273, 382, 438], m: { cr: 69.9, slope: 129 }, w: { cr: 75.9, slope: 132 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [450, 285, 119, 374, 118, 302, 123, 258, 247, 248, 290, 402, 126, 289, 113, 238, 333, 396], m: { cr: 65.5, slope: 119 }, w: { cr: 70.6, slope: 125 } }
+    ]
+  },
+  {
+    // 9-Loch-Platz: 18 Loch = zwei Runden; Rating gilt für 18 Loch
+    id: 'scherndlgut',
+    name: 'Golf Resort Kremstal (Scherndlgut)',
+    loc: { lat: 48.11, lon: 14.19, place: 'Kematen an der Krems' },
+    aliases: ['golf resort kremstal (scherndlgut)', 'scherndlgutkurs', 'scherndlgut', 'gc bergergut', 'golfclub bergergut', 'golf club bergergut'],
+    source: 'golfresort-kremstal.at (Scorekarte 27 Loch 2023, C-Scherndlgutkurs); Wertung: golf.at (Stand 15.12.2026)',
+    loop9: true,
+    pars: [3, 4, 5, 3, 4, 4, 5, 3, 4],
+    si: [6, 4, 8, 9, 5, 2, 3, 7, 1],
+    si18: [11, 7, 15, 17, 9, 3, 5, 13, 1, 12, 8, 16, 18, 10, 4, 6, 14, 2],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [140, 337, 410, 131, 326, 302, 435, 169, 318], m: { cr: 68.1, slope: 121 }, w: { cr: 73.5, slope: 128 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [114, 303, 391, 120, 277, 255, 398, 130, 276], m: { cr: 65.0, slope: 117 }, w: { cr: 71.2, slope: 118 } }
+    ]
+  },
+  {
+    id: 'regau',
+    name: 'Golf Regau Attersee-Traunsee',
+    loc: { lat: 47.99, lon: 13.69, place: 'Regau' },
+    aliases: ['golf regau attersee traunsee', 'golf regau', 'gc regau', 'golfclub regau', 'regau', 'gc attersee traunsee', 'golfclub attersee traunsee'],
+    source: 'golfregau.at/platz-range/scorecard-und-vorgaben (Scorecard 2025/2026); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 3, 5, 5, 4, 5, 4, 3, 4, 5, 4, 4, 5, 3, 4, 4, 3, 4],
+    si: [13, 15, 3, 1, 7, 11, 5, 17, 9, 6, 16, 12, 8, 18, 10, 4, 14, 2],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [301, 182, 542, 522, 377, 500, 323, 177, 320, 518, 339, 312, 463, 157, 364, 412, 172, 411], m: { cr: 74.5, slope: 136 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [287, 173, 517, 507, 363, 481, 307, 162, 310, 504, 326, 312, 444, 153, 350, 396, 165, 393], m: { cr: 73.9, slope: 135 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [277, 167, 494, 484, 352, 459, 296, 154, 299, 483, 312, 304, 423, 148, 340, 378, 154, 384], m: { cr: 72.6, slope: 132 }, w: { cr: 79.0, slope: 134 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [250, 156, 453, 435, 310, 417, 283, 138, 272, 433, 287, 271, 379, 134, 303, 348, 135, 344], m: { cr: 69.4, slope: 125 }, w: { cr: 75.3, slope: 130 } }
+    ]
+  },
+  {
+    id: 'dilly',
+    name: 'GC Dilly',
+    loc: { lat: 47.72, lon: 14.33, place: 'Windischgarsten' },
+    aliases: ['gc dilly', 'golfclub dilly', 'golfclub dilly windischgarsten', 'dilly'],
+    source: 'Scorekarte des Clubs (Foto); Wertung: golf.at (Stand 15.12.2026); Längen weichen um bis zu 10 m von golf.at ab',
+    pars: [5, 4, 4, 5, 4, 3, 4, 3, 4, 4, 5, 4, 3, 4, 5, 3, 4, 4],
+    si: [10, 2, 14, 8, 16, 12, 4, 18, 6, 5, 1, 3, 17, 15, 7, 13, 11, 9],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [468, 377, 238, 444, 304, 150, 364, 134, 354, 354, 496, 411, 162, 356, 420, 204, 386, 352], m: { cr: 72.1, slope: 124 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [456, 355, 238, 428, 298, 150, 364, 124, 346, 340, 481, 393, 162, 335, 415, 200, 376, 335], m: { cr: 71.1, slope: 124 }, w: { cr: 72.2, slope: 132 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [440, 345, 229, 423, 292, 138, 355, 115, 326, 332, 463, 385, 157, 323, 380, 173, 359, 328], m: { cr: 69.7, slope: 123 }, w: { cr: 76.1, slope: 129 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [396, 314, 208, 374, 261, 125, 321, 105, 289, 299, 425, 353, 142, 304, 370, 167, 324, 293], m: { cr: 67.1, slope: 116 }, w: { cr: 72.9, slope: 123 } }
+    ]
+  },
+  {
+    id: 'am-attersee',
+    name: 'GC am Attersee',
+    loc: { lat: 47.91, lon: 13.54, place: 'Attersee am Attersee' },
+    aliases: ['gc am attersee', 'golfclub am attersee', 'golfclub am attersee westufer', 'gc attersee westufer'],
+    source: 'golfamattersee.at (ScoreCard 2021); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [3, 4, 4, 3, 4, 4, 3, 5, 5, 4, 3, 5, 4, 4, 3, 5, 3, 5],
+    si: [9, 7, 17, 15, 5, 11, 13, 3, 1, 6, 10, 12, 8, 16, 14, 2, 18, 4],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [181, 346, 303, 147, 376, 292, 161, 493, 506, 397, 196, 541, 363, 357, 186, 480, 168, 467], m: { cr: 71.7, slope: 129 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [170, 337, 294, 141, 357, 283, 149, 482, 497, 383, 162, 522, 352, 291, 155, 468, 153, 402], m: { cr: 70.0, slope: 126 }, w: { cr: 75.8, slope: 125 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [156, 296, 263, 129, 307, 249, 139, 427, 435, 338, 162, 431, 318, 265, 155, 418, 145, 396], m: { cr: 66.8, slope: 120 }, w: { cr: 72.1, slope: 122 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [140, 288, 253, 118, 293, 238, 129, 386, 409, 317, 152, 411, 307, 254, 146, 396, 136, 374], m: { cr: 65.3, slope: 114 }, w: { cr: 70.2, slope: 121 } }
+    ]
+  },
+  {
+    // 9-Loch-Platz: 18 Loch = zwei Runden; Rating gilt für 18 Loch
+    id: 'perg-karlingberg',
+    name: 'GC Perg-Karlingberg',
+    loc: { lat: 48.25, lon: 14.63, place: 'Perg' },
+    aliases: ['gc perg karlingberg', 'golfclub perg karlingberg', 'gc perg', 'golfclub perg', 'karlingberg', 'karlingbergergut'],
+    source: 'karlingbergergut.at (Score Card); Wertung: golf.at (Stand 15.12.2026)',
+    loop9: true,
+    pars: [4, 3, 3, 3, 3, 3, 3, 3, 5],
+    si: [4, 6, 2, 8, 5, 3, 7, 9, 1],
+    si18: [7, 11, 3, 15, 9, 5, 13, 17, 1, 8, 12, 4, 16, 10, 6, 14, 18, 2],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [238, 123, 156, 109, 109, 132, 120, 74, 328], m: { cr: 57.6, slope: 91 }, w: { cr: 58.2, slope: 95 } }
+    ]
+  },
+  {
+    id: 'traunsee-almtal',
+    name: 'GC Traunsee Almtal',
+    loc: { lat: 47.95, lon: 13.86, place: 'Kirchham' },
+    aliases: ['gc traunsee almtal', 'golfclub traunsee almtal', 'gc traunsee', 'golfclub traunsee', 'traunsee almtal'],
+    source: 'golfclubtraunsee.at/golfplatz (Scorekarte 2025); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 5, 3, 4, 3, 4, 4, 4, 3, 4, 4, 4, 5, 5, 4, 3, 4, 4],
+    si: [4, 6, 14, 18, 12, 16, 2, 8, 10, 17, 7, 5, 9, 3, 1, 13, 11, 15],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [310, 437, 175, 283, 129, 267, 341, 277, 145, 285, 286, 349, 460, 449, 396, 182, 311, 245], m: { cr: 70.4, slope: 132 }, w: { cr: 75.9, slope: 134 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [263, 413, 159, 231, 129, 261, 288, 251, 131, 249, 235, 312, 406, 334, 364, 154, 276, 214], m: { cr: 66.9, slope: 125 }, w: { cr: 71.8, slope: 132 } }
     ]
   }
 ];

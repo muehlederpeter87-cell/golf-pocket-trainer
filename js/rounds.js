@@ -919,11 +919,26 @@ function renderRoundsView() {
   syncGpsWatch();
 }
 
+// Schnellwahl beim Anlegen: Heimatplatz, dann zuletzt gespielte hinterlegte Plätze (höchstens 3).
+// Alle Plätze stehen in der Liste des Feldes „Golfplatz“.
+function quickPresets() {
+  const names = [typeof userProfile !== 'undefined' ? userProfile.home : '', ...scoredRounds.map(r => r.course)];
+  const out = [];
+  for (const n of names) {
+    const p = n && presetFor(n);
+    if (p && !out.includes(p)) out.push(p);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
 function newRoundPresetFieldsHtml() {
   const f = roundsUi.form;
   const preset = presetFor(f.course);
   if (!preset) {
-    return `<div class="sc-chips" style="justify-content: flex-start;">${COURSE_PRESETS.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', '${c.name}')"><span class="material-symbols-rounded">verified</span>${c.name}</button>`).join('')}</div>`;
+    const quick = quickPresets();
+    if (!quick.length) return '';
+    return `<div class="sc-chips" style="justify-content: flex-start;">${quick.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', ${escRound(JSON.stringify(c.name))})"><span class="material-symbols-rounded">verified</span>${escRound(c.name)}</button>`).join('')}</div>`;
   }
   const { tee } = presetTeeOf(preset, f);
   return `
