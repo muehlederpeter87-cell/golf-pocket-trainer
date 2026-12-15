@@ -3,6 +3,6 @@
    Beide sind absichtlich öffentlich: Die Datenbank lässt nur die Cup-Funktionen aus supabase/cup.sql zu.
    Niemals den „service_role“- bzw. „secret“-Schlüssel hier eintragen! Leer = Funktion ausgeblendet. */
 const CUP_CONFIG = {
-  url: '',
+  url: 'https://svsivhfbhtoccouwatvu.supabase.co',
   key: ''
 };
