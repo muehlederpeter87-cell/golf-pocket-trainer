@@ -4886,6 +4886,10 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .cup-hero { background: var(--gpt-hero, #0B3D2C); color: #FFFFFF; gap: 0.55rem; }
 .cup-kicker { display: flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gpt-accent); }
 .cup-kicker .material-symbols-rounded { font-size: 1.05rem; }
+.cup-link { border: 0; background: none; padding: 0 0.15rem; min-height: 0; font: inherit; font-weight: 700; color: var(--md-sys-color-primary); text-decoration: underline; cursor: pointer; }
+.cup-names-note { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; padding: 0.6rem 0.75rem; border-radius: 0.8rem; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 0.85rem; }
+.cup-names-note > span:nth-child(2) { flex: 1 1 12rem; }
+.cup-names-note .md-filled-btn { min-height: 36px; padding: 0 0.9rem; }
 .cup-title { font-family: var(--gpt-font-display); font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
 .cup-me { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
 .cup-me b { font-family: var(--gpt-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }

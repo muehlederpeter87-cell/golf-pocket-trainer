@@ -90,3 +90,49 @@ test('yearStandings unverändert über tallyStandings', () => {
   assert.equal(y.rows.find(x => x.me).h, 1);
   assert.deepEqual(y.duels, [{ name: 'Max', w: 0, h: 1, l: 0 }]);
 });
+
+test('Namen aus dem Cup: jede Person einmal, häufigste Schreibweise, alphabetisch', () => {
+  const e = [
+    ...C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max', 'Anna'], [1, 2, 3])], 'Peter', 2026),
+    ...C.cupEntriesFromRounds([round('r2', '2026-05-02', ['Ich', 'max', 'Peter'], [1, 2, 3])], 'Max', 2026),
+    ...C.cupEntriesFromRounds([round('r3', '2026-05-03', ['Ich', 'Max'], [1, 2])], 'Österle', 2026),
+    { key: 'kaputt', payload: null }
+  ];
+  assert.deepEqual(C.cupNamesFromEntries(e), ['Anna', 'Max', 'Österle', 'Peter']);
+  assert.deepEqual(C.cupNamesFromEntries([]), []);
+});
+
+test('Vorschlag „Wer bist du?“ aus dem Profilnamen', () => {
+  const names = ['Anna', 'Max', 'Peter'];
+  assert.equal(C.cupGuessName(names, 'Peter Muster'), 'Peter');
+  assert.equal(C.cupGuessName(names, ' max '), 'Max');
+  assert.equal(C.cupGuessName(names, 'Lisa'), '');
+  assert.equal(C.cupGuessName(names, ''), '');
+});
+
+test('Namen zuordnen: „Maxi“ wird zu „Max“, die gemeinsame Runde zählt wieder einmal', () => {
+  const mine = [round('r1', '2026-05-01', ['Ich', 'Maxi', 'Anna'], [1, 2, 3])];
+  const maxEntries = C.cupEntriesFromRounds([round('r9', '2026-05-01', ['Ich', 'Peter', 'Anna'], [2, 1, 3])], 'Max', 2026)
+    .map(e => ({ ...e, mine: false }));
+  // ohne Zuordnung: zwei verschiedene Schlüssel, Max doppelt
+  const before = C.cupEntriesFromRounds(mine, 'Peter', 2026);
+  assert.notEqual(before[0].key, maxEntries[0].key);
+  assert.equal(C.cupStandings([...maxEntries, ...before], 'Peter', 2026).rounds, 2);
+  // Abfrage: nur „Maxi“ ist offen (Anna kommt bei Max vor, Peter bin ich), „Max“ als Vorschlag zuerst
+  const m = C.cupNameMatches(mine, 2026, 'Peter', [...maxEntries, ...before.map(e => ({ ...e, mine: true }))], {});
+  assert.deepEqual(m.map(x => [x.name, x.open, x.options[0]]), [['Maxi', true, 'Max']]);
+  assert.deepEqual(m[0].options, ['Max', 'Anna']);
+  // mit Zuordnung: gleicher Schlüssel, Runde einmal, kein Maxi mehr in der Tabelle
+  const after = C.cupEntriesFromRounds(mine, 'Peter', 2026, { maxi: 'Max' });
+  assert.equal(after[0].key, maxEntries[0].key);
+  const y = C.cupStandings([...maxEntries, ...after], 'Peter', 2026);
+  assert.equal(y.rounds, 1);
+  assert.deepEqual(y.rows.map(x => x.name).sort(), ['Anna', 'Max', 'Peter']);
+  // entschieden: bleibt in der Liste (änderbar), aber nicht mehr offen
+  const done = C.cupNameMatches(mine, 2026, 'Peter', maxEntries, { maxi: 'Max' });
+  assert.deepEqual(done.map(x => [x.name, x.to, x.open]), [['Maxi', 'Max', false]]);
+  // „Eigener Spieler“: Name bleibt, Frage verschwindet
+  const own = C.cupNameMatches(mine, 2026, 'Peter', maxEntries, { maxi: 'Maxi' });
+  assert.deepEqual(own.map(x => [x.to, x.open]), [['Maxi', false]]);
+  assert.equal(C.cupEntriesFromRounds(mine, 'Peter', 2026, { maxi: 'Maxi' })[0].key, before[0].key);
+});
