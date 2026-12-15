@@ -23,6 +23,8 @@ die Cup-Funktionen, und jede verlangt den Cup-Code.
   Cup schon vorkommen) oder gibt ihn neu ein – denselben, mit dem ihn die anderen
   als Mitspieler eintragen (z. B. alle „Max“, nicht einmal „Max“ und einmal „Maxi“).
 - Beendete Runden mit Mitspielern werden automatisch eingetragen.
+- Spiele, die nicht mit der App gezählt wurden, trägt man über „Ergebnis nachtragen“ ein (nur Sieger bzw.
+  Team-Ergebnis). Auch hier zählt dieselbe Runde nur einmal.
 - Heißt ein Mitspieler auf einem Handy anders als im Cup (z. B. „Maxi“ statt „Max“), zeigt die App
   „Namen zuordnen“: einmal antippen, wer gemeint ist – dann zählt er als ein Spieler und gemeinsame
   Runden werden nicht doppelt gewertet.
