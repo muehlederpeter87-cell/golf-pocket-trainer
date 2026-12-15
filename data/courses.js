@@ -267,6 +267,21 @@ const COURSE_PRESETS = [
     ]
   },
   {
+    id: 'dilly',
+    name: 'GC Dilly',
+    loc: { lat: 47.72, lon: 14.33, place: 'Windischgarsten' },
+    aliases: ['gc dilly', 'golfclub dilly', 'golfclub dilly windischgarsten', 'dilly'],
+    source: 'Scorekarte des Clubs (Foto); Wertung: golf.at (Stand 15.12.2026); Längen weichen um bis zu 10 m von golf.at ab',
+    pars: [5, 4, 4, 5, 4, 3, 4, 3, 4, 4, 5, 4, 3, 4, 5, 3, 4, 4],
+    si: [10, 2, 14, 8, 16, 12, 4, 18, 6, 5, 1, 3, 17, 15, 7, 13, 11, 9],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [468, 377, 238, 444, 304, 150, 364, 134, 354, 354, 496, 411, 162, 356, 420, 204, 386, 352], m: { cr: 72.1, slope: 124 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [456, 355, 238, 428, 298, 150, 364, 124, 346, 340, 481, 393, 162, 335, 415, 200, 376, 335], m: { cr: 71.1, slope: 124 }, w: { cr: 72.2, slope: 132 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [440, 345, 229, 423, 292, 138, 355, 115, 326, 332, 463, 385, 157, 323, 380, 173, 359, 328], m: { cr: 69.7, slope: 123 }, w: { cr: 76.1, slope: 129 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [396, 314, 208, 374, 261, 125, 321, 105, 289, 299, 425, 353, 142, 304, 370, 167, 324, 293], m: { cr: 67.1, slope: 116 }, w: { cr: 72.9, slope: 123 } }
+    ]
+  },
+  {
     id: 'am-attersee',
     name: 'GC am Attersee',
     loc: { lat: 47.91, lon: 13.54, place: 'Attersee am Attersee' },
