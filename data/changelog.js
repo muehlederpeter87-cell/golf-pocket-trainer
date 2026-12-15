@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.166.0',
+    version: 'v4.167.0',
     date: 'Aktuell',
-    title: 'Cup: Namen antippen und zuordnen',
+    title: 'Spiele im Cup',
     latest: true,
+    notes: [
+      'In der Karte „Gemeinsamer Cup“ klappst du unter „Spiele im Cup“ alle gewerteten Spiele der Saison auf – neueste zuerst, mit Datum, Platz, Spielform und Ergebnis.',
+      'Teamsiege stehen als „Peter & Anna vor Max, Ben“, geteilte Siege und Unentschieden sind gekennzeichnet. Dein Name ist fett, Einträge von deinem Handy tragen „von dir“.',
+      'Wie in der Tabelle zählt jede Runde nur einmal, auch wenn mehrere sie eingetragen haben. Angezeigt werden zuerst fünf Spiele, „Alle anzeigen“ zeigt den Rest.'
+    ]
+  },
+  {
+    version: 'v4.166.0',
+    date: 'Vorherige Version',
+    title: 'Cup: Namen antippen und zuordnen',
+    latest: false,
     notes: [
       'Beim Beitreten zum gemeinsamen Cup gibst du zuerst den Code ein. Danach zeigt die App alle Namen, die im Cup schon vorkommen, und du tippst auf deinen – so landen alle Runden beim selben Spieler.',
       'Passt dein Profilname zu einem Namen im Cup, ist er schon ausgewählt. Wer noch nicht vorkommt, gibt seinen Namen wie bisher ein.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.165.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Gemeinsamer Saison-Cup',
     latest: false,
     notes: [

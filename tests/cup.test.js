@@ -136,3 +136,19 @@ test('Namen zuordnen: „Maxi“ wird zu „Max“, die gemeinsame Runde zählt 
   assert.deepEqual(own.map(x => [x.to, x.open]), [['Maxi', false]]);
   assert.equal(C.cupEntriesFromRounds(mine, 'Peter', 2026, { maxi: 'Maxi' })[0].key, before[0].key);
 });
+
+test('Spiele im Cup: neueste zuerst, doppelte Runde einmal, Team-Sieg und Unentschieden', () => {
+  const team = { id: 'r2', date: '2026-06-10', course: 'GC Regau', status: 'done',
+    games: [{ label: 'Bestball-Aggregat', ps: [['Ich', 0, 1], ['Anna', 0, 1], ['Max', 1, 2], ['Ben', 1, 2]] }] };
+  const draw = { id: 'r3', date: '2026-06-12', course: 'GC Donau', status: 'done',
+    games: [{ label: 'Matchplay', ps: [['Ich', 0, 1], ['Max', 1, 1]] }] };
+  const a = C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max'], [2, 1]), team, draw], 'Peter', 2026).map(e => ({ ...e, mine: true }));
+  const b = C.cupEntriesFromRounds([round('r9', '2026-05-01', ['Ich', 'Peter'], [1, 2])], 'Max', 2026);
+  const old = C.cupEntriesFromRounds([round('r0', '2025-08-01', ['Ich', 'Max'], [1, 2])], 'Peter', 2025);
+  const log = C.cupGameLog([...a, ...b, ...old], 2026);
+  assert.deepEqual(log.map(g => g.date), ['2026-06-12', '2026-06-10', '2026-05-01']);
+  assert.deepEqual(log[0], { key: a[2].key, date: '2026-06-12', course: 'GC Donau', label: 'Matchplay', winners: ['Peter', 'Max'], others: [], draw: true, team: false, mine: true });
+  assert.deepEqual([log[1].winners, log[1].others, log[1].team, log[1].draw], [['Peter', 'Anna'], ['Max', 'Ben'], true, false]);
+  assert.deepEqual([log[2].winners, log[2].others], [['Max'], ['Peter']]);
+  assert.equal(log.length, C.cupStandings([...a, ...b], 'Peter', 2026).rounds);
+});
