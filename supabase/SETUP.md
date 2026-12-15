@@ -19,7 +19,8 @@ die Cup-Funktionen, und jede verlangt den Cup-Code.
 ## So funktioniert es
 
 - Einer gründet den Cup und schickt den 8-stelligen Code über „Freunde einladen“ in die Gruppe.
-- Jeder tritt mit dem Code bei und wählt seinen **Namen im Cup** – denselben, mit dem ihn die anderen
+- Jeder tritt mit dem Code bei und tippt auf seinen **Namen im Cup** (die App zeigt alle Namen, die im
+  Cup schon vorkommen) oder gibt ihn neu ein – denselben, mit dem ihn die anderen
   als Mitspieler eintragen (z. B. alle „Max“, nicht einmal „Max“ und einmal „Maxi“).
 - Beendete Runden mit Mitspielern werden automatisch eingetragen.
 - Zählen mehrere dieselbe Runde mit, wird sie **nur einmal** gewertet: Datum + Spielergruppe ergeben

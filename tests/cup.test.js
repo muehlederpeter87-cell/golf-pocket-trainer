@@ -90,3 +90,22 @@ test('yearStandings unverändert über tallyStandings', () => {
   assert.equal(y.rows.find(x => x.me).h, 1);
   assert.deepEqual(y.duels, [{ name: 'Max', w: 0, h: 1, l: 0 }]);
 });
+
+test('Namen aus dem Cup: jede Person einmal, häufigste Schreibweise, alphabetisch', () => {
+  const e = [
+    ...C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max', 'Anna'], [1, 2, 3])], 'Peter', 2026),
+    ...C.cupEntriesFromRounds([round('r2', '2026-05-02', ['Ich', 'max', 'Peter'], [1, 2, 3])], 'Max', 2026),
+    ...C.cupEntriesFromRounds([round('r3', '2026-05-03', ['Ich', 'Max'], [1, 2])], 'Österle', 2026),
+    { key: 'kaputt', payload: null }
+  ];
+  assert.deepEqual(C.cupNamesFromEntries(e), ['Anna', 'Max', 'Österle', 'Peter']);
+  assert.deepEqual(C.cupNamesFromEntries([]), []);
+});
+
+test('Vorschlag „Wer bist du?“ aus dem Profilnamen', () => {
+  const names = ['Anna', 'Max', 'Peter'];
+  assert.equal(C.cupGuessName(names, 'Peter Muster'), 'Peter');
+  assert.equal(C.cupGuessName(names, ' max '), 'Max');
+  assert.equal(C.cupGuessName(names, 'Lisa'), '');
+  assert.equal(C.cupGuessName(names, ''), '');
+});
