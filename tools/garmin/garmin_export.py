@@ -159,6 +159,7 @@ def convert_scorecard(sc: dict, snapshot: dict | None = None):
         'course': _clean_name(_get(snapshot, 'name', 'courseName') or _get(sc, 'courseName', 'name')) or 'Garmin-Runde',
         'holes': n_holes,
         'status': 'done',
+        'src': 'garmin',
         'h': h,
     }
     if len(si) >= n_holes and all(_int(v, 1, 18) for v in si[:n_holes]):

@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.162.0',
+    version: 'v4.163.0',
     date: 'Aktuell',
-    title: 'Neue Schrift: Roboto',
+    title: 'Runden von Garmin',
     latest: true,
+    notes: [
+      'Runden von einer Garmin-Uhr kommen jetzt in die App: Ein kleines Programm am Computer holt sie aus Garmin Connect in eine Datei, die du unter Verlauf → Runden → „Runden importieren“ lädst.',
+      'Übernommen werden Schläge, Putts, Fairways und Strafschläge je Loch, dazu Par, Stroke Index und Abschlag des Platzes.',
+      'In der Runde steht dann „Aus Garmin übernommen“. Gibt es die Runde schon, ergänzt der Import nur fehlende Werte.',
+      'Die Anleitung erreichst du über „So geht’s“ unter dem Import-Knopf.'
+    ]
+  },
+  {
+    version: 'v4.162.0',
+    date: 'Vorherige Version',
+    title: 'Neue Schrift: Roboto',
+    latest: false,
     notes: [
       'Die App nutzt jetzt Roboto statt der breiten Archivo – für Text, Überschriften und große Zahlen wie „Loch 1“ oder deinen Score.',
       'Das wirkt ruhiger, und weil Roboto schmaler läuft, passen lange Platz- und Mitspielernamen besser in eine Zeile.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.161.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Navigation auf Deutsch',
     latest: false,
     notes: [

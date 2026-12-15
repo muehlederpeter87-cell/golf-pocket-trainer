@@ -30,6 +30,7 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(r['holes'], 18)
         self.assertEqual(len(r['h']), 18)
         self.assertEqual(r['status'], 'done')
+        self.assertEqual(r['src'], 'garmin')
 
     def test_holes(self):
         h = self.convert()['h']
