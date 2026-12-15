@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.169.0',
+    version: 'v4.170.0',
     date: 'Aktuell',
-    title: 'Fünf Plätze in Bad Griesbach',
+    title: 'Farbe & Design',
     latest: true,
+    notes: [
+      'Neu im Menü ⋮ unter Einstellungen: „Farbe & Design“. Wähle die Hauptfarbe der App aus sieben Farben – Fairway (Grün, wie bisher), Ozean, Lagune, Abendrot, Flieder, Bordeaux und Graphit.',
+      'Die Farbe ändert Knöpfe, Markierungen, die dunklen Kopfbereiche und den Akzent darin sofort in der ganzen App. Status- und Statistikfarben wie Birdie, Par oder die Bereiche der Strokes Gained bleiben gleich, damit du sie wiedererkennst.',
+      'Im selben Fenster schaltest du zwischen Hell und Dunkel um; jede Farbe hat eine eigene, gut lesbare Variante für den Dunkelmodus. Eine kleine Vorschau zeigt, wie es aussieht.',
+      'Die Wahl bleibt auf diesem Gerät gespeichert und ist im Backup enthalten. Auf dem Handy passt sich auch die Statusleiste der installierten App an.'
+    ]
+  },
+  {
+    version: 'v4.169.0',
+    date: 'Vorherige Version',
+    title: 'Fünf Plätze in Bad Griesbach',
+    latest: false,
     notes: [
       'Neu hinterlegt: die 18-Loch-Plätze im Quellness Golf Resort Bad Griesbach – Beckenbauer Golf Course, Porsche Golf Course, Golfplatz Brunnwies, Golfplatz Lederbach und Golfplatz Uttlau.',
       'Mit Par, Hcp und Längen je Loch für Weiß, Gelb, Blau und Rot sowie Course Rating und Slope. Quelle sind die Scorekarten und die DGV-Vorgabentabellen des Resorts.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.168.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cup: Ergebnisse nachtragen, Stand per WhatsApp',
     latest: false,
     notes: [

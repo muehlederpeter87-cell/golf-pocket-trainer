@@ -57,6 +57,7 @@ js/whats-new.js       Dialog „Was ist neu?“ – zeigt die neuen Einträge au
 js/tour.js            Tour beim ersten Start: wofür die App ist, 5 Fragen (Ziel, Spielstärke, Handicap, Profil, Coach), ein erster Schritt (getestet)
 js/setup-check.js     Setup-Check vor dem ersten Ball (Griff, Ausrichtung, Ballposition, Routine) im Warm-up und im Trainingsplan (getestet)
 js/strategy-minute.js Strategie-Minute vom Coach auf „Heute“ und „Strategie heute“ im Runden-Briefing (getestet)
+js/theme-colors.js    Farbe & Design: Hauptfarbe der App (7 Farben, data-accent) und Hell/Dunkel (getestet)
 js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, Dialoge,
                       und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
