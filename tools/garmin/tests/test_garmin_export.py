@@ -30,6 +30,7 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(r['holes'], 18)
         self.assertEqual(len(r['h']), 18)
         self.assertEqual(r['status'], 'done')
+        self.assertEqual(r['src'], 'garmin')
 
     def test_holes(self):
         h = self.convert()['h']
@@ -81,3 +82,56 @@ class ConvertTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CheckAndShareTest(unittest.TestCase):
+    def test_check_lists_fields_and_warnings(self):
+        (sc, snap), = list(G.scorecards_from_detail(sample()))
+        rnd, _ = G.convert_scorecard(sc, snap)
+        notes = G.check_scorecard(sc, snap, rnd)
+        self.assertIn('fairwayShotOutcome', notes[0])
+        self.assertFalse([n for n in notes if n.startswith('!')])  # Beispiel ist vollständig
+        # Umbenanntes Feld: Schläge heißen anders → Runde fällt weg, Feld steht als „nicht übernommen“
+        bad = {'id': 2, 'startTime': '2026-01-01T10:00:00Z', 'holes': [{'number': 1, 'holeScore': 5}]}
+        rnd2, why = G.convert_scorecard(bad)
+        self.assertEqual(why, 'keine Schläge eingetragen')
+        self.assertIn('holeScore', G.check_scorecard(bad, None, rnd2)[1])
+
+    def test_check_warns_on_default_pars(self):
+        sc = {'id': 3, 'startTime': '2026-03-01T10:00:00Z', 'holes': [{'number': i, 'strokes': 4} for i in range(1, 10)]}
+        rnd, _ = G.convert_scorecard(sc)
+        notes = '\n'.join(G.check_scorecard(sc, None, rnd))
+        for word in ('Par nicht gefunden', 'Stroke Index', 'Platzname', 'Ortszeit', 'Keine Putts'):
+            self.assertIn(word, notes)
+
+    def test_round_line(self):
+        (sc, snap), = list(G.scorecards_from_detail(sample()))
+        line = G.round_line(G.convert_scorecard(sc, snap)[0])
+        self.assertIn('10 Löcher', line)
+        self.assertIn('Putts 10/10', line)
+
+    def test_redact_keeps_structure(self):
+        data = {'scorecard': {'id': 7, 'strokes': 5, 'playerProfileId': 99, 'courseName': 'Mein Club',
+                              'longestShotDistance': 230, 'teeBox': 'Gelb',
+                              'pin': {'lat': 48.1, 'lon': 14.2}, 'location': {'x': 1, 'label': 'Wien'}}}
+        r = G.redact(data)['scorecard']
+        self.assertEqual((r['id'], r['strokes'], r['teeBox'], r['longestShotDistance']), (7, 5, 'Gelb', 230))
+        self.assertEqual((r['playerProfileId'], r['courseName']), (0, '(entfernt)'))
+        self.assertEqual(r['pin'], {'lat': 0, 'lon': 0})
+        self.assertEqual(r['location'], {'x': 0, 'label': '(entfernt)'})
+
+    def test_share_bundle(self):
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'scorecard-123456789.json').write_text(json.dumps(sample()))
+            out = Path(d) / 'teilen.zip'
+            self.assertEqual(G.share_bundle(Path(d), out), 1)
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(sorted(z.namelist()), ['pruefbericht.txt', 'scorecard-123456789.json'])
+                text = z.read('scorecard-123456789.json').decode()
+                self.assertNotIn('Beispielplatz', text)
+                self.assertIn('holePars', text)
+                report = z.read('pruefbericht.txt').decode()
+                self.assertIn('Putts 10/10', report)
+                self.assertNotIn('Beispielplatz', report)

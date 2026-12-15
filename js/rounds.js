@@ -3,6 +3,10 @@
    Eigenes Scoring direkt in der App – unabhängig von Drittanbietern (z. B. Hole19).
    Alle Daten bleiben lokal auf dem Gerät und sind im Backup enthalten.
    ======================================================================== */
+
+// Herkunft importierter Runden (Garmin seit v4.163.0) und Anleitung für den Garmin-Import
+const ROUND_SOURCES = ['hole19', 'garmin'];
+const GARMIN_GUIDE_URL = 'https://github.com/muehlederpeter87-cell/golf-pocket-trainer/blob/main/tools/garmin/ANLEITUNG.md';
 let scoredRounds = [];   // { id, date, course, holes, status: 'active'|'done', cur, h: [{ par, s, p, fw, pen }] }
 let savedCourses = [];   // { name, holes, pars: [] } – Pars werden für die nächste Runde übernommen
 let roundsUi = { mode: 'auto', id: null, form: null, metricRange: 20, metricHl: null };
@@ -120,8 +124,8 @@ function sanitizeRoundCourseInfo(r) {
   }
   const hi = typeof r.hi === 'number' ? sanitizeHcp(r.hi) : null;
   out.hi = typeof hi === 'number' ? hi : null;
-  // Importierte Runden (v4.49.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
-  out.src = r.src === 'hole19' ? 'hole19' : null;
+  // Importierte Runden (v4.49.0, Garmin seit v4.163.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
+  out.src = ROUND_SOURCES.includes(r.src) ? r.src : null;
   if (isPlainObject(r.ext)) {
     const ext = sanitizeRoundExt(r.ext);
     if (ext) out.ext = ext;
@@ -1876,6 +1880,7 @@ function renderRoundDetailHtml(r) {
     ${st.sgHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> Strokes Gained aus ${st.sgHoles} getrackten ${st.sgHoles === 1 ? 'Loch' : 'Löchern'}: Abschlag ${formatSigned(st.sgOtt)} · Annäherung ${formatSigned(st.sgApp)} · Kurzspiel ${formatSigned(st.sgArg)} · Putten ${formatSigned(st.sgPuttT)} · gesamt <strong>${formatSigned(st.sgTot)}</strong></div>` : st.trackedHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> ${st.trackedHoles} ${st.trackedHoles === 1 ? 'Loch' : 'Löcher'} getrackt – für Strokes Gained müssen Schläge + Putts + Strafschläge den Score ergeben und die Grünmitte gespeichert sein.</div>` : ''}
     ${roundExtMetaHtml(r, st)}
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
+    ${r.src === 'garmin' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Garmin übernommen.</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
   ${gameSectionHtml(r, false)}
@@ -2647,6 +2652,7 @@ function renderRoundLogHtml() {
     </article>`;
   return `${empty}${list}
     <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
+    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">watch</span> Runden von deiner Garmin-Uhr holt ein kleines Programm am Computer in eine Datei, die du hier importierst: <a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">So geht’s</a></p>
     <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Nur auf diesem Gerät, im Backup enthalten.</p>`;
 }
 
