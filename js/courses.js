@@ -36,17 +36,20 @@ function courseHoleTableHtml(pars, si, tees) {
 function presetCardHtml(c) {
   const isOpen = coursesUi.open === c.id;
   const par = c.pars.reduce((a, b) => a + b, 0);
+  // v4.169.0: Abschläge mit eigenem Par (z. B. Brunnwies Gelb/Rot Par 70)
+  const otherPars = c.tees.filter(t => t.pars).map(t => ({ t, par: t.pars.reduce((a, b) => a + b, 0) }));
+  const parNote = otherPars.length ? ` (${otherPars.map(x => x.t.label).join('/')}: Par ${otherPars[0].par})` : '';
   const rounds = courseRoundsOf(r => presetFor(r.course) === c);
   const teeChips = c.tees.map(t => `<span class="crs-tee"><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</span>`).join('');
   const ratingRows = c.tees.map(t => {
     const len = t.len.reduce((a, b) => a + b, 0) * (c.loop9 ? 2 : 1);
-    return `<tr><td><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</td><td>${len}</td><td>${formatDec(t.m.cr)} / ${t.m.slope}</td><td>${t.w ? `${formatDec(t.w.cr)} / ${t.w.slope}` : '–'}</td></tr>`;
+    return `<tr><td><span class="crs-tee-dot" style="background-color: ${t.color};"></span>${escRound(t.label)}</td><td>${len}</td><td>${t.m ? `${formatDec(t.m.cr)} / ${t.m.slope}` : '–'}</td><td>${t.w ? `${formatDec(t.w.cr)} / ${t.w.slope}` : '–'}</td></tr>`;
   }).join('');
   return `<article class="md-home-card">
     <button type="button" class="crs-head" aria-expanded="${isOpen}" onclick="toggleCourseCard('${c.id}')">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">${c.loop9 ? '9 Loch · für 18 Loch zweimal gespielt' : '18 Loch'} · Par ${par}${c.loop9 ? ` (18 Loch: Par ${par * 2})` : ''}</span>
+        <span class="md-today-label">${c.loop9 ? '9 Loch · für 18 Loch zweimal gespielt' : '18 Loch'} · Par ${par}${parNote}${c.loop9 ? ` (18 Loch: Par ${par * 2})` : ''}</span>
         <span class="md-today-title">${escRound(c.name)}</span>
         <span class="crs-tees">${teeChips}</span>
       </span>
@@ -62,6 +65,7 @@ function presetCardHtml(c) {
     </table></div>
     <div class="md-today-label">Löcher · Längen in Metern</div>
     ${courseHoleTableHtml(c.pars, c.si, c.tees)}
+    ${otherPars.length ? `<p class="sc-hint" style="margin: 0;">Par von ${otherPars.map(x => escRound(x.t.label)).join(' und ')} abweichend: ${otherPars[0].t.pars.map((v, i) => (v !== c.pars[i] ? `Loch ${i + 1} Par ${v}` : '')).filter(Boolean).join(', ')}.</p>` : ''}
     ${c.source ? `<p class="sc-hint">Quelle: ${escRound(c.source)}</p>` : ''}` : ''}
     <div class="md-home-btns">
       <button type="button" class="md-filled-btn" onclick="startRoundOnCourse(${escRound(JSON.stringify(c.name))})"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde hier starten</span></button>

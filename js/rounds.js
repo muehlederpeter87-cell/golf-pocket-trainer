@@ -514,22 +514,25 @@ function courseFor(name, holes) {
 }
 
 // Pars, Hcp-Reihenfolge und Längen eines hinterlegten Platzes für 9 oder 18 Loch
+// tee.pars (v4.169.0): eigenes Par je Abschlag, z. B. Brunnwies Loch 13 von Gelb/Rot Par 4 statt 5
 function presetLayout(preset, holes, tee) {
+  const pars = (tee && tee.pars) || preset.pars;
   if (preset.loop9) {
     const two = holes === 18;
     return {
-      pars: two ? [...preset.pars, ...preset.pars] : preset.pars.slice(),
+      pars: two ? [...pars, ...pars] : pars.slice(),
       si: two ? preset.si18.slice() : preset.si.slice(),
       len: tee ? (two ? [...tee.len, ...tee.len] : tee.len.slice()) : null
     };
   }
-  return { pars: preset.pars.slice(0, holes), si: preset.si.slice(0, holes), len: tee ? tee.len.slice(0, holes) : null };
+  return { pars: pars.slice(0, holes), si: preset.si.slice(0, holes), len: tee ? tee.len.slice(0, holes) : null };
 }
 
 function presetTeeOf(preset, f) {
   const tee = preset.tees.find(t => t.key === f.tee) || preset.tees.find(t => t.key === 'gelb') || preset.tees[0];
-  const rating = f.gender === 'w' && tee.w ? tee.w : tee.m;
-  return { tee, rating, women: f.gender === 'w' && !!tee.w };
+  // v4.169.0: Abschläge nur mit Damenwertung (m = null, z. B. Blau/Rot in Bad Griesbach) zählen immer als Damen
+  const women = !!tee.w && (f.gender === 'w' || !tee.m);
+  return { tee, rating: women ? tee.w : tee.m, women };
 }
 
 function newRoundCourseHint() {
@@ -943,7 +946,7 @@ function newRoundPresetFieldsHtml() {
     if (!quick.length) return '';
     return `<div class="sc-chips" style="justify-content: flex-start;">${quick.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', ${escRound(JSON.stringify(c.name))})"><span class="material-symbols-rounded">verified</span>${escRound(c.name)}</button>`).join('')}</div>`;
   }
-  const { tee } = presetTeeOf(preset, f);
+  const { tee, women } = presetTeeOf(preset, f);
   return `
     <div class="sc-field">Abschlag
       <div class="sc-chips" role="group" aria-label="Abschlag wählen">
@@ -953,8 +956,8 @@ function newRoundPresetFieldsHtml() {
     ${f.holes === 18 ? `<div class="sc-row2">
       <div class="sc-field">Wertung
         <div class="sc-chips" role="group" aria-label="Herren- oder Damenwertung">
-          <button type="button" class="sc-chip ${f.gender !== 'w' || !tee.w ? 'on' : ''}" onclick="updateNewRoundForm('gender', 'm')">Herren</button>
-          <button type="button" class="sc-chip ${f.gender === 'w' && tee.w ? 'on' : ''}" ${tee.w ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'w')">Damen</button>
+          <button type="button" class="sc-chip ${!women ? 'on' : ''}" ${tee.m ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'm')">Herren</button>
+          <button type="button" class="sc-chip ${women ? 'on' : ''}" ${tee.w ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'w')">Damen</button>
         </div>
       </div>
       <label class="sc-field">Handicap-Index

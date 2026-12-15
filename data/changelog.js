@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.168.0',
+    version: 'v4.169.0',
     date: 'Aktuell',
-    title: 'Cup: Ergebnisse nachtragen, Stand per WhatsApp',
+    title: 'Fünf Plätze in Bad Griesbach',
     latest: true,
+    notes: [
+      'Neu hinterlegt: die 18-Loch-Plätze im Quellness Golf Resort Bad Griesbach – Beckenbauer Golf Course, Porsche Golf Course, Golfplatz Brunnwies, Golfplatz Lederbach und Golfplatz Uttlau.',
+      'Mit Par, Hcp und Längen je Loch für Weiß, Gelb, Blau und Rot sowie Course Rating und Slope. Quelle sind die Scorekarten und die DGV-Vorgabentabellen des Resorts.',
+      'In Bayern sind Weiß und Gelb nur für Herren und Blau und Rot nur für Damen bewertet. Wählst du Blau oder Rot, rechnet die App deshalb automatisch mit der Damenwertung.',
+      'In Brunnwies ist Loch 13 von Gelb und Rot ein Par 4 (Par 70 statt 71). Die App übernimmt das je nach Abschlag.'
+    ]
+  },
+  {
+    version: 'v4.168.0',
+    date: 'Vorherige Version',
+    title: 'Cup: Ergebnisse nachtragen, Stand per WhatsApp',
+    latest: false,
     notes: [
       'Neu im gemeinsamen Cup: „Ergebnis nachtragen“ für Spiele, die nicht mit der App gezählt wurden. Datum, Platz und Spielform wählen, Mitspieler antippen oder neu eingeben, dann die Sieger antippen – oder bei zwei Teams die Teams einteilen und Sieg bzw. Unentschieden wählen.',
       'Hat ein Freund dieselbe Runde schon in der App gezählt, zählt sie trotzdem nur einmal; vor einem möglichen Doppel fragt die App nach. Nachgetragene Spiele stehen unter „Spiele im Cup“ mit „nachgetragen“, deine eigenen kannst du dort löschen.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.167.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spiele im Cup',
     latest: false,
     notes: [

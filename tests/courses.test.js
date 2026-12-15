@@ -14,6 +14,12 @@ const presetFor = new Function('COURSE_PRESETS', `${fnSrc('cleanCourseName')}${f
 
 // Gesamtlänge je Abschlag laut Vorgabenrechner auf golf.at (Stand 15.12.2026), bei 9-Loch-Plätzen für 18 Loch
 const OFFICIAL_LEN = {
+  // Bad Griesbach: Gesamtlängen laut Scorekarte des Resorts (quellness-golf.com)
+  'bg-beckenbauer': { weiss: 6500, gelb: 6078, blau: 5508, rot: 5174 },
+  'bg-porsche': { weiss: 6037, gelb: 5690, blau: 5216, rot: 4920 },
+  'bg-brunnwies': { weiss: 6114, gelb: 5689, blau: 5344, rot: 4976 },
+  'bg-lederbach': { weiss: 5955, gelb: 5699, blau: 5278, rot: 5091 },
+  'bg-uttlau': { weiss: 6061, gelb: 5818, blau: 5440, rot: 5074 },
   'sterngartl': { weiss: 5725, gelb: 5405, blau: 5076, rot: 4767 },
   'donau-championship': { weiss: 6095, gelb: 5864, blau: 5400, rot: 5064 },
   'donau-academy': { gelb: 3276, rot: 2918 },
@@ -39,7 +45,9 @@ const OFFICIAL_LEN = {
 };
 // Erlaubte Abweichung in Metern: Die Scorekarte von GC Dilly weicht leicht von golf.at ab
 // (Weiß +2, Gelb −3, Rot −10 m), Course Rating und Slope sind gleich.
-const LEN_TOLERANCE = { 'dilly': 10 };
+// Brunnwies: Die Lochlängen von Weiß und Gelb ergeben auf der Scorekarte selbst 5 bzw. 14 m mehr
+// als die aufgedruckte Summe der vorderen Neun (übernommen wie gedruckt).
+const LEN_TOLERANCE = { 'dilly': 10, 'bg-brunnwies': 14 };
 
 const range = n => Array.from({ length: n }, (_, i) => i + 1);
 const sorted = a => [...a].sort((x, y) => x - y);
@@ -74,7 +82,13 @@ test('Abschläge: Längen ergeben die Länge auf golf.at, Wertung plausibel', ()
       assert.equal(t.len.length, c.pars.length, `${c.id}/${t.key}: Anzahl Längen`);
       const total = t.len.reduce((a, b) => a + b, 0) * (c.loop9 ? 2 : 1);
       assert.ok(Math.abs(total - OFFICIAL_LEN[c.id][t.key]) <= (LEN_TOLERANCE[c.id] || 0), `${c.id}/${t.key}: Summe der Längen ${total} ≠ ${OFFICIAL_LEN[c.id][t.key]}`);
-      assert.ok(t.m, `${c.id}/${t.key}: Herrenwertung fehlt`);
+      assert.ok(t.m || t.w, `${c.id}/${t.key}: keine Wertung`);
+      assert.ok(t.m || c.tees.some(o => o.m), `${c.id}: kein Abschlag mit Herrenwertung`);
+      if (t.pars) {
+        assert.equal(t.pars.length, c.pars.length, `${c.id}/${t.key}: Anzahl Pars`);
+        assert.ok(t.pars.every(p => p >= 3 && p <= 5), `${c.id}/${t.key}: Par außerhalb 3–5`);
+        assert.ok(t.pars.some((p, i) => p !== c.pars[i]), `${c.id}/${t.key}: eigenes Par ohne Unterschied`);
+      }
       for (const r of [t.m, t.w].filter(Boolean)) {
         assert.ok(r.cr >= 50 && r.cr <= 80, `${c.id}/${t.key}: CR ${r.cr}`);
         assert.ok(Number.isInteger(r.slope) && r.slope >= 55 && r.slope <= 155, `${c.id}/${t.key}: Slope ${r.slope}`);
@@ -92,6 +106,6 @@ test('Suchnamen sind eindeutig und werden gefunden', () => {
       owner.set(a, c.id);
       assert.equal(presetFor(a), c, `${c.id}: Suchname „${a}“ wird nicht gefunden`);
     }
-    if (c.loc) assert.ok(c.loc.lat > 46 && c.loc.lat < 49.1 && c.loc.lon > 9.5 && c.loc.lon < 17.2, `${c.id}: Ort nicht in Österreich`);
+    if (c.loc) assert.ok(c.loc.lat > 46 && c.loc.lat < 49.1 && c.loc.lon > 9.5 && c.loc.lon < 17.2, `${c.id}: Ort nicht in Österreich oder Grenznähe`);
   }
 });
