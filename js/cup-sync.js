@@ -127,6 +127,38 @@ function cupNameMatches(rounds, season, meName, entries, alias) {
     .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 
+/* Spiele im Cup (v4.167.0): alle gewerteten Spiele der Saison als Liste, neueste zuerst.
+   [{ key, date, course, label, winners, others, draw, team, mine }]; draw = alle teilen sich Platz 1,
+   team = die Sieger bilden ein Team (Anzeige „Peter & Anna“). Wie die Tabelle zählt jeder Schlüssel einmal. */
+function cupGameLog(entries, season) {
+  const seen = new Set();
+  const out = [];
+  (entries || []).forEach(e => {
+    const p = e && e.payload;
+    if (!p || seen.has(e.key) || typeof p.date !== 'string' || !p.date.startsWith(String(season)) || !Array.isArray(p.games)) return;
+    seen.add(e.key);
+    p.games.forEach(g => {
+      if (!g || !Array.isArray(g.ps) || g.ps.length < 2) return;
+      const ps = g.ps.filter(x => x && cupNameKey(x.n));
+      if (ps.length !== g.ps.length) return;
+      const win = ps.filter(x => x.r === 1);
+      const rest = ps.filter(x => x.r !== 1).sort((a, b) => a.r - b.r);
+      out.push({
+        key: e.key,
+        date: p.date,
+        course: cupCleanName(p.course, 60) || 'Golfrunde',
+        label: cupCleanName(g.label, 60),
+        winners: win.map(x => cupCleanName(x.n, 24)),
+        others: rest.map(x => cupCleanName(x.n, 24)),
+        draw: !rest.length,
+        team: win.length > 1 && new Set(win.map(x => x.s)).size === 1,
+        mine: !!e.mine
+      });
+    });
+  });
+  return out.sort((a, b) => (a.date === b.date ? (a.key < b.key ? 1 : a.key > b.key ? -1 : 0) : a.date < b.date ? 1 : -1));
+}
+
 /* Abgleich planen: was hochladen, was löschen? sent = { roundId: { k, h } } (zuletzt gesendet). */
 function cupSyncPlan(entries, sent) {
   const upload = [];
@@ -145,7 +177,7 @@ function cupSyncPlan(entries, sent) {
 /* ---------- App-Teil (Browser) ---------- */
 
 let cupState = null;
-const cupUi = { form: null, pending: null, matches: null, busy: false, error: '' };
+const cupUi = { form: null, pending: null, matches: null, logOpen: false, logAll: false, busy: false, error: '' };
 
 function cupConfigured() {
   return typeof CUP_CONFIG !== 'undefined' && /^https:\/\/[a-z0-9.-]+$/i.test(String(CUP_CONFIG.url || '').replace(/\/+$/, '')) && !!CUP_CONFIG.key;
@@ -446,6 +478,37 @@ function cupFormHtml(err, busy) {
   </article>`;
 }
 
+const CUP_LOG_SHORT = 5;
+
+function cupToggleLog(what) {
+  if (what === 'all') cupUi.logAll = !cupUi.logAll;
+  else { cupUi.logOpen = !cupUi.logOpen; if (!cupUi.logOpen) cupUi.logAll = false; }
+  cupRerender();
+}
+
+function cupGameLogHtml(s) {
+  const log = cupGameLog(s.entries, s.season);
+  if (!log.length) return '';
+  const meKey = cupNameKey(s.me);
+  const nm = n => (cupNameKey(n) === meKey ? `<b>${escRound(n)}</b>` : escRound(n));
+  const day = d => (typeof formatRoundDate === 'function' ? formatRoundDate(d) : d);
+  const shown = cupUi.logAll ? log : log.slice(0, CUP_LOG_SHORT);
+  const toggle = `<button type="button" class="cup-log-toggle" aria-expanded="${!!cupUi.logOpen}" onclick="cupToggleLog()">
+      <span class="material-symbols-rounded" aria-hidden="true">${cupUi.logOpen ? 'expand_less' : 'expand_more'}</span>
+      <span>Spiele im Cup (${log.length})</span>
+    </button>`;
+  if (!cupUi.logOpen) return toggle;
+  return `${toggle}
+    <ol class="cup-log">${shown.map(g => `<li>
+      <div class="cup-log-head"><span>${escRound(day(g.date))} · ${escRound(g.course)}</span>${g.mine ? '<span class="cup-log-mine">von dir</span>' : ''}</div>
+      <div class="cup-log-game">${escRound(g.label)}</div>
+      <div class="cup-log-res">${g.draw
+        ? `<span class="material-symbols-rounded" aria-hidden="true">handshake</span><span>Unentschieden: ${g.winners.map(nm).join(', ')}</span>`
+        : `<span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span><span>${g.winners.map(nm).join(g.team ? ' &amp; ' : ', ')}${g.winners.length > 1 && !g.team ? ' <span class="cup-log-rest">(geteilt)</span>' : ''}${g.others.length ? ` <span class="cup-log-rest">vor ${g.others.map(nm).join(', ')}</span>` : ''}</span>`}</div>
+    </li>`).join('')}</ol>
+    ${log.length > CUP_LOG_SHORT ? `<button type="button" class="cup-link" style="align-self: flex-start;" onclick="cupToggleLog('all')">${cupUi.logAll ? 'Weniger anzeigen' : `Alle ${log.length} anzeigen`}</button>` : ''}`;
+}
+
 function cupCardHtml() {
   if (!cupConfigured()) return '';
   const s = loadCupState();
@@ -490,6 +553,7 @@ function cupCardHtml() {
       <span>${openNames.length === 1 ? `„${escRound(openNames[0].name)}“ kommt` : `${openNames.length} deiner Mitspieler kommen`} bei den anderen im Cup nicht vor. Gleicher Spieler mit anderem Namen?</span>
       <button type="button" class="md-filled-btn" onclick="cupOpenNames()"><span>Zuordnen</span></button>
     </div>` : ''}
+    ${cupGameLogHtml(s)}
     <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${synced ? ` Stand: ${synced}.` : ''}</p>
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
@@ -502,5 +566,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }

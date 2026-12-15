@@ -4890,6 +4890,15 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .cup-names-note { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; padding: 0.6rem 0.75rem; border-radius: 0.8rem; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 0.85rem; }
 .cup-names-note > span:nth-child(2) { flex: 1 1 12rem; }
 .cup-names-note .md-filled-btn { min-height: 36px; padding: 0 0.9rem; }
+.cup-log-toggle { display: flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 0.25rem; border: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--md-sys-color-primary); cursor: pointer; align-self: flex-start; }
+.cup-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.cup-log li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.1rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.cup-log-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
+.cup-log-mine { flex: none; font-weight: 700; }
+.cup-log-game { font-size: 0.78rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.cup-log-res { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.92rem; color: var(--md-sys-color-on-surface); overflow-wrap: anywhere; }
+.cup-log-res .material-symbols-rounded { font-size: 1.1rem; color: var(--gpt-accent); flex: none; }
+.cup-log-rest { color: var(--md-sys-color-on-surface-variant); }
 .cup-title { font-family: var(--gpt-font-display); font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
 .cup-me { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
 .cup-me b { font-family: var(--gpt-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
