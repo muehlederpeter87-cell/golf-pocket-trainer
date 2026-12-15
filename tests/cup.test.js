@@ -1,0 +1,92 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const G = require('../js/game-modes.js');
+
+// cup-sync.js nutzt die globalen Funktionen der App; hier: Spiele kommen direkt aus r.games
+global.tallyStandings = G.tallyStandings;
+global.cleanCourseName = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 60) : '');
+global.roundStandingsGames = r => (r.games || []).map(g => ({
+  label: g.label,
+  ps: g.ps.map(([name, side, rank], i) => ({ key: i ? name.toLowerCase() : '', name: i ? name : 'Ich', side, rank }))
+}));
+const C = require('../js/cup-sync.js');
+
+// Einzel: Rangfolge der Spieler, ich zuerst
+const round = (id, date, players, ranks, course = 'GC Regau') => ({
+  id, date, course, status: 'done',
+  games: [{ label: 'Einzel · Stableford', ps: players.map((n, i) => [n, i, ranks[i]]) }]
+});
+
+test('Dieselbe Runde ergibt auf allen Handys denselben Schlüssel', () => {
+  // Peter zählt mit Max und Anna, Max zählt dieselbe Runde auf seinem Handy (anderer Platzname)
+  const peter = C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max', 'Anna'], [1, 2, 3])], 'Peter', 2026);
+  const max = C.cupEntriesFromRounds([round('r9', '2026-05-01', ['Ich', 'peter ', 'Anna'], [2, 1, 3], 'Golfclub Regau')], 'Max', 2026);
+  assert.equal(peter.length, 1);
+  assert.equal(peter[0].key, max[0].key);
+  assert.equal(peter[0].key, '2026-05-01|anna,max,peter');
+  assert.deepEqual(peter[0].payload.games[0].ps.map(p => p.n), ['Peter', 'Max', 'Anna']);
+});
+
+test('Doppelt eingetragene Runde zählt in der Tabelle nur einmal', () => {
+  const a = C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max'], [1, 2])], 'Peter', 2026);
+  const b = C.cupEntriesFromRounds([round('r2', '2026-05-01', ['Ich', 'Peter'], [2, 1])], 'Max', 2026);
+  const y = C.cupStandings([...a, ...b], 'Peter', 2026);
+  assert.equal(y.rounds, 1);
+  const peter = y.rows.find(x => x.key === 'peter');
+  assert.equal(peter.w, 1);
+  assert.equal(peter.me, true);
+  assert.equal(y.rows.find(x => x.key === 'max').l, 1);
+  assert.deepEqual(y.duels, [{ name: 'Max', w: 1, h: 0, l: 0 }]);
+});
+
+test('Zwei Runden derselben Gruppe am selben Tag bleiben getrennt', () => {
+  const e = C.cupEntriesFromRounds([
+    round('rb', '2026-06-02', ['Ich', 'Max'], [2, 1]),
+    round('ra', '2026-06-02', ['Ich', 'Max'], [1, 2])
+  ], 'Peter', 2026);
+  assert.deepEqual(e.map(x => [x.roundId, x.key]), [['ra', '2026-06-02|max,peter'], ['rb', '2026-06-02|max,peter#2']]);
+  assert.equal(C.cupStandings(e, 'Peter', 2026).rounds, 2);
+});
+
+test('Nur Runden der Cup-Saison, nur mit gewerteten Spielen', () => {
+  const e = C.cupEntriesFromRounds([
+    round('r1', '2025-09-01', ['Ich', 'Max'], [1, 2]),
+    { id: 'r2', date: '2026-04-01', status: 'done', games: [] },
+    { ...round('r3', '2026-04-02', ['Ich', 'Max'], [1, 2]), status: 'active' },
+    round('r4', '2026-04-03', ['Ich', 'Max'], [1, 2])
+  ], 'Peter', 2026);
+  assert.deepEqual(e.map(x => x.roundId), ['r4']);
+  assert.deepEqual(C.cupEntriesFromRounds([round('r4', '2026-04-03', ['Ich', 'Max'], [1, 2])], '  ', 2026), []);
+});
+
+test('Abgleich: neu, geändert, Schlüssel gewechselt, gelöscht', () => {
+  const e = C.cupEntriesFromRounds([
+    round('r1', '2026-05-01', ['Ich', 'Max'], [1, 2]),
+    round('r2', '2026-05-02', ['Ich', 'Max'], [1, 2]),
+    round('r3', '2026-05-03', ['Ich', 'Anna'], [1, 2])
+  ], 'Peter', 2026);
+  const h = x => JSON.stringify(x.payload);
+  const sent = {
+    r1: { k: e[0].key, h: h(e[0]) },          // unverändert
+    r2: { k: e[1].key, h: 'alt' },            // geändert
+    r3: { k: '2026-05-03|max,peter', h: '' }, // Mitspieler geändert
+    r0: { k: '2026-04-01|max,peter', h: '' }  // lokal gelöscht
+  };
+  const plan = C.cupSyncPlan(e, sent);
+  assert.deepEqual(plan.upload.map(x => x.roundId), ['r2', 'r3']);
+  assert.deepEqual(plan.remove, [
+    { roundId: 'r3', key: '2026-05-03|max,peter', keep: true },
+    { roundId: 'r0', key: '2026-04-01|max,peter' }
+  ]);
+});
+
+test('Cup-Code wird bereinigt', () => {
+  assert.equal(C.cupCleanCode(' ab3d-ef7h x'), 'AB3DEF7H');
+});
+
+test('yearStandings unverändert über tallyStandings', () => {
+  const y = G.tallyStandings([[{ key: '', name: 'Ich', side: 0, rank: 1 }, { key: 'max', name: 'Max', side: 1, rank: 1 }]], '');
+  assert.equal(y.rows.find(x => x.me).h, 1);
+  assert.deepEqual(y.duels, [{ name: 'Max', w: 0, h: 1, l: 0 }]);
+});

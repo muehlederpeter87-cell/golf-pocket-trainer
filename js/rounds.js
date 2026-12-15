@@ -725,6 +725,7 @@ function finishScoredRound() {
     renderTodayShortcuts();
     setRoundsMode('detail', r.id);
     showToast('Änderungen gespeichert.');
+    if (typeof cupAfterRoundChange === 'function') cupAfterRoundChange();
     return;
   }
   // v4.75.0: Grünmitte für getrackte Löcher festhalten (Strokes Gained, Streuung)
@@ -749,6 +750,7 @@ function finishScoredRound() {
   const fin = computeRoundStats(r);
   const tbFin = teamBallSummary(r);
   celebrate('Runde abgeschlossen!', `${cleanCourseName(r.course) || 'Golfrunde'} · ${fin.played ? `${fin.strokes} Schläge (${formatToPar(fin.toPar)})` : `Team-Score ${tbFin.strokes} (${formatToPar(tbFin.toPar)})`}`, { icon: 'flag' });
+  if (typeof cupAfterRoundChange === 'function') cupAfterRoundChange();
 }
 
 function discardActiveRound() {
@@ -785,6 +787,7 @@ function deleteScoredRound(id) {
   syncRoundCreditForDay(r.date, false);
   savePersistedState();
   showToast('Runde gelöscht.');
+  if (typeof cupAfterRoundChange === 'function') cupAfterRoundChange();
   updateMenuBadges();
   renderTodayShortcuts();
   setRoundsMode('list');
@@ -2608,12 +2611,14 @@ function renderStandingsPageHtml() {
   const done = playedRounds();
   const table = yearStandingsHtml(done, true);
   if (!table) {
+    const cup = typeof cupCardHtml === 'function' ? cupCardHtml() : '';
+    if (cup) cupMaybeAutoSync();
     return `<article class="md-home-card cup-hero">
       <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Saison-Cup</div>
       <div class="cup-title">Wer holt den Cup?</div>
       <p class="cup-text">Spiel eine Runde mit Mitspielern – jedes Spiel bringt Punkte: Sieg 1, geteilt ½. Am Jahresende steht der Cup-Sieger fest.</p>
       <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
-    </article>`;
+    </article>${cup}`;
   }
   const friends = typeof sortedFriends === 'function' ? sortedFriends() : [];
   const recs = friends.map(f => ({ f, fr: friendRecord(done, f.n) })).filter(x => x.fr.games.length);
@@ -2631,7 +2636,9 @@ function renderStandingsPageHtml() {
       </table></div>
       <p class="sc-hint" style="margin: 0;">Alle Jahre, aus deiner Sicht.</p>
     </article>` : '';
-  return `${seasonCupHeroHtml(done)}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
+  const cup = typeof cupCardHtml === 'function' ? cupCardHtml() : '';
+  if (cup) cupMaybeAutoSync();
+  return `${seasonCupHeroHtml(done)}${cup}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
 }
 
 function openFriendRecord(id) {

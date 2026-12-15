@@ -640,21 +640,29 @@ function friendRecord(rounds, name) {
 }
 
 function yearStandings(rounds, year) {
+  return { year, ...tallyStandings(rounds.filter(r => r.date.startsWith(year)).flatMap(roundStandingsList), '') };
+}
+
+/* Tabelle aus einer Liste gewerteter Spiele (je Spiel ps = [{ key, name, side, rank }]).
+   meKey = Schlüssel des eigenen Spielers ('' in den eigenen Runden, beim gemeinsamen Cup der Name in
+   Kleinbuchstaben, v4.165.0). Duelle zählen nur Spiele, in denen ich mitgespielt habe. */
+function tallyStandings(pss, meKey) {
   const table = new Map();
   const duels = new Map();
   let count = 0;
-  rounds.filter(r => r.date.startsWith(year)).flatMap(roundStandingsList).forEach(ps => {
+  pss.forEach(ps => {
     count++;
     ps.forEach(p => {
       const res = p.rank !== 1 ? 'l' : ps.some(q => q.side !== p.side && q.rank === 1) ? 'h' : 'w';
-      const row = table.get(p.key) || { key: p.key, name: p.name, me: !p.key, rounds: 0, w: 0, h: 0, l: 0 };
+      const row = table.get(p.key) || { key: p.key, name: p.name, me: p.key === meKey, rounds: 0, w: 0, h: 0, l: 0 };
       row[res]++;
       row.rounds++;
       table.set(p.key, row);
     });
-    const me = ps[0];
-    ps.slice(1).forEach(q => {
-      if (q.side === me.side) return;
+    const me = ps.find(p => p.key === meKey);
+    if (!me) return;
+    ps.forEach(q => {
+      if (q === me || q.side === me.side) return;
       const d = duels.get(q.key) || { name: q.name, w: 0, h: 0, l: 0 };
       d[me.rank < q.rank ? 'w' : me.rank > q.rank ? 'l' : 'h']++;
       duels.set(q.key, d);
@@ -664,7 +672,7 @@ function yearStandings(rounds, year) {
   rows.sort((a, b) => b.pts - a.pts || b.pts / b.rounds - a.pts / a.rounds || (a.me ? -1 : b.me ? 1 : a.name.localeCompare(b.name)));
   rows.forEach((x, i) => { x.rank = i && x.pts === rows[i - 1].pts && x.pts / x.rounds === rows[i - 1].pts / rows[i - 1].rounds ? rows[i - 1].rank : i + 1; });
   const duelRows = [...duels.values()].sort((a, b) => b.w + b.h + b.l - (a.w + a.h + a.l) || a.name.localeCompare(b.name));
-  return { year, rounds: count, rows, duels: duelRows };
+  return { rounds: count, rows, duels: duelRows };
 }
 
 // Jahre mit mindestens einer gewerteten Runde, neuestes zuerst
@@ -728,6 +736,7 @@ if (typeof module !== 'undefined' && module.exports) {
     gameResult,
     formatHalf,
     roundStandingsList,
+    tallyStandings,
     yearStandings,
     roundStandingsGames,
     friendRecord,

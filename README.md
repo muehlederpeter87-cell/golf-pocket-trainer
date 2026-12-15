@@ -18,10 +18,12 @@ data/*.js             Inhalte als globale Konstanten (werden vor js/app.js gelad
   scratch.js          Spielstrategie · 8 Prinzipien (früher „Weg zu Scratch“)
   challenge.js        40-Tage- und Themen-Challenges
   courses.js          hinterlegte Plätze (Sterngartl, Donau, 19 weitere in Oberösterreich; Quellen im Kommentar, getestet), Schläger-Katalog
+  cup-config.js       Zugang zum Supabase-Projekt für den gemeinsamen Saison-Cup (leer = aus)
 js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins), mehrere Spiele pro Runde (Start, Beenden) und Saison-Cup (Jahreswertung, Cup-Sieger; getestet)
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
+js/cup-sync.js        gemeinsamer Saison-Cup über Supabase (freiwillig, Doppel-Erkennung, Tabelle)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
@@ -60,6 +62,7 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)
+supabase/             cup.sql (Datenbank für den gemeinsamen Cup) und Anleitung SETUP.md
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

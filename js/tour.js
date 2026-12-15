@@ -269,7 +269,7 @@ function renderTour() {
         <li><span class="material-symbols-rounded" aria-hidden="true">insights</span><span><strong>Auswerten</strong> – Statistik und Handicap zeigen, wo du die meisten Schläge verlierst.</span></li>
         <li><span class="material-symbols-rounded" aria-hidden="true">sports</span><span><strong>Dein Coach</strong> – sagt dir, was als Nächstes am meisten bringt.</span></li>
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Alles bleibt auf deinem Handy. Kein Konto, keine Anmeldung.</p>
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Alles bleibt auf deinem Handy – außer du machst freiwillig bei einem gemeinsamen Cup mit. Kein Konto, keine Anmeldung.</p>
       <p class="tour-lead">Gleich zeige ich dir die Idee dahinter, dann stellen ein paar kurze Fragen die App auf dich ein.</p>`;
   } else if (k === 'idea') {
     const node = (i, pos) => `<div class="tour-loop-node ${pos}"><span class="material-symbols-rounded" aria-hidden="true">${TOUR_LOOP[i].icon}</span><strong>${TOUR_LOOP[i].label}</strong></div>`;

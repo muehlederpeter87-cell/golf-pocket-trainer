@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.164.0',
+    version: 'v4.165.0',
     date: 'Aktuell',
-    title: '19 Plätze aus Oberösterreich',
+    title: 'Gemeinsamer Saison-Cup',
     latest: true,
+    notes: [
+      'Unter Spielen → Saison-Cup gibt es jetzt den gemeinsamen Cup: Einer gründet ihn, die anderen treten mit dem Cup-Code bei. Danach sehen alle dieselbe Tabelle.',
+      'Beendete Runden mit Mitspielern werden automatisch eingetragen; geänderte oder gelöschte Runden gleicht die App beim nächsten Mal ab.',
+      'Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet. Erkannt wird das an Datum und Spielergruppe – nimm deshalb im Cup denselben Namen, mit dem dich deine Freunde eintragen.',
+      'Der Cup ist freiwillig. Online gespeichert werden nur Datum, Platzname, Spielernamen und Platzierungen, keine Schläge, kein Handicap und kein Standort. Ohne Cup bleibt alles auf deinem Handy.'
+    ]
+  },
+  {
+    version: 'v4.164.0',
+    date: 'Vorherige Version',
+    title: '19 Plätze aus Oberösterreich',
+    latest: false,
     notes: [
       'Neu hinterlegt: GC am Attersee, Attersee GC Weyregg, Golfpark Böhmerwald, GC Dilly, GC Drachenwand, GC Herzog Tassilo, Golf Resort Kremstal (A+B und Scherndlgut), GC Linz-St. Florian, Linzer GC Luftenberg, Golfpark Metzenhof, GC Mühlviertel St. Oswald-Freistadt, GC Perg-Karlingberg, GC Pischelsdorf Gut Kaltenhausen, Golf Regau Attersee-Traunsee, GC Salzkammergut Bad Ischl, GC Sonnberg, GC Traunsee Almtal und GC Über den Dächern von Passau.',
       'Wie bei Sterngartl und Donau mit Par, Hcp und Längen je Loch sowie Course Rating und Slope für Herren und Damen. Damit gibt es dort Netto-Wertung, Stableford und Spielformen mit Vorgabe.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.163.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runden von Garmin',
     latest: false,
     notes: [
