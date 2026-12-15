@@ -24,7 +24,16 @@ const OFFICIAL_LEN = {
   'passau': { gelb: 4016, rot: 3552 },
   'metzenhof': { gelb: 5515, rot: 4711 },
   'regau': { weiss: 6392, gelb: 6150, blau: 5908, rot: 5348 },
-  'traunsee-almtal': { gelb: 5327, rot: 4670 }
+  'traunsee-almtal': { gelb: 5327, rot: 4670 },
+  'salzkammergut': { weiss: 5707, gelb: 5406, blau: 5003, rot: 4707 },
+  'herzog-tassilo': { weiss: 5775, gelb: 5628, blau: 5199, rot: 4989 },
+  'st-oswald': { weiss: 6075, gelb: 5766, blau: 5442, rot: 4945, orange: 4725 },
+  'kremstal': { weiss: 6239, gelb: 5903, blau: 5543, rot: 5121 },
+  'pischelsdorf': { weiss: 6109, gelb: 5885, blau: 5559, rot: 5311 },
+  'weyregg': { gelb: 4788, blau: 4504, rot: 4330, orange: 3916 },
+  'scherndlgut': { gelb: 5136, rot: 4528 },
+  'am-attersee': { weiss: 5960, gelb: 5598, blau: 5029, rot: 4747 },
+  'perg-karlingberg': { gelb: 2778 }
 };
 
 const range = n => Array.from({ length: n }, (_, i) => i + 1);

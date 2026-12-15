@@ -5,10 +5,10 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.164.0',
     date: 'Aktuell',
-    title: '8 Plätze aus Oberösterreich',
+    title: '17 Plätze aus Oberösterreich',
     latest: true,
     notes: [
-      'Neu hinterlegt: GC Linz-St. Florian, Linzer GC Luftenberg, GC Drachenwand, GC Sonnberg, GC Über den Dächern von Passau, Golfpark Metzenhof, Golf Regau Attersee-Traunsee und GC Traunsee Almtal.',
+      'Neu hinterlegt: GC am Attersee, Attersee GC Weyregg, GC Drachenwand, GC Herzog Tassilo, Golf Resort Kremstal (A+B und Scherndlgut), GC Linz-St. Florian, Linzer GC Luftenberg, Golfpark Metzenhof, GC Mühlviertel St. Oswald-Freistadt, GC Perg-Karlingberg, GC Pischelsdorf Gut Kaltenhausen, Golf Regau Attersee-Traunsee, GC Salzkammergut Bad Ischl, GC Sonnberg, GC Traunsee Almtal und GC Über den Dächern von Passau.',
       'Wie bei Sterngartl und Donau mit Par, Hcp und Längen je Loch sowie Course Rating und Slope für Herren und Damen. Damit gibt es dort Netto-Wertung, Stableford und Spielformen mit Vorgabe.',
       'Par, Hcp und Längen stammen von der Scorekarte des Clubs, Course Rating und Slope vom Golfverband (golf.at). Ein Platz kam nur dazu, wenn die Längen genau mit den Angaben des Verbands übereinstimmen.',
       'Beim Anlegen einer Runde stehen als Schnellwahl dein Heimatplatz und die zuletzt gespielten Plätze. Alle Plätze findest du über die Liste im Feld „Golfplatz“.'
