@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.167.0',
+    version: 'v4.168.0',
     date: 'Aktuell',
-    title: 'Spiele im Cup',
+    title: 'Cup-Stand per WhatsApp',
     latest: true,
+    notes: [
+      'In der Karte „Gemeinsamer Cup“ öffnet „Stand per WhatsApp“ direkt WhatsApp mit einer fertigen Nachricht: Tabelle mit Punkten, die letzten drei Spiele und der Cup-Code zum Mitmachen.',
+      'Du wählst nur noch die Gruppe oder den Kontakt aus. Am Computer öffnet sich WhatsApp Web.',
+      'Geht WhatsApp nicht auf, kopiert die App den Text, damit du ihn selbst einfügen kannst.'
+    ]
+  },
+  {
+    version: 'v4.167.0',
+    date: 'Vorherige Version',
+    title: 'Spiele im Cup',
+    latest: false,
     notes: [
       'In der Karte „Gemeinsamer Cup“ klappst du unter „Spiele im Cup“ alle gewerteten Spiele der Saison auf – neueste zuerst, mit Datum, Platz, Spielform und Ergebnis.',
       'Teamsiege stehen als „Peter & Anna vor Max, Ben“, geteilte Siege und Unentschieden sind gekennzeichnet. Dein Name ist fett, Einträge von deinem Handy tragen „von dir“.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.166.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cup: Namen antippen und zuordnen',
     latest: false,
     notes: [

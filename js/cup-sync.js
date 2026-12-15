@@ -159,6 +159,34 @@ function cupGameLog(entries, season) {
   return out.sort((a, b) => (a.date === b.date ? (a.key < b.key ? 1 : a.key > b.key ? -1 : 0) : a.date < b.date ? 1 : -1));
 }
 
+/* Cup-Stand als Nachricht (v4.168.0), z. B. für die WhatsApp-Gruppe: Tabelle, die letzten Spiele, Code.
+   day = Datumsformat (optional), url = Link zur App (optional). */
+function cupStandingsText(state, day, url) {
+  const s = state || {};
+  const y = cupStandings(s.entries, s.me, s.season);
+  const fmt = typeof formatHalf === 'function' ? formatHalf : (x => String(x).replace('.5', '½'));
+  const medal = ['🥇', '🥈', '🥉'];
+  const title = String(s.name || 'Saison-Cup') + (String(s.name || '').includes(String(s.season)) ? '' : ` ${s.season}`);
+  const lines = [`🏆 ${title} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
+  if (!y.rows.length) lines.push('Noch keine Spiele eingetragen.');
+  y.rows.forEach(x => {
+    const pts = fmt(x.pts) || '0';
+    lines.push(`${x.rank <= 3 && x.pts ? medal[x.rank - 1] : `${x.rank}.`} ${x.name} – ${pts} ${pts === '1' ? 'Punkt' : 'Punkte'} (${x.rounds} ${x.rounds === 1 ? 'Spiel' : 'Spiele'}, ${x.w}–${x.h}–${x.l})`);
+  });
+  const log = cupGameLog(s.entries, s.season).slice(0, 3);
+  if (log.length) {
+    lines.push('', 'Letzte Spiele:');
+    log.forEach(g => {
+      const res = g.draw ? `Unentschieden (${g.winners.join(', ')})`
+        : `${g.winners.join(g.team ? ' & ' : ', ')}${g.winners.length > 1 && !g.team ? ' (geteilt)' : ''}${g.others.length ? ` vor ${g.others.join(', ')}` : ''}`;
+      lines.push(`• ${day ? day(g.date) : g.date} ${g.course}, ${g.label}: ${res}`);
+    });
+  }
+  lines.push('', 'Sieg = 1 Punkt, geteilt = ½');
+  lines.push(`Mitmachen im Golf Pocket Trainer: Saison-Cup → Gemeinsamer Cup → Beitreten, Code ${s.code}${url ? `\n${url}` : ''}`);
+  return lines.join('\n');
+}
+
 /* Abgleich planen: was hochladen, was löschen? sent = { roundId: { k, h } } (zuletzt gesendet). */
 function cupSyncPlan(entries, sent) {
   const upload = [];
@@ -406,6 +434,17 @@ function cupNamesFormHtml(err, busy) {
   </article>`;
 }
 
+// Stand direkt in WhatsApp öffnen (App am Handy, WhatsApp Web am Computer)
+function cupShareWhatsApp() {
+  const s = loadCupState();
+  if (!s.code) return;
+  const day = d => { const [, m, dd] = d.split('-'); return `${dd}.${m}.`; };
+  const text = cupStandingsText(s, day, location.origin + location.pathname);
+  const win = window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  if (win) { try { win.opener = null; } catch (e) { /* egal */ } return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('WhatsApp ging nicht auf – Text ist kopiert, einfach einfügen.')).catch(() => {});
+}
+
 function cupShareCode() {
   const s = loadCupState();
   if (!s.code) return;
@@ -558,6 +597,7 @@ function cupCardHtml() {
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>
+      <button type="button" class="md-tonal-btn cup-wa-btn" style="flex: 1 1 100%;" onclick="cupShareWhatsApp()"><span class="material-symbols-rounded" style="font-size: 18px;">chat</span><span>Stand per WhatsApp</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
       ${others ? `<button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">link</span><span>Namen</span></button>` : ''}
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupLeave()"${busy}><span>Verlassen</span></button>
@@ -566,5 +606,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }

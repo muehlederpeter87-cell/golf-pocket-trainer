@@ -152,3 +152,18 @@ test('Spiele im Cup: neueste zuerst, doppelte Runde einmal, Team-Sieg und Unents
   assert.deepEqual([log[2].winners, log[2].others], [['Max'], ['Peter']]);
   assert.equal(log.length, C.cupStandings([...a, ...b], 'Peter', 2026).rounds);
 });
+
+test('Cup-Stand als WhatsApp-Text: Tabelle, letzte Spiele, Code', () => {
+  const team = { id: 'r2', date: '2026-06-10', course: 'GC Regau', status: 'done',
+    games: [{ label: 'Bestball-Aggregat', ps: [['Ich', 0, 1], ['Anna', 0, 1], ['Max', 1, 2], ['Ben', 1, 2]] }] };
+  const entries = C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max'], [2, 1]), team], 'Peter', 2026);
+  const text = C.cupStandingsText({ name: 'Freunde-Cup', season: 2026, code: 'AB3DEF7H', me: 'Peter', entries }, d => d.slice(8) + '.' + d.slice(5, 7) + '.', 'https://example.org/');
+  const lines = text.split('\n');
+  assert.equal(lines[0], '🏆 Freunde-Cup 2026 · 2 Spiele');
+  assert.ok(lines.includes('🥇 Anna – 1 Punkt (1 Spiel, 1–0–0)'));
+  assert.ok(lines.includes('🥈 Max – 1 Punkt (2 Spiele, 1–0–1)'));
+  assert.ok(lines.includes('• 10.06. GC Regau, Bestball-Aggregat: Peter & Anna vor Max, Ben'));
+  assert.ok(lines.includes('• 01.05. GC Regau, Einzel · Stableford: Max vor Peter'));
+  assert.ok(text.includes('Code AB3DEF7H\nhttps://example.org/'));
+  assert.equal(C.cupStandingsText({ name: 'Saison-Cup 2026', season: 2026, code: 'X', me: 'Peter', entries: [] }).split('\n')[0], '🏆 Saison-Cup 2026 · 0 Spiele');
+});
