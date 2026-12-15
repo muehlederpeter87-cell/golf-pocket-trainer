@@ -34,7 +34,8 @@ const OFFICIAL_LEN = {
   'scherndlgut': { gelb: 5136, rot: 4528 },
   'am-attersee': { weiss: 5960, gelb: 5598, blau: 5029, rot: 4747 },
   'perg-karlingberg': { gelb: 2778 },
-  'dilly': { weiss: 5972, gelb: 5799, blau: 5563, rot: 5080 }
+  'dilly': { weiss: 5972, gelb: 5799, blau: 5563, rot: 5080 },
+  'boehmerwald': { weiss: 6098, gelb: 5834, blau: 5504, rot: 5336 }
 };
 // Erlaubte Abweichung in Metern: Die Scorekarte von GC Dilly weicht leicht von golf.at ab
 // (Weiß +2, Gelb −3, Rot −10 m), Course Rating und Slope sind gleich.

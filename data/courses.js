@@ -99,6 +99,21 @@ const COURSE_PRESETS = [
     ]
   },
   {
+    id: 'boehmerwald',
+    name: 'Golfpark Böhmerwald',
+    loc: { lat: 48.68, lon: 13.91, place: 'Ulrichsberg' },
+    aliases: ['golfpark böhmerwald', 'golfpark boehmerwald', 'gc böhmerwald', 'golfclub böhmerwald', 'böhmerwald', 'hochwaldcourse'],
+    source: 'Scorecard des Clubs, Hochwaldcourse (PDF); Rot Loch 16 dort 103 m, korrigiert auf 151 m (= golf.at-Gesamtlänge); Wertung: golf.at (Stand 15.12.2026)',
+    pars: [4, 4, 3, 4, 5, 4, 5, 3, 4, 4, 5, 4, 4, 3, 4, 3, 5, 4],
+    si: [3, 9, 13, 7, 11, 15, 1, 17, 5, 2, 16, 14, 4, 18, 12, 10, 6, 8],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [357, 366, 184, 374, 455, 342, 480, 152, 339, 400, 482, 277, 352, 160, 379, 186, 463, 350], m: { cr: 72.3, slope: 128 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [344, 349, 174, 358, 444, 323, 457, 152, 327, 387, 471, 267, 341, 160, 367, 159, 423, 331], m: { cr: 70.9, slope: 129 }, w: { cr: 76.9, slope: 137 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [301, 317, 174, 327, 402, 298, 457, 139, 304, 387, 432, 248, 321, 138, 367, 151, 410, 331], m: { cr: 69.2, slope: 124 }, w: { cr: 74.8, slope: 131 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [301, 317, 165, 318, 402, 291, 427, 139, 289, 355, 432, 248, 321, 128, 337, 151, 397, 318], m: { cr: 68.3, slope: 123 }, w: { cr: 73.9, slope: 127 } }
+    ]
+  },
+  {
     id: 'herzog-tassilo',
     name: 'GC Herzog Tassilo',
     loc: { lat: 48.03, lon: 14.21, place: 'Bad Hall' },
