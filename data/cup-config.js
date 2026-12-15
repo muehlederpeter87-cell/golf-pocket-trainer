@@ -4,5 +4,5 @@
    Niemals den „service_role“- bzw. „secret“-Schlüssel hier eintragen! Leer = Funktion ausgeblendet. */
 const CUP_CONFIG = {
   url: 'https://svsivhfbhtoccouwatvu.supabase.co',
-  key: ''
+  key: 'sb_publishable_br3ZNROUPr1-_w4hB-dYmQ_vOswtArQ'
 };
