@@ -5,7 +5,10 @@
    si = Handicap-Reihenfolge (Hcp) je Loch, len = Längen in Metern, Wertung = Course Rating / Slope.
    Oberösterreich (v4.164.0): Par, Hcp und Längen von der Scorekarte des Clubs, Course Rating und Slope
    vom Vorgabenrechner auf golf.at. Übernommen nur, wenn die Längen je Abschlag in Summe genau
-   die Länge auf golf.at ergeben (tests/courses.test.js prüft Par, Hcp und Längen). */
+   die Länge auf golf.at ergeben (tests/courses.test.js prüft Par, Hcp und Längen).
+   Bad Griesbach (v4.169.0): Scorekarten und DGV-Vorgabentabellen von quellness-golf.com. In Bayern sind
+   Weiß/Gelb nur für Herren und Blau/Rot nur für Damen bewertet (m bzw. w = null). tee.pars = eigenes Par
+   eines Abschlags (Brunnwies: Loch 13 von Gelb/Rot Par 4). */
 const COURSE_PRESETS = [
   {
     id: 'sterngartl',
@@ -337,6 +340,81 @@ const COURSE_PRESETS = [
     tees: [
       { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [310, 437, 175, 283, 129, 267, 341, 277, 145, 285, 286, 349, 460, 449, 396, 182, 311, 245], m: { cr: 70.4, slope: 132 }, w: { cr: 75.9, slope: 134 } },
       { key: 'rot', label: 'Rot', color: '#D23B3B', len: [263, 413, 159, 231, 129, 261, 288, 251, 131, 249, 235, 312, 406, 334, 364, 154, 276, 214], m: { cr: 66.9, slope: 125 }, w: { cr: 71.8, slope: 132 } }
+    ]
+  },
+  {
+    id: 'bg-beckenbauer',
+    name: 'Beckenbauer Golf Course (Bad Griesbach)',
+    loc: { lat: 48.41, lon: 13.19, place: 'Bad Griesbach (Penning)' },
+    aliases: ['beckenbauer golf course', 'beckenbauer', 'bad griesbach beckenbauer', 'beckenbauer course', 'gc beckenbauer'],
+    source: 'quellness-golf.com: Scorekarte (Score_Beckenbauer.pdf) und DGV-Vorgabentabelle (Stand 15.12.2026); Weiß/Gelb nur Herren-, Blau/Rot nur Damenwertung',
+    pars: [4, 4, 5, 3, 4, 4, 3, 5, 4, 5, 4, 5, 4, 3, 4, 4, 3, 4],
+    si: [5, 3, 15, 17, 1, 9, 11, 13, 7, 10, 8, 4, 12, 18, 6, 16, 14, 2],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [385, 342, 500, 198, 430, 366, 206, 529, 392, 470, 346, 518, 337, 167, 400, 323, 163, 428], m: { cr: 74.8, slope: 130 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [362, 320, 481, 182, 407, 345, 192, 494, 328, 448, 328, 479, 331, 148, 382, 301, 150, 400], m: { cr: 73.1, slope: 127 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [335, 304, 438, 168, 349, 309, 192, 412, 328, 393, 287, 429, 297, 145, 342, 279, 135, 366], m: null, w: { cr: 75.5, slope: 131 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [314, 285, 401, 149, 347, 301, 176, 377, 286, 385, 274, 405, 297, 129, 318, 258, 122, 350], m: null, w: { cr: 73.5, slope: 128 } }
+    ]
+  },
+  {
+    id: 'bg-porsche',
+    name: 'Porsche Golf Course (Bad Griesbach)',
+    loc: { lat: 48.41, lon: 13.19, place: 'Bad Griesbach (Penning)' },
+    aliases: ['porsche golf course', 'bad griesbach porsche', 'porsche course', 'gc porsche'],
+    source: 'quellness-golf.com: Scorekarte (Score_Porsche.pdf) und DGV-Vorgabentabelle (Stand 15.12.2026); Weiß/Gelb nur Herren-, Blau/Rot nur Damenwertung',
+    pars: [4, 5, 4, 4, 3, 4, 3, 5, 3, 4, 5, 4, 3, 4, 5, 4, 3, 4],
+    si: [7, 9, 5, 3, 11, 1, 15, 13, 17, 14, 8, 18, 12, 6, 10, 4, 16, 2],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [342, 461, 336, 423, 199, 399, 156, 464, 152, 348, 459, 315, 158, 373, 497, 355, 171, 429], m: { cr: 72.5, slope: 135 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [327, 435, 321, 395, 177, 385, 145, 445, 135, 330, 444, 304, 140, 343, 462, 340, 154, 408], m: { cr: 71.1, slope: 129 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [304, 406, 308, 360, 160, 366, 145, 383, 135, 294, 396, 264, 127, 318, 420, 314, 154, 362], m: null, w: { cr: 74.0, slope: 130 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [289, 383, 284, 348, 151, 348, 130, 383, 115, 272, 372, 239, 113, 306, 391, 295, 139, 362], m: null, w: { cr: 72.3, slope: 128 } }
+    ]
+  },
+  {
+    id: 'bg-brunnwies',
+    name: 'Golfplatz Brunnwies (Bad Griesbach)',
+    loc: { lat: 48.43, lon: 13.19, place: 'Bad Griesbach (Brunnwies)' },
+    aliases: ['golfplatz brunnwies', 'allfinanz golfplatz brunnwies', 'brunnwies', 'bad griesbach brunnwies'],
+    source: 'quellness-golf.com: Scorekarte (Score_Brunnwies.pdf) und DGV-Vorgabentabelle (Stand 15.12.2026); Weiß/Gelb nur Herren-, Blau/Rot nur Damenwertung; Lochlängen Weiß/Gelb laut Scorekarte, deren Summe 5 bzw. 14 m über der aufgedruckten Gesamtlänge liegt',
+    pars: [4, 4, 3, 4, 4, 3, 5, 3, 4, 5, 4, 4, 5, 3, 5, 4, 3, 4],
+    si: [11, 5, 15, 7, 1, 17, 9, 13, 3, 12, 10, 8, 2, 18, 6, 14, 16, 4],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [314, 403, 192, 331, 368, 144, 503, 167, 384, 521, 361, 366, 499, 174, 450, 325, 199, 418], m: { cr: 73.3, slope: 133 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [304, 383, 180, 315, 359, 130, 490, 167, 347, 494, 336, 349, 372, 155, 439, 314, 180, 389], m: { cr: 70.9, slope: 132 }, w: null, pars: [4, 4, 3, 4, 4, 3, 5, 3, 4, 5, 4, 4, 4, 3, 5, 4, 3, 4] },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [272, 358, 156, 294, 319, 122, 436, 155, 324, 453, 322, 319, 441, 140, 395, 295, 175, 368], m: null, w: { cr: 75.2, slope: 128 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [259, 339, 127, 276, 304, 119, 436, 145, 303, 438, 299, 305, 332, 124, 382, 289, 157, 342], m: null, w: { cr: 72.5, slope: 125 }, pars: [4, 4, 3, 4, 4, 3, 5, 3, 4, 5, 4, 4, 4, 3, 5, 4, 3, 4] }
+    ]
+  },
+  {
+    id: 'bg-lederbach',
+    name: 'Golfplatz Lederbach (Bad Griesbach)',
+    loc: { lat: 48.43, lon: 13.19, place: 'Bad Griesbach (Lederbach)' },
+    aliases: ['golfplatz lederbach', 'lederbach', 'bad griesbach lederbach'],
+    source: 'quellness-golf.com: Scorekarte (Score_Lederbach.pdf) und DGV-Vorgabentabelle (Stand 15.12.2026); Weiß/Gelb nur Herren-, Blau/Rot nur Damenwertung',
+    pars: [4, 3, 5, 4, 4, 3, 5, 4, 4, 4, 3, 5, 4, 3, 4, 3, 5, 4],
+    si: [5, 15, 7, 13, 3, 9, 17, 11, 1, 4, 18, 6, 12, 14, 10, 16, 8, 2],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [397, 139, 532, 283, 342, 165, 480, 323, 385, 364, 155, 505, 279, 179, 391, 153, 499, 384], m: { cr: 72.3, slope: 134 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [369, 139, 515, 271, 333, 158, 467, 315, 377, 345, 139, 485, 260, 179, 370, 132, 472, 373], m: { cr: 70.8, slope: 133 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [348, 130, 492, 259, 305, 139, 425, 281, 346, 333, 122, 467, 240, 150, 346, 115, 446, 334], m: null, w: { cr: 74.3, slope: 131 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [323, 130, 480, 259, 281, 132, 405, 274, 338, 319, 122, 450, 240, 150, 330, 115, 427, 316], m: null, w: { cr: 73.1, slope: 130 } }
+    ]
+  },
+  {
+    id: 'bg-uttlau',
+    name: 'Golfplatz Uttlau (Bad Griesbach)',
+    loc: { lat: 48.43, lon: 13.19, place: 'Bad Griesbach (Uttlau)' },
+    aliases: ['golfplatz uttlau', 'st wolfgang golfplatz uttlau', 'uttlau', 'bad griesbach uttlau'],
+    source: 'quellness-golf.com: Scorekarte (Score_Uttlau.pdf) und DGV-Vorgabentabelle (Stand 15.12.2026); Weiß/Gelb nur Herren-, Blau/Rot nur Damenwertung',
+    pars: [4, 5, 4, 3, 4, 4, 4, 5, 3, 4, 3, 5, 4, 3, 4, 5, 3, 5],
+    si: [7, 11, 1, 13, 15, 3, 9, 5, 17, 6, 16, 8, 10, 18, 2, 12, 14, 4],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [284, 537, 401, 190, 338, 335, 381, 491, 117, 397, 150, 459, 281, 138, 409, 465, 196, 492], m: { cr: 73.2, slope: 140 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [284, 519, 370, 190, 324, 327, 371, 468, 117, 375, 145, 440, 273, 119, 376, 454, 191, 475], m: { cr: 71.9, slope: 136 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [274, 503, 364, 172, 308, 299, 349, 434, 101, 347, 119, 421, 243, 117, 355, 412, 181, 441], m: null, w: { cr: 75.4, slope: 137 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [274, 477, 341, 152, 295, 275, 267, 414, 86, 332, 119, 390, 217, 101, 347, 390, 169, 428], m: null, w: { cr: 73.3, slope: 131 } }
     ]
   }
 ];
