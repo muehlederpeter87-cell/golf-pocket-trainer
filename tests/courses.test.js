@@ -41,13 +41,18 @@ const OFFICIAL_LEN = {
   'am-attersee': { weiss: 5960, gelb: 5598, blau: 5029, rot: 4747 },
   'perg-karlingberg': { gelb: 2778 },
   'dilly': { weiss: 5972, gelb: 5799, blau: 5563, rot: 5080 },
-  'boehmerwald': { weiss: 6098, gelb: 5834, blau: 5504, rot: 5336 }
+  'boehmerwald': { weiss: 6098, gelb: 5834, blau: 5504, rot: 5336 },
+  'am-mondsee': { weiss: 6241, gelb: 5952, blau: 5452, rot: 5115 },
+  'maria-theresia': { gelb: 5952, blau: 5592, rot: 5158 },
+  'schaerding': { weiss: 6406, gelb: 6034, blau: 5582, rot: 5310 },
+  'pichling': { gelb: 5306, blau: 5098, rot: 4814, orange: 4664 }
 };
 // Erlaubte Abweichung in Metern: Die Scorekarte von GC Dilly weicht leicht von golf.at ab
 // (Weiß +2, Gelb −3, Rot −10 m), Course Rating und Slope sind gleich.
 // Brunnwies: Die Lochlängen von Weiß und Gelb ergeben auf der Scorekarte selbst 5 bzw. 14 m mehr
 // als die aufgedruckte Summe der vorderen Neun (übernommen wie gedruckt).
-const LEN_TOLERANCE = { 'dilly': 10, 'bg-brunnwies': 14 };
+// Am Mondsee: Weiß ergibt auf der Scorekarte 6248 m, golf.at nennt 6241 m (Gelb, Blau, Rot genau gleich).
+const LEN_TOLERANCE = { 'dilly': 10, 'bg-brunnwies': 14, 'am-mondsee': 7 };
 
 const range = n => Array.from({ length: n }, (_, i) => i + 1);
 const sorted = a => [...a].sort((x, y) => x - y);
