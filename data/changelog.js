@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.172.0',
+    version: 'v4.172.1',
     date: 'Aktuell',
-    title: 'Mehrere Cups gleichzeitig',
+    title: 'Cup-Karte aufgeräumt',
     latest: true,
+    notes: [
+      'In der Cup-Karte bleiben Aktualisieren, Ergebnis nachtragen, Stand per WhatsApp und Freunde einladen große Knöpfe.',
+      '„Weiterer Cup“, „Namen“ und „Verlassen“ braucht man selten – sie stehen jetzt klein darunter. „Verlassen“ fragt wie bisher nach, bevor du einen Cup verlässt.'
+    ]
+  },
+  {
+    version: 'v4.172.0',
+    date: 'Vorherige Version',
+    title: 'Mehrere Cups gleichzeitig',
+    latest: false,
     notes: [
       'Du kannst jetzt in bis zu zehn gemeinsamen Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. In der Cup-Karte unter Saison-Cup tippst du auf „Weiterer Cup“ und trittst mit dem Code bei oder gründest einen neuen.',
       'Oben in der Karte schaltest du zwischen deinen Cups um. Tabelle, Spiele, „Ergebnis nachtragen“, WhatsApp und Einladen gelten immer für den Cup, der gerade angezeigt wird.',
@@ -17,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.171.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Vier weitere Plätze in Oberösterreich',
     latest: false,
     notes: [
