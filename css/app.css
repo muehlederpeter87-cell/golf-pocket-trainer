@@ -5076,3 +5076,7 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .tc-preview-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .tc-preview-btn { pointer-events: none; }
 .tc-preview-tag { padding: 0.3rem 0.75rem; border-radius: 0.6rem; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-size: 0.8rem; font-weight: 600; }
+
+/* Mehrere Cups gleichzeitig (v4.172.0): Umschalter oben in der Cup-Karte */
+.cup-switch { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
+.cup-switch .sc-chip { flex: 0 1 auto; padding: 0 0.85rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

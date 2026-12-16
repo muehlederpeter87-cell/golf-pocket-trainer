@@ -1878,6 +1878,7 @@ function renderRoundDetailHtml(r) {
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Serie und XP.</div>` : ''}
   </article>
   ${gameSectionHtml(r, false)}
+  ${typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r) : ''}
   ${roundDetailButtonsHtml(r)}`;
   }
   return `
@@ -1905,6 +1906,7 @@ function renderRoundDetailHtml(r) {
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
   ${gameSectionHtml(r, false)}
+  ${typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r) : ''}
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
   ${typeof coachDebriefHtml === 'function' ? coachDebriefHtml(r) : ''}
   ${scorecardTableHtml(r, -1)}
