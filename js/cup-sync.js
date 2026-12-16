@@ -957,10 +957,12 @@ function cupCardHtml() {
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 100%;" onclick="cupOpenManual()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">edit_note</span><span>Ergebnis nachtragen</span></button>
       <button type="button" class="md-tonal-btn cup-wa-btn" style="flex: 1 1 100%;" onclick="cupShareWhatsApp()"><span class="material-symbols-rounded" style="font-size: 18px;">chat</span><span>Stand per WhatsApp</span></button>
-      <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
-      ${others ? `<button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">link</span><span>Namen</span></button>` : ''}
-      <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('add')"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Weiterer Cup</span></button>
-      <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupLeave()"${busy}><span>Verlassen</span></button>
+      <button type="button" class="md-tonal-btn" style="flex: 1 1 100%;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
+    </div>
+    <div class="cup-minor-btns">
+      <button type="button" class="cup-minor-btn" onclick="cupOpenForm('add')"${busy}><span class="material-symbols-rounded" aria-hidden="true">add</span><span>Weiterer Cup</span></button>
+      ${others ? `<button type="button" class="cup-minor-btn" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" aria-hidden="true">link</span><span>Namen</span></button>` : ''}
+      <button type="button" class="cup-minor-btn cup-minor-quiet" onclick="cupLeave()"${busy}><span class="material-symbols-rounded" aria-hidden="true">logout</span><span>Verlassen</span></button>
     </div>
   </article>`;
 }
