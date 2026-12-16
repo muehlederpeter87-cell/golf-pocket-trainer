@@ -234,6 +234,40 @@ test('Zu dritt: Zweiter bekommt ½ nur bei klarer Reihenfolge (v4.173.0)', () =>
   assert.deepEqual(res([P('a', 0, 1), P('b', 1, 2), P('c', 2, 3), P('d', 3, 4)]), { a: 'w', b: 'l', c: 'l', d: 'l' });
 });
 
+test('Runde beendet: laufende Spielformen enden mit (v4.175.0)', () => {
+  // Matchplay nach 9 Loch abgebrochen: ich 1 auf – ohne Beenden bliebe das Spiel offen und zählte nicht
+  const me = [3, ...fill(4, 8)];
+  const r = round({ me, hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4, 9) }] });
+  r.games = [{ id: 'g1', k: 'match', t: [0, 0], gross: true, from: 0, end: null }];
+  assert.equal(G.roundStandingsGames(r).filter(x => x.label === 'Matchplay').length, 0);
+  assert.equal(G.endRunningGames(r), 1);
+  assert.equal(r.games[0].end, 8);
+  const [game] = G.roundStandingsGames(r);
+  assert.equal(game.label, 'Matchplay');
+  assert.deepEqual(game.ps.map(p => p.rank), [1, 2]);
+  // schon beendet oder ohne gewertetes Loch: bleibt
+  r.games.push({ id: 'g2', k: 'match', t: [0, 0], gross: true, from: 12, end: null });
+  assert.equal(G.endRunningGames(r), 0);
+  assert.equal(r.games[1].end, null);
+});
+
+test('Spielform „Nur zum Spaß“ zählt nicht (v4.175.0)', () => {
+  assert.deepEqual(G.sanitizeGameFormat({ k: 'match', t: [0, 0], nc: true }, 2), { k: 'match', t: [0, 0], gross: false, nc: true });
+  assert.deepEqual(G.sanitizeGameFormat({ k: 'match', t: [0, 0], nc: false }, 2), { k: 'match', t: [0, 0], gross: false });
+  const r = round({ me: [3, ...fill(4, 17)], hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4) }] });
+  r.games = [
+    { id: 'g1', k: 'match', t: [0, 0], gross: true, from: 0, end: null, nc: true },
+    { id: 'g2', k: 'skins', t: [0, 0], gross: true, from: 0, end: null }
+  ];
+  assert.deepEqual(G.roundStandingsGames(r).map(x => x.label), ['Skins']);
+  assert.equal(G.sanitizeRoundGames(r, 2, 18)[0].nc, true);
+  // alle Spiele nur zum Spaß: auch keine Einzelwertung als Ersatz
+  r.games[1].nc = true;
+  assert.deepEqual(G.roundStandingsGames(r), []);
+  delete r.games;
+  assert.equal(G.roundStandingsGames(r).length, 1);
+});
+
 test('Skins nach 18 Loch: Sieger statt Führender', () => {
   const r = round({ me: [3, ...fill(4, 17)], hi: 0, pl: [{ n: 'Anna', hi: 0, s: fill(4) }], fmt: { k: 'skins', t: [0, 0] } });
   assert.equal(G.gameResult(r, ['Ich', 'Anna']).headline, 'Ich gewinne mit 1 Skin');

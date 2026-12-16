@@ -4635,6 +4635,8 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .sc-card-fold-body { padding: 0 0.4rem 0.5rem; overflow-x: auto; }
 /* Spiel und Wertung in der Loch-Eingabe aufklappbar (v4.136.0) */
 .sc-fold-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.sc-set-game { display: flex; flex-direction: column; gap: 0.2rem; }
+.sc-set-game + .sc-set-game { border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 0.5rem; }
 .sc-card-fold .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
 
 /* Platzauswahl beim Anlegen einer Runde (v4.137.0): eigene Liste statt <datalist> */

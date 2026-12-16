@@ -81,7 +81,8 @@ function sanitizeGameFormat(raw, n) {
   const def = defaultGameTeams(n);
   const t = def.map((d, i) => (Array.isArray(raw.t) && (raw.t[i] === 0 || raw.t[i] === 1) ? raw.t[i] : d));
   t[0] = 0; // ich bin immer in Team A
-  return { k: raw.k, t, gross: raw.gross === true };
+  // nc (v4.175.0): Spiel zählt nicht in Cups und Jahreswertung („nur zum Spaß“)
+  return { k: raw.k, t, gross: raw.gross === true, ...(raw.nc === true ? { nc: true } : {}) };
 }
 
 const GAMES_MAX = 12;
@@ -136,6 +137,23 @@ function teamBallGameAt(r, i) {
 // Ein Spiel läuft noch: nicht beendet und noch nicht entschieden
 function isGameRunning(g) {
   return !!g && !g.issue && g.winner === null && !g.ended;
+}
+
+/* Runde beendet (v4.175.0): Laufende Spiele enden mit, nach dem letzten gewerteten Loch – wie
+   „Spielform beenden“. So zählt auch eine vorzeitig beendete Runde. Spiele ohne gewertetes Loch bleiben,
+   wie sie sind. Ändert r.games, liefert die Zahl der beendeten Spiele. */
+function endRunningGames(r) {
+  let count = 0;
+  (Array.isArray(r && r.games) ? r.games : []).forEach(game => {
+    if (!game || Number.isInteger(game.end)) return;
+    const g = gameResult(r, null, game);
+    if (!isGameRunning(g) || !Array.isArray(g.holes)) return;
+    const played = g.holes.map((h, i) => (h ? i : -1)).filter(i => i >= 0);
+    if (!played.length) return;
+    game.end = Math.max(...played);
+    count++;
+  });
+  return count;
 }
 
 // Die Spieler (bzw. Teams) einer Spielform: Listen von Spieler-Indizes
@@ -591,7 +609,9 @@ function roundStandingsGames(r) {
   const n = names.length;
   const entry = (side, rank) => names.map((name, i) => ({ key: i ? name.toLowerCase() : '', name, side: side[i], rank: rank[i] }));
   const list = [];
+  let skipped = false;
   rawRoundGames(r).forEach(game => {
+    if (game && game.nc) { skipped = true; return; }
     const g = gameResult(r, names, game);
     if (!g || g.issue || g.winner === null || g.winner === undefined) return;
     if (g.kind === 'skins' || g.kind === 'tally') {
@@ -602,6 +622,8 @@ function roundStandingsGames(r) {
     }
   });
   if (list.length) return list;
+  // Ein Spiel „zählt nicht“: dann auch keine Einzelwertung als Ersatz (v4.175.0)
+  if (skipped) return [];
   const lb = gmLib.roundLeaderboard(r);
   const most = Math.max(...lb.rows.map(x => x.played));
   if (most < 9 || lb.rows.some(x => x.played !== most)) return [];
@@ -729,6 +751,7 @@ if (typeof module !== 'undefined' && module.exports) {
     suggestedGameMode,
     visibleGameModes,
     sanitizeGameFormat,
+    endRunningGames,
     sanitizeRoundGames,
     rawRoundGames,
     isGameRunning,
