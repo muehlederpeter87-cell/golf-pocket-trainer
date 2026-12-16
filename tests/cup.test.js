@@ -221,6 +221,21 @@ test('Teamspiel unter „Jeder für sich“ nachgetragen wird repariert (v4.172.
   assert.equal(C.cupFixManualTeam(three.payload), three.payload);
 });
 
+test('Nachtragen zu dritt: Zweiter bekommt ½ (v4.173.0)', () => {
+  const pl = [{ n: 'Peter', win: true }, { n: 'Helmut', second: true }, { n: 'Johannes' }];
+  const f = C.cupManualPayload({ date: '2026-12-16', label: 'Einzel · Stableford', players: pl }, 2026);
+  assert.deepEqual(f.payload.games[0].ps.map(p => p.r), [1, 2, 3]);
+  const y = C.cupStandings([{ key: f.base, payload: f.payload }], 'Peter', 2026);
+  assert.deepEqual(y.rows.map(x => [x.name, x.pts]), [['Peter', 1], ['Helmut', 0.5], ['Johannes', 0]]);
+  assert.deepEqual(C.cupGameLog([{ key: f.base, payload: f.payload }], 2026)[0].others, ['Helmut', 'Johannes']);
+  // ohne Zweiten wie bisher: beide anderen Platz 2, kein U
+  const none = C.cupManualPayload({ date: '2026-12-16', players: [pl[0], { n: 'Helmut' }, pl[2]] }, 2026);
+  assert.deepEqual(none.payload.games[0].ps.map(p => p.r), [1, 2, 2]);
+  // vier Spieler: „Zweiter“ wird ignoriert
+  const four = C.cupManualPayload({ date: '2026-12-16', players: [...pl, { n: 'Alois' }] }, 2026);
+  assert.deepEqual(four.payload.games[0].ps.map(p => p.r), [1, 2, 2, 2]);
+});
+
 test('Gespeicherter Cup aus früheren Versionen wird übernommen (mehrere Cups ab v4.172.0)', () => {
   const old = { device: 'a'.repeat(32), code: 'ABCD2345', name: 'Freitagsrunde', season: 2026, me: 'Peter', sent: { r1: { k: 'x', h: 'y' } }, alias: { maxi: 'Max' }, manual: {}, entries: [{ key: 'x', payload: {}, mine: true }], syncedAt: '2026-06-01T10:00:00.000Z' };
   const st = C.cupMigrateStore(old);

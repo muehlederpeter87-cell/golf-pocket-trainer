@@ -428,7 +428,7 @@ function drawYearShareCard(canvas, y) {
   }
 
   // Fuß
-  scText(ctx, 'Sieg = 1 Punkt, geteilt = ½ · jedes Spiel zählt einzeln', w / 2, L.h - 100, 26, 600, c.sub, 'center');
+  scText(ctx, 'Sieg 1 · geteilt ½ · zu dritt Zweiter ½ · jedes Spiel einzeln', w / 2, L.h - 100, 26, 600, c.sub, 'center');
   scText(ctx, 'Gescort mit Golf Pocket Trainer', w / 2, L.h - 50, 26, 600, c.sub, 'center');
   return canvas;
 }

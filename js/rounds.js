@@ -2504,7 +2504,7 @@ function yearStandingsText(y) {
   if (y.duels.length) {
     lines.push('', `${me === 'Ich' ? 'Meine Duelle' : `Duelle von ${me}`} (S–U–N): ${y.duels.map(d => `${d.name} ${d.w}–${d.h}–${d.l}`).join(' · ')}`);
   }
-  lines.push('', 'Sieg = 1 Punkt, geteilt = ½ · Golf Pocket Trainer');
+  lines.push('', 'Sieg = 1 Punkt, geteilt = ½, zu dritt Zweiter ½ · Golf Pocket Trainer');
   return lines.join('\n');
 }
 
@@ -2563,7 +2563,7 @@ function yearStandingsHtml(done, withAll) {
       </table></div>
       ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
       <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Jedes Spiel zählt einzeln, Runden ohne Spiel nach Stableford bzw. Brutto.</p>
+      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Zu dritt bekommt der Zweite ½. Jedes Spiel zählt einzeln, Runden ohne Spiel nach Stableford bzw. Brutto.</p>
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
@@ -2573,7 +2573,7 @@ function yearStandingsHtml(done, withAll) {
 
 /* Play → Saison-Cup (v4.159.0; vorher „Rangliste“, seit v4.89.0): oben der Stand der laufenden Saison mit
    Podest und deinem Abstand, darunter die Tabelle je Jahr oder gesamt, die Cup-Sieger der Vorjahre und
-   die Bilanz mit den Golffreunden. Gewertet wird jedes Spiel mit Mitspielern: Sieg 1 Punkt, geteilt ½. */
+   die Bilanz mit den Golffreunden. Gewertet wird jedes Spiel mit Mitspielern: Sieg 1 Punkt, geteilt ½, zu dritt Zweiter ½. */
 function seasonCupHeroHtml(done) {
   const thisYear = localDateKey().slice(0, 4);
   const years = standingsYears(done);
@@ -2621,7 +2621,7 @@ function renderStandingsPageHtml() {
     return `<article class="md-home-card cup-hero">
       <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Saison-Cup</div>
       <div class="cup-title">Wer holt den Cup?</div>
-      <p class="cup-text">Spiel eine Runde mit Mitspielern – jedes Spiel bringt Punkte: Sieg 1, geteilt ½. Am Jahresende steht der Cup-Sieger fest.</p>
+      <p class="cup-text">Spiel eine Runde mit Mitspielern – jedes Spiel bringt Punkte: Sieg 1, geteilt ½, zu dritt Zweiter ½. Am Jahresende steht der Cup-Sieger fest.</p>
       <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
     </article>${cup}`;
   }
