@@ -207,17 +207,31 @@ test('Jahreswertung: Siege, Teilungen, Duelle und Zählspiel nach Wertung', () =
   const y = G.yearStandings(rounds, '2026');
   assert.equal(y.rounds, 4);
   const by = Object.fromEntries(y.rows.map(x => [x.key, x]));
-  assert.deepEqual([by[''].w, by[''].h, by[''].l, by[''].pts], [2, 1, 1, 2.5]);
+  // Zählspiel zu dritt (Anna, ich, Ben): als Zweiter bekomme ich ein U (v4.173.0)
+  assert.deepEqual([by[''].w, by[''].h, by[''].l, by[''].pts], [2, 2, 0, 3]);
   assert.deepEqual([by.anna.w, by.anna.h, by.anna.l, by.anna.pts], [2, 1, 1, 2.5]);
   assert.equal(by.anna.rounds, 4);
   assert.deepEqual([by.ben.w, by.ben.l, by.carl.l], [0, 2, 1]);
-  assert.equal(y.rows[0].rank, 1);
-  assert.equal(y.rows[1].rank, 1);
+  assert.equal(y.rows[0].key, '');
+  assert.equal(y.rows[1].rank, 2);
   const anna = y.duels.find(d => d.name === 'Anna');
   // im Vierball war anna meine Partnerin – das zählt nicht als Duell
   assert.deepEqual([anna.w, anna.h, anna.l], [1, 1, 1]);
   assert.deepEqual(y.duels.map(d => d.name), ['Anna', 'Ben', 'Carl']);
   assert.deepEqual(G.standingsYears(rounds), ['2026', '2025']);
+});
+
+test('Zu dritt: Zweiter bekommt ½ nur bei klarer Reihenfolge (v4.173.0)', () => {
+  const P = (key, side, rank) => ({ key, name: key, side, rank });
+  const res = ps => Object.fromEntries(G.tallyStandings([ps], '').rows.map(x => [x.key, x.w ? 'w' : x.h ? 'h' : 'l']));
+  assert.deepEqual(res([P('a', 0, 1), P('b', 1, 2), P('c', 2, 3)]), { a: 'w', b: 'h', c: 'l' });
+  // gleicher Platz 2 oder nur der Sieger bekannt: kein U
+  assert.deepEqual(res([P('a', 0, 1), P('b', 1, 2), P('c', 2, 2)]), { a: 'w', b: 'l', c: 'l' });
+  // geteilter Sieg zu dritt: Dritter bleibt bei 0
+  assert.deepEqual(res([P('a', 0, 1), P('b', 1, 1), P('c', 2, 3)]), { a: 'h', b: 'h', c: 'l' });
+  // Teams (2 gegen 1) und vier Spieler: unverändert
+  assert.deepEqual(res([P('a', 0, 1), P('b', 0, 1), P('c', 1, 2)]), { a: 'w', b: 'w', c: 'l' });
+  assert.deepEqual(res([P('a', 0, 1), P('b', 1, 2), P('c', 2, 3), P('d', 3, 4)]), { a: 'w', b: 'l', c: 'l', d: 'l' });
 });
 
 test('Skins nach 18 Loch: Sieger statt Führender', () => {
@@ -249,7 +263,7 @@ test('4-2-0 über eine Runde: Stand, Sieger und Jahreswertung', () => {
   assert.equal(g.headline, 'Anna gewinnt mit 55 Punkten');
   assert.equal(g.winner, 1);
   const y = G.yearStandings([{ ...r, date: '2026-05-01' }], '2026');
-  assert.deepEqual(y.rows.map(x => [x.name, x.w, x.l]), [['Anna', 1, 0], ['Ich', 0, 1], ['Ben', 0, 1]]);
+  assert.deepEqual(y.rows.map(x => [x.name, x.w, x.h, x.l]), [['Anna', 1, 0, 0], ['Ich', 0, 1, 0], ['Ben', 0, 0, 1]]);
   const live = round({ me: [4, 4], status: 'active', cur: 2, hi: 0, pl: [{ n: 'Anna', hi: 0, s: [3, 5] }, { n: 'Ben', hi: 0, s: [5, 4] }], fmt: { k: 'p420', t: [0, 0, 0] } });
   assert.equal(G.gameResult(live, ['Ich', 'Anna', 'Ben']).headline, 'Ich 2 · Anna 1 · Ben 0 nach 2 Loch');
 });

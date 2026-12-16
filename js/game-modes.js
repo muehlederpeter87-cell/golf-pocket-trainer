@@ -575,7 +575,7 @@ function gameResult(r, names, game) {
   };
 }
 
-/* Jahreswertung (v4.84.0): Wer hat gewonnen? Sieg = 1 Punkt, geteilt = ½.
+/* Jahreswertung (v4.84.0): Wer hat gewonnen? Sieg = 1 Punkt, geteilt = ½, zu dritt Zweiter ½ (v4.173.0).
    Jedes entschiedene Spiel der Runde zählt einzeln (Lochspiel-Formen nach dem Ergebnis, Skins und 4-2-0
    nach Punkten). Gibt es kein gewertetes Spiel, zählt die Einzelwertung (Zählspiel, alle mit gleich
    vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
@@ -646,14 +646,21 @@ function yearStandings(rounds, year) {
 /* Tabelle aus einer Liste gewerteter Spiele (je Spiel ps = [{ key, name, side, rank }]).
    meKey = Schlüssel des eigenen Spielers ('' in den eigenen Runden, beim gemeinsamen Cup der Name in
    Kleinbuchstaben, v4.165.0). Duelle zählen nur Spiele, in denen ich mitgespielt habe. */
+/* Zu dritt (v4.173.0): Spielen genau drei Spieler jeder für sich und steht die Reihenfolge 1., 2., 3. fest,
+   bekommt der Zweite ein U (½ Punkt). Bei gleichem Platz 2 oder nur bekanntem Sieger bleibt es bei 0. */
+function thirdPlaceOrder(ps) {
+  return ps.length === 3 && new Set(ps.map(p => p.side)).size === 3 && [1, 2, 3].every(r => ps.filter(p => p.rank === r).length === 1);
+}
+
 function tallyStandings(pss, meKey) {
   const table = new Map();
   const duels = new Map();
   let count = 0;
   pss.forEach(ps => {
     count++;
+    const runnerUp = thirdPlaceOrder(ps);
     ps.forEach(p => {
-      const res = p.rank !== 1 ? 'l' : ps.some(q => q.side !== p.side && q.rank === 1) ? 'h' : 'w';
+      const res = p.rank !== 1 ? (runnerUp && p.rank === 2 ? 'h' : 'l') : ps.some(q => q.side !== p.side && q.rank === 1) ? 'h' : 'w';
       const row = table.get(p.key) || { key: p.key, name: p.name, me: p.key === meKey, rounds: 0, w: 0, h: 0, l: 0 };
       row[res]++;
       row.rounds++;
@@ -737,6 +744,7 @@ if (typeof module !== 'undefined' && module.exports) {
     formatHalf,
     roundStandingsList,
     tallyStandings,
+    thirdPlaceOrder,
     yearStandings,
     roundStandingsGames,
     friendRecord,

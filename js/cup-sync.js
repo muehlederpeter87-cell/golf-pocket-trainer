@@ -184,7 +184,7 @@ function cupStandingsText(state, day, url) {
       lines.push(`• ${day ? day(g.date) : g.date} ${g.course}, ${g.label}: ${res}`);
     });
   }
-  lines.push('', 'Sieg = 1 Punkt, geteilt = ½');
+  lines.push('', 'Sieg = 1 Punkt, geteilt = ½, zu dritt bekommt der Zweite ½');
   lines.push(`Mitmachen im Golf Pocket Trainer: Saison-Cup → Gemeinsamer Cup → Beitreten, Code ${s.code}${url ? `\n${url}` : ''}`);
   return lines.join('\n');
 }
@@ -192,6 +192,7 @@ function cupStandingsText(state, day, url) {
 /* Ergebnis nachtragen (v4.168.0): Spiele, die nicht mit der App gezählt wurden.
    form = { date, course, label, team, players: [{ n, side, win }], result: 'a' | 'b' | 'draw' }.
    Einzel: angetippte Sieger Platz 1, alle anderen Platz 2 (alle angetippt = Unentschieden).
+   Zu dritt mit einem Sieger kann einer „Zweiter“ sein (second): dann Plätze 1, 2, 3.
    Team: Seite 0 = Team A, 1 = Team B; result entscheidet. Liefert { payload, base } oder { error }. */
 const CUP_MANUAL_LABELS = ['Einzel · Stableford', 'Einzel · Zählspiel', 'Matchplay', 'Vierball-Bestball', 'Bestball-Aggregat', 'Vierer', 'Greensome', 'Scramble', 'Sonstiges'];
 // Spielformen, die immer im Team gespielt werden (v4.172.2): Auswahl stellt „Zwei Teams“ ein
@@ -228,7 +229,7 @@ function cupManualPayload(form, season) {
     const key = cupNameKey(n);
     if (!key || seen.has(key)) return;
     seen.add(key);
-    players.push({ n, side: p.side === 1 ? 1 : 0, win: !!p.win });
+    players.push({ n, side: p.side === 1 ? 1 : 0, win: !!p.win, second: !p.win && !!p.second });
   });
   if (players.length < 2) return { error: 'Es braucht mindestens zwei Spieler.' };
   if (players.length > 8) return { error: 'Höchstens acht Spieler pro Spiel.' };
@@ -241,7 +242,9 @@ function cupManualPayload(form, season) {
     ps = players.map(p => ({ n: p.n, s: p.side, r: winSide < 0 || p.side === winSide ? 1 : 2 }));
   } else {
     if (!players.some(p => p.win)) return { error: 'Tipp an, wer gewonnen hat.' };
-    ps = players.map((p, i) => ({ n: p.n, s: i, r: p.win ? 1 : 2 }));
+    // Zu dritt (v4.173.0): ein Sieger und ein Zweiter → Plätze 1, 2, 3; sonst alle anderen Platz 2
+    const order = players.length === 3 && players.filter(p => p.win).length === 1 && players.filter(p => p.second).length === 1;
+    ps = players.map((p, i) => ({ n: p.n, s: i, r: p.win ? 1 : order ? (p.second ? 2 : 3) : 2 }));
   }
   const label = cupCleanName(f.label, 60) || (f.team ? 'Teamspiel' : 'Einzel');
   const group = [...new Set(ps.map(p => cupNameKey(p.n)))].sort().join(',');
@@ -791,8 +794,13 @@ function cupManualPlayer(i, field) {
   const p = cupUi.manual && cupUi.manual.players[i];
   if (!p) return;
   cupUi.error = '';
-  if (field === 'win') p.win = !p.win;
-  else p.side = p.side ? 0 : 1;
+  if (field === 'win') {
+    // zu dritt: Sieger? → Sieger → Zweiter → Sieger?
+    if (cupUi.manual.players.length === 3 && !cupUi.manual.team) {
+      if (p.win) { p.win = false; p.second = true; } else if (p.second) p.second = false; else p.win = true;
+      if (p.second) cupUi.manual.players.forEach(o => { if (o !== p) o.second = false; });
+    } else { p.win = !p.win; p.second = false; }
+  } else p.side = p.side ? 0 : 1;
   cupRerender();
 }
 
@@ -829,11 +837,12 @@ function cupManualFormHtml(err, busy) {
   m.players.forEach(p => { if (!names.some(n => cupNameKey(n) === cupNameKey(p.n))) names.push(p.n); });
   const courses = typeof COURSE_PRESETS !== 'undefined' ? COURSE_PRESETS.map(c => c.name) : [];
   const chip = (on, label, click, extra = '') => `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${click}"${extra}>${label}</button>`;
+  const trio = !m.team && m.players.length === 3;
   const playerRows = m.players.map((p, i) => `<div class="cup-man-row">
       <span class="cup-man-name">${escRound(p.n)}</span>
       ${m.team
         ? `<button type="button" class="sc-chip cup-team ${p.side ? 'cup-team-b' : 'on'}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupManualPlayer(${i}, 'side')" aria-label="${escRound(p.n)}: ${p.side ? 'Team B' : 'Team A'}, antippen wechselt">${p.side ? 'Team B' : 'Team A'}</button>`
-        : chip(p.win, p.win ? '🏆 Sieger' : 'Sieger?', `cupManualPlayer(${i}, 'win')`)}
+        : chip(p.win || (trio && p.second), p.win ? '🏆 Sieger' : trio && p.second ? '🥈 Zweiter' : 'Sieger?', `cupManualPlayer(${i}, 'win')`)}
     </div>`).join('');
   return `<div class="md-home-section">Gemeinsamer Cup</div>
   <article class="md-home-card">
@@ -860,7 +869,7 @@ function cupManualFormHtml(err, busy) {
       <input id="cupManualNew" class="sc-input" maxlength="24" autocomplete="off" placeholder="Weiterer Name" onkeydown="if (event.key === 'Enter') cupManualAdd()">
       <button type="button" class="md-tonal-btn" style="flex: none;" onclick="cupManualAdd()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Dazu</span></button>
     </div>
-    ${m.players.length ? `<div class="md-today-label">${m.team ? 'Teams einteilen (antippen wechselt)' : 'Wer hat gewonnen? (mehrere = geteilt)'}</div><div class="cup-man-list">${playerRows}</div>` : ''}
+    ${m.players.length ? `<div class="md-today-label">${m.team ? 'Teams einteilen (antippen wechselt)' : trio ? 'Wer hat gewonnen? (nochmal tippen = Zweiter, bekommt ½)' : 'Wer hat gewonnen? (mehrere = geteilt)'}</div><div class="cup-man-list">${playerRows}</div>` : ''}
     ${m.team ? `<div class="md-today-label">Ergebnis</div>
     <div class="sc-chips" role="group" aria-label="Ergebnis" style="justify-content: flex-start; flex-wrap: wrap;">
       ${chip(m.result === 'a', 'Team A gewinnt', "cupManualSet('result', 'a')")}

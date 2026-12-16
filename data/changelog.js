@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.172.2',
+    version: 'v4.173.0',
     date: 'Aktuell',
-    title: 'Teamspiele nachtragen: Sieger zählen als Sieg',
+    title: 'Zu dritt: Zweiter bekommt ½ Punkt',
     latest: true,
+    notes: [
+      'Spielt ihr zu dritt jeder für sich und steht die Reihenfolge fest (1., 2., 3.), bekommt der Zweite jetzt ein U und ½ Punkt. Der Sieger bekommt wie bisher 1 Punkt, der Dritte 0.',
+      'Das gilt für Cup und Jahreswertung, z. B. bei 4-2-0, Skins oder der Einzelwertung nach Stableford bzw. Brutto – auch für frühere Runden. Teilen sich zwei Platz 2 oder zwei Platz 1, bleibt es wie bisher.',
+      'Beim Nachtragen zu dritt tippst du den Sieger einmal an und den Zweiten zweimal („🥈 Zweiter“).'
+    ]
+  },
+  {
+    version: 'v4.172.2',
+    date: 'Vorherige Version',
+    title: 'Teamspiele nachtragen: Sieger zählen als Sieg',
+    latest: false,
     notes: [
       'Wer beim Nachtragen eine Teamform wie Bestball-Aggregat, Vierball-Bestball, Vierer, Greensome oder Scramble wählt, bekommt jetzt automatisch „Zwei Teams“. Vorher blieb „Jeder für sich“ stehen – zwei angetippte Sieger galten dann als geteilt und bekamen nur ½ Punkt.',
       'Schon so nachgetragene Teamspiele werden repariert: Haben genau die Hälfte gewonnen, bilden sie das Sieger-Team und bekommen je einen vollen Punkt. Der Cup gleicht das beim nächsten Aktualisieren ab.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.172.1',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cup-Karte aufgeräumt',
     latest: false,
     notes: [
