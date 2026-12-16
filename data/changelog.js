@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.171.0',
+    version: 'v4.172.0',
     date: 'Aktuell',
-    title: 'Vier weitere Plätze in Oberösterreich',
+    title: 'Mehrere Cups gleichzeitig',
     latest: true,
+    notes: [
+      'Du kannst jetzt in bis zu zehn gemeinsamen Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. In der Cup-Karte unter Saison-Cup tippst du auf „Weiterer Cup“ und trittst mit dem Code bei oder gründest einen neuen.',
+      'Oben in der Karte schaltest du zwischen deinen Cups um. Tabelle, Spiele, „Ergebnis nachtragen“, WhatsApp und Einladen gelten immer für den Cup, der gerade angezeigt wird.',
+      'Eine beendete Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt. Bist du nur in einem Cup, geht wie bisher jede Runde mit Mitspielern hinein.',
+      'Dein bisheriger Cup bleibt mit allen Einträgen erhalten. „Verlassen“ betrifft nur den angezeigten Cup.'
+    ]
+  },
+  {
+    version: 'v4.171.0',
+    date: 'Vorherige Version',
+    title: 'Vier weitere Plätze in Oberösterreich',
+    latest: false,
     notes: [
       'Neu hinterlegt: GC am Mondsee, GC Maria Theresia in Haag am Hausruck, GC Schärding (Maad) und der 9-Loch-Platz GC Stärk Linz-Pichling.',
       'Jeweils mit Par, Hcp und Längen je Loch von der Scorekarte des Clubs sowie Course Rating und Slope von golf.at für Herren und Damen. Übernommen wurde ein Abschlag nur, wenn seine Längen zusammen die Länge auf golf.at ergeben.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.170.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Farbe & Design',
     latest: false,
     notes: [

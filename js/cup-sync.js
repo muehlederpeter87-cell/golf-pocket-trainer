@@ -1,4 +1,4 @@
-/* Gemeinsamer Saison-Cup (v4.165.0): Freunde tragen ihre Spiele in einen Cup bei Supabase ein und sehen alle
+/* Gemeinsamer Saison-Cup (v4.165.0, mehrere Cups gleichzeitig ab v4.172.0): Freunde tragen ihre Spiele in einen Cup bei Supabase ein und sehen alle
    dieselbe Tabelle. Freiwillig – ohne Cup bleibt alles auf dem Handy. Kein Konto: Wer den Cup-Code kennt,
    ist dabei. Hochgeladen werden je Spiel nur Datum, Platzname, Spielernamen und Platzierungen.
    Doppelte Runden: Spielen mehrere Cup-Mitglieder zusammen und zählen alle mit, ergibt das je Handy einen
@@ -6,6 +6,7 @@
    allen Handys gleich; die Datenbank nimmt je Schlüssel nur einen Eintrag an, die Wertung zählt ihn einmal. */
 
 const CUP_STORE_KEY = 'gpg_cup';
+const CUP_MAX = 10;   // so viele Cups gleichzeitig auf einem Handy (v4.172.0)
 
 // Name vergleichbar machen: Leerzeichen zusammenfassen, Kleinbuchstaben
 function cupNameKey(n) {
@@ -259,32 +260,93 @@ function cupSyncPlan(entries, sent) {
   return { upload, remove, all: entries };
 }
 
+/* Gespeicherter Stand (v4.172.0): { device, active, cups: [{ code, name, season, me, sent, alias, manual, entries, syncedAt }] }.
+   Bis v4.171 lag genau ein Cup direkt im Objekt ({ device, code, name, … }); der wird hier übernommen. */
+function cupMigrateStore(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const store = { device: typeof s.device === 'string' ? s.device : '', active: '', cups: [] };
+  const list = Array.isArray(s.cups) ? s.cups : s.code ? [s] : [];
+  list.forEach(c => {
+    if (!c || typeof c !== 'object') return;
+    const code = cupCleanCode(c.code);
+    if (code.length !== 8 || store.cups.some(x => x.code === code) || store.cups.length >= CUP_MAX) return;
+    store.cups.push({
+      code,
+      name: cupCleanName(c.name, 40) || 'Saison-Cup',
+      season: Number(c.season) || Number(String(c.syncedAt || '').slice(0, 4)) || new Date().getFullYear(),
+      me: cupCleanName(c.me, 24),
+      sent: obj(c.sent), alias: obj(c.alias), manual: obj(c.manual),
+      entries: Array.isArray(c.entries) ? c.entries : [],
+      syncedAt: typeof c.syncedAt === 'string' ? c.syncedAt : null
+    });
+  });
+  const active = cupCleanCode(s.active);
+  store.active = store.cups.some(c => c.code === active) ? active : store.cups.length ? store.cups[0].code : '';
+  return store;
+}
+
+/* Welche eigenen Runden gehören in welchen Cup? (v4.172.0)
+   Bist du nur in einem Cup, gehen alle Runden mit Mitspielern hinein (wie bisher). Bei mehreren Cups eine Runde nur,
+   wenn mindestens ein Mitspieler in diesem Cup schon vorkommt – oder wenn sie dort schon eingetragen ist,
+   damit nichts wieder verschwindet. Nachgetragene Ergebnisse gehören immer zu ihrem Cup und laufen extra. */
+function cupEntriesForCup(entries, cup, single) {
+  if (single) return entries;
+  const c = cup || {};
+  const meKey = cupNameKey(c.me);
+  const known = new Set(cupNamesFromEntries([...(c.entries || []), ...cupManualEntries(c)]).map(cupNameKey));
+  known.delete(meKey);
+  const sent = c.sent && typeof c.sent === 'object' ? c.sent : {};
+  return (entries || []).filter(e => sent[e.roundId] || e.payload.games.some(g => g.ps.some(p => known.has(cupNameKey(p.n)))));
+}
+
 /* ---------- App-Teil (Browser) ---------- */
 
-let cupState = null;
+let cupStore = null;
 const cupUi = { form: null, pending: null, matches: null, manual: null, logOpen: false, logAll: false, busy: false, error: '' };
 
 function cupConfigured() {
   return typeof CUP_CONFIG !== 'undefined' && /^https:\/\/[a-z0-9.-]+$/i.test(String(CUP_CONFIG.url || '').replace(/\/+$/, '')) && !!CUP_CONFIG.key;
 }
 
-function loadCupState() {
-  if (cupState) return cupState;
-  try {
-    const s = JSON.parse(localStorage.getItem(CUP_STORE_KEY) || 'null');
-    cupState = s && typeof s === 'object' ? s : {};
-  } catch (e) { cupState = {}; }
-  if (!cupState.device) {
+function loadCupStore() {
+  if (cupStore) return cupStore;
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CUP_STORE_KEY) || 'null'); } catch (e) { raw = null; }
+  cupStore = cupMigrateStore(raw);
+  if (!cupStore.device) {
     const a = new Uint8Array(16);
     (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
-    cupState.device = [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+    cupStore.device = [...a].map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  if (!cupState.sent || typeof cupState.sent !== 'object') cupState.sent = {};
-  return cupState;
+  cupStore.cups.forEach(cupWithDevice);
+  return cupStore;
+}
+
+// Die Geräte-ID gilt für alle Cups; am Cup-Objekt steht sie nur zum Lesen (wird nicht mitgespeichert)
+function cupWithDevice(c) {
+  Object.defineProperty(c, 'device', { value: cupStore.device, enumerable: false, configurable: true });
+  return c;
+}
+
+// Der Cup, der gerade angezeigt wird ({ sent: {} } ohne code, wenn du in keinem Cup bist)
+function loadCupState() {
+  const st = loadCupStore();
+  return st.cups.find(c => c.code === st.active) || cupWithDevice({ sent: {} });
 }
 
 function saveCupState() {
-  try { localStorage.setItem(CUP_STORE_KEY, JSON.stringify(cupState)); } catch (e) { /* voll – egal */ }
+  try { localStorage.setItem(CUP_STORE_KEY, JSON.stringify(loadCupStore())); } catch (e) { /* voll – egal */ }
+}
+
+function cupSwitch(code) {
+  const st = loadCupStore();
+  if (!st.cups.some(c => c.code === code)) return;
+  st.active = code;
+  Object.assign(cupUi, { form: null, pending: null, matches: null, manual: null, logOpen: false, logAll: false, error: '' });
+  saveCupState();
+  cupRerender();
+  cupMaybeAutoSync();
 }
 
 async function cupRpc(fn, args) {
@@ -310,14 +372,15 @@ function cupDefaultName() {
   return typeof userProfile !== 'undefined' && userProfile.n && typeof profileFirstName === 'function' ? profileFirstName(userProfile.n) : '';
 }
 
-async function cupSync(quiet) {
-  const s = loadCupState();
+async function cupSync(quiet, cup) {
+  const s = cup || loadCupState();
   if (!cupConfigured() || !s.code || cupUi.busy) return;
   cupUi.busy = true;
   cupUi.error = '';
   cupRerender();
   try {
-    const plan = cupSyncPlan([...cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), ...cupManualEntries(s)], s.sent);
+    const own = cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), s, loadCupStore().cups.length < 2);
+    const plan = cupSyncPlan([...own, ...cupManualEntries(s)], s.sent);
     for (const d of plan.remove) {
       await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: d.key });
       if (!d.keep) delete s.sent[d.roundId];
@@ -340,7 +403,8 @@ async function cupSync(quiet) {
     saveCupState();
     if (!quiet) showToast('Cup aktualisiert.', 2000);
   } catch (e) {
-    cupUi.error = navigator.onLine === false ? 'Offline – du siehst den letzten Stand.' : 'Abgleich hat nicht geklappt. Später nochmal versuchen.';
+    // Fehler nur zeigen, wenn es der angezeigte Cup ist (die anderen gleichen still im Hintergrund ab)
+    if (s === loadCupState()) cupUi.error = navigator.onLine === false ? 'Offline – du siehst den letzten Stand.' : 'Abgleich hat nicht geklappt. Später nochmal versuchen.';
     saveCupState();
   } finally {
     cupUi.busy = false;
@@ -356,10 +420,18 @@ function cupMaybeAutoSync() {
   setTimeout(() => cupSync(true), 0);
 }
 
-// Nach einer beendeten oder geänderten Runde still im Hintergrund abgleichen
+// Alle Cups nacheinander abgleichen (der angezeigte zuerst)
+async function cupSyncAll() {
+  const st = loadCupStore();
+  const shown = loadCupState();
+  for (const c of [shown, ...st.cups.filter(x => x !== shown)]) {
+    if (c.code && st.cups.includes(c)) await cupSync(true, c);
+  }
+}
+
+// Nach einer beendeten oder geänderten Runde still im Hintergrund abgleichen – in jedem Cup
 function cupAfterRoundChange() {
-  const s = loadCupState();
-  if (cupConfigured() && s.code) setTimeout(() => cupSync(true), 300);
+  if (cupConfigured() && loadCupStore().cups.length) setTimeout(() => cupSyncAll(), 300);
 }
 
 function cupOpenForm(kind) {
@@ -416,6 +488,14 @@ async function cupSubmitForm() {
     if (kind === 'join') {
       // Schritt 1: Cup suchen und die Namen auslesen, die dort schon vorkommen
       if (code.length !== 8) throw new Error('notfound');
+      const known = loadCupStore().cups.find(c => c.code === code);
+      if (known) {
+        cupUi.busy = false;
+        cupSwitch(code);
+        showToast(`Du bist schon im Cup „${known.name}“.`);
+        return;
+      }
+      if (loadCupStore().cups.length >= CUP_MAX) throw new Error('full');
       const info = await cupRpc('cup_info', { p_code: code });
       if (!info) throw new Error('notfound');
       const rows = await cupRpc('cup_rounds', { p_code: info.code, p_device: loadCupState().device });
@@ -426,9 +506,16 @@ async function cupSubmitForm() {
       cupRerender();
       return;
     }
+    const st = loadCupStore();
+    if (st.cups.length >= CUP_MAX) throw new Error('full');
     const info = kind === 'create' ? await cupRpc('cup_create', { p_name: cupName, p_season: Number(year) }) : cupUi.pending.info;
-    const s = loadCupState();
-    Object.assign(s, { code: info.code, name: info.name, season: info.season, me, sent: {}, alias: {}, manual: {}, entries: [], syncedAt: null });
+    let c = st.cups.find(x => x.code === info.code);
+    if (!c) {
+      c = cupWithDevice({ code: info.code, name: info.name, season: info.season, me, sent: {}, alias: {}, manual: {}, entries: [], syncedAt: null });
+      st.cups.push(c);
+    }
+    st.active = c.code;
+    Object.assign(cupUi, { logOpen: false, logAll: false });
     saveCupState();
     cupUi.form = null;
     cupUi.pending = null;
@@ -437,7 +524,9 @@ async function cupSubmitForm() {
     await cupSync(true);
   } catch (e) {
     cupUi.busy = false;
-    cupUi.error = e.message === 'notfound' ? 'Diesen Cup-Code gibt es nicht. Bitte prüfen.' : 'Das hat nicht geklappt. Bist du online?';
+    cupUi.error = e.message === 'notfound' ? 'Diesen Cup-Code gibt es nicht. Bitte prüfen.'
+      : e.message === 'full' ? `Du bist schon in ${CUP_MAX} Cups – verlass zuerst einen.`
+      : 'Das hat nicht geklappt. Bist du online?';
     cupRerender();
   }
 }
@@ -526,9 +615,12 @@ async function cupLeave() {
       return;
     }
   }
-  cupState = { device: s.device, sent: {} };
+  const st = loadCupStore();
+  st.cups = st.cups.filter(c => c !== s);
+  st.active = st.cups.length ? st.cups[0].code : '';
+  Object.assign(cupUi, { form: null, logOpen: false, logAll: false, error: '' });
   saveCupState();
-  showToast('Cup verlassen.');
+  showToast(st.cups.length ? `Cup verlassen. Angezeigt wird jetzt „${st.cups[0].name}“.` : 'Cup verlassen.');
   cupRerender();
 }
 
@@ -732,20 +824,37 @@ function cupGameLogHtml(s) {
     ${log.length > CUP_LOG_SHORT ? `<button type="button" class="cup-link" style="align-self: flex-start;" onclick="cupToggleLog('all')">${cupUi.logAll ? 'Weniger anzeigen' : `Alle ${log.length} anzeigen`}</button>` : ''}`;
 }
 
+// Umschalter zwischen den Cups (ab zwei Cups)
+function cupSwitcherHtml(st, s) {
+  if (st.cups.length < 2) return '';
+  return `<div class="sc-chips cup-switch" role="tablist" aria-label="Deine Cups">${st.cups.map(c => {
+    const on = c === s;
+    return `<button type="button" role="tab" class="sc-chip ${on ? 'on' : ''}" aria-selected="${on}" onclick="cupSwitch('${escRound(c.code)}')">${escRound(c.name)}</button>`;
+  }).join('')}</div>`;
+}
+
 function cupCardHtml() {
   if (!cupConfigured()) return '';
+  const st = loadCupStore();
   const s = loadCupState();
+  const multi = st.cups.length > 1;
+  const head = `<div class="md-home-section">${multi ? `Gemeinsame Cups (${st.cups.length})` : 'Gemeinsamer Cup'}</div>`;
   const err = cupUi.error ? `<p class="sc-hint" style="margin: 0; color: var(--md-error, #b3261e);">${escRound(cupUi.error)}</p>` : '';
   const busy = cupUi.busy ? ' disabled' : '';
-  if (!s.code) {
-    if (cupUi.form) return cupFormHtml(err, busy);
-    return `<div class="md-home-section">Gemeinsamer Cup</div>
+  if (['join', 'create', 'pick'].includes(cupUi.form)) return cupFormHtml(err, busy);
+  if (!s.code || cupUi.form === 'add') {
+    const adding = !!s.code;
+    return `${head}
     <article class="md-home-card">
-      <p class="cup-text" style="margin: 0;">Spielt mit Freunden einen Cup, bei dem alle denselben Stand sehen. Jeder trägt seine Runden ein, doppelt gezählte Runden werden erkannt.</p>
-      <p class="sc-hint" style="margin: 0;">Dafür werden Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison online gespeichert – keine Schläge, kein Handicap, kein Standort. Ohne Cup bleibt alles auf deinem Handy.</p>
-      <div class="md-home-btns">
-        <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('join')"><span class="material-symbols-rounded" style="font-size: 18px;">group_add</span><span>Beitreten</span></button>
-        <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('create')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Cup gründen</span></button>
+      ${adding ? `<div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">add_circle</span>Weiterer Cup</div>
+      <p class="cup-text" style="margin: 0;">Du kannst in bis zu ${CUP_MAX} Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. Eine Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt.</p>`
+        : `<p class="cup-text" style="margin: 0;">Spielt mit Freunden einen Cup, bei dem alle denselben Stand sehen. Jeder trägt seine Runden ein, doppelt gezählte Runden werden erkannt.</p>
+      <p class="sc-hint" style="margin: 0;">Dafür werden Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison online gespeichert – keine Schläge, kein Handicap, kein Standort. Ohne Cup bleibt alles auf deinem Handy.</p>`}
+      ${st.cups.length >= CUP_MAX ? `<p class="sc-hint" style="margin: 0;">Du bist schon in ${CUP_MAX} Cups – verlass zuerst einen.</p>` : ''}
+      <div class="md-home-btns" style="flex-wrap: wrap;">
+        <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('join')"${st.cups.length >= CUP_MAX ? ' disabled' : ''}><span class="material-symbols-rounded" style="font-size: 18px;">group_add</span><span>Beitreten</span></button>
+        <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('create')"${st.cups.length >= CUP_MAX ? ' disabled' : ''}><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Cup gründen</span></button>
+        ${adding ? '<button type="button" class="md-text-btn" style="flex: 1 1 100%;" onclick="cupOpenForm(null)"><span>Abbrechen</span></button>' : ''}
       </div>
     </article>`;
   }
@@ -758,8 +867,12 @@ function cupCardHtml() {
   const medal = ['🥇', '🥈', '🥉'];
   const rec = d => `${d.w}–${d.h}–${d.l}`;
   const synced = s.syncedAt ? new Date(s.syncedAt).toLocaleString('de-AT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  return `<div class="md-home-section">Gemeinsamer Cup</div>
+  const multiHint = multi ? (y.rounds
+    ? ' Bei mehreren Cups kommt eine Runde hierher, wenn einer deiner Mitspieler in diesem Cup vorkommt.'
+    : ' Bei mehreren Cups kommt eine Runde hierher, sobald einer deiner Mitspieler in diesem Cup vorkommt – also wenn ein Freund beitritt und spielt oder du ein Ergebnis mit ihm nachträgst.') : '';
+  return `${head}
   <article class="md-home-card">
+    ${cupSwitcherHtml(st, s)}
     <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">groups</span>${escRound(s.name)}${String(s.name).includes(String(s.season)) ? '' : ` · ${s.season}`}</div>
     <div class="md-today-label">Code <b style="letter-spacing: 0.1em;">${escRound(s.code)}</b> · du spielst als <b>${escRound(s.me)}</b> <button type="button" class="cup-link" onclick="cupOpenForm('rename')">ändern</button> · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}</div>
     ${y.rows.length ? `<div class="sc-table-wrap"><table class="sc-table sc-lb">
@@ -778,7 +891,7 @@ function cupCardHtml() {
       <button type="button" class="md-filled-btn" onclick="cupOpenNames()"><span>Zuordnen</span></button>
     </div>` : ''}
     ${cupGameLogHtml(s)}
-    <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${synced ? ` Stand: ${synced}.` : ''}</p>
+    <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${multiHint}${synced ? ` Stand: ${synced}.` : ''}</p>
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>
@@ -786,11 +899,12 @@ function cupCardHtml() {
       <button type="button" class="md-tonal-btn cup-wa-btn" style="flex: 1 1 100%;" onclick="cupShareWhatsApp()"><span class="material-symbols-rounded" style="font-size: 18px;">chat</span><span>Stand per WhatsApp</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupShareCode()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
       ${others ? `<button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenNames()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">link</span><span>Namen</span></button>` : ''}
+      <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('add')"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Weiterer Cup</span></button>
       <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="cupLeave()"${busy}><span>Verlassen</span></button>
     </div>
   </article>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }

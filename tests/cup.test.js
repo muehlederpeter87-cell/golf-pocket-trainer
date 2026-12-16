@@ -203,3 +203,43 @@ test('Ergebnis nachtragen: Einzel, Team, Fehler, gleicher Schlüssel wie aus der
   // gelöschtes Nachtragen wird beim Abgleich aus dem Cup entfernt
   assert.deepEqual(C.cupSyncPlan([], { m1: { k: 'k', h: '' } }).remove, [{ roundId: 'm1', key: 'k' }]);
 });
+
+test('Gespeicherter Cup aus früheren Versionen wird übernommen (mehrere Cups ab v4.172.0)', () => {
+  const old = { device: 'a'.repeat(32), code: 'ABCD2345', name: 'Freitagsrunde', season: 2026, me: 'Peter', sent: { r1: { k: 'x', h: 'y' } }, alias: { maxi: 'Max' }, manual: {}, entries: [{ key: 'x', payload: {}, mine: true }], syncedAt: '2026-06-01T10:00:00.000Z' };
+  const st = C.cupMigrateStore(old);
+  assert.equal(st.device, old.device);
+  assert.equal(st.active, 'ABCD2345');
+  assert.equal(st.cups.length, 1);
+  assert.deepEqual(st.cups[0].sent, old.sent);
+  assert.deepEqual(st.cups[0].alias, old.alias);
+  assert.equal(st.cups[0].me, 'Peter');
+  assert.equal(st.cups[0].season, 2026);
+  // Kein Cup: leere Liste; neues Format bleibt; doppelte und kaputte Codes fallen weg
+  assert.deepEqual(C.cupMigrateStore({ device: 'd' }), { device: 'd', active: '', cups: [] });
+  assert.deepEqual(C.cupMigrateStore(null).cups, []);
+  const two = C.cupMigrateStore({ device: 'd', active: 'ZZZZ2222', cups: [{ code: 'abcd2345', name: 'A', season: 2026 }, { code: 'ABCD2345', name: 'doppelt' }, { code: 'kurz' }, { code: 'ZZZZ2222', name: 'B', season: 2026 }] });
+  assert.deepEqual(two.cups.map(c => c.code), ['ABCD2345', 'ZZZZ2222']);
+  assert.equal(two.active, 'ZZZZ2222');
+  assert.equal(C.cupMigrateStore({ active: 'NICHTDA1', cups: [{ code: 'ABCD2345' }] }).active, 'ABCD2345');
+  const many = C.cupMigrateStore({ cups: Array.from({ length: 15 }, (_, i) => ({ code: `CUPCODE${'ABCDEFGHJKLMNPQ'[i]}` })) });
+  assert.equal(many.cups.length, C.CUP_MAX);
+});
+
+test('Bei mehreren Cups kommt eine Runde nur in Cups, in denen ein Mitspieler vorkommt', () => {
+  const own = C.cupEntriesFromRounds([
+    round('r1', '2026-05-01', ['Ich', 'Max'], [1, 2]),
+    round('r2', '2026-05-02', ['Ich', 'Anna', 'Lena'], [2, 1, 3]),
+    round('r3', '2026-05-03', ['Ich', 'Tom'], [1, 2])
+  ], 'Peter', 2026);
+  // Freitagsrunde: Max hat schon eingetragen; Club-Cup: Lena kommt in einem nachgetragenen Spiel vor
+  const friday = { me: 'Peter', sent: {}, entries: C.cupEntriesFromRounds([round('m1', '2026-04-20', ['Ich', 'Peter'], [1, 2])], 'Max', 2026) };
+  const club = { me: 'Peter', sent: {}, entries: [], manual: { m1: { key: 'k', payload: { v: 1, date: '2026-04-10', course: 'GC', manual: true, games: [{ label: 'Einzel', ps: [{ n: 'Lena', s: 0, r: 1 }, { n: 'peter', s: 1, r: 2 }] }] } } } };
+  assert.deepEqual(C.cupEntriesForCup(own, friday, false).map(e => e.roundId), ['r1']);
+  assert.deepEqual(C.cupEntriesForCup(own, club, false).map(e => e.roundId), ['r2']);
+  // Nur ein Cup: alles wie bisher
+  assert.equal(C.cupEntriesForCup(own, club, true).length, 3);
+  // Schon eingetragene Runde bleibt drin, auch wenn ihr Mitspieler (noch) nicht vorkommt
+  assert.deepEqual(C.cupEntriesForCup(own, { ...club, sent: { r3: { k: 'x', h: 'y' } } }, false).map(e => e.roundId), ['r2', 'r3']);
+  // Neuer Cup ohne Einträge: noch nichts – der eigene Name allein zählt nicht als Mitspieler
+  assert.deepEqual(C.cupEntriesForCup(own, { me: 'Peter', sent: {}, entries: [{ key: 'z', payload: { games: [{ ps: [{ n: 'Peter' }] }] } }] }, false), []);
+});
