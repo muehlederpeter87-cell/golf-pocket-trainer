@@ -194,6 +194,27 @@ function cupStandingsText(state, day, url) {
    Einzel: angetippte Sieger Platz 1, alle anderen Platz 2 (alle angetippt = Unentschieden).
    Team: Seite 0 = Team A, 1 = Team B; result entscheidet. Liefert { payload, base } oder { error }. */
 const CUP_MANUAL_LABELS = ['Einzel · Stableford', 'Einzel · Zählspiel', 'Matchplay', 'Vierball-Bestball', 'Bestball-Aggregat', 'Vierer', 'Greensome', 'Scramble', 'Sonstiges'];
+// Spielformen, die immer im Team gespielt werden (v4.172.2): Auswahl stellt „Zwei Teams“ ein
+const CUP_TEAM_LABELS = ['Vierball-Bestball', 'Bestball-Aggregat', 'Vierer', 'Greensome', 'Scramble'];
+const CUP_SOLO_LABELS = ['Einzel · Stableford', 'Einzel · Zählspiel'];
+
+/* Reparatur (v4.172.2): Teamspiele, die vor v4.172.2 unter „Jeder für sich“ nachgetragen wurden
+   (Sieger angetippt), zählten als geteilt. Ist die Spielform ein Teamspiel und haben genau halb so viele
+   gewonnen, bilden die Sieger Team A und die anderen Team B. Liefert die (ggf. reparierte) Payload. */
+function cupFixManualTeam(payload) {
+  const p = payload;
+  if (!p || !p.manual || !Array.isArray(p.games)) return p;
+  let changed = false;
+  const games = p.games.map(g => {
+    const ps = g && Array.isArray(g.ps) ? g.ps : null;
+    if (!ps || !CUP_TEAM_LABELS.includes(g.label) || ps.length < 4 || ps.length % 2) return g;
+    if (new Set(ps.map(x => x.s)).size !== ps.length) return g;
+    if (ps.filter(x => x.r === 1).length !== ps.length / 2) return g;
+    changed = true;
+    return { ...g, ps: ps.map(x => ({ ...x, s: x.r === 1 ? 0 : 1 })) };
+  });
+  return changed ? { ...p, games } : p;
+}
 
 function cupManualPayload(form, season) {
   const f = form || {};
@@ -242,7 +263,7 @@ function cupFreeKey(base, usedKeys) {
 // Nachgetragene Spiele als Cup-Einträge (für den Abgleich wie Runden aus der App)
 function cupManualEntries(state) {
   const m = state && state.manual && typeof state.manual === 'object' ? state.manual : {};
-  return Object.keys(m).filter(id => m[id] && m[id].key && m[id].payload).map(id => ({ key: m[id].key, roundId: id, payload: m[id].payload }));
+  return Object.keys(m).filter(id => m[id] && m[id].key && m[id].payload).map(id => ({ key: m[id].key, roundId: id, payload: cupFixManualTeam(m[id].payload) }));
 }
 
 /* Abgleich planen: was hochladen, was löschen? sent = { roundId: { k, h } } (zuletzt gesendet). */
@@ -743,6 +764,8 @@ function cupManualSet(field, value) {
   const m = cupUi.manual;
   if (!m) return;
   m[field] = value;
+  if (field === 'label' && CUP_TEAM_LABELS.includes(value)) m.team = true;
+  if (field === 'label' && CUP_SOLO_LABELS.includes(value)) m.team = false;
   if (cupUi.error) { cupUi.error = ''; cupRerender(); return; }
   if (field === 'team' || field === 'result' || field === 'label') cupRerender();
 }
@@ -968,5 +991,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }
