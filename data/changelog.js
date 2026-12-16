@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.174.0',
+    version: 'v4.175.0',
     date: 'Aktuell',
-    title: '„Saison-Cup“ heißt jetzt „Cups“',
+    title: 'Runde: Einstellungen zugeklappt, Cup-Wahl schon beim Spielen',
     latest: true,
+    notes: [
+      'Während der Runde zeigt die Spielform nur noch den Stand. Ändern, „Spielform beenden“, ein weiteres Spiel und die Cup-Wahl findest du unten im zugeklappten Abschnitt „Einstellungen“.',
+      'Unter Einstellungen wählst du schon während der Runde, in welchen Cups sie zählt – vorher ging das erst nach dem Beenden.',
+      'Jede Spielform hat den Schalter „Zählt im Cup“ oder „Nur zum Spaß“, beim Start der Runde, beim weiteren Spiel und unter „Ändern“. „Nur zum Spaß“ zählt weder in deinen Cups noch in der Jahreswertung.',
+      'Beendest du die Runde, enden laufende Spielformen mit – nach dem letzten gespielten Loch. So zählt auch eine früher abgebrochene Runde im Cup.',
+      'Die Knöpfe heißen jetzt „Spielform beenden“ und „Runde beenden“.'
+    ]
+  },
+  {
+    version: 'v4.174.0',
+    date: 'Vorherige Version',
+    title: '„Saison-Cup“ heißt jetzt „Cups“',
+    latest: false,
     notes: [
       'Unter Spielen heißt der Reiter jetzt „Cups“ – du kannst ja in mehreren Cups gleichzeitig sein.',
       'Deine eigene Tabelle aus deinen Runden heißt „Jahreswertung“, die Sieger der Vorjahre stehen unter „Jahressieger“. Gezählt wird wie bisher.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.173.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Zu dritt: Zweiter bekommt ½ Punkt',
     latest: false,
     notes: [

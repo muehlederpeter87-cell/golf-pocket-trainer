@@ -590,7 +590,7 @@ function startScoredRound() {
     status: 'active',
     cur: 0,
     pl: sanitizePartners((f.pl || []).map(p => ({ n: p.n, hi: parseHcpInput(p.hi), s: [] })), f.holes),
-    ...(f.k && f.k !== 'stroke' ? { games: sanitizeRoundGames({ games: [{ id: 'g1', k: f.k, t: formTeams(f), gross: !!f.gross, from: 0, end: null, ts: isTeamBallMode(f.k) ? [[], []] : undefined }] }, 1 + plNames.length, f.holes) } : {}),
+    ...(f.k && f.k !== 'stroke' ? { games: sanitizeRoundGames({ games: [{ id: 'g1', k: f.k, t: formTeams(f), gross: !!f.gross, nc: !!f.nc, from: 0, end: null, ts: isTeamBallMode(f.k) ? [[], []] : undefined }] }, 1 + plNames.length, f.holes) } : {}),
     h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
@@ -719,6 +719,9 @@ function finishScoredRound() {
   const played = roundPlayedHoles(r);
   if (!played) { showToast('Trag zuerst die Schläge für mindestens ein Loch ein.'); return; }
   if (played < r.holes && !window.confirm(`Erst ${played} von ${r.holes} Löchern eingetragen.\n\nRunde trotzdem beenden? Gewertet werden nur die gespielten Löcher.`)) return;
+  // v4.175.0: laufende Spielformen enden mit der Runde (nach dem letzten gewerteten Loch)
+  const endedGames = endRunningGames(r);
+  if (endedGames) saveGames(r);
   if (r.edit) {
     delete r.edit;
     r.status = 'done';
@@ -1201,6 +1204,13 @@ function toggleFormTeam(i) {
   renderRoundsView();
 }
 
+function setFormCup(counts) {
+  const f = roundsUi.form;
+  if (!f) return;
+  f.nc = !counts;
+  renderRoundsView();
+}
+
 function setFormGross(v) {
   const f = roundsUi.form;
   if (!f) return;
@@ -1210,7 +1220,7 @@ function setFormGross(v) {
 
 // Auswahl von Spielform, Teams und Netto/Brutto – für das Formular und für eine laufende oder fertige Runde.
 // act liefert die onclick-Aufrufe: act.game(k), act.team(i), act.gross(v)
-function gameEditorHtml({ k, t, gross, names, canNet, act, noStroke }) {
+function gameEditorHtml({ k, t, gross, nc, names, canNet, act, noStroke }) {
   const n = names.length;
   const issue = gameSetupIssue(k, t, n);
   const info = gameModeInfo(k);
@@ -1235,6 +1245,11 @@ function gameEditorHtml({ k, t, gross, names, canNet, act, noStroke }) {
         <button type="button" class="sc-chip ${gross ? 'on' : ''}" aria-pressed="${!!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(true)}">Brutto</button>
       </div>
       ${!gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS – jeder braucht einen HCP-Index.' : 'Netto nur auf hinterlegtem Platz mit 18 Loch.'}</p>` : ''}` : ''}
+      ${k !== 'stroke' && act.cup ? `<div class="sc-chips" role="group" aria-label="Zählt im Cup?" style="justify-content: flex-start;">
+        <button type="button" class="sc-chip ${!nc ? 'on' : ''}" aria-pressed="${!nc}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.cup(true)}"><span class="material-symbols-rounded">emoji_events</span>Zählt im Cup</button>
+        <button type="button" class="sc-chip ${nc ? 'on' : ''}" aria-pressed="${!!nc}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.cup(false)}">Nur zum Spaß</button>
+      </div>
+      <p class="sc-hint" style="margin: 0;">${nc ? 'Zählt weder in deinen Cups noch in der Jahreswertung.' : 'Zählt in deinen Cups und in der Jahreswertung.'}</p>` : ''}
     </div>`;
 }
 
@@ -1254,9 +1269,10 @@ function newRoundGameHtml() {
     k: f.k || 'stroke',
     t: formTeams(f),
     gross: !!f.gross,
+    nc: !!f.nc,
     names: ['Ich', ...f.pl.filter(p => p.n.trim()).map(p => p.n.trim())],
     canNet: f.holes === 18 && !!presetFor(f.course),
-    act: { game: (k) => `setFormGame('${k}')`, team: (i) => `toggleFormTeam(${i})`, gross: (v) => `setFormGross(${v})` }
+    act: { game: (k) => `setFormGame('${k}')`, team: (i) => `toggleFormTeam(${i})`, gross: (v) => `setFormGross(${v})`, cup: (v) => `setFormCup(${v})` }
   })}${f.pl.some(p => p.n.trim()) ? '<p class="sc-hint" style="margin: 0;">Lässt sich während der Runde ändern oder beenden.</p>' : ''}`;
 }
 
@@ -1315,7 +1331,7 @@ function openNewGame(rid) {
   const last = roundGameList(r).slice(-1)[0];
   const k = last && !gameSetupIssue(last.k, last.t, n) ? last.k : suggestedGameMode(n);
   gameModesShowAll = false;
-  roundsUi.gameNew = { rid, k, t: last ? keptTeams(k, last.t) : defaultGameTeams(n), gross: last ? last.gross : false, from: r.status === 'active' ? r.cur : 0 };
+  roundsUi.gameNew = { rid, k, t: last ? keptTeams(k, last.t) : defaultGameTeams(n), gross: last ? last.gross : false, nc: last ? !!last.nc : false, from: r.status === 'active' ? r.cur : 0 };
   roundsUi.gameEdit = null;
   renderRoundsView();
   const el = document.getElementById('roundGameEdit');
@@ -1336,7 +1352,7 @@ function startNewGame() {
   const n = 1 + (r.pl || []).length;
   const issue = gameSetupIssue(ng.k, ng.t, n);
   if (issue) { showToast(issue, 3200); return; }
-  const g = { id: `g${Date.now().toString(36)}`, k: ng.k, t: ng.t.slice(), gross: !!ng.gross, from: ng.from, end: null };
+  const g = { id: `g${Date.now().toString(36)}`, k: ng.k, t: ng.t.slice(), gross: !!ng.gross, nc: !!ng.nc, from: ng.from, end: null };
   if (isTeamBallMode(ng.k)) g.ts = [[], []];
   r.games = [...roundGameList(r), g];
   roundsUi.gameNew = null;
@@ -1382,7 +1398,7 @@ function endGame(rid, gid) {
   if (!window.confirm(`${gameModeInfo(g.k).label} nach Loch ${last + 1} beenden?\n\nEs zählt der Stand: ${preview.headline}\n\nDas Einzel-Scoring läuft weiter, du kannst danach ein neues Spiel starten.`)) return;
   g.end = last;
   saveGames(r);
-  showToast('Spiel beendet – du kannst ein weiteres starten.', 2600);
+  showToast('Spielform beendet – du kannst eine weitere starten.', 2600);
 }
 
 function resumeGame(rid, gid) {
@@ -1420,11 +1436,12 @@ function roundGameEditorHtml(r) {
     return `<div class="md-home-section" id="roundGameEdit">${roundGameList(r).length ? 'Weiteres Spiel starten' : 'Spielform starten'}</div>
     <article class="md-home-card">
       ${gameEditorHtml({
-        k: ng.k, t: ng.t, gross: ng.gross, names, canNet, noStroke: true,
+        k: ng.k, t: ng.t, gross: ng.gross, nc: ng.nc, names, canNet, noStroke: true,
         act: {
           game: (m) => `changeNewGame(ng => ({ k: '${m}', t: keptTeams('${m}', ng.t) }))`,
           team: (i) => `changeNewGame(ng => { const t = ng.t.slice(); t[${i}] = t[${i}] ? 0 : 1; return { t }; })`,
-          gross: (v) => `changeNewGame(() => ({ gross: ${v} }))`
+          gross: (v) => `changeNewGame(() => ({ gross: ${v} }))`,
+          cup: (v) => `changeNewGame(() => ({ nc: ${!v} }))`
         }
       })}
       <div class="sc-field">Ab Loch
@@ -1448,8 +1465,9 @@ function roundGameEditorHtml(r) {
   return `<div class="md-home-section" id="roundGameEdit">Spiel ändern · ab Loch ${ed.from + 1}</div>
   <article class="md-home-card">
     ${gameEditorHtml({
-      k: ed.k, t: ed.t, gross: ed.gross, names, canNet, noStroke: true,
+      k: ed.k, t: ed.t, gross: ed.gross, nc: ed.nc, names, canNet, noStroke: true,
       act: {
+        cup: (v) => `changeGame('${rid}', '${gid}', () => ({ nc: ${!v} }))`,
         game: (m) => `changeGame('${rid}', '${gid}', g => ({ k: '${m}', t: g.k === '${m}' ? g.t : keptTeams('${m}', g.t) }))`,
         team: (i) => `changeGame('${rid}', '${gid}', g => { const t = g.t.slice(); t[${i}] = t[${i}] ? 0 : 1; return { t }; })`,
         gross: (v) => `changeGame('${rid}', '${gid}', () => ({ gross: ${v} }))`
@@ -1510,13 +1528,13 @@ function gameCardHtml(r, g, live) {
   const btn = (icon, label, fn, cls = 'md-text-btn') => `<button type="button" class="${cls}" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
   const actions = `<div class="md-home-btns" style="margin-top: 0; flex-wrap: wrap;">
       ${btn('edit', 'Ändern', `openGameEdit('${r.id}', '${g.id}')`)}
-      ${running ? btn('flag', 'Beenden', `endGame('${r.id}', '${g.id}')`) : ''}
+      ${running ? btn('flag', 'Spielform beenden', `endGame('${r.id}', '${g.id}')`) : ''}
       ${ended ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
       ${!running ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`) : ''}
     </div>`;
   if (g.issue) {
     return `<article class="md-home-card sc-game"><div class="sc-game-head"><strong>${escRound(g.label)}</strong><span class="sc-game-range">ab Loch ${g.from + 1}</span></div>
-      <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${escRound(g.issue)}</p>${actions}</article>`;
+      <p class="sc-hint" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${escRound(g.issue)}${live ? ' Lösen unter „Einstellungen“.' : ''}</p>${live ? '' : actions}</article>`;
   }
   const cls = (h) => (!h || g.kind === 'team' ? '' : g.kind === 'skins' || g.kind === 'tally' ? (h.win === 0 ? 'a' : '') : h.win === 0 ? 'a' : h.win === 1 ? 'b' : 'h');
   const idx = g.holes.map((_, i) => i).filter(i => i >= g.from && i <= (ended ? g.last : r.holes - 1));
@@ -1525,14 +1543,52 @@ function gameCardHtml(r, g, live) {
   const sides = vs ? `<div class="sc-game-teams">${g.sides.map((s, j) => `<div class="sc-game-team t${j} ${g.winner === j ? 'won' : ''}"><b>${s.team ? `${s.team}${g.winner === j ? ' 🏆' : ''}` : g.winner === j ? 'Sieger 🏆' : g.winner === -1 ? 'Geteilt' : g.winner === null ? 'Spieler' : 'Zweiter'}</b><span>${escRound(s.name)}</span>${g.kind === 'points' ? `<strong>${formatHalf(g.points[j]) || '0'}</strong>` : ''}</div>`).join('')}</div>` : '';
   const table = g.table ? `<div class="sc-game-teams">${g.table.map((x, j) => `<div class="sc-game-team ${j === 0 && x.value && g.winner !== -1 && g.winner !== null ? 'won' : ''}"><b>${escRound(x.name)}</b><strong>${x.value}</strong></div>`).join('')}</div>${g.kind === 'skins' && g.open && g.played && running ? `<p class="sc-hint" style="margin: 0;">${g.open} Skin${g.open > 1 ? 's' : ''} im Topf – geht ans nächste allein gewonnene Loch.</p>` : ''}` : '';
   const legend = g.kind === 'match' ? 'A/B = Lochgewinn, ½ = geteilt' : g.kind === 'points' ? 'Punkte je Loch (Team A : Team B) mit Birdie-/Eagle-Bonus' : g.kind === 'skins' ? 'Zahl = gewonnene Skins, → = übertragen' : g.kind === 'tally' ? `Punkte je Loch: ${g.sides.map(sd => escRound(sd.name)).join(' · ')}` : g.net && g.k === 'fourball' ? 'Bester Stableford-Wert je Loch' : g.net ? 'Netto-Score je Loch' : 'Score je Loch';
-  const state = ended ? `beendet nach Loch ${g.last + 1}` : running ? 'läuft' : 'entschieden';
+  const raw = roundGameList(r).find(x => x.id === g.id);
+  const state = `${ended ? `beendet nach Loch ${g.last + 1}` : running ? 'läuft' : 'entschieden'}${raw && raw.nc ? ' · nur zum Spaß' : ''}`;
   return `<article class="md-home-card sc-game">
     <div class="sc-game-head"><span class="material-symbols-rounded filled" aria-hidden="true">${g.icon}</span><span class="sc-game-title"><small>${escRound(g.label)} · ${range} · ${state}</small><strong>${escRound(g.headline)}</strong></span></div>
     ${sides}${table}
     ${strip}
     <p class="sc-hint" style="margin: 0;">${escRound(g.note)} · ${legend}${g.kind === 'match' && g.status.closedEarly ? ` · Nach Loch ${g.status.closedAt + 1} entschieden – die restlichen Löcher (blass) zählen nicht fürs Match.` : ''}</p>
-    ${actions}
+    ${live ? '' : actions}
   </article>`;
+}
+
+/* Einstellungen während der Runde (v4.175.0): zugeklappt, damit die Loch-Eingabe ruhig bleibt.
+   Spielformen ändern, beenden, fortsetzen, löschen, ein weiteres Spiel starten und die Cup-Wahl. */
+function roundSettingsHtml(r) {
+  if (!r.pl || !r.pl.length) return '';
+  const res = roundGameResults(r);
+  const editing = roundsUi.gameEdit && roundsUi.gameEdit.rid === r.id;
+  const newOpen = roundsUi.gameNew && roundsUi.gameNew.rid === r.id;
+  const btn = (icon, label, fn) => `<button type="button" class="md-text-btn" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
+  const rows = res.map(g => {
+    const raw = roundGameList(r).find(x => x.id === g.id);
+    const running = g.issue || isGameRunning(g);
+    const state = g.issue ? 'Problem' : g.ended ? `beendet nach Loch ${g.last + 1}` : running ? 'läuft' : 'entschieden';
+    return `<div class="sc-set-game">
+      <div class="md-today-label">${escRound(g.label)} · ${gameRangeLabel(g, r.holes)} · ${state}${raw && raw.nc ? ' · nur zum Spaß' : ''}</div>
+      <div class="md-home-btns" style="margin-top: 0; flex-wrap: wrap;">
+        ${btn('edit', 'Ändern', `openGameEdit('${r.id}', '${g.id}')`)}
+        ${running && !g.issue ? btn('flag', 'Spielform beenden', `endGame('${r.id}', '${g.id}')`) : ''}
+        ${g.ended ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
+        ${!running || g.issue ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`) : ''}
+      </div>
+    </div>`;
+  }).join('');
+  const anyRunning = res.some(g => g.issue || isGameRunning(g));
+  const editor = editing || newOpen ? roundGameEditorHtml(r) : '';
+  const start = !newOpen && !anyRunning
+    ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
+    : '';
+  const cup = typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r, true) : '';
+  const body = `${rows ? `<article class="md-home-card">${rows}</article>` : ''}${editor}${start}${cup ? `<div class="md-home-section">Zählt im Cup</div><article class="md-home-card">${cup}</article>` : ''}`;
+  const sum = [res.length ? `${res.length} ${res.length === 1 ? 'Spielform' : 'Spielformen'}` : '', cup ? 'Cup' : ''].filter(Boolean).join(' · ');
+  // nicht gemerkt: beim nächsten Öffnen der Runde wieder zu, außer ein Spiel wird gerade bearbeitet
+  return `<details class="sc-extra sc-card-fold" ${editing || newOpen ? 'open' : ''}>
+    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Einstellungen</span>${sum ? `<span class="sc-extra-sum">${sum}</span>` : ''}</summary>
+    <div class="sc-card-fold-body"><div class="sc-fold-stack">${body}</div></div>
+  </details>`;
 }
 
 // Spiele-Bereich einer Runde: alle Spiele, Editor und „Spielform starten“
@@ -1548,10 +1604,12 @@ function gameSectionHtml(r, live) {
       : '';
   const title = res.length > 1 ? `Spiele (${res.length})` : 'Spielform';
   // In der Loch-Eingabe aufklappbar (v4.136.0); offen, solange ein Spiel bearbeitet oder angelegt wird
+  // v4.175.0: in der Loch-Eingabe nur der Stand – Ändern, Beenden, neues Spiel unter „Einstellungen“
   if (live) {
+    if (!res.length) return '';
     const lead = res.find(g => !g.issue && isGameRunning(g)) || res[res.length - 1];
     const sum = !lead ? '' : lead.issue ? escRound(lead.label) : escRound(lead.headline);
-    return playFoldHtml('game', title, sum, `<div class="sc-fold-stack">${cards}${startBtn}</div>`, !!editingId || newOpen);
+    return playFoldHtml('game', title, sum, `<div class="sc-fold-stack">${res.map(g => gameCardHtml(r, g, true)).join('')}</div>`);
   }
   return `<div class="md-home-section">${title}</div>
     ${cards}
@@ -1765,13 +1823,14 @@ function renderRoundPlayHtml(r) {
   ${gameSectionHtml(r, true)}
   ${r.pl && r.pl.length && roundHasSingles(r) ? playFoldHtml('lb', 'Wertung · Einzel', leaderboardFoldSum(r), leaderboardHtml(r, true)) : ''}
   ${playFoldHtml('card', 'Scorekarte', st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch', scorecardTableHtml(r, r.cur))}
+  ${roundSettingsHtml(r)}
 
   ${editing ? `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">check</span><span>Fertig</span></button>
   </div>` : `<div class="md-home-btns" style="flex-wrap: wrap;">
     <button type="button" class="md-outlined-btn" onclick="setRoundsMode('list')"><span class="material-symbols-rounded" style="font-size: 18px;">list</span><span>Übersicht</span></button>
     ${!teamHole && !(r.pl && r.pl.length) && !roundsUi.plAdd && roundGameList(r).every(g => g.k === 'skins') ? '<button type="button" class="md-outlined-btn" onclick="openAddPartner()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Mitspieler</span></button>' : ''}
-    ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Beenden</span></button>' : ''}
+    ${!isLast ? '<button type="button" class="md-outlined-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>Runde beenden</span></button>' : ''}
     <button type="button" class="md-text-btn" style="color: var(--md-sys-color-error);" onclick="discardActiveRound()">Verwerfen</button>
   </div>`}
   <p class="sc-hint">Wird automatisch gespeichert.</p>
@@ -1791,7 +1850,7 @@ function holeBarHtml(r) {
       <span class="sc-holebar-now"><b>Loch ${r.cur + 1}</b><span>${now}</span></span>
     </div>
     ${isLast
-      ? `<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 20px;">${r.edit ? 'check' : 'flag'}</span><span>${r.edit ? 'Fertig' : 'Beenden'}</span></button>`
+      ? `<button type="button" class="md-filled-btn" onclick="finishScoredRound()"><span class="material-symbols-rounded" style="font-size: 20px;">${r.edit ? 'check' : 'flag'}</span><span>${r.edit ? 'Fertig' : 'Runde beenden'}</span></button>`
       : `<button type="button" class="md-filled-btn" aria-label="Weiter zu Loch ${r.cur + 2}" onclick="goToHole(${r.cur + 1})"><span>Loch ${r.cur + 2}</span><span class="material-symbols-rounded" style="font-size: 20px;">chevron_right</span></button>`}
   </nav>`;
 }

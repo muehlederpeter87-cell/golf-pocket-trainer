@@ -409,24 +409,42 @@ function cupRerender() {
 function cupRoundCups(r) {
   const st = loadCupStore();
   const year = String(r && r.date || '').slice(0, 4);
+  if (r && r.status === 'active') {
+    // Während der Runde (v4.175.0): alle Cups der Saison; automatisch wie nach dem Beenden – ein Cup: ja,
+    // mehrere: Cups, in denen einer der Mitspieler schon vorkommt
+    const pick = Array.isArray(st.picks[r.id]) ? st.picks[r.id] : null;
+    const names = (r.pl || []).map(p => cupNameKey(p.n)).filter(Boolean);
+    return st.cups.filter(c => String(c.season) === year).map(c => {
+      const known = new Set(cupNamesFromEntries([...(c.entries || []), ...cupManualEntries(c)]).map(cupNameKey));
+      const alias = c.alias && typeof c.alias === 'object' ? c.alias : {};
+      const auto = st.cups.length < 2 || names.some(n => known.has(n) || (alias[n] && known.has(cupNameKey(alias[n]))));
+      return { cup: c, on: pick ? pick.includes(c.code) : auto, ok: true };
+    });
+  }
   return st.cups.filter(c => String(c.season) === year).map(c => {
     const entry = cupEntriesFromRounds([r], c.me, c.season, c.alias);
     return { cup: c, on: entry.length > 0 && cupEntriesForCup(entry, c, st.cups.length < 2, st.picks).length > 0, ok: entry.length > 0 };
   }).filter(x => x.ok);
 }
 
-function cupRoundPickHtml(r) {
-  if (!cupConfigured() || !r || r.status !== 'done') return '';
+// bare (v4.175.0): nur Auswahl und Hinweis – für die Einstellungen während der Runde
+function cupRoundPickHtml(r, bare) {
+  if (!cupConfigured() || !r || (r.status !== 'done' && r.status !== 'active')) return '';
+  const live = r.status === 'active';
+  if (live && !(r.pl && r.pl.length)) return '';
   const list = cupRoundCups(r);
   if (!list.length) return '';
   const own = Array.isArray(loadCupStore().picks[r.id]);
   const n = list.filter(x => x.on).length;
+  const where = n ? `in ${n === 1 ? 'einem Cup' : `${n} Cups`}` : 'in keinem Cup';
+  const chips = `<div class="sc-chips cup-switch" role="group" aria-label="In welchen Cups zählt diese Runde?">${list.map(x => `<button type="button" class="sc-chip ${x.on ? 'on' : ''}" aria-pressed="${x.on}" onclick="cupToggleRound('${escRound(r.id)}', '${escRound(x.cup.code)}')">${x.on ? '<span class="material-symbols-rounded" style="font-size: 16px;" aria-hidden="true">check</span>' : ''}${escRound(x.cup.name)}</button>`).join('')}</div>
+    <p class="sc-hint" style="margin: 0;">${live ? `Zählt nach dem Beenden ${where}.` : `Zählt ${where}.`} ${own
+      ? `Deine Auswahl – tipp an, um sie zu ändern. <button type="button" class="cup-link" onclick="cupResetRound('${escRound(r.id)}')">Automatisch</button>`
+      : list.length > 1 ? 'Automatisch gewählt: Cups, in denen einer deiner Mitspieler vorkommt. Tipp an, um selbst zu wählen.' : 'Tipp an, wenn diese Runde nicht im Cup zählen soll.'}${live ? ' Einzelne Spielformen nimmst du beim Spiel mit „Nur zum Spaß“ heraus.' : ''}</p>`;
+  if (bare) return chips;
   return `<div class="md-home-section">Zählt im Cup</div>
   <article class="md-home-card">
-    <div class="sc-chips cup-switch" role="group" aria-label="In welchen Cups zählt diese Runde?">${list.map(x => `<button type="button" class="sc-chip ${x.on ? 'on' : ''}" aria-pressed="${x.on}" onclick="cupToggleRound('${escRound(r.id)}', '${escRound(x.cup.code)}')">${x.on ? '<span class="material-symbols-rounded" style="font-size: 16px;" aria-hidden="true">check</span>' : ''}${escRound(x.cup.name)}</button>`).join('')}</div>
-    <p class="sc-hint" style="margin: 0;">${n ? `Zählt in ${n === 1 ? 'einem Cup' : `${n} Cups`}.` : 'Zählt in keinem Cup.'} ${own
-      ? `Deine Auswahl – tipp an, um sie zu ändern. <button type="button" class="cup-link" onclick="cupResetRound('${escRound(r.id)}')">Automatisch</button>`
-      : list.length > 1 ? 'Automatisch gewählt: Cups, in denen einer deiner Mitspieler vorkommt. Tipp an, um selbst zu wählen.' : 'Tipp an, wenn diese Runde nicht im Cup zählen soll.'}</p>
+    ${chips}
   </article>`;
 }
 
@@ -437,7 +455,7 @@ function cupAfterPick() {
 }
 
 function cupToggleRound(roundId, code) {
-  const r = typeof playedRounds === 'function' ? playedRounds().find(x => x.id === roundId) : null;
+  const r = typeof scoredRounds !== 'undefined' ? scoredRounds.find(x => x.id === roundId && (x.status === 'done' || x.status === 'active')) : null;
   if (!r) return;
   const st = loadCupStore();
   const now = new Set(cupRoundCups(r).filter(x => x.on).map(x => x.cup.code));
