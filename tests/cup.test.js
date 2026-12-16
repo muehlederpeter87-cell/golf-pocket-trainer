@@ -204,6 +204,23 @@ test('Ergebnis nachtragen: Einzel, Team, Fehler, gleicher Schlüssel wie aus der
   assert.deepEqual(C.cupSyncPlan([], { m1: { k: 'k', h: '' } }).remove, [{ roundId: 'm1', key: 'k' }]);
 });
 
+test('Teamspiel unter „Jeder für sich“ nachgetragen wird repariert (v4.172.2)', () => {
+  const old = C.cupManualPayload({ date: '2026-12-16', label: 'Bestball-Aggregat',
+    players: [{ n: 'Peter', win: true }, { n: 'Johannes', win: true }, { n: 'Alois' }, { n: 'Christian' }] }, 2026);
+  const before = C.cupStandings([{ key: old.base, payload: old.payload }], 'Peter', 2026);
+  assert.equal(before.rows.find(x => x.name === 'Peter').h, 1);
+  const [fixed] = C.cupManualEntries({ manual: { m1: { key: old.base, payload: old.payload } } });
+  assert.deepEqual(fixed.payload.games[0].ps.map(p => [p.n, p.s, p.r]), [['Peter', 0, 1], ['Johannes', 0, 1], ['Alois', 1, 2], ['Christian', 1, 2]]);
+  const y = C.cupStandings([{ key: fixed.key, payload: fixed.payload }], 'Peter', 2026);
+  assert.deepEqual(y.rows.map(x => [x.name, x.w, x.h, x.l]).filter(r => r[1]).map(r => r[0]).sort(), ['Johannes', 'Peter']);
+  assert.ok(C.cupGameLog([{ key: fixed.key, payload: fixed.payload }], 2026)[0].team);
+  // Einzel mit geteiltem Sieg und echte Unentschieden bleiben unverändert
+  const solo = C.cupManualPayload({ date: '2026-12-16', label: 'Einzel · Stableford', players: [{ n: 'Peter', win: true }, { n: 'Helmut', win: true }] }, 2026);
+  assert.equal(C.cupFixManualTeam(solo.payload), solo.payload);
+  const three = C.cupManualPayload({ date: '2026-12-16', label: 'Scramble', players: [{ n: 'A', win: true }, { n: 'B', win: true }, { n: 'C', win: true }, { n: 'D' }] }, 2026);
+  assert.equal(C.cupFixManualTeam(three.payload), three.payload);
+});
+
 test('Gespeicherter Cup aus früheren Versionen wird übernommen (mehrere Cups ab v4.172.0)', () => {
   const old = { device: 'a'.repeat(32), code: 'ABCD2345', name: 'Freitagsrunde', season: 2026, me: 'Peter', sent: { r1: { k: 'x', h: 'y' } }, alias: { maxi: 'Max' }, manual: {}, entries: [{ key: 'x', payload: {}, mine: true }], syncedAt: '2026-06-01T10:00:00.000Z' };
   const st = C.cupMigrateStore(old);

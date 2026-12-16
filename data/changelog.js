@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.172.1',
+    version: 'v4.172.2',
     date: 'Aktuell',
-    title: 'Cup-Karte aufgeräumt',
+    title: 'Teamspiele nachtragen: Sieger zählen als Sieg',
     latest: true,
+    notes: [
+      'Wer beim Nachtragen eine Teamform wie Bestball-Aggregat, Vierball-Bestball, Vierer, Greensome oder Scramble wählt, bekommt jetzt automatisch „Zwei Teams“. Vorher blieb „Jeder für sich“ stehen – zwei angetippte Sieger galten dann als geteilt und bekamen nur ½ Punkt.',
+      'Schon so nachgetragene Teamspiele werden repariert: Haben genau die Hälfte gewonnen, bilden sie das Sieger-Team und bekommen je einen vollen Punkt. Der Cup gleicht das beim nächsten Aktualisieren ab.'
+    ]
+  },
+  {
+    version: 'v4.172.1',
+    date: 'Vorherige Version',
+    title: 'Cup-Karte aufgeräumt',
+    latest: false,
     notes: [
       'In der Cup-Karte bleiben Aktualisieren, Ergebnis nachtragen, Stand per WhatsApp und Freunde einladen große Knöpfe.',
       '„Weiterer Cup“, „Namen“ und „Verlassen“ braucht man selten – sie stehen jetzt klein darunter. „Verlassen“ fragt wie bisher nach, bevor du einen Cup verlässt.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.172.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Mehrere Cups gleichzeitig',
     latest: false,
     notes: [
