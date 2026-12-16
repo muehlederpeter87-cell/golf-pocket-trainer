@@ -6,6 +6,8 @@
    Oberösterreich (v4.164.0): Par, Hcp und Längen von der Scorekarte des Clubs, Course Rating und Slope
    vom Vorgabenrechner auf golf.at. Übernommen nur, wenn die Längen je Abschlag in Summe genau
    die Länge auf golf.at ergeben (tests/courses.test.js prüft Par, Hcp und Längen).
+   Oberösterreich, Nachtrag (v4.171.0): GC am Mondsee, GC Maria Theresia, GC Schärding (Maad) und GC Stärk
+   Linz-Pichling nach derselben Regel. Am Mondsee Weiß ergibt auf der Scorekarte 6248 m, golf.at 6241 m (Toleranz im Test).
    Bad Griesbach (v4.169.0): Scorekarten und DGV-Vorgabentabellen von quellness-golf.com. In Bayern sind
    Weiß/Gelb nur für Herren und Blau/Rot nur für Damen bewertet (m bzw. w = null). tee.pars = eigenes Par
    eines Abschlags (Brunnwies: Loch 13 von Gelb/Rot Par 4). */
@@ -340,6 +342,67 @@ const COURSE_PRESETS = [
     tees: [
       { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [310, 437, 175, 283, 129, 267, 341, 277, 145, 285, 286, 349, 460, 449, 396, 182, 311, 245], m: { cr: 70.4, slope: 132 }, w: { cr: 75.9, slope: 134 } },
       { key: 'rot', label: 'Rot', color: '#D23B3B', len: [263, 413, 159, 231, 129, 261, 288, 251, 131, 249, 235, 312, 406, 334, 364, 154, 276, 214], m: { cr: 66.9, slope: 125 }, w: { cr: 71.8, slope: 132 } }
+    ]
+  },
+  {
+    id: 'am-mondsee',
+    name: 'GC am Mondsee',
+    loc: { lat: 47.83, lon: 13.36, place: 'St. Lorenz' },
+    aliases: ['gc am mondsee', 'golfclub am mondsee', 'golf club am mondsee', 'gc mondsee', 'golfclub mondsee', 'am mondsee'],
+    source: 'golfclubmondsee.at/en/score-card (Scorekarte); Weiß dort 6248 m, golf.at 6241 m; Wertung: golf.at (Stand 16.12.2026)',
+    pars: [4, 4, 3, 4, 4, 4, 5, 3, 5, 4, 5, 4, 4, 4, 3, 4, 3, 5],
+    si: [11, 13, 15, 7, 1, 5, 9, 17, 3, 18, 8, 12, 16, 4, 2, 10, 14, 6],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [337, 326, 175, 403, 411, 350, 440, 174, 499, 295, 558, 393, 364, 370, 192, 310, 161, 490], m: { cr: 73.3, slope: 131 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [326, 315, 156, 377, 404, 338, 440, 160, 479, 295, 524, 376, 364, 330, 150, 293, 155, 470], m: { cr: 72.0, slope: 131 }, w: { cr: 78.3, slope: 134 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [308, 293, 154, 337, 364, 323, 394, 152, 434, 265, 495, 337, 324, 315, 118, 273, 148, 418], m: { cr: 69.2, slope: 125 }, w: { cr: 75.0, slope: 129 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [296, 281, 133, 315, 348, 306, 384, 139, 413, 242, 458, 323, 295, 301, 111, 245, 132, 393], m: { cr: 67.5, slope: 117 }, w: { cr: 73.0, slope: 128 } }
+    ]
+  },
+  {
+    id: 'maria-theresia',
+    name: 'GC Maria Theresia',
+    loc: { lat: 48.19, lon: 13.64, place: 'Haag am Hausruck' },
+    aliases: ['gc maria theresia', 'golfclub maria theresia', 'gc maria theresia haag', 'golfclub maria theresia haag', 'maria theresia'],
+    source: 'gcmariatheresia.at/golfplatz/scorekarte (Scorekarte, PDF); Wertung: golf.at (Stand 16.12.2026)',
+    pars: [4, 4, 4, 4, 5, 3, 4, 3, 4, 4, 3, 5, 4, 5, 4, 5, 4, 3],
+    si: [3, 9, 5, 7, 1, 17, 15, 13, 11, 6, 12, 2, 10, 8, 18, 4, 14, 16],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [409, 342, 348, 365, 453, 153, 277, 202, 280, 391, 207, 577, 362, 414, 298, 466, 284, 124], m: { cr: 73.7, slope: 134 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [385, 333, 331, 343, 427, 130, 263, 191, 270, 334, 193, 563, 349, 392, 286, 425, 261, 116], m: { cr: 71.7, slope: 132 }, w: { cr: 77.8, slope: 137 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [374, 283, 304, 310, 385, 113, 257, 168, 250, 322, 171, 518, 330, 356, 276, 403, 231, 107], m: { cr: 69.1, slope: 129 }, w: { cr: 75.3, slope: 133 } }
+    ]
+  },
+  {
+    id: 'schaerding',
+    name: 'GC Schärding (Maad)',
+    loc: { lat: 48.42, lon: 13.57, place: 'Taufkirchen an der Pram' },
+    aliases: ['gc schärding', 'gc schaerding', 'golfclub schärding', 'golfclub schaerding', 'golfclub maad', 'gc maad', 'golfclub schärding maad', 'celtic golf course schärding', 'celtic golf course', 'schärding'],
+    source: 'golfclub-schaerding.at/golfplatz (Scorekarte 2025); Wertung: golf.at, Golfclub Schärding/Maad (Stand 16.12.2026)',
+    pars: [5, 5, 4, 4, 4, 3, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 5, 3],
+    si: [9, 11, 13, 15, 3, 5, 7, 1, 17, 14, 4, 2, 16, 10, 8, 12, 6, 18],
+    tees: [
+      { key: 'weiss', label: 'Weiß', color: '#F4F4F4', len: [525, 456, 346, 336, 360, 183, 373, 385, 147, 365, 441, 427, 320, 325, 378, 342, 555, 142], m: { cr: 74.5, slope: 136 }, w: null },
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [474, 456, 346, 336, 360, 157, 337, 356, 140, 331, 402, 378, 320, 321, 378, 315, 494, 133], m: { cr: 72.4, slope: 134 }, w: null },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [434, 421, 307, 305, 313, 157, 337, 356, 126, 331, 322, 378, 279, 321, 333, 315, 414, 133], m: { cr: 70.1, slope: 129 }, w: { cr: 76.2, slope: 133 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [434, 421, 307, 305, 313, 121, 312, 315, 126, 301, 322, 338, 279, 279, 333, 273, 414, 117], m: { cr: 68.5, slope: 123 }, w: { cr: 74.2, slope: 130 } }
+    ]
+  },
+  {
+    id: 'pichling',
+    name: 'GC Stärk Linz-Pichling',
+    loc: { lat: 48.24, lon: 14.37, place: 'Linz-Pichling' },
+    aliases: ['gc stärk linz pichling', 'gc staerk linz pichling', 'golfclub stärk linz pichling', 'golf club stärk linz', 'gc pichling', 'golfclub pichling', 'linz pichling', 'stärk pichling'],
+    source: 'pichling.golf-staerk.at/platz (Scorecard); Wertung: golf.at (Stand 16.12.2026)',
+    loop9: true,
+    pars: [4, 5, 4, 4, 4, 3, 4, 4, 3],
+    si: [8, 2, 5, 7, 4, 6, 1, 3, 9],
+    si18: [15, 3, 9, 13, 7, 11, 1, 5, 17, 16, 4, 10, 14, 8, 12, 2, 6, 18],
+    tees: [
+      { key: 'gelb', label: 'Gelb', color: '#F2C200', len: [246, 438, 338, 340, 349, 173, 328, 327, 114], m: { cr: 67.7, slope: 122 }, w: { cr: 73.3, slope: 126 } },
+      { key: 'blau', label: 'Blau', color: '#2D6BD6', len: [232, 424, 328, 330, 339, 162, 315, 314, 105], m: { cr: 66.6, slope: 121 }, w: { cr: 71.8, slope: 123 } },
+      { key: 'rot', label: 'Rot', color: '#D23B3B', len: [232, 416, 301, 299, 309, 153, 286, 306, 105], m: { cr: 64.5, slope: 119 }, w: { cr: 69.8, slope: 119 } },
+      { key: 'orange', label: 'Orange', color: '#F28C28', len: [232, 406, 291, 290, 299, 146, 279, 294, 95], m: null, w: { cr: 68.7, slope: 115 } }
     ]
   },
   {

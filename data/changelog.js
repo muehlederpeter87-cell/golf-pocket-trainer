@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.170.0',
+    version: 'v4.171.0',
     date: 'Aktuell',
-    title: 'Farbe & Design',
+    title: 'Vier weitere Plätze in Oberösterreich',
     latest: true,
+    notes: [
+      'Neu hinterlegt: GC am Mondsee, GC Maria Theresia in Haag am Hausruck, GC Schärding (Maad) und der 9-Loch-Platz GC Stärk Linz-Pichling.',
+      'Jeweils mit Par, Hcp und Längen je Loch von der Scorekarte des Clubs sowie Course Rating und Slope von golf.at für Herren und Damen. Übernommen wurde ein Abschlag nur, wenn seine Längen zusammen die Länge auf golf.at ergeben.',
+      'In Pichling spielst du die 9 Löcher für eine 18-Loch-Runde zweimal; die App rechnet mit der Hcp-Reihenfolge für beide Runden. Der Abschlag Orange ist dort nur für Damen bewertet.',
+      'Der GC am Mondsee ist ein eigener Platz und nicht der GC Drachenwand, auch wenn beide in St. Lorenz liegen.'
+    ]
+  },
+  {
+    version: 'v4.170.0',
+    date: 'Vorherige Version',
+    title: 'Farbe & Design',
+    latest: false,
     notes: [
       'Neu im Menü ⋮ unter Einstellungen: „Farbe & Design“. Wähle die Hauptfarbe der App aus sieben Farben – Fairway (Grün, wie bisher), Ozean, Lagune, Abendrot, Flieder, Bordeaux und Graphit.',
       'Die Farbe ändert Knöpfe, Markierungen, die dunklen Kopfbereiche und den Akzent darin sofort in der ganzen App. Status- und Statistikfarben wie Birdie, Par oder die Bereiche der Strokes Gained bleiben gleich, damit du sie wiedererkennst.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.169.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Fünf Plätze in Bad Griesbach',
     latest: false,
     notes: [
