@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.173.0',
+    version: 'v4.174.0',
     date: 'Aktuell',
-    title: 'Zu dritt: Zweiter bekommt ½ Punkt',
+    title: '„Saison-Cup“ heißt jetzt „Cups“',
     latest: true,
+    notes: [
+      'Unter Spielen heißt der Reiter jetzt „Cups“ – du kannst ja in mehreren Cups gleichzeitig sein.',
+      'Deine eigene Tabelle aus deinen Runden heißt „Jahreswertung“, die Sieger der Vorjahre stehen unter „Jahressieger“. Gezählt wird wie bisher.',
+      'Einladungen und der Stand per WhatsApp sagen jetzt „Spielen → Cups → Beitreten“. Ein neuer Cup ohne eigenen Namen heißt „Cup 2026“. Bestehende Cups behalten ihren Namen.'
+    ]
+  },
+  {
+    version: 'v4.173.0',
+    date: 'Vorherige Version',
+    title: 'Zu dritt: Zweiter bekommt ½ Punkt',
+    latest: false,
     notes: [
       'Spielt ihr zu dritt jeder für sich und steht die Reihenfolge fest (1., 2., 3.), bekommt der Zweite jetzt ein U und ½ Punkt. Der Sieger bekommt wie bisher 1 Punkt, der Dritte 0.',
       'Das gilt für Cup und Jahreswertung, z. B. bei 4-2-0, Skins oder der Einzelwertung nach Stableford bzw. Brutto – auch für frühere Runden. Teilen sich zwei Platz 2 oder zwei Platz 1, bleibt es wie bisher.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.172.2',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Teamspiele nachtragen: Sieger zählen als Sieg',
     latest: false,
     notes: [
