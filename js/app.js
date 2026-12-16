@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.173.0';
+const APP_VERSION = 'v4.174.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -788,7 +788,8 @@ const NAV_GROUPS = {
   performance: [['performance', 'Statistik']],
   // v4.151.0: Warm-up ist eine Unterseite der Runde, Plätze stehen im Menü
   // v4.159.0: Saison-Cup (vorher „Rangliste“ unter Performance bzw. Activity) – gespielt wird auf dem Platz
-  play: [['rounds', 'Runde'], ['standings', 'Saison-Cup']]
+  // v4.174.0: „Cups“ statt „Saison-Cup“ – es gibt mehrere Cups, die eigene Tabelle heißt Jahreswertung
+  play: [['rounds', 'Runde'], ['standings', 'Cups']]
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];

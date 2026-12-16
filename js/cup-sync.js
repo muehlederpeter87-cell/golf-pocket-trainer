@@ -1,4 +1,4 @@
-/* Gemeinsamer Saison-Cup (v4.165.0, mehrere Cups gleichzeitig ab v4.172.0): Freunde tragen ihre Spiele in einen Cup bei Supabase ein und sehen alle
+/* Gemeinsamer Cup (v4.165.0, mehrere Cups gleichzeitig ab v4.172.0): Freunde tragen ihre Spiele in einen Cup bei Supabase ein und sehen alle
    dieselbe Tabelle. Freiwillig – ohne Cup bleibt alles auf dem Handy. Kein Konto: Wer den Cup-Code kennt,
    ist dabei. Hochgeladen werden je Spiel nur Datum, Platzname, Spielernamen und Platzierungen.
    Doppelte Runden: Spielen mehrere Cup-Mitglieder zusammen und zählen alle mit, ergibt das je Handy einen
@@ -168,7 +168,7 @@ function cupStandingsText(state, day, url) {
   const y = cupStandings(s.entries, s.me, s.season);
   const fmt = typeof formatHalf === 'function' ? formatHalf : (x => String(x).replace('.5', '½'));
   const medal = ['🥇', '🥈', '🥉'];
-  const title = String(s.name || 'Saison-Cup') + (String(s.name || '').includes(String(s.season)) ? '' : ` ${s.season}`);
+  const title = String(s.name || 'Cup') + (String(s.name || '').includes(String(s.season)) ? '' : ` ${s.season}`);
   const lines = [`🏆 ${title} · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`, ''];
   if (!y.rows.length) lines.push('Noch keine Spiele eingetragen.');
   y.rows.forEach(x => {
@@ -185,7 +185,7 @@ function cupStandingsText(state, day, url) {
     });
   }
   lines.push('', 'Sieg = 1 Punkt, geteilt = ½, zu dritt bekommt der Zweite ½');
-  lines.push(`Mitmachen im Golf Pocket Trainer: Saison-Cup → Gemeinsamer Cup → Beitreten, Code ${s.code}${url ? `\n${url}` : ''}`);
+  lines.push(`Mitmachen im Golf Pocket Trainer: Spielen → Cups → Beitreten, Code ${s.code}${url ? `\n${url}` : ''}`);
   return lines.join('\n');
 }
 
@@ -297,7 +297,7 @@ function cupMigrateStore(raw) {
     if (code.length !== 8 || store.cups.some(x => x.code === code) || store.cups.length >= CUP_MAX) return;
     store.cups.push({
       code,
-      name: cupCleanName(c.name, 40) || 'Saison-Cup',
+      name: cupCleanName(c.name, 40) || 'Cup',
       season: Number(c.season) || Number(String(c.syncedAt || '').slice(0, 4)) || new Date().getFullYear(),
       me: cupCleanName(c.me, 24),
       sent: obj(c.sent), alias: obj(c.alias), manual: obj(c.manual),
@@ -495,7 +495,7 @@ async function cupSync(quiet, cup) {
   }
 }
 
-// Beim Öffnen der Saison-Cup-Seite abgleichen, höchstens alle 2 Minuten
+// Beim Öffnen der Cups-Seite abgleichen, höchstens alle 2 Minuten
 function cupMaybeAutoSync() {
   const s = loadCupState();
   if (!cupConfigured() || !s.code || cupUi.busy || cupUi.error || navigator.onLine === false) return;
@@ -548,7 +548,7 @@ async function cupSubmitForm() {
   const kind = cupUi.form;
   const me = cupCleanName(cupFormVal('cupMe'), 24);
   const year = localDateKey().slice(0, 4);
-  const cupName = cupCleanName(cupFormVal('cupName'), 40) || `Saison-Cup ${year}`;
+  const cupName = cupCleanName(cupFormVal('cupName'), 40) || `Cup ${year}`;
   const code = cupCleanCode(cupFormVal('cupCode'));
   if (kind !== 'join' && !me) { cupUi.error = 'Wähle deinen Namen oder gib ihn ein – so, wie deine Freunde dich als Mitspieler eintragen.'; cupRerender(); return; }
   if (kind === 'rename') {
@@ -678,7 +678,7 @@ function cupShareCode() {
   const s = loadCupState();
   if (!s.code) return;
   const url = location.origin + location.pathname;
-  const text = `Mach mit beim „${s.name}“ im Golf Pocket Trainer!\nSaison-Cup → Gemeinsamer Cup → Beitreten, Code: ${s.code}\n${url}`;
+  const text = `Mach mit beim „${s.name}“ im Golf Pocket Trainer!\nSpielen → Cups → Beitreten, Code: ${s.code}\n${url}`;
   if (navigator.share) navigator.share({ title: s.name, text }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Einladung kopiert.')).catch(() => showToast(`Cup-Code: ${s.code}`));
   else showToast(`Cup-Code: ${s.code}`);
@@ -732,7 +732,7 @@ function cupFormHtml(err, busy) {
   } else if (kind === 'create') {
     body = `${cupNameFieldHtml([], '', '')}
       <label class="md-today-label" for="cupName">Name des Cups</label>
-      <input id="cupName" class="sc-input" maxlength="40" autocomplete="off" placeholder="Saison-Cup ${year}">
+      <input id="cupName" class="sc-input" maxlength="40" autocomplete="off" placeholder="z. B. Freitagsrunde ${year}">
       <p class="sc-hint" style="margin: 0;">Nimm denselben Namen, mit dem dich deine Freunde als Mitspieler eintragen.</p>`;
   } else {
     body = `${kind === 'pick' ? `<div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">groups</span>${escRound(p.info.name)}</div>` : ''}
