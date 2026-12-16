@@ -10,7 +10,8 @@ const CHANGELOG_ENTRIES = [
     notes: [
       'Du kannst jetzt in bis zu zehn gemeinsamen Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. In der Cup-Karte unter Saison-Cup tippst du auf „Weiterer Cup“ und trittst mit dem Code bei oder gründest einen neuen.',
       'Oben in der Karte schaltest du zwischen deinen Cups um. Tabelle, Spiele, „Ergebnis nachtragen“, WhatsApp und Einladen gelten immer für den Cup, der gerade angezeigt wird.',
-      'Eine beendete Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt. Bist du nur in einem Cup, geht wie bisher jede Runde mit Mitspielern hinein.',
+      'Du entscheidest pro Runde, in welchen Cups sie zählt: In der Runde unter „Zählt im Cup“ tippst du einen, mehrere oder keinen Cup an. Dort steht auch, wo sie gerade zählt.',
+      'Wählst du nichts, ordnet die App selbst zu: in jeden Cup, in dem einer deiner Mitspieler vorkommt. Bist du nur in einem Cup, geht wie bisher jede Runde mit Mitspielern hinein. „Automatisch“ macht deine Wahl wieder rückgängig.',
       'Dein bisheriger Cup bleibt mit allen Einträgen erhalten. „Verlassen“ betrifft nur den angezeigten Cup.'
     ]
   },

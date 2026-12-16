@@ -265,7 +265,7 @@ function cupSyncPlan(entries, sent) {
 function cupMigrateStore(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  const store = { device: typeof s.device === 'string' ? s.device : '', active: '', cups: [] };
+  const store = { device: typeof s.device === 'string' ? s.device : '', active: '', cups: [], picks: {} };
   const list = Array.isArray(s.cups) ? s.cups : s.code ? [s] : [];
   list.forEach(c => {
     if (!c || typeof c !== 'object') return;
@@ -281,23 +281,35 @@ function cupMigrateStore(raw) {
       syncedAt: typeof c.syncedAt === 'string' ? c.syncedAt : null
     });
   });
+  // Eigene Wahl je Runde: { roundId: [Cup-Codes] } – nur Codes, in denen du noch bist
+  const codes = new Set(store.cups.map(c => c.code));
+  Object.entries(obj(s.picks)).forEach(([id, list]) => {
+    if (Array.isArray(list)) store.picks[id] = [...new Set(list.map(cupCleanCode))].filter(c => codes.has(c));
+  });
   const active = cupCleanCode(s.active);
   store.active = store.cups.some(c => c.code === active) ? active : store.cups.length ? store.cups[0].code : '';
   return store;
 }
 
 /* Welche eigenen Runden gehören in welchen Cup? (v4.172.0)
-   Bist du nur in einem Cup, gehen alle Runden mit Mitspielern hinein (wie bisher). Bei mehreren Cups eine Runde nur,
-   wenn mindestens ein Mitspieler in diesem Cup schon vorkommt – oder wenn sie dort schon eingetragen ist,
-   damit nichts wieder verschwindet. Nachgetragene Ergebnisse gehören immer zu ihrem Cup und laufen extra. */
-function cupEntriesForCup(entries, cup, single) {
-  if (single) return entries;
+   Hast du bei einer Runde selbst gewählt (picks = { roundId: [Cup-Codes] }), gilt nur deine Wahl – ein, mehrere
+   oder kein Cup. Sonst automatisch: Bist du nur in einem Cup, gehen alle Runden mit Mitspielern hinein (wie bisher).
+   Bei mehreren Cups eine Runde nur, wenn mindestens ein Mitspieler in diesem Cup schon vorkommt – oder wenn sie dort
+   schon eingetragen ist, damit nichts wieder verschwindet. Nachgetragene Ergebnisse gehören immer zu ihrem Cup. */
+function cupEntriesForCup(entries, cup, single, picks) {
   const c = cup || {};
+  const pk = picks && typeof picks === 'object' ? picks : {};
+  const chosen = e => (Array.isArray(pk[e.roundId]) ? pk[e.roundId].includes(c.code) : null);
+  if (single) return (entries || []).filter(e => chosen(e) !== false);
   const meKey = cupNameKey(c.me);
   const known = new Set(cupNamesFromEntries([...(c.entries || []), ...cupManualEntries(c)]).map(cupNameKey));
   known.delete(meKey);
   const sent = c.sent && typeof c.sent === 'object' ? c.sent : {};
-  return (entries || []).filter(e => sent[e.roundId] || e.payload.games.some(g => g.ps.some(p => known.has(cupNameKey(p.n)))));
+  return (entries || []).filter(e => {
+    const pick = chosen(e);
+    if (pick !== null) return pick;
+    return !!sent[e.roundId] || e.payload.games.some(g => g.ps.some(p => known.has(cupNameKey(p.n))));
+  });
 }
 
 /* ---------- App-Teil (Browser) ---------- */
@@ -368,6 +380,53 @@ function cupRerender() {
   if (typeof currentMainTab !== 'undefined' && currentMainTab === 'standings' && typeof renderRoundsView === 'function') renderRoundsView();
 }
 
+/* Runde einem oder mehreren Cups zuordnen (v4.172.0): Karte in der Runden-Ansicht.
+   Gezeigt werden die Cups der Saison dieser Runde; „on“ = die Runde zählt dort (eigene Wahl oder automatisch). */
+function cupRoundCups(r) {
+  const st = loadCupStore();
+  const year = String(r && r.date || '').slice(0, 4);
+  return st.cups.filter(c => String(c.season) === year).map(c => {
+    const entry = cupEntriesFromRounds([r], c.me, c.season, c.alias);
+    return { cup: c, on: entry.length > 0 && cupEntriesForCup(entry, c, st.cups.length < 2, st.picks).length > 0, ok: entry.length > 0 };
+  }).filter(x => x.ok);
+}
+
+function cupRoundPickHtml(r) {
+  if (!cupConfigured() || !r || r.status !== 'done') return '';
+  const list = cupRoundCups(r);
+  if (!list.length) return '';
+  const own = Array.isArray(loadCupStore().picks[r.id]);
+  const n = list.filter(x => x.on).length;
+  return `<div class="md-home-section">Zählt im Cup</div>
+  <article class="md-home-card">
+    <div class="sc-chips cup-switch" role="group" aria-label="In welchen Cups zählt diese Runde?">${list.map(x => `<button type="button" class="sc-chip ${x.on ? 'on' : ''}" aria-pressed="${x.on}" onclick="cupToggleRound('${escRound(r.id)}', '${escRound(x.cup.code)}')">${x.on ? '<span class="material-symbols-rounded" style="font-size: 16px;" aria-hidden="true">check</span>' : ''}${escRound(x.cup.name)}</button>`).join('')}</div>
+    <p class="sc-hint" style="margin: 0;">${n ? `Zählt in ${n === 1 ? 'einem Cup' : `${n} Cups`}.` : 'Zählt in keinem Cup.'} ${own
+      ? `Deine Auswahl – tipp an, um sie zu ändern. <button type="button" class="cup-link" onclick="cupResetRound('${escRound(r.id)}')">Automatisch</button>`
+      : list.length > 1 ? 'Automatisch gewählt: Cups, in denen einer deiner Mitspieler vorkommt. Tipp an, um selbst zu wählen.' : 'Tipp an, wenn diese Runde nicht im Cup zählen soll.'}</p>
+  </article>`;
+}
+
+function cupAfterPick() {
+  saveCupState();
+  if (typeof renderRoundsView === 'function') renderRoundsView();
+  cupAfterRoundChange();
+}
+
+function cupToggleRound(roundId, code) {
+  const r = typeof playedRounds === 'function' ? playedRounds().find(x => x.id === roundId) : null;
+  if (!r) return;
+  const st = loadCupStore();
+  const now = new Set(cupRoundCups(r).filter(x => x.on).map(x => x.cup.code));
+  if (now.has(code)) now.delete(code); else now.add(code);
+  st.picks[roundId] = [...now];
+  cupAfterPick();
+}
+
+function cupResetRound(roundId) {
+  delete loadCupStore().picks[roundId];
+  cupAfterPick();
+}
+
 function cupDefaultName() {
   return typeof userProfile !== 'undefined' && userProfile.n && typeof profileFirstName === 'function' ? profileFirstName(userProfile.n) : '';
 }
@@ -379,7 +438,7 @@ async function cupSync(quiet, cup) {
   cupUi.error = '';
   cupRerender();
   try {
-    const own = cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), s, loadCupStore().cups.length < 2);
+    const own = cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, s.alias), s, loadCupStore().cups.length < 2, loadCupStore().picks);
     const plan = cupSyncPlan([...own, ...cupManualEntries(s)], s.sent);
     for (const d of plan.remove) {
       await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: d.key });
@@ -617,6 +676,7 @@ async function cupLeave() {
   }
   const st = loadCupStore();
   st.cups = st.cups.filter(c => c !== s);
+  Object.values(st.picks).forEach(list => { const i = list.indexOf(s.code); if (i >= 0) list.splice(i, 1); });
   st.active = st.cups.length ? st.cups[0].code : '';
   Object.assign(cupUi, { form: null, logOpen: false, logAll: false, error: '' });
   saveCupState();
