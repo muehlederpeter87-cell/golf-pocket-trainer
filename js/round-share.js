@@ -63,12 +63,15 @@ function rsDaysBetween(a, b) {
 }
 
 /* Welche Runden an welche verbundenen Golffreunde gehen.
-   friends: Golffreunde mit uid; sent: { key: hash } (schon geschickt); → [{ key, uid, payload, hash }] */
-function rsRoundsToSend(rounds, friends, sent, today, days) {
+   friends: Golffreunde mit uid; sent: { key: hash } (schon geschickt); → [{ key, uid, payload, hash }]
+   skipIds (v4.192.0): Runden, die du selbst von einem Freund übernommen hast – die verteilt der, der sie getrackt
+   hat; sonst käme sie als „gemeinsame Runde“ zu ihm zurück. */
+function rsRoundsToSend(rounds, friends, sent, today, days, skipIds) {
   const linked = (friends || []).filter(f => f.uid);
+  const skip = new Set(skipIds || []);
   const out = [];
   (rounds || []).forEach(r => {
-    if (!r || r.status !== 'done' || !Array.isArray(r.pl) || !r.pl.length) return;
+    if (!r || r.status !== 'done' || !Array.isArray(r.pl) || !r.pl.length || skip.has(r.id)) return;
     const age = rsDaysBetween(r.date, today);
     if (!(age >= 0 && age <= (days || RS_SEND_DAYS))) return;
     const uids = [null, ...r.pl.map(p => { const f = linked.find(g => g.n.toLowerCase() === p.n.toLowerCase()); return f ? f.uid : null; })];
@@ -190,7 +193,8 @@ async function rsPublishShareList() {
 async function rsSendRounds() {
   const st = rsStore();
   if (st.noSend) return;
-  const todo = rsRoundsToSend(scoredRounds, golfFriends, st.sent, localDateKey());
+  const adopted = Object.values(st.got).map(g => g && g.id).filter(Boolean);
+  const todo = rsRoundsToSend(scoredRounds, golfFriends, st.sent, localDateKey(), RS_SEND_DAYS, adopted);
   if (!todo.length) return;
   let n = 0;
   for (const t of todo) {

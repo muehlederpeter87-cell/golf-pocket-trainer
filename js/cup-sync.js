@@ -34,8 +34,10 @@ function cupEntriesFromRounds(rounds, meName, season, alias, tags) {
   const tagOf = p => (p.key ? byName[cupNameKey(p.name)] : tg.me) || '';
   const me = cupCleanName(meName, 24);
   if (!me) return [];
+  // Nachbearbeiten (r.edit, v4.192.0) zählt weiter als beendet – sonst fiele die Runde währenddessen aus dem Cup,
+  // und der Eintrag eines Mitspielers würde für immer an ihre Stelle treten
   const list = rounds
-    .filter(r => r && r.status === 'done' && typeof r.date === 'string' && r.date.startsWith(String(season)))
+    .filter(r => r && (r.status === 'done' || r.edit) && typeof r.date === 'string' && r.date.startsWith(String(season)))
     .map(r => {
       const games = roundStandingsGames(r).map(g => ({
         label: g.label,
@@ -648,10 +650,15 @@ function cupAlias(c) {
   return { ...cupAutoAlias([...(c.entries || []), ...cupManualEntries(c)], cupTags(c).byName), ...own };
 }
 
+// Beendete Runden plus die, die du gerade nachbearbeitest
+function cupRoundsForCup() {
+  return (typeof scoredRounds !== 'undefined' ? scoredRounds : []).filter(r => (r.status === 'done' || r.edit) && roundPlayedHoles(r) > 0);
+}
+
 // Deine Einträge für diesen Cup – genauso berechnet wie beim Hochladen
 function cupOwnEntries(s) {
   const st = loadCupStore();
-  return [...cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, cupAlias(s), cupTags(s)), s, cupSeasonCount(st.cups, s.season) < 2, st.picks), ...cupManualEntries(s)];
+  return [...cupEntriesForCup(cupEntriesFromRounds(cupRoundsForCup(), s.me, s.season, cupAlias(s), cupTags(s)), s, cupSeasonCount(st.cups, s.season) < 2, st.picks), ...cupManualEntries(s)];
 }
 
 /* Neue Saison starten oder dem Nachfolger beitreten (v4.191.0). Name, „du spielst als“ und deine Zuordnungen
