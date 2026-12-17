@@ -245,7 +245,7 @@ function renderFriendsView() {
           <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}${f.uid ? ` <span class="material-symbols-rounded fo-linked" title="Mit Konto verbunden" aria-label="mit Konto verbunden">cloud_done</span>` : ''}</strong>${f.un ? `<span>@${escRound(f.un)}</span>` : ''}<span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
           <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)"${hiFromAccount ? ' disabled title="Kommt aus dem Profil deines Freundes"' : ''} />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
-        </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}</div>`;
+        </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}${open && f.uid && typeof rsFriendRoundsHtml === 'function' ? `<div class="friend-rec">${rsFriendRoundsHtml(f)}</div>` : ''}</div>`;
       }).join('')}
     </div>` : ''}
   </article>

@@ -1,4 +1,4 @@
--- Golf Pocket Trainer · Freunde mit Konto (v4.177.0)
+-- Golf Pocket Trainer · Freunde mit Konto (v4.177.0, Runden teilen ab v4.178.0)
 --
 -- Einmal im Supabase-Projekt ausführen: Dashboard → SQL Editor → New query → diesen Text einfügen → Run.
 -- Voraussetzung: account.sql ist schon ausgeführt. Das Skript kann gefahrlos noch einmal ausgeführt werden.
@@ -11,6 +11,9 @@
 -- - Das Handicap sehen nur bestätigte Freunde, in der Suche erscheinen nur Spielername, Name und Avatar.
 -- - friendships: Anfrage → der andere nimmt an oder lehnt ab. Jeder kann eine Freundschaft wieder lösen.
 -- - cup_invites: Einladung in einen Cup an einen bestätigten Freund (nur Code und Name des Cups).
+-- - Runden sehen (v4.178.0): Wer „Runden mit Freunden teilen“ einschaltet, legt eine kompakte Liste seiner Runden
+--   ins Profil (Datum, Platz, Schläge je Loch, Ergebnis). Ein Freund sieht sie nur, wenn beide teilen.
+-- - shared_rounds (v4.178.0): Gemeinsam gespielte Runde an einen bestätigten Freund, der sie übernehmen kann.
 -- Alle Tabellen sind per Row Level Security gesperrt; die App kommt nur über die Funktionen unten an die Daten.
 
 create table if not exists public.profiles (
@@ -22,6 +25,22 @@ create table if not exists public.profiles (
   hcp numeric(4,1),
   updated_at timestamptz not null default now()
 );
+
+-- v4.178.0: Runden mit Freunden teilen
+alter table public.profiles add column if not exists share_rounds boolean not null default false;
+alter table public.profiles add column if not exists rounds jsonb;
+
+create table if not exists public.shared_rounds (
+  id uuid primary key default gen_random_uuid(),
+  from_uid uuid not null references auth.users(id) on delete cascade,
+  to_uid uuid not null references auth.users(id) on delete cascade,
+  round_key text not null,
+  payload jsonb not null,
+  created_at timestamptz not null default now(),
+  unique (from_uid, to_uid, round_key)
+);
+alter table public.shared_rounds enable row level security;
+revoke all on public.shared_rounds from anon, authenticated;
 
 create table if not exists public.friendships (
   a uuid not null references auth.users(id) on delete cascade,
@@ -53,7 +72,8 @@ revoke all on public.cup_invites from anon, authenticated;
 -- Eigenes Profil (null, solange kein Spielername gewählt ist)
 create or replace function public.profile_get_mine()
 returns json language sql stable security definer set search_path = public as $$
-  select json_build_object('username', username, 'name', display_name, 'avatar', avatar, 'col', col, 'hcp', hcp)
+  select json_build_object('username', username, 'name', display_name, 'avatar', avatar, 'col', col, 'hcp', hcp,
+                           'share_rounds', share_rounds)
   from profiles where user_id = auth.uid();
 $$;
 
@@ -85,6 +105,7 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   delete from friendships where a = auth.uid() or b = auth.uid();
   delete from cup_invites where from_uid = auth.uid() or to_uid = auth.uid();
+  delete from shared_rounds where from_uid = auth.uid() or to_uid = auth.uid();
   delete from profiles where user_id = auth.uid();
 end $$;
 
@@ -164,6 +185,7 @@ create or replace function public.friend_remove(p_uid uuid)
 returns void language sql security definer set search_path = public as $$
   delete from friendships where a = least(auth.uid(), p_uid) and b = greatest(auth.uid(), p_uid);
   delete from cup_invites where (from_uid = auth.uid() and to_uid = p_uid) or (from_uid = p_uid and to_uid = auth.uid());
+  delete from shared_rounds where (from_uid = auth.uid() and to_uid = p_uid) or (from_uid = p_uid and to_uid = auth.uid());
 $$;
 
 -- Alle Freunde und offenen Anfragen mit Profil; Handicap nur bei bestätigten Freunden
@@ -172,6 +194,7 @@ returns json language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object(
     'uid', p.user_id, 'username', p.username, 'name', p.display_name, 'avatar', p.avatar, 'col', p.col,
     'hcp', case when f.status = 'accepted' then p.hcp end,
+    'shares', case when f.status = 'accepted' then p.share_rounds else false end,
     'rel', case when f.status = 'accepted' then 'accepted' when f.requested_by = auth.uid() then 'outgoing' else 'incoming' end
   ) order by p.username), '[]'::json)
   from friendships f
@@ -209,6 +232,62 @@ returns void language sql security definer set search_path = public as $$
   delete from cup_invites where id = p_id and to_uid = auth.uid();
 $$;
 
+-- Runden teilen ein/aus. p_rounds = kompakte Liste (nur wenn an), höchstens 512 KB
+create or replace function public.profile_share_rounds(p_on boolean, p_rounds jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from profiles where user_id = auth.uid()) then raise exception 'no profile'; end if;
+  if p_on and (p_rounds is null or jsonb_typeof(p_rounds) <> 'array') then raise exception 'bad data'; end if;
+  if p_on and octet_length(p_rounds::text) > 512 * 1024 then raise exception 'too large'; end if;
+  update profiles set share_rounds = coalesce(p_on, false), rounds = case when p_on then p_rounds end
+  where user_id = auth.uid();
+end $$;
+
+-- Runden eines Freundes: nur bei bestätigter Freundschaft und wenn beide teilen
+create or replace function public.friend_rounds(p_uid uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  v_mine boolean;
+  v_his boolean;
+  v_rounds jsonb;
+begin
+  if public.friend_rel(p_uid) is distinct from 'accepted' then raise exception 'not friends'; end if;
+  select share_rounds into v_mine from profiles where user_id = auth.uid();
+  select share_rounds, rounds into v_his, v_rounds from profiles where user_id = p_uid;
+  return json_build_object('mine', coalesce(v_mine, false), 'his', coalesce(v_his, false),
+    'rounds', case when coalesce(v_mine, false) and coalesce(v_his, false) then coalesce(v_rounds, '[]'::jsonb) end);
+end $$;
+
+-- Gemeinsame Runde an einen Freund schicken (ersetzt eine frühere Fassung derselben Runde)
+create or replace function public.round_send(p_uid uuid, p_key text, p_payload jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if public.friend_rel(p_uid) is distinct from 'accepted' then raise exception 'not friends'; end if;
+  if p_key is null or length(p_key) > 80 then raise exception 'bad key'; end if;
+  if p_payload is null or jsonb_typeof(p_payload) <> 'object' then raise exception 'bad data'; end if;
+  if octet_length(p_payload::text) > 200 * 1024 then raise exception 'too large'; end if;
+  insert into shared_rounds (from_uid, to_uid, round_key, payload)
+  values (auth.uid(), p_uid, p_key, p_payload)
+  on conflict (from_uid, to_uid, round_key) do update set payload = excluded.payload, created_at = now();
+end $$;
+
+-- Runden, die Freunde mit mir gespielt und geschickt haben
+create or replace function public.rounds_inbox()
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object(
+    'id', s.id, 'key', s.round_key, 'from_uid', s.from_uid, 'payload', s.payload, 'at', s.created_at,
+    'from', coalesce(p.display_name, ''), 'username', coalesce(p.username, '')
+  ) order by s.created_at desc), '[]'::json)
+  from shared_rounds s left join profiles p on p.user_id = s.from_uid
+  where s.to_uid = auth.uid();
+$$;
+
+-- Runde übernommen oder abgelehnt
+create or replace function public.round_inbox_done(p_id uuid)
+returns void language sql security definer set search_path = public as $$
+  delete from shared_rounds where id = p_id and to_uid = auth.uid();
+$$;
+
 do $$
 declare
   f text;
@@ -216,7 +295,9 @@ begin
   foreach f in array array[
     'profile_get_mine()', 'profile_save(text, text, text, int, numeric)', 'profile_delete()', 'friend_rel(uuid)',
     'profile_search(text)', 'friend_request(uuid)', 'friend_respond(uuid, boolean)', 'friend_remove(uuid)',
-    'friends_list()', 'cup_invite(uuid, text, text)', 'cup_invites_mine()', 'cup_invite_done(uuid)'
+    'friends_list()', 'cup_invite(uuid, text, text)', 'cup_invites_mine()', 'cup_invite_done(uuid)',
+    'profile_share_rounds(boolean, jsonb)', 'friend_rounds(uuid)', 'round_send(uuid, text, jsonb)',
+    'rounds_inbox()', 'round_inbox_done(uuid)'
   ] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

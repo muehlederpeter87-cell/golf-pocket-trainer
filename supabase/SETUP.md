@@ -91,12 +91,14 @@ einen kostenlosen Mail-Dienst wie Brevo oder Resend eintragen.
 
 ---
 
-# Freunde mit Konto einrichten (ab v4.177.0)
+# Freunde mit Konto einrichten (ab v4.177.0, Runden teilen ab v4.178.0)
 
 Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt, „Confirm email“ aus).
 
 1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/friends.sql` einfügen und
    **Run** drücken. Es sollte „Success“ erscheinen.
+   Hast du `friends.sql` schon für v4.177.0 ausgeführt: für v4.178.0 einfach **noch einmal** ausführen – das Skript
+   ergänzt nur, was fehlt (Runden teilen), und lässt Profile und Freundschaften stehen.
 2. Fertig. In der App erscheint unter **Menü ⋮ → Golffreunde** oben die Karte „Freunde mit Konto“.
 
 ## So funktioniert es
@@ -111,3 +113,13 @@ Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt, �
 - Wer einen verbundenen Golffreund löscht, beendet die Freundschaft für beide.
 - Cup-Einladungen gehen nur an bestätigte Freunde und enthalten nur Code und Name des Cups.
 - „Nicht mehr auffindbar sein“ löscht den Spielernamen samt allen Freundschaften und Einladungen.
+
+## Runden mit Freunden (ab v4.178.0)
+
+- **Gemeinsame Runde:** Spielst du mit einem verbundenen Golffreund (gleicher Name wie bei deinen Golffreunden),
+  geht die beendete Runde der letzten 30 Tage an ihn. Gesendet werden Platz, Datum, Par, Vorgaben, die Schläge aller
+  Spieler und die Spielformen – keine Putts, Fairways oder GPS-Daten. Er übernimmt sie unter Golffreunde; die App
+  rechnet sie auf seine Sicht um. Ändert der Absender die Runde, kommt sie als „geändert“ noch einmal.
+- **Runden sehen:** Mit „Runden mit Freunden teilen“ liegt eine kompakte Liste der letzten 50 Runden im Profil
+  (Datum, Platz, Par und Schläge je Loch, Ergebnis). Ein Freund sieht sie nur, wenn ihr **beide** teilt.
+  Ausschalten löscht die Liste wieder.

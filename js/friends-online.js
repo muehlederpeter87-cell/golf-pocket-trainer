@@ -168,6 +168,8 @@ function foRefresh(force) {
       foApplyLinks();
       foNotifyNew();
       await foPublish();
+      // Runden mit Freunden (v4.178.0, js/round-share.js): Postfach, geteilte Liste, gemeinsame Runden senden
+      if (typeof rsAfterRefresh === 'function') await rsAfterRefresh();
     } catch (e) {
       if (!e.offline) fo.error = foErrorText(e);
     } finally {
@@ -223,10 +225,12 @@ function foAfterSync() {
 // Abgemeldet oder Konto gelöscht: nichts mehr anzeigen (die Golffreunde bleiben)
 function foReset() {
   Object.assign(fo, { profile: undefined, list: [], invites: [], results: null, q: '', busy: false, error: '', editName: false, loadedAt: 0, sent: {} });
+  if (typeof rs !== 'undefined') { rs.inbox = []; rs.view = {}; }
 }
 
 function foIncomingCount() {
-  return foReady() ? fo.list.filter(x => x.rel === 'incoming').length + fo.invites.length : 0;
+  const rounds = typeof rs !== 'undefined' ? rs.inbox.length : 0;
+  return foReady() ? fo.list.filter(x => x.rel === 'incoming').length + fo.invites.length + rounds : 0;
 }
 
 /* --- Spielername --- */
@@ -502,6 +506,7 @@ function foCardHtml() {
   return `<article class="md-home-card">
     ${head(`Du bist @${escRound(fo.profile.username)}`)}
     ${foInvitesHtml()}
+    ${typeof rsInboxHtml === 'function' ? rsInboxHtml() : ''}
     ${incoming.length ? `<span class="md-today-label">Anfragen an dich</span>
     ${incoming.map(x => foPersonHtml(x, `<button type="button" class="md-filled-btn" onclick="foAction('accept', '${escRound(x.uid)}')"${busy}><span>Annehmen</span></button>
       <button type="button" class="md-text-btn" onclick="foAction('decline', '${escRound(x.uid)}')"${busy}><span>Ablehnen</span></button>`)).join('')}` : ''}
@@ -512,6 +517,7 @@ function foCardHtml() {
     ${outgoing.length ? `<span class="md-today-label">Warten auf Antwort</span>
     ${outgoing.map(x => foPersonHtml(x, `<button type="button" class="md-text-btn" onclick="foAction('withdraw', '${escRound(x.uid)}')"${busy}><span>Zurückziehen</span></button>`)).join('')}` : ''}
     <p class="sc-hint" style="margin: 0;">${accepted.length ? `${accepted.length} ${accepted.length === 1 ? 'Freund ist' : 'Freunde sind'} verbunden – bei ihnen steht unten ein <span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">cloud_done</span>. Avatar und Handicap kommen aus ihrem Profil.` : 'Sobald jemand annimmt, erscheint er unten bei deinen Golffreunden – Avatar und Handicap kommen dann aus seinem Profil.'}</p>
+    ${typeof rsSettingsHtml === 'function' ? rsSettingsHtml() : ''}
     <p class="sc-hint" style="margin: 0;"><button type="button" class="cup-link" onclick="foEditUsername(true)">Spielernamen ändern</button> · <button type="button" class="cup-link" onclick="foDeleteProfile()">Nicht mehr auffindbar sein</button></p>
   </article>`;
 }

@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.177.0',
+    version: 'v4.178.0',
     date: 'Aktuell',
-    title: 'Freunde mit Konto finden',
+    title: 'Runden mit Freunden',
     latest: true,
+    notes: [
+      'Spielst du mit einem verbundenen Golffreund, bekommt er die Runde nach dem Beenden geschickt. Unter Golffreunde tippt er auf „Übernehmen“ – mit seinen Schlägen als „ich“ und dir als Mitspieler, die Teams der Spielformen sind mitgedreht.',
+      'Hat er die Runde schon selbst eingetragen, warnt die App. Änderst du die Runde später, kann er seine Fassung mit einem Tipp aktualisieren.',
+      'Neu unter Golffreunde: „Runden mit Freunden teilen“. Teilt ihr beide, siehst du beim Freund (Tipp auf den Namen) seine Runden mit Ergebnis und Schlägen je Loch – keine GPS-Daten, Putts oder Fairways.',
+      'Beides lässt sich unter Golffreunde → Runden ausschalten.'
+    ]
+  },
+  {
+    version: 'v4.177.0',
+    date: 'Vorherige Version',
+    title: 'Freunde mit Konto finden',
+    latest: false,
     notes: [
       'Unter Golffreunde wählst du einen Spielernamen, z. B. @peter.golf. Unter diesem Namen finden dich deine Freunde – eine Liste aller Nutzer gibt es nicht, deine E-Mail sieht niemand.',
       'Such deine Freunde über ihren Spielernamen und schick eine Anfrage. Nimmt jemand an, erscheint er bei deinen Golffreunden – Avatar und Handicap kommen dann automatisch aus seinem Profil.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.176.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Konto: auf allen Geräten derselbe Stand',
     latest: false,
     notes: [
