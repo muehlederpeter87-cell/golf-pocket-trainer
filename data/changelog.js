@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.184.0',
+    version: 'v4.185.0',
     date: 'Aktuell',
-    title: 'Freunde mit Konto: Bild aus ihrem Profil',
+    title: 'Backup und Konto passen zusammen',
     latest: true,
+    notes: [
+      'Bist du mit einem Konto angemeldet, erinnert „Heute“ nicht mehr ans Backup – dein Stand ist im Konto gesichert. Unter Daten & Backup steht das jetzt auch so; eine Backup-Datei kannst du weiter als zusätzliche Kopie sichern.',
+      'Ohne Konto zeigt „Heute“ nicht mehr zwei Karten zum selben Thema: Steht dort der Hinweis aufs Konto, entfällt die Backup-Erinnerung.',
+      'Zurücksetzen und Backup wiederherstellen sagen jetzt vorher dazu, dass es mit Konto auch auf deinen anderen Geräten gilt.'
+    ]
+  },
+  {
+    version: 'v4.184.0',
+    date: 'Vorherige Version',
+    title: 'Freunde mit Konto: Bild aus ihrem Profil',
+    latest: false,
     notes: [
       'Bei Golffreunden, die mit ihrem Konto verbunden sind, kommen Avatar und Farbe jetzt immer aus ihrem Profil. Ändern sie ihr Bild, siehst du es beim nächsten Abgleich.',
       'Für sie lässt sich bei dir kein eigenes Bild mehr wählen. Bei Freunden ohne Konto wählst du es wie bisher mit einem Tipp aufs Bild.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.183.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Jahreswertung zum Aufklappen',
     latest: false,
     notes: [

@@ -46,3 +46,12 @@ test('Texte für die Karte', () => {
   assert.equal(backupReminderText({ kind: 'old', days: 31, since: 1 }), 'Dein letztes Backup ist 31 Tage alt, seither ist 1 neuer Eintrag dazugekommen.');
   assert.equal(backupReminderText(null), '');
 });
+
+test('Backup-Karte entfällt mit Konto oder neben dem Konto-Hinweis', () => {
+  const { backupCardHidden } = require('../js/backup-guard.js');
+  assert.equal(backupCardHidden({ signedIn: false, accountHint: false }), false);
+  assert.equal(backupCardHidden({}), false);
+  assert.equal(backupCardHidden(null), false);
+  assert.equal(backupCardHidden({ signedIn: true }), true);
+  assert.equal(backupCardHidden({ accountHint: true }), true);
+});

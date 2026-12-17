@@ -59,6 +59,13 @@ function backupReminderText(rem) {
   return `Dein letztes Backup ist ${rem.days} Tage alt, seither ${rem.since === 1 ? 'ist 1 neuer Eintrag' : `sind ${rem.since} neue Einträge`} dazugekommen.`;
 }
 
+// Pur (v4.185.0): Die Karte entfällt, wenn ein Konto die Daten schon sichert oder „Heute“ gerade den
+// Konto-Hinweis zeigt – der löst dasselbe Problem, zwei Karten dazu wären zu viel.
+function backupCardHidden(ctx) {
+  const c = ctx || {};
+  return !!(c.signedIn || c.accountHint);
+}
+
 /* ---------- App-Anbindung ---------- */
 let backupState = {};
 let backupPersisted = null; // true/false, sobald der Browser geantwortet hat; null = unbekannt
@@ -96,7 +103,11 @@ function snoozeBackupCard() {
 function renderBackupCard() {
   const el = document.getElementById('todayBackupReminder');
   if (!el) return;
-  const rem = backupReminder(backupState, backupItemCount(), localDateKey());
+  const hidden = backupCardHidden({
+    signedIn: typeof accountSignedIn === 'function' && accountSignedIn(),
+    accountHint: typeof todaySetupPrompt === 'function' && todaySetupPrompt() === 'account'
+  });
+  const rem = hidden ? null : backupReminder(backupState, backupItemCount(), localDateKey());
   if (!rem) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
   el.innerHTML = `<article class="md-home-card backup-card">
@@ -132,6 +143,9 @@ function backupStatusHtml() {
     : backupPersisted === false
       ? 'Der Browser kann den Speicher bei Platzmangel leeren. Ein Backup ist deshalb besonders wichtig.'
       : '';
+  if (typeof accountSignedIn === 'function' && accountSignedIn()) {
+    return `<p class="sc-hint backup-status" style="margin: 0;"><strong>Dein Stand ist in deinem Konto gesichert</strong> und kommt auf jedem Gerät zurück, auf dem du dich anmeldest. Das Backup ist eine zusätzliche Kopie für alle Fälle.${s.at ? ` ${last}` : ''}</p>`;
+  }
   return `<p class="sc-hint backup-status" style="margin: 0;"><strong>${last}</strong>${persist ? ` ${persist}` : ''} Beim Löschen der App können die Daten trotzdem verloren gehen.</p>`;
 }
 
@@ -152,5 +166,5 @@ async function requestPersistentStorage() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BACKUP_REMIND_DAYS, BACKUP_REMIND_ITEMS, BACKUP_MIN_GAP_DAYS, BACKUP_FIRST_ITEMS, BACKUP_SNOOZE_DAYS, sanitizeBackupState, backupDaysBetween, backupAddDays, backupReminder, backupReminderText };
+  module.exports = { BACKUP_REMIND_DAYS, BACKUP_REMIND_ITEMS, BACKUP_MIN_GAP_DAYS, BACKUP_FIRST_ITEMS, BACKUP_SNOOZE_DAYS, sanitizeBackupState, backupDaysBetween, backupAddDays, backupReminder, backupReminderText, backupCardHidden };
 }

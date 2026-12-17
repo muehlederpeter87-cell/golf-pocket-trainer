@@ -92,7 +92,7 @@ function renderDataManageView() {
   </article>
 
   <div class="md-home-section">Zurücksetzen</div>
-  <p class="sc-hint" style="margin: -0.4rem 0.25rem 0;">Lässt sich nicht rückgängig machen – sichere vorher ein Backup.</p>
+  <p class="sc-hint" style="margin: -0.4rem 0.25rem 0;">Lässt sich nicht rückgängig machen – sichere vorher ein Backup.${typeof accountSignedIn === 'function' && accountSignedIn() ? ' Mit deinem Konto gilt das auch auf deinen anderen Geräten.' : ''}</p>
   <article class="md-home-card dm-list">
     ${items.map(it => `
     <div class="dm-item">

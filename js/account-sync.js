@@ -186,6 +186,14 @@ function accountHintPick(no) {
   return ACCOUNT_HINTS[n % ACCOUNT_HINTS.length];
 }
 
+// Zusatz für Nachfragen vor dem Löschen oder Ersetzen (v4.185.0): Mit Konto geht die Änderung kurz
+// danach auf alle Geräte – das soll vorher dastehen.
+const ACCOUNT_ALL_DEVICES_NOTE = 'Du bist mit deinem Konto angemeldet: Das gilt dann auch auf deinen anderen Geräten.';
+
+function accountAllDevicesNote(signedIn) {
+  return signedIn ? `\n\n${ACCOUNT_ALL_DEVICES_NOTE}` : '';
+}
+
 /* ---------- App-Teil (Browser) ---------- */
 
 let accountMeta = null;
@@ -753,6 +761,11 @@ function accountTodayHintDue() {
   });
 }
 
+// Für window.confirm: '' ohne Konto, sonst ein Absatz mit dem Hinweis auf die anderen Geräte
+function accountSyncNote() {
+  return accountAllDevicesNote(typeof accountSignedIn === 'function' && accountSignedIn());
+}
+
 function accountTodayHint() {
   return accountHintPick(loadAccountMeta().hintNo);
 }
@@ -798,5 +811,5 @@ function accountInit() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
+  module.exports = { ACCOUNT_ALL_DEVICES_NOTE, accountAllDevicesNote, ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
 }

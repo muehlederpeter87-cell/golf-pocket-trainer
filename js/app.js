@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.184.0';
+const APP_VERSION = 'v4.185.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -521,7 +521,7 @@ function handleBackupFile(event) {
     }
     const when = typeof payload.exportedAt === 'string' ? payload.exportedAt.slice(0, 10) : 'unbekanntem Datum';
     const ok = window.confirm(
-      `Backup vom ${when} wiederherstellen?\n\nDeine aktuellen Daten auf diesem Gerät werden dabei ersetzt.`
+      `Backup vom ${when} wiederherstellen?\n\nDeine aktuellen Daten auf diesem Gerät werden dabei ersetzt.${typeof accountSyncNote === 'function' ? accountSyncNote() : ''}`
     );
     if (!ok) return;
 
