@@ -236,6 +236,42 @@ test('Nachtragen zu dritt: Zweiter bekommt ½ (v4.173.0)', () => {
   assert.deepEqual(four.payload.games[0].ps.map(p => p.r), [1, 2, 2, 2]);
 });
 
+test('Doppelte Namen zusammenführen: „Peter“ und „Peter Mühleder“ (v4.179.0)', () => {
+  const e = (key, ps, mine = true) => ({ key, mine, payload: { v: 1, date: '2026-12-16', course: 'GC', games: [{ label: 'Einzel', ps }] } });
+  const entries = [
+    e('a', [{ n: 'Peter', s: 0, r: 1 }, { n: 'Johannes', s: 0, r: 1 }, { n: 'Alois', s: 1, r: 2 }, { n: 'Christian', s: 1, r: 2 }]),
+    e('b', [{ n: 'Peter Mühleder', s: 0, r: 2 }, { n: 'Alois Mühleder', s: 1, r: 1 }]),
+    e('c', [{ n: 'Peter', s: 0, r: 1 }, { n: 'Helmut', s: 1, r: 1 }], false)
+  ];
+  const sug = C.cupMergeSuggestions(entries, []);
+  assert.deepEqual(sug.map(x => [x.short, x.long]), [['Alois', 'Alois Mühleder'], ['Peter', 'Peter Mühleder']]);
+  assert.deepEqual(C.cupMergeSuggestions(entries, ['peter|peter mühleder']).map(x => x.short), ['Alois']);
+  // zwei mögliche lange Namen: kein Vorschlag
+  assert.deepEqual(C.cupMergeSuggestions([...entries, e('d', [{ n: 'Peter Huber', s: 0, r: 1 }, { n: 'X', s: 1, r: 2 }])], []).map(x => x.short), ['Alois']);
+
+  const cup = { me: 'Peter', alias: {}, manual: { m1: { key: 'a', payload: entries[0].payload } } };
+  C.cupMergeInto(cup, 'Peter', 'Peter Mühleder');
+  C.cupMergeInto(cup, 'Alois', 'Alois Mühleder');
+  assert.equal(cup.me, 'Peter Mühleder');
+  assert.deepEqual(cup.manual.m1.payload.games[0].ps.map(x => x.n), ['Peter Mühleder', 'Johannes', 'Alois Mühleder', 'Christian']);
+  // Einträge der Freunde werden in der Anzeige zusammengeführt
+  const view = C.cupApplyAlias(entries, cup.alias);
+  const y = C.cupStandings(view, cup.me, 2026);
+  const pm = y.rows.find(x => x.name === 'Peter Mühleder');
+  assert.deepEqual([pm.rounds, pm.me], [3, true]);
+  assert.equal(y.rows.filter(x => /^(Peter|Alois)$/.test(x.name)).length, 0);
+  assert.deepEqual(C.cupMergeSuggestions(view, []), []);
+  // doppelt in einem Spiel nach dem Zusammenführen: zählt einmal
+  const dup = C.cupApplyAlias([e('x', [{ n: 'Peter', s: 0, r: 1 }, { n: 'Peter Mühleder', s: 1, r: 2 }])], cup.alias);
+  assert.deepEqual(dup[0].payload.games[0].ps.map(x => x.n), ['Peter Mühleder']);
+  // Kette und Rückweg
+  assert.equal(C.cupAliasName('peter', { peter: 'Pete', pete: 'Peter M' }), 'Peter M');
+  const back = { me: 'Peter Mühleder', alias: { peter: 'Peter Mühleder' }, manual: {} };
+  C.cupMergeInto(back, 'Peter Mühleder', 'Peter');
+  assert.deepEqual(back.alias, { 'peter mühleder': 'Peter' });
+  assert.equal(back.me, 'Peter');
+});
+
 test('Gespeicherter Cup aus früheren Versionen wird übernommen (mehrere Cups ab v4.172.0)', () => {
   const old = { device: 'a'.repeat(32), code: 'ABCD2345', name: 'Freitagsrunde', season: 2026, me: 'Peter', sent: { r1: { k: 'x', h: 'y' } }, alias: { maxi: 'Max' }, manual: {}, entries: [{ key: 'x', payload: {}, mine: true }], syncedAt: '2026-06-01T10:00:00.000Z' };
   const st = C.cupMigrateStore(old);
