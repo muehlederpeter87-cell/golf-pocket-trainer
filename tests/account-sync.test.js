@@ -106,6 +106,7 @@ test('Cup-Zwischenspeicher wandert nicht mit', () => {
 test('Gerätebezogene Einstellungen werden nicht abgeglichen', () => {
   for (const k of ['gpg_backup', 'gpg_account', 'gpg_gps_on', 'gpg_session_timer', 'gpg_wx']) assert.ok(!ACCOUNT_EXTRA_KEYS.includes(k), k);
   assert.ok(ACCOUNT_EXTRA_KEYS.includes('gpg_cup'));
+  assert.ok(ACCOUNT_EXTRA_KEYS.includes('gpg_entry_quick'));
 });
 
 test('Konto-Hinweis: nur ohne Konto, mit Daten, nach der Eingewöhnung', () => {

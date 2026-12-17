@@ -279,6 +279,7 @@ function saveCoachState() {
   ids.forEach(id => { r[id] = coachState.r[id]; });
   coachState.r = r;
   try { localStorage.setItem('gpg_coach', JSON.stringify(coachState)); } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 function coachRoundState(round) {

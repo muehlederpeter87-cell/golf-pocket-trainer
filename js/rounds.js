@@ -1,7 +1,7 @@
 /* ========================================================================
    RUNDEN & SCORE-KARTE (v4.45.0)
    Eigenes Scoring direkt in der App – unabhängig von Drittanbietern (z. B. Hole19).
-   Alle Daten bleiben lokal auf dem Gerät und sind im Backup enthalten.
+   Alle Daten liegen auf dem Gerät und im Backup, mit Konto auch im Konto (v4.176.0).
    ======================================================================== */
 
 // Herkunft importierter Runden (Garmin seit v4.163.0) und Anleitung für den Garmin-Import
@@ -647,6 +647,7 @@ function quickEntryWanted() {
 
 function setQuickEntry(on) {
   try { localStorage.setItem('gpg_entry_quick', on ? '1' : '0'); } catch (e) {}
+  if (typeof accountNoteChange === 'function') accountNoteChange();
   renderRoundsView();
 }
 

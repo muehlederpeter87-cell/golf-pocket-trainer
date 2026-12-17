@@ -76,6 +76,7 @@ function hideCelebration() {
 function toggleSuccessSound() {
   celebrateSoundOn = !celebrateSoundOn;
   try { localStorage.setItem('gpt-success-sound', celebrateSoundOn ? 'on' : 'off'); } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
   updateSuccessSoundMenu();
   if (celebrateSoundOn) playSuccessSound();
 }

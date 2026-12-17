@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.187.0',
+    version: 'v4.188.0',
     date: 'Aktuell',
-    title: 'Dein Konto im Profil',
+    title: 'Konto: alles gleich auf allen Geräten',
     latest: true,
+    notes: [
+      'Trittst du einem Cup bei, verlässt ihn oder ordnest Namen zu, kommt das jetzt gleich auf deine anderen Geräte – nicht erst beim nächsten Öffnen der App. Dasselbe gilt für Coach-Einstellungen, Packliste der Challenge, Setup-Check, Töne und die Freunde-Hinweise.',
+      'Auch die Wahl „Schnell“ oder „Detail“ bei der Loch-Eingabe gilt jetzt auf allen deinen Geräten.',
+      'Cup verlassen sagt mit Konto vorher dazu, dass es für alle deine Geräte gilt. „Farbe & Design“ sagt jetzt richtig, dass die Farbe mit deinem Konto auch auf die anderen Geräte kommt.'
+    ]
+  },
+  {
+    version: 'v4.187.0',
+    date: 'Vorherige Version',
+    title: 'Dein Konto im Profil',
+    latest: false,
     notes: [
       'Im Profil steht jetzt eine Karte „Konto“: Bist du angemeldet, siehst du deine E-Mail, deinen Spielernamen und wann zuletzt abgeglichen wurde – mit „Konto verwalten“ und „Golffreunde“ einen Tipp entfernt.',
       'Ohne Konto legst du dort eines an oder meldest dich an.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.186.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cups erkennen Freunde mit Konto',
     latest: false,
     notes: [

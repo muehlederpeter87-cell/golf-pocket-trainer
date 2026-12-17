@@ -513,7 +513,11 @@ function loadCupState() {
 }
 
 function saveCupState() {
-  try { localStorage.setItem(CUP_STORE_KEY, JSON.stringify(loadCupStore())); } catch (e) { /* voll – egal */ }
+  const text = JSON.stringify(loadCupStore());
+  let same = false;
+  try { same = localStorage.getItem(CUP_STORE_KEY) === text; localStorage.setItem(CUP_STORE_KEY, text); } catch (e) { /* voll – egal */ }
+  // Konto (v4.188.0): Beitreten, Verlassen, Zuordnungen kurz danach auf die anderen Geräte
+  if (!same && typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 function cupSwitch(code) {
@@ -889,8 +893,10 @@ async function cupLeave() {
   const s = loadCupState();
   if (!s.code) return;
   const mine = Object.keys(s.sent).length;
-  const removeToo = mine && window.confirm(`Cup „${s.name}“ verlassen.\n\nSollen auch deine ${mine} eingetragenen Runden aus dem Cup gelöscht werden?\nOK = löschen, Abbrechen = drin lassen.`);
-  if (!removeToo && !window.confirm(`Cup „${s.name}“ auf diesem Handy wirklich verlassen?`)) return;
+  // Mit Konto (v4.188.0) verlässt du den Cup auf allen deinen Geräten
+  const note = typeof accountSyncNote === 'function' ? accountSyncNote() : '';
+  const removeToo = mine && window.confirm(`Cup „${s.name}“ verlassen.\n\nSollen auch deine ${mine} eingetragenen Runden aus dem Cup gelöscht werden?\nOK = löschen, Abbrechen = drin lassen.${note}`);
+  if (!removeToo && !window.confirm(`Cup „${s.name}“ wirklich verlassen?${note}`)) return;
   if (removeToo) {
     try {
       for (const id of Object.keys(s.sent)) await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: s.sent[id].k });
@@ -1146,7 +1152,7 @@ function cupCardHtml() {
       ${adding ? `<div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">add_circle</span>Weiterer Cup</div>
       <p class="cup-text" style="margin: 0;">Du kannst in bis zu ${CUP_MAX} Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. Eine Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt.</p>`
         : `<p class="cup-text" style="margin: 0;">Spielt mit Freunden einen Cup, bei dem alle denselben Stand sehen. Jeder trägt seine Runden ein, doppelt gezählte Runden werden erkannt.</p>
-      <p class="sc-hint" style="margin: 0;">Dafür werden Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison online gespeichert – keine Schläge, kein Handicap, kein Standort. Ohne Cup bleibt alles auf deinem Handy.</p>`}
+      <p class="sc-hint" style="margin: 0;">Dafür werden Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison online gespeichert – keine Schläge, kein Handicap, kein Standort. Ohne Cup sehen die anderen nichts davon.</p>`}
       ${st.cups.length >= CUP_MAX ? `<p class="sc-hint" style="margin: 0;">Du bist schon in ${CUP_MAX} Cups – verlass zuerst einen.</p>` : ''}
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('join')"${st.cups.length >= CUP_MAX ? ' disabled' : ''}><span class="material-symbols-rounded" style="font-size: 18px;">group_add</span><span>Beitreten</span></button>

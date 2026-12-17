@@ -44,6 +44,7 @@ function toggleSetupCheck(id, ev) {
   const done = setupCheckDone();
   if (done.has(id)) done.delete(id); else done.add(id);
   try { localStorage.setItem(SETUP_CHECK_KEY, JSON.stringify({ d: localDateKey(), ids: [...done] })); } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
   if (done.size === setupItems.length) showToast('Setup-Check erledigt – jetzt den ersten vollen Schlag. ⛳', 2600);
   if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
   renderWarmupSetupCheck();

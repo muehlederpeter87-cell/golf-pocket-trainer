@@ -103,7 +103,7 @@ function colorSettingsHtml() {
       <span class="tc-preview-tag">Putten</span>
     </div>
   </div>
-  <p class="sc-hint" style="margin: 0;">Gilt sofort für die ganze App und bleibt auf diesem Gerät gespeichert.</p>`;
+  <p class="sc-hint" style="margin: 0;">${typeof accountSignedIn === 'function' && accountSignedIn() ? 'Gilt sofort für die ganze App und kommt über dein Konto auch auf deine anderen Geräte.' : 'Gilt sofort für die ganze App und bleibt auf diesem Gerät gespeichert.'}</p>`;
 }
 
 function openColorSettings() {
