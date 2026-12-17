@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.175.0',
+    version: 'v4.176.0',
     date: 'Aktuell',
-    title: 'Runde: Einstellungen zugeklappt, Cup-Wahl schon beim Spielen',
+    title: 'Konto: auf allen Geräten derselbe Stand',
     latest: true,
+    notes: [
+      'Unter Menü ⋮ → Konto & Geräte legst du mit E-Mail und Passwort ein Konto an. Danach siehst du auf Handy, Tablet und Computer dieselben Runden, Trainings, Freunde und Einstellungen.',
+      'Der Abgleich läuft von selbst: Änderungen gehen kurz danach in dein Konto, beim Öffnen der App kommt der neueste Stand von deinen anderen Geräten.',
+      'Hast du auf zwei Geräten gleichzeitig etwas geändert, fragt die App, welcher Stand bleiben soll – überschrieben wird nichts ohne Nachfrage.',
+      'Freiwillig: Ohne Konto bleibt alles wie bisher nur auf deinem Gerät. Gespeichert wird dasselbe wie im Backup, keine Fotos oder Videos.'
+    ]
+  },
+  {
+    version: 'v4.175.0',
+    date: 'Vorherige Version',
+    title: 'Runde: Einstellungen zugeklappt, Cup-Wahl schon beim Spielen',
+    latest: false,
     notes: [
       'Während der Runde zeigt die Spielform nur noch den Stand. Ändern, „Spielform beenden“, ein weiteres Spiel und die Cup-Wahl findest du unten im zugeklappten Abschnitt „Einstellungen“.',
       'Unter Einstellungen wählst du schon während der Runde, in welchen Cups sie zählt – vorher ging das erst nach dem Beenden.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.174.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '„Saison-Cup“ heißt jetzt „Cups“',
     latest: false,
     notes: [

@@ -37,3 +37,54 @@ die Cup-Funktionen, und jede verlangt den Cup-Code.
 
 Ein kostenloses Supabase-Projekt wird nach etwa einer Woche ohne Zugriffe pausiert und lässt sich im
 Dashboard mit einem Klick wieder starten. Während der Saison passiert das durch die Abgleiche nicht.
+
+---
+
+# Konto & Geräte-Abgleich einrichten (ab v4.176.0)
+
+Damit du (und deine Freunde) die App mit einem Konto auf mehreren Geräten nutzen könnt. Läuft im **selben**
+Supabase-Projekt wie der Cup, kostet nichts extra und dauert etwa 5 Minuten. Voraussetzung: Der Cup ist wie oben
+eingerichtet (URL und Schlüssel stehen in `data/cup-config.js`).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/account.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Links **Authentication** → **Sign In / Providers** (bzw. **Providers**) → **Email**:
+   - **Enable Email provider**: an
+   - **Confirm email**: **aus** – sonst müsste jedes neue Konto eine Bestätigungsmail bekommen, und der
+     eingebaute Mail-Versand von Supabase schafft nur sehr wenige Mails (für Freunde reicht das nicht).
+   - **Minimum password length**: 8 (die App verlangt ohnehin mindestens 8 Zeichen)
+   - **Speichern**.
+3. Fertig – die App braucht keine neuen Schlüssel. Nach dem Veröffentlichen erscheint unter
+   **Menü ⋮ → Konto & Geräte** die Anmeldung.
+
+## So funktioniert es
+
+- Jeder legt in der App mit E-Mail und Passwort ein Konto an. Auf dem zweiten Gerät meldet man sich mit denselben
+  Daten an.
+- Gespeichert wird pro Konto genau ein Stand: dasselbe wie in der Backup-Datei (Runden, Trainings, Freunde, Bag,
+  Profil, Pläne, Challenges, Coach, Cups, Hell/Dunkel, Farbe) – **keine Fotos oder Videos**.
+- Änderungen gehen ein paar Sekunden später ins Konto. Beim Öffnen der App holt sie den neuesten Stand.
+- Wurde auf zwei Geräten gleichzeitig etwas geändert, fragt die App, welcher Stand bleiben soll. Die Datenbank
+  überschreibt nie einen Stand, den das Gerät nicht kannte.
+- Jeder sieht nur seinen eigenen Stand: Die Tabelle ist gesperrt, die Funktionen arbeiten nur mit dem angemeldeten
+  Konto. Den E-Mail-Adressen der anderen kommt niemand nahe.
+- Der vorige Stand bleibt bei jedem Speichern in der Spalte `prev` erhalten (Table Editor → `user_state`) – falls
+  jemand aus Versehen einen alten Stand hochlädt.
+
+## Passwort vergessen
+
+Es gibt keine Mail zum Zurücksetzen (siehe „Confirm email: aus“). Wer die App betreut, setzt ein neues Passwort im
+**SQL Editor** (E-Mail und Passwort anpassen, dann **Run**):
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('NeuesPasswort123', extensions.gen_salt('bf'))
+where email = 'freund@example.com';
+```
+
+Danach meldet sich die Person mit dem neuen Passwort an und ändert es in der App unter **Konto & Geräte →
+Passwort ändern**. Alternativ unter **Authentication → Users** das Konto löschen: Die Daten auf den Geräten bleiben,
+danach ein neues Konto anlegen – die App lädt den Stand vom Gerät hoch.
+
+Wer später doch E-Mails will (Passwort vergessen, Bestätigung): unter **Authentication → Emails → SMTP Settings**
+einen kostenlosen Mail-Dienst wie Brevo oder Resend eintragen.

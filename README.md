@@ -1,7 +1,8 @@
 # Golf Pocket Trainer
 
 Trainings- und Platzbegleiter als installierbare Web-App (PWA). Läuft komplett im Browser,
-ohne Server und ohne Build-Schritt: Dateien hochladen, fertig. Alle Nutzerdaten liegen in `localStorage`.
+ohne Server und ohne Build-Schritt: Dateien hochladen, fertig. Alle Nutzerdaten liegen in `localStorage`;
+mit einem freiwilligen Konto (Supabase) werden sie zusätzlich zwischen Geräten abgeglichen.
 
 ## Aufbau
 
@@ -24,6 +25,7 @@ js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Agg
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
 js/cup-sync.js        gemeinsamer Cup über Supabase (freiwillig, bis zu 10 Cups gleichzeitig, Doppel-Erkennung, Tabelle)
+js/account-sync.js    Konto & Geräte-Abgleich über Supabase (E-Mail + Passwort, freiwillig; gleicht den Backup-Inhalt ab, fragt bei Konflikten; getestet)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
@@ -63,7 +65,7 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)
-supabase/             cup.sql (Datenbank für den gemeinsamen Cup) und Anleitung SETUP.md
+supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich) und Anleitung SETUP.md
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

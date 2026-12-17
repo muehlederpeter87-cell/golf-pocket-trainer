@@ -5087,3 +5087,10 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 /* Mehrere Cups gleichzeitig (v4.172.0): Umschalter oben in der Cup-Karte */
 .cup-switch { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
 .cup-switch .sc-chip { flex: 0 1 auto; padding: 0 0.85rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Konto & Geräte (v4.176.0) */
+.acc-form { display: flex; flex-direction: column; gap: 0.45rem; margin: 0; }
+.acc-label { font-size: 0.82rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); margin-top: 0.15rem; }
+.acc-form .md-filled-btn { margin-top: 0.35rem; }
+.acc-error { color: var(--md-error, #b3261e); }
+.acc-conflict { border: 1px solid var(--md-sys-color-primary); }
