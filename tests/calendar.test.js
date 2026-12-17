@@ -242,3 +242,19 @@ test('Termine eines eigenen Plans behalten ihre Plan-ID', () => {
   assert.equal(ev[0].own, 'p1');
   assert.equal(ev[1].own, '');
 });
+
+test('Vorschlag: Coach-Fokus steht vorne, Rangerster kommt dazu', () => {
+  const areas = [
+    { key: 'tee', level: 20, sg: null, weeks: W3 },
+    { key: 'approach', level: 21, sg: null, weeks: W3 },
+    { key: 'short', level: 30, sg: null, weeks: W3 },
+    { key: 'putting', level: 19, sg: null, weeks: W3 }
+  ];
+  const s = C.calSuggestTraining(areas, 18.4, 'tee');
+  assert.equal(s.primary.key, 'tee');
+  assert.equal(s.primary.lead, true);
+  assert.equal(s.secondary.key, 'short');
+  assert.deepEqual(s.plan.f, ['driver', 'shortgame']);
+  // ohne passenden Coach-Fokus wie bisher
+  assert.equal(C.calSuggestTraining(areas, 18.4, 'course').primary.key, 'short');
+});

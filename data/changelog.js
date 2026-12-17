@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.202.0',
+    version: 'v4.203.0',
     date: 'Aktuell',
-    title: 'Plätze aufgeräumt',
+    title: 'Kalender passt zum aktuellen Stand',
     latest: true,
+    notes: [
+      'Der Trainingsvorschlag im Kalender folgt jetzt deinem Coach-Fokus: Sagt der Coach „Putten“, schlägt der Kalender auch Putten vor – nicht mehr etwas anderes. Der zweitschwächste Bereich kommt als Ergänzung dazu.',
+      'Team-Runden (Vierer, Scramble) mit nur einem Teamscore erscheinen jetzt im Kalender und haken den geplanten Termin als gespielt ab.',
+      'Startest du eine Runde aus einem Termin auf einem 9-Loch-Platz, sind direkt 9 Löcher eingestellt.'
+    ]
+  },
+  {
+    version: 'v4.202.0',
+    date: 'Vorherige Version',
+    title: 'Plätze aufgeräumt',
+    latest: false,
     notes: [
       'Die Plätze-Seite ist nur noch halb so lang: oben die Suche (auch nach Ort), darunter „Deine Plätze“ – Heimatplatz zuerst, dann zuletzt gespielte und eigene Plätze – und „Weitere Plätze“.',
       'Jeder Platz ist eine kompakte Zeile mit Ort, Löchern, Par und – wenn gespielt – deiner Bilanz. Abschläge, Wertung, Lochtabelle und „Runde hier starten“ kommen beim Aufklappen.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.201.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Profil aufgeräumt',
     latest: false,
     notes: [
