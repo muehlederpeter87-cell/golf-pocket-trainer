@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.204.0',
+    version: 'v4.205.0',
     date: 'Aktuell',
-    title: 'Feedback senden',
+    title: 'Kalender: Plan oben bei den Terminen',
     latest: true,
+    notes: [
+      'Im Kalender steht „Plan“ jetzt oben neben Training, Runde und Turnier. Ein Tipp öffnet den eigenen Trainingsplan über mehrere Wochen – läuft schon einer, kannst du ihn dort anpassen.',
+      'Der Abschnitt „Pläne“ weiter unten erscheint nur noch, wenn ein Plan läuft oder ein Termin auf seine Vorbereitung wartet. Leere Hinweiskarten sind weg.'
+    ]
+  },
+  {
+    version: 'v4.204.0',
+    date: 'Vorherige Version',
+    title: 'Feedback senden',
+    latest: false,
     notes: [
       'Neu unter Menü ⋮ → Einstellungen → Hilfe: „Feedback senden“. Wähle Fehler, Idee oder Lob, schreib ein paar Worte – die Nachricht geht direkt an den Entwickler, auch ohne Konto.',
       'Einen Kontakt kannst du freiwillig angeben, falls du eine Antwort möchtest. Mitgeschickt werden nur App-Version, Gerät und Browser.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.203.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kalender passt zum aktuellen Stand',
     latest: false,
     notes: [

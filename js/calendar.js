@@ -934,10 +934,7 @@ function calPrepSectionHtml() {
   const withPlan = plannedEvents.filter(e => (e.type === 'round' || e.type === 'tournament') && e.date >= today && !calEventIsDone(e) && calPrepSessions(e.id).length);
   const without = cands.filter(e => !calPrepSessions(e.id).length);
   if (!withPlan.length && !without.length) {
-    return `<article class="md-home-card cal-prep-empty">
-      <p class="sc-hint" style="margin: 0;">Trag ein Turnier oder eine Runde ein – die App stellt dir dann die Vorbereitung bis zum Termin zusammen.</p>
-      <button type="button" class="md-text-btn" onclick="openCalendarForm('tournament')"><span class="material-symbols-rounded" style="font-size: 18px;">emoji_events</span><span>Turnier planen</span></button>
-    </article>`;
+    return '';
   }
   const plans = withPlan.map(ev => {
     const list = calPrepSessions(ev.id);
@@ -1228,10 +1225,7 @@ function calOwnSectionHtml() {
   const today = localDateKey();
   const list = calOwnSessions();
   if (!ownPlan || !list.length) {
-    return `<article class="md-home-card cal-prep-empty">
-      <p class="sc-hint" style="margin: 0;">Ein eigener Plan legt feste Trainingstage über mehrere Wochen fest – auch neben einer Challenge.</p>
-      <button type="button" class="md-text-btn" onclick="openOwnPlanForm()"><span class="material-symbols-rounded" style="font-size: 18px;">event_note</span><span>Eigenen Plan erstellen</span></button>
-    </article>`;
+    return '';
   }
   const done = list.filter(e => e.done).length;
   const open = list.filter(e => !e.done && e.date >= today);
@@ -1614,6 +1608,11 @@ function renderCalendarView() {
     });
   }
 
+  // v4.205.0: „Plan“ steht oben bei Training, Runde und Turnier; der Abschnitt „Pläne“ erscheint nur,
+  // wenn ein Plan läuft oder ein Termin auf seine Vorbereitung wartet
+  const ownPlanRunning = !!(ownPlan && calOwnSessions().some(e => !e.done && e.date >= today));
+  const plansHtml = calOwnSectionHtml() + calPrepSectionHtml();
+
   root.innerHTML = `
   <article class="md-home-card cal-card">
     <div class="cal-head">
@@ -1638,6 +1637,7 @@ function renderCalendarView() {
   ${calendarUi.own ? calOwnFormHtml() : calendarUi.prep ? calPrepFormHtml() : calendarUi.form ? calFormHtml() : `
   <div class="cal-quick" role="group" aria-label="Termin planen">
     ${Object.entries(CAL_TYPES).map(([k, x]) => `<button type="button" class="cal-quick-btn ${k}" onclick="openCalendarForm('${k}', '${sel}')"><span class="material-symbols-rounded">${x.icon}</span><span>${x.label}<small>planen</small></span></button>`).join('')}
+    <button type="button" class="cal-quick-btn plan" onclick="openOwnPlanForm()"><span class="material-symbols-rounded">event_note</span><span>Plan<small>${ownPlanRunning ? 'anpassen' : 'erstellen'}</small></span></button>
   </div>`}
 
   <div class="md-home-section">${calDayLong(sel)}${sel === today ? ' · Heute' : ''}</div>
@@ -1653,9 +1653,8 @@ function renderCalendarView() {
   ${calReviewEvents().length ? `<div class="md-home-section">Rückblick</div>
   ${calReviewEvents().map(calReviewCardHtml).join('')}` : ''}
 
-  <div class="md-home-section">Pläne</div>
-  ${calOwnSectionHtml()}
-  ${calPrepSectionHtml()}
+  ${plansHtml ? `<div class="md-home-section">Pläne</div>
+  ${plansHtml}` : ''}
 
   <div class="md-home-section">Demnächst</div>
   <article class="md-home-card cal-upcoming">
