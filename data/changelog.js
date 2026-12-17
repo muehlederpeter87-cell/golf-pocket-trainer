@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.189.0',
+    version: 'v4.190.0',
     date: 'Aktuell',
-    title: 'Golffreunde zusammenführen',
+    title: 'Cup: Hinweis bei abweichendem Ergebnis',
     latest: true,
+    notes: [
+      'Zählen mehrere dieselbe Runde mit, gilt im Cup der Eintrag, der zuerst ankam. Steht bei dir ein anderes Ergebnis – etwa weil sich jemand vertippt hat –, zeigt die Cup-Karte das jetzt an: wessen Eintrag zählt und wer jeweils gewonnen hat.',
+      'Stimmt deines, bitte deinen Mitspieler, seine Runde zu korrigieren – sein Eintrag im Cup ändert sich dann von selbst. Stimmt seines, tippst du auf „Passt so“ und der Hinweis verschwindet.'
+    ]
+  },
+  {
+    version: 'v4.189.0',
+    date: 'Vorherige Version',
+    title: 'Golffreunde zusammenführen',
+    latest: false,
     notes: [
       'Heißt ein Freund bei dir anders als in seinem Profil (bei dir „Maxi“, im Profil „Max Huber“), legte die App beim Verbinden einen zweiten Golffreund an. Tipp jetzt beim verbundenen Freund auf den Namen und wähle unter „Schon unter anderem Namen?“ deinen bisherigen Eintrag – dann bleibt es ein Golffreund mit deinem Namen, euren Runden und eurer Bilanz.',
       'Das Handicap verbundener Freunde ist jetzt auch gesperrt, solange die Freundesliste noch lädt – so überschreibt das Profil nichts, was du gerade eingetippt hast.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.188.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Konto: alles gleich auf allen Geräten',
     latest: false,
     notes: [

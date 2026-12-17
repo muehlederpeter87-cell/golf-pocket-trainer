@@ -193,6 +193,49 @@ function cupAutoAlias(entries, byName) {
   return out;
 }
 
+/* Abweichende Ergebnisse (v4.190.0): Zählen zwei dieselbe Runde mit, gilt im Cup der Eintrag, der zuerst
+   ankam. Hier wird verglichen, ob deine Fassung dieselben Platzierungen hat. own = deine Einträge (wie beim
+   Hochladen), entries = Einträge im Cup (mine = von deinem Gerät), alias = Zuordnungen. Verglichen werden nur
+   Spieler und Platzierungen, nicht Spielform-Namen oder Platzname. ok = { Schlüssel: Signatur }, die du mit
+   „Passt so“ bestätigt hast. Liefert [{ key, date, course, mine, theirs, who, sig }]. */
+function cupResultSig(payload) {
+  const games = payload && Array.isArray(payload.games) ? payload.games : [];
+  return games
+    .map(g => (g && Array.isArray(g.ps) ? g.ps : []).map(x => `${cupNameKey(x && x.n)}:${x && x.r}`).sort().join(','))
+    .sort()
+    .join('|');
+}
+
+function cupWinnersText(payload) {
+  const games = payload && Array.isArray(payload.games) ? payload.games : [];
+  return games
+    .map(g => (g && Array.isArray(g.ps) ? g.ps : []).filter(x => x && x.r === 1).map(x => cupCleanName(x.n, 24)).join(' & '))
+    .filter(Boolean)
+    .join(', ');
+}
+
+function cupResultConflicts(own, entries, alias, ok) {
+  const done = ok && typeof ok === 'object' ? ok : {};
+  const out = [];
+  (own || []).forEach(e => {
+    const row = (entries || []).find(x => x && x.key === e.key);
+    if (!row || row.mine || !row.payload) return;
+    const theirs = cupApplyAlias([row], alias)[0].payload;
+    const sig = cupResultSig(theirs);
+    if (sig === cupResultSig(e.payload) || done[e.key] === sig) return;
+    out.push({
+      key: e.key,
+      date: e.payload.date,
+      course: cupCleanName(e.payload.course, 60) || 'Golfrunde',
+      mine: cupWinnersText(e.payload),
+      theirs: cupWinnersText(theirs),
+      who: row.payload.who ? cupCleanName(row.payload.who.n, 24) : '',
+      sig
+    });
+  });
+  return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 /* Wohl dieselbe Person (v4.179.0): ein Name ist nur der Vorname des anderen („Alois“ und „Alois Mühleder“).
    Gibt es zu einem Vornamen mehrere lange Namen, ist es unklar – dann kein Vorschlag. distinct = Paare,
    die du als verschiedene Spieler markiert hast. Liefert [{ short, long, key }]. */
@@ -442,6 +485,7 @@ function cupMigrateStore(raw) {
       me: cupCleanName(c.me, 24),
       sent: obj(c.sent), alias: obj(c.alias), manual: obj(c.manual),
       distinct: Array.isArray(c.distinct) ? c.distinct.filter(x => typeof x === 'string').slice(0, 50) : [],
+      okdiff: obj(c.okdiff),
       entries: Array.isArray(c.entries) ? c.entries : [],
       syncedAt: typeof c.syncedAt === 'string' ? c.syncedAt : null
     });
@@ -571,6 +615,22 @@ function cupAlias(c) {
   return { ...cupAutoAlias([...(c.entries || []), ...cupManualEntries(c)], cupTags(c).byName), ...own };
 }
 
+// Deine Einträge für diesen Cup – genauso berechnet wie beim Hochladen
+function cupOwnEntries(s) {
+  const st = loadCupStore();
+  return [...cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, cupAlias(s), cupTags(s)), s, st.cups.length < 2, st.picks), ...cupManualEntries(s)];
+}
+
+// „Passt so“: die abweichende Fassung im Cup bestätigen; ändert sie sich später, kommt der Hinweis wieder
+function cupDiffOk(key) {
+  const s = loadCupState();
+  const d = cupResultConflicts(cupOwnEntries(s), s.entries, cupAlias(s), s.okdiff).find(x => x.key === key);
+  if (!d) return;
+  s.okdiff = { ...(s.okdiff && typeof s.okdiff === 'object' ? s.okdiff : {}), [key]: d.sig };
+  saveCupState();
+  cupRerender();
+}
+
 function cupRoundCups(r) {
   const st = loadCupStore();
   const year = String(r && r.date || '').slice(0, 4);
@@ -645,8 +705,7 @@ async function cupSync(quiet, cup) {
   cupUi.error = '';
   cupRerender();
   try {
-    const own = cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, cupAlias(s), cupTags(s)), s, loadCupStore().cups.length < 2, loadCupStore().picks);
-    const plan = cupSyncPlan([...own, ...cupManualEntries(s)], s.sent);
+    const plan = cupSyncPlan(cupOwnEntries(s), s.sent);
     for (const d of plan.remove) {
       await cupRpc('cup_delete', { p_code: s.code, p_device: s.device, p_key: d.key });
       if (!d.keep) delete s.sent[d.roundId];
@@ -1169,6 +1228,7 @@ function cupCardHtml() {
   const view = cupApplyAlias(s.entries, cupAlias(s));
   const y = cupStandings(view, s.me, s.season);
   const merges = cupMergeSuggestions(view, s.distinct);
+  const diffs = others ? cupResultConflicts(cupOwnEntries(s), s.entries, cupAlias(s), s.okdiff) : [];
   const medal = ['🥇', '🥈', '🥉'];
   const rec = d => `${d.w}–${d.h}–${d.l}`;
   const synced = s.syncedAt ? new Date(s.syncedAt).toLocaleString('de-AT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -1204,6 +1264,11 @@ function cupCardHtml() {
       <span>${openNames.length === 1 ? `„${escRound(openNames[0].name)}“ kommt` : `${openNames.length} deiner Mitspieler kommen`} bei den anderen im Cup nicht vor. Gleicher Spieler mit anderem Namen?</span>
       <button type="button" class="md-filled-btn" onclick="cupOpenNames()"><span>Zuordnen</span></button>
     </div>` : ''}
+    ${diffs.map(d => `<div class="cup-names-note cup-diff" role="group" aria-label="Abweichendes Ergebnis">
+      <span class="material-symbols-rounded" aria-hidden="true">rule</span>
+      <span><b>${escRound(formatRoundDate(d.date))} · ${escRound(d.course)}:</b> Im Cup zählt ${d.who ? `der Eintrag von ${escRound(d.who)}` : 'der Eintrag eines Mitspielers'}${d.theirs ? ` (Sieger: ${escRound(d.theirs)})` : ''}, bei dir steht ein anderes Ergebnis${d.mine ? ` (Sieger: ${escRound(d.mine)})` : ''}. Stimmt deines, bitte ${d.who ? escRound(d.who) : 'ihn'}, die Runde zu korrigieren – sein Eintrag ändert sich dann von selbst. Stimmt seines, tipp auf „Passt so“.</span>
+      <button type="button" class="md-text-btn" onclick="cupDiffOk('${escRound(d.key)}')"><span>Passt so</span></button>
+    </div>`).join('')}
     ${cupGameLogHtml(s)}
     <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${multiHint}${synced ? ` Stand: ${synced}.` : ''}</p>
     ${typeof foCupInviteHtml === 'function' ? foCupInviteHtml(s) : ''}
@@ -1223,5 +1288,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupUidTag, cupTagNames, cupAutoAlias, cupAliasName, cupApplyAlias, cupMergeSuggestions, cupMergeInto, cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupResultSig, cupResultConflicts, cupUidTag, cupTagNames, cupAutoAlias, cupAliasName, cupApplyAlias, cupMergeSuggestions, cupMergeInto, cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }
