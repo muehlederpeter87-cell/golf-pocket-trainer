@@ -780,8 +780,9 @@ function accountHintDismiss(event) {
   showToast('Okay. Ein Konto kannst du jederzeit im Menü ⋮ unter „Konto & Geräte“ anlegen.', 3600);
 }
 
-function accountOpenFromHint() {
-  accountUi.mode = 'signup';
+// Mode 'signin' z. B. vom leeren Rundenverlauf auf einem neuen Gerät (v4.186.0)
+function accountOpenFromHint(mode) {
+  accountUi.mode = mode === 'signin' ? 'signin' : 'signup';
   accountUi.error = '';
   if (typeof openMenuPage === 'function') openMenuPage('data');
   setTimeout(() => {

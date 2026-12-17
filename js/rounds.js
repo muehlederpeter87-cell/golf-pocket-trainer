@@ -2770,20 +2770,24 @@ function renderRoundLogHtml() {
     <div class="md-home-stack">
       ${roundsByYearHtml(done)}
     </div>` : '';
+  // Leerer Verlauf auf einem neuen Gerät (v4.186.0): Anmelden ist dann der naheliegende Weg zu den Runden
+  const emptySignin = !done.length && typeof accountConfigured === 'function' && accountConfigured() && !accountSignedIn();
   const empty = done.length ? '' : `<article class="md-home-card">
       <div class="md-home-row">
         <span class="md-today-icon"><span class="material-symbols-rounded filled">history</span></span>
         <span class="md-today-text">
           <span class="md-today-label">Runden</span>
-          <span class="md-today-title">Noch keine Runden gespeichert. Starte eine Runde unter Spielen oder importiere eine Runden-Datei.</span>
+          <span class="md-today-title">Noch keine Runden gespeichert. Starte eine Runde unter Spielen.</span>
         </span>
       </div>
+      ${emptySignin ? '<p class="sc-hint" style="margin: 0;">Neues Gerät? Melde dich an – dann kommen deine Runden aus deinem Konto.</p>' : ''}
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
+      ${emptySignin ? '<button type="button" class="md-outlined-btn" style="width: 100%; justify-content: center;" onclick="accountOpenFromHint(\'signin\')"><span class="material-symbols-rounded" style="font-size: 18px;">login</span><span>Anmelden</span></button>' : ''}
     </article>`;
   return `${empty}${list}
     <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
     <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">watch</span> Runden von deiner Garmin-Uhr holt ein kleines Programm am Computer in eine Datei, die du hier importierst: <a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">So geht’s</a></p>
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> Nur auf diesem Gerät, im Backup enthalten.</p>`;
+    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> ${typeof accountSignedIn === 'function' && accountSignedIn() ? 'In deinem Konto und im Backup enthalten.' : 'Nur auf diesem Gerät, im Backup enthalten.'}</p>`;
 }
 
 /* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */

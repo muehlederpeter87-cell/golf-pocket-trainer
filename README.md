@@ -24,7 +24,7 @@ js/round-stats.js     Rechenlogik der Runden (reine Funktionen, getestet)
 js/game-modes.js      Spielformen einer Runde (Matchplay, Vierball, Bestball-Aggregat, Vierer, Greensome, Scramble, 4-2-0, Skins), mehrere Spiele pro Runde (Start, Beenden) und Cups (Jahreswertung, Cup-Sieger; getestet)
 js/rounds.js          Scorekarte mit Mitspielern, Loch-Eingabe, Rundenliste, Statistik-Ansicht, Import
 js/courses.js         Plätze (Course-Datenbank, eigene Plätze)
-js/cup-sync.js        gemeinsamer Cup über Supabase (freiwillig, bis zu 10 Cups gleichzeitig, Doppel-Erkennung, Tabelle)
+js/cup-sync.js        gemeinsamer Cup über Supabase (freiwillig, bis zu 10 Cups gleichzeitig, Doppel-Erkennung, Tabelle, Freunde mit Konto automatisch zugeordnet)
 js/account-sync.js    Konto & Geräte-Abgleich über Supabase (E-Mail + Passwort, freiwillig; gleicht den Backup-Inhalt ab, fragt bei Konflikten; getestet)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
