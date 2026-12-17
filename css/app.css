@@ -5259,3 +5259,18 @@ button.sc-more-row { cursor: pointer; }
 .pf-hero-av { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; flex-shrink: 0; }
 .pf-hero-av:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 3px; }
 .pf-hero-av-edit { position: absolute; right: -2px; bottom: -2px; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background-color: var(--md-sys-color-surface); color: var(--md-sys-color-primary); border: 1px solid var(--md-sys-color-outline-variant); }
+/* Plätze (v4.202.0): Suche oben, kompakte Zeilen, Details beim Aufklappen */
+.crs-search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.9rem; min-height: 3rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); }
+.crs-search .material-symbols-rounded { color: var(--md-sys-color-on-surface-variant); }
+.crs-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1rem; color: var(--md-sys-color-on-surface); outline: none; height: 2.8rem; }
+.crs-list { gap: 0.5rem; }
+.crs-item { padding: 0.75rem 0.9rem; gap: 0.75rem; }
+.crs-icon { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 20px; color: var(--md-sys-color-primary); background-color: var(--md-sys-color-surface-container-high); }
+.crs-icon.home { color: var(--md-sys-color-on-primary); background-color: var(--md-sys-color-primary); }
+.crs-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.crs-text strong { font-size: 0.98rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.crs-text > span { font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+.crs-text .crs-stats { color: var(--md-sys-color-primary); font-weight: 600; }
+.crs-home { font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 0.4rem; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.crs-body { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.crs-start { width: 100%; }

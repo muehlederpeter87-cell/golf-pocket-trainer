@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.201.0',
+    version: 'v4.202.0',
     date: 'Aktuell',
-    title: 'Profil aufgeräumt',
+    title: 'Plätze aufgeräumt',
     latest: true,
+    notes: [
+      'Die Plätze-Seite ist nur noch halb so lang: oben die Suche (auch nach Ort), darunter „Deine Plätze“ – Heimatplatz zuerst, dann zuletzt gespielte und eigene Plätze – und „Weitere Plätze“.',
+      'Jeder Platz ist eine kompakte Zeile mit Ort, Löchern, Par und – wenn gespielt – deiner Bilanz. Abschläge, Wertung, Lochtabelle und „Runde hier starten“ kommen beim Aufklappen.',
+      'Der Heimatplatz aus deinem Profil ist markiert.'
+    ]
+  },
+  {
+    version: 'v4.201.0',
+    date: 'Vorherige Version',
+    title: 'Profil aufgeräumt',
+    latest: false,
     notes: [
       'Das Profil ist deutlich kürzer: oben deine Karte mit Handicap, Abschlag und Zahlen, darunter „Mein Golf“ als Liste – Mein Bag, Golffreunde, Level & Erfolge und Konto & Geräte.',
       'Angaben (Name, Club, Heimatplatz, Handicap, Abschlag, Wertung, Spielhand) und das Profilbild klappen erst auf, wenn du sie brauchst. Tipp auf dein Bild oben öffnet direkt die Bildauswahl.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.200.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aufgeräumtes Menü und Freunde statt Flight',
     latest: false,
     notes: [
