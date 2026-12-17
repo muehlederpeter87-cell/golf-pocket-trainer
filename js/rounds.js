@@ -1821,6 +1821,8 @@ function renderRoundPlayHtml(r) {
       </div>` : ''}
     </div>
 
+    ${(r.pl && r.pl.length) || roundsUi.plAdd ? partnersPlayHtml(r) : ''}
+
     <details class="sc-extra sc-hole-more" ${moreOpen ? 'open' : ''} ontoggle="setHoleMoreOpen(this.open)">
       <summary><span class="material-symbols-rounded" aria-hidden="true">sports</span><span>Für Coach &amp; Statistik</span><span class="sc-extra-sum">${holeMoreSummary(x) || 'optional'}</span></summary>
       <div class="sc-fold-stack">
@@ -1867,7 +1869,6 @@ function renderRoundPlayHtml(r) {
       </div>
     </details>
 
-    ${(r.pl && r.pl.length) || roundsUi.plAdd ? partnersPlayHtml(r) : ''}
 `}
 
     <div class="sc-dots" aria-label="Loch wählen">

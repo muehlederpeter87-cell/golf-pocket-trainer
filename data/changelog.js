@@ -8,7 +8,7 @@ const CHANGELOG_ENTRIES = [
     title: 'Loch-Eingabe: nur Schläge und Putts',
     latest: true,
     notes: [
-      'Beim Scoren stehen oben nur noch Schläge und Putts. Mehr brauchst du für Score, Stableford und Spielformen nicht.',
+      'Beim Scoren stehen oben nur noch Schläge und Putts – direkt darunter die Scores deiner Mitspieler. Mehr brauchst du für Score, Stableford und Spielformen nicht.',
       'Abschlag, Schlag ins Grün, erster Putt, Strafschläge und Bunker findest du aufklappbar unter „Für Coach & Statistik“. Alles ist optional – je mehr du erfasst, desto genauer werden Statistik und Coach-Tipps. Die Kopfzeile zeigt, was auf dem Loch schon erfasst ist.',
       'Der Umschalter „Schnell / Detail“ entfällt. Ob der Bereich offen ist, merkt sich die App; hattest du „Detail“ gewählt, bleibt er offen. Hat ein Loch schon Details, ist er immer aufgeklappt.'
     ]
