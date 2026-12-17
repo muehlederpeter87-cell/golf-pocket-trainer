@@ -66,3 +66,18 @@ test('Erinnerung an Profil und Coach kommt nach ein paar Tagen wieder', () => {
   assert.equal(P.sanitizeProfile({ snz: '2026-12-15' }).snz, '2026-12-15');
   assert.equal(P.sanitizeProfile({ snz: 'morgen' }).snz, '');
 });
+
+test('Konto im Profil: aus, abgemeldet, angemeldet', () => {
+  assert.equal(P.profileAccountSummary({ configured: false }), null);
+  const out = P.profileAccountSummary({ configured: true, signedIn: false });
+  assert.equal(out.on, false);
+  assert.match(out.hint, /Bleibt auf diesem Gerät/);
+  const inn = P.profileAccountSummary({ configured: true, signedIn: true, email: 'a@b.at', username: 'peter.golf', status: 'Abgeglichen · heute' });
+  assert.equal(inn.on, true);
+  assert.equal(inn.title, 'a@b.at');
+  assert.deepEqual(inn.lines, ['Spielername @peter.golf', 'Abgeglichen · heute']);
+  assert.doesNotMatch(inn.hint, /Bleibt auf diesem Gerät/);
+  // Spielername noch nicht geladen: keine Zeile; keiner gewählt: Hinweis auf Golffreunde
+  assert.equal(P.profileAccountSummary({ configured: true, signedIn: true, email: 'a@b.at' }).lines.length, 0);
+  assert.match(P.profileAccountSummary({ configured: true, signedIn: true, email: 'a@b.at', username: '' }).lines[0], /Golffreunde/);
+});

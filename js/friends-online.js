@@ -147,6 +147,7 @@ function foRerender() {
     if (un2 && unVal !== null) un2.value = unVal;
   }
   if (currentMainTab === 'standings' && typeof cupRerender === 'function') cupRerender();
+  if (currentMainTab === 'profile' && typeof renderProfileAccount === 'function') renderProfileAccount();
   if (typeof updateMenuBadges === 'function') updateMenuBadges();
 }
 
