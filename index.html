@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.199.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.199.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.200.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.200.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -50,131 +50,33 @@
         </button>
 
         <!-- Dropdown Menu -->
+        <!-- Menü (v4.200.0): nur noch vier Einträge – alles andere steht auf diesen Seiten -->
         <div id="toolsDropdown" class="md-menu hidden" role="menu">
-          <div class="md-menu-heading" role="presentation">Wissen</div>
-          <button type="button" onclick="openMenuPage('technique')" class="md-menu-item" role="menuitem">
+          <button type="button" onclick="openProfile()" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">sports_golf</span>
-              <span>Schlagtechnik</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">person</span>
+              <span>Profil</span>
             </span>
-          </button>
-          <button type="button" onclick="openMenuPage('rules')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">gavel</span>
-              <span>Golfregeln</span>
-            </span>
-          </button>
-          <button type="button" onclick="openMenuPage('scratch')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">emoji_events</span>
-              <span>Spielstrategie · 8 Prinzipien</span>
-            </span>
-          </button>
-          <button type="button" onclick="openMenuPage('comparator')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">compare_arrows</span>
-              <span>Schläger-Vergleich</span>
-            </span>
-          </button>
-
-          <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Mein Golf</div>
-          <button type="button" onclick="openMenuPage('bag')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">backpack</span>
-              <span>Mein Bag</span>
-            </span>
-            <span id="dropdownBagBadge" class="md-menu-badge font-mono">0/14</span>
+            <span id="dropdownProfileBadge" class="md-menu-badge font-mono hidden"></span>
           </button>
           <button type="button" onclick="openMenuPage('courses')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">map</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">map</span>
               <span>Plätze</span>
             </span>
             <span id="dropdownCoursesBadge" class="md-menu-badge font-mono"></span>
           </button>
-          <button type="button" onclick="openMenuPage('friends')" class="md-menu-item" role="menuitem">
+          <button type="button" onclick="openMenuPage('knowledge')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">group</span>
-              <span>Golffreunde</span>
-            </span>
-            <span id="dropdownFriendsBadge" class="md-menu-badge font-mono">0</span>
-          </button>
-
-          <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Coach</div>
-          <button type="button" onclick="openCoachSettings()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">face</span>
-              <span>Coach anpassen</span>
-            </span>
-            <span id="coachMenuName" class="md-menu-badge">Bild &amp; Name</span>
-          </button>
-          <button type="button" onclick="openCoachLog()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">manage_history</span>
-              <span>Coach-Verlauf</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">school</span>
+              <span>Wissen</span>
             </span>
           </button>
-          <button type="button" onclick="toggleCoachFromMenu()" class="md-menu-item" role="menuitem">
+          <button type="button" onclick="openMenuPage('settings')" class="md-menu-item" role="menuitem">
             <span class="md-menu-item-left">
-              <span id="coachMenuIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">assignment</span>
-              <span>Coach-Hinweise</span>
+              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">settings</span>
+              <span>Einstellungen</span>
             </span>
-            <span id="coachMenuBadge" class="md-menu-badge">An</span>
-          </button>
-
-          <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Einstellungen</div>
-          <button type="button" onclick="openColorSettings()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary);">palette</span>
-              <span>Farbe &amp; Design</span>
-            </span>
-            <span id="accentMenuBadge" class="md-menu-badge">Fairway</span>
-          </button>
-          <button type="button" onclick="toggleTheme()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span id="themeSymbolIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">dark_mode</span>
-              <span id="themeMenuLabel">Dark Mode aktivieren</span>
-            </span>
-            <span id="themeStateBadge" class="md-menu-badge">Hell</span>
-          </button>
-          <button type="button" onclick="toggleSuccessSound()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span id="successSoundIcon" class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">volume_up</span>
-              <span>Ton bei Erfolgen</span>
-            </span>
-            <span id="successSoundBadge" class="md-menu-badge">An</span>
-          </button>
-          <button type="button" onclick="openMenuPage('data')" class="md-menu-item hidden" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">cloud_sync</span>
-              <span>Konto &amp; Geräte</span>
-            </span>
-            <span id="accountMenuBadge" class="md-menu-badge">Aus</span>
-          </button>
-          <button type="button" onclick="openMenuPage('data')" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-secondary);">save</span>
-              <span>Daten &amp; Backup</span>
-            </span>
-          </button>
-
-          <div class="md-menu-divider"></div>
-          <div class="md-menu-heading" role="presentation">Hilfe</div>
-          <button type="button" onclick="openTour()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">tour</span>
-              <span>App-Tour</span>
-            </span>
-          </button>
-          <button type="button" onclick="openChangelogModal()" class="md-menu-item" role="menuitem">
-            <span class="md-menu-item-left">
-              <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">history</span>
-              <span>Versionsverlauf</span>
-            </span>
-            <span class="font-mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">v4.199.0</span>
           </button>
         </div>
       </div>
@@ -982,6 +884,77 @@
 
     <!-- GOLFFREUNDE (v4.76.0): feste Mitspieler -->
     <!-- MEIN PROFIL (v4.81.0): lokales Profil auf dem Gerät -->
+    <!-- WISSEN (v4.200.0): Übersicht über das Nachschlagewissen -->
+    <section id="tabKnowledge" class="hidden" role="tabpanel" aria-label="Wissen" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="hub-tiles">
+        <button type="button" class="md-home-card hub-tile" onclick="openMenuPage('technique')"><span class="material-symbols-rounded filled" aria-hidden="true">sports_golf</span><strong>Schlagtechnik</strong><small>Videos und Tipps je Schläger</small></button>
+        <button type="button" class="md-home-card hub-tile" onclick="openMenuPage('rules')"><span class="material-symbols-rounded filled" aria-hidden="true">gavel</span><strong>Golfregeln</strong><small>Die wichtigsten Situationen</small></button>
+        <button type="button" class="md-home-card hub-tile" onclick="openMenuPage('scratch')"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span><strong>Spielstrategie</strong><small>8 Prinzipien</small></button>
+        <button type="button" class="md-home-card hub-tile" onclick="openMenuPage('comparator')"><span class="material-symbols-rounded filled" aria-hidden="true">compare_arrows</span><strong>Schläger-Vergleich</strong><small>Welcher Schläger wofür</small></button>
+      </div>
+    </section>
+
+    <!-- EINSTELLUNGEN (v4.200.0): Darstellung, Coach, Daten, Hilfe – vorher im Menü -->
+    <section id="tabSettings" class="hidden" role="tabpanel" aria-label="Einstellungen" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="md-home-section">Darstellung</div>
+      <div class="md-home-card hub-list">
+        <button type="button" class="hub-row" onclick="openColorSettings()">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">palette</span>
+          <span class="hub-row-text">Farbe &amp; Design</span><span id="accentMenuBadge" class="md-menu-badge">Fairway</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="hub-row" onclick="toggleTheme()">
+          <span id="themeSymbolIcon" class="material-symbols-rounded hub-row-icon" aria-hidden="true">dark_mode</span>
+          <span id="themeMenuLabel" class="hub-row-text">Dark Mode aktivieren</span><span id="themeStateBadge" class="md-menu-badge">Hell</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="hub-row" onclick="toggleSuccessSound()">
+          <span id="successSoundIcon" class="material-symbols-rounded hub-row-icon" aria-hidden="true">volume_up</span>
+          <span class="hub-row-text">Ton bei Erfolgen</span><span id="successSoundBadge" class="md-menu-badge">An</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+      <div class="md-home-section">Coach</div>
+      <div class="md-home-card hub-list">
+        <button type="button" class="hub-row" onclick="openCoachSettings()">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">face</span>
+          <span class="hub-row-text">Coach anpassen</span><span id="coachMenuName" class="md-menu-badge">Bild &amp; Name</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="hub-row" onclick="toggleCoachFromMenu()">
+          <span id="coachMenuIcon" class="material-symbols-rounded hub-row-icon" aria-hidden="true">assignment</span>
+          <span class="hub-row-text">Coach-Hinweise</span><span id="coachMenuBadge" class="md-menu-badge">An</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="hub-row" onclick="openCoachLog()">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">manage_history</span>
+          <span class="hub-row-text">Coach-Verlauf</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+      <div class="md-home-section">Daten</div>
+      <div class="md-home-card hub-list">
+        <button type="button" class="hub-row" onclick="openMenuPage('data')">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">save</span>
+          <span class="hub-row-text">Daten &amp; Backup</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+      <div class="md-home-section">Hilfe</div>
+      <div class="md-home-card hub-list">
+        <button type="button" class="hub-row" onclick="openTour()">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">tour</span>
+          <span class="hub-row-text">App-Tour</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="hub-row" onclick="openChangelogModal()">
+          <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">history</span>
+          <span class="hub-row-text">Versionsverlauf</span><span id="settingsVersionBadge" class="md-menu-badge">v4.200.0</span>
+          <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+    </section>
+
     <section id="tabData" class="hidden" role="tabpanel" aria-label="Daten &amp; Backup" style="display: flex; flex-direction: column; gap: 1rem;">
       <div id="dataRoot" style="display: flex; flex-direction: column; gap: 1rem;"></div>
     </section>
@@ -1113,7 +1086,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.199.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.200.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>

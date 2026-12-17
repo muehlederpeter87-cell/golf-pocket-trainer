@@ -181,7 +181,7 @@ function foRerender() {
   if (currentMainTab === 'performance' && typeof fsFlightSig === 'function' && typeof fsUi !== 'undefined' && fsFlightSig() !== fsUi.overviewSig && typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
   // Runden der Freunde im Verlauf (v4.199.0, js/round-share.js)
   if (currentMainTab === 'roundlog' && typeof rsFeedSig === 'function' && rsFeedSig() !== rsFeed.sig && typeof renderRoundsView === 'function') renderRoundsView();
-  // Dein Flight in der Statistik (v4.199.0, js/form-share.js): nur neu zeichnen, wenn sich etwas geändert hat
+  // Unter Freunden in der Statistik (v4.199.0, js/form-share.js): nur neu zeichnen, wenn sich etwas geändert hat
   if (currentMainTab === 'roundstats' && typeof fsFlightSig === 'function' && typeof fsUi !== 'undefined' && fsFlightSig() !== fsUi.flightSig && typeof renderRoundsView === 'function') renderRoundsView();
   if (typeof updateMenuBadges === 'function') updateMenuBadges();
 }
@@ -292,7 +292,7 @@ function foCaptureInvite() {
   fo.inviter = undefined;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   setTimeout(() => {
-    showToast(`@${u} lädt dich als Golffreund ein – du findest die Einladung unter Golffreunde (Menü ⋮).`, 6000);
+    showToast(`@${u} lädt dich als Golffreund ein – du findest die Einladung unter Golffreunde (Menü ⋮ → Profil).`, 6000);
     if (typeof updateMenuBadges === 'function') updateMenuBadges();
   }, 1200);
 }
