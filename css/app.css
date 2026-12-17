@@ -4349,6 +4349,12 @@ body.on-course .md-toast { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px
 .sc-extra[open] > summary .material-symbols-rounded { transform: rotate(45deg); }
 .sc-extra-sum { margin-left: auto; font-weight: 600; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .sc-extra > .sc-row2 { padding: 0 0.6rem 0.6rem; }
+/* Loch-Eingabe (v4.194.0): „Für Coach & Statistik“ – optionale Details aufklappbar */
+.sc-hole-more > summary > span:nth-child(2) { white-space: nowrap; }
+.sc-hole-more[open] > summary .material-symbols-rounded { transform: none; }
+.sc-hole-more .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
+.sc-hole-more > .sc-fold-stack { padding: 0 0.6rem 0.6rem; }
+.sc-hole-more > .sc-fold-stack > .sc-hint { padding: 0 0.3rem; }
 
 /* Fazit nach der Runde */
 .coach-debrief { gap: 0; }

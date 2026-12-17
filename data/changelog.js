@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.193.0',
+    version: 'v4.194.0',
     date: 'Aktuell',
-    title: 'Spielformen und Scoring passen zusammen',
+    title: 'Loch-Eingabe: nur Schläge und Putts',
     latest: true,
+    notes: [
+      'Beim Scoren stehen oben nur noch Schläge und Putts – direkt darunter die Scores deiner Mitspieler. Mehr brauchst du für Score, Stableford und Spielformen nicht.',
+      'Abschlag, Schlag ins Grün, erster Putt, Strafschläge und Bunker findest du aufklappbar unter „Für Coach & Statistik“. Alles ist optional – je mehr du erfasst, desto genauer werden Statistik und Coach-Tipps. Die Kopfzeile zeigt, was auf dem Loch schon erfasst ist.',
+      'Der Umschalter „Schnell / Detail“ entfällt. Ob der Bereich offen ist, merkt sich die App; hattest du „Detail“ gewählt, bleibt er offen. Hat ein Loch schon Details, ist er immer aufgeklappt.'
+    ]
+  },
+  {
+    version: 'v4.193.0',
+    date: 'Vorherige Version',
+    title: 'Spielformen und Scoring passen zusammen',
+    latest: false,
     notes: [
       'Ist ein Vierer, Greensome oder Scramble vorzeitig entschieden (z. B. 5 & 4) und ihr startet danach ein Einzel-Spiel wie Skins, tragt ihr auf den restlichen Löchern wieder Einzel-Scores ein. Bisher blieb dort die Team-Eingabe stehen und das neue Spiel bekam keine Scores.',
       'Startest du eine Team-Ball-Form auf Löchern, auf denen schon Einzel-Scores stehen, fragt die App nach und entfernt sie. Sonst zählten sie unsichtbar weiter in Statistik, Einzelwertung und Cup. Umgekehrt startet eine Einzel-Spielform nicht auf Löchern mit Team-Scores eines anderen Spiels.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.192.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runden: Cup und Freunde passen zusammen',
     latest: false,
     notes: [
