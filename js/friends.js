@@ -295,6 +295,7 @@ function renderFriendsView() {
   const recent = recentPartners().filter(x => !friendByName(x.n));
   if (typeof foRefresh === 'function') setTimeout(() => foRefresh(false), 0);
   root.innerHTML = `
+  ${typeof fsDashboardHtml === 'function' ? fsDashboardHtml() : ''}
   ${typeof foCardHtml === 'function' ? foCardHtml() : ''}
   <article class="md-home-card">
     <div class="md-home-row">

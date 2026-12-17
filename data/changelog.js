@@ -8,8 +8,9 @@ const CHANGELOG_ENTRIES = [
     title: 'Golf-Form und Statistik mit Freunden vergleichen',
     latest: true,
     notes: [
-      'Neu unter Golffreunde: „Golf-Form & Statistik mit Freunden teilen“. Freiwillig – geteilt werden nur deine Golf-Form mit Trend zur Vorwoche und deine Hauptwerte der letzten 10 Runden: über Par, Putts, Fairways, Grüns, Up & Down und Strafschläge je 18 Loch. Keine einzelnen Runden, keine Trainings.',
+      'Neu unter Golffreunde: „Golf-Form & Statistik mit Freunden teilen“. Freiwillig – geteilt werden nur deine Golf-Form mit Trend zur Vorwoche und deine Hauptwerte der letzten 10 Runden aus den letzten 12 Monaten: über Par, netto über Par, Putts, Fairways, Grüns, Up & Down und Strafschläge je 18 Loch. Keine einzelnen Runden, keine Trainings.',
       'Bei verbundenen Golffreunden steht die Golf-Form direkt in der Liste. Tippst du auf den Namen, siehst du euch im Vergleich – der jeweils bessere Wert ist grün.',
+      'Neues Vergleichs-Dashboard oben auf der Freunde-Seite: eine Rangliste mit dir und allen Freunden, die teilen – wählbar nach Golf-Form, über Par, netto, Putts, Fairways, Grüns, Up & Down oder Strafschläge, mit deinem Platz und Balken. Ein Wert zählt erst mit genug Löchern dahinter, sonst steht „zu wenig Daten“.',
       'Wie bei den Runden gilt: Ihr seht die Werte nur, wenn ihr beide teilt. Teilt dein Freund und du noch nicht, sagt dir die App das.',
       'Für Supabase: supabase/friends.sql einmal neu ausführen (neue Spalten und die Funktion profile_share_stats).'
     ]
