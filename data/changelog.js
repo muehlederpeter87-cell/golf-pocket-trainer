@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.182.0',
+    version: 'v4.183.0',
     date: 'Aktuell',
-    title: 'Rundenübersicht aufgeräumt',
+    title: 'Jahreswertung zum Aufklappen',
     latest: true,
+    notes: [
+      'Auf der Seite Cups lässt sich die Jahreswertung jetzt auf- und zuklappen. Zugeklappt siehst du deinen Platz und deine Punkte.',
+      'Bist du in einem gemeinsamen Cup, ist sie anfangs zu. Danach merkt sich die App, ob du sie offen oder zu haben willst.'
+    ]
+  },
+  {
+    version: 'v4.182.0',
+    date: 'Vorherige Version',
+    title: 'Rundenübersicht aufgeräumt',
+    latest: false,
     notes: [
       'Oben in der Runde stehen jetzt nur noch Score, Stableford netto, drei Kennzahlen (Putts, Fairways, Grüns in Regulation) und die Verteilung: Birdies, Pars, Bogeys, Doppelbogeys.',
       'Die doppelte Quoten-Leiste ist weg. Up & Down, Scrambling, Schläge ins Grün, Sandschläge, 1. Putt, SG Putten, 3-Putts, Strafschläge, Spielvorgabe und Differential stehen zugeklappt unter „Weitere Zahlen“ – mit Verlauf, wo es einen gibt.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.181.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Gleich beim Start anmelden',
     latest: false,
     notes: [
