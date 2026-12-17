@@ -130,7 +130,13 @@ function foLoadSeen() {
 }
 
 function foSaveSeen(s) {
-  try { localStorage.setItem(FO_STORE_KEY, JSON.stringify(s)); } catch (e) { /* ignorieren */ }
+  // Konto (v4.188.0): nur bei echter Änderung abgleichen – beim Laden der Freunde wird oft dasselbe gespeichert
+  const text = JSON.stringify(s);
+  try {
+    if (localStorage.getItem(FO_STORE_KEY) === text) return;
+    localStorage.setItem(FO_STORE_KEY, text);
+  } catch (e) { return; }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 function foRerender() {

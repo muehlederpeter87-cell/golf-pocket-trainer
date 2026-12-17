@@ -1,6 +1,6 @@
 /* Golf Pocket Trainer – Mein Profil (v4.81.0).
    Ein lokales Profil pro Gerät: Name, Heimatclub und -platz, Abschlag, Wertung, Spielhand, Ziel-Handicap.
-   Der Handicap-Index bleibt in userHcp (js/hcp.js). Alles liegt nur auf dem Gerät und ist im Backup.
+   Der Handicap-Index bleibt in userHcp (js/hcp.js). Alles liegt auf dem Gerät und im Backup, mit Konto auch im Konto (v4.176.0).
    Klassisches Skript (global), geladen vor js/app.js. Die reinen Funktionen oben sind getestet. */
 
 // Golfer-Avatare (js/avatars.js); in Node für die Tests per require

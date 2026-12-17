@@ -2,7 +2,7 @@
    GPS-ENTFERNUNG ZUM GRÜN (v4.67.0)
    Während der Loch-Eingabe zeigt die App die Entfernung vom aktuellen Standort zur Grünmitte.
    Die Grün-Positionen merkst du dir selbst: einmal auf dem Grün „Grün hier merken“ tippen –
-   ab dann kennt die App das Loch auf diesem Platz. Der Standort verlässt das Gerät nie.
+   ab dann kennt die App das Loch auf diesem Platz. Der laufende Standort verlässt das Gerät nie; eingemessene Punkte und Schläge gehören zu deinen Daten (Backup, mit Konto auch abgeglichen).
    v4.68.0: Schlägervorschlag aus „Mein Bag“ und „Schlag messen“ (Weite per GPS, landet in „Mein Bag“).
    v4.74.0: Grünanfang/-ende und Hindernisse (Bunker, Wasser, Vorlage) selbst einmessen;
    automatischer Lochwechsel, sobald du nach dem Eintragen des Scores weitergehst.

@@ -56,6 +56,7 @@ function updateWarmupSignalBtn() {
 function toggleWarmupSignal() {
   warmupSignalOn = !warmupSignalOn;
   try { localStorage.setItem('gpt-warmup-signal', warmupSignalOn ? 'on' : 'off'); } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
   updateWarmupSignalBtn();
   if (warmupSignalOn) { unlockWarmupAudio(); playWarmupSignal('soon'); }
 }

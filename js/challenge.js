@@ -259,6 +259,7 @@ function toggleChallengeGear(day, gearKey) {
   const list = Array.isArray(challengeGearChecked[k]) ? challengeGearChecked[k] : [];
   challengeGearChecked[k] = list.includes(gearKey) ? list.filter(x => x !== gearKey) : [...list, gearKey];
   try { localStorage.setItem('gpg_chal_gear', JSON.stringify(challengeGearChecked)); } catch (e) { /* nur Komfort */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
   renderChallenge40View();
 }
 
@@ -929,6 +930,7 @@ function clearChallengeGear() {
   const prefix = customChallenge ? `${customChallenge.id}|` : 'classic-';
   Object.keys(challengeGearChecked).forEach(k => { if (k.startsWith(prefix)) delete challengeGearChecked[k]; });
   try { localStorage.setItem('gpg_chal_gear', JSON.stringify(challengeGearChecked)); } catch (e) { /* nur Komfort */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 // Beendet die aktive Challenge: Einheiten bleiben als XP und im Verlauf erhalten,
@@ -1223,6 +1225,7 @@ function writeChallengeSteps(ref, set) {
     if (keys.length) localStorage.setItem(CHAL_STEPS_KEY, JSON.stringify(out));
     else localStorage.removeItem(CHAL_STEPS_KEY);
   } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 function challengeStepCount(dayNum) {

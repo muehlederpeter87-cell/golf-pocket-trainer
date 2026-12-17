@@ -112,6 +112,7 @@ function writeMeasuredMinutes(map) {
     if (keys.length) localStorage.setItem(SESSION_MINUTES_KEY, JSON.stringify(out));
     else localStorage.removeItem(SESSION_MINUTES_KEY);
   } catch (e) { /* ignorieren */ }
+  if (typeof accountNoteChange === 'function') accountNoteChange();
 }
 
 // Schreibt die gemessene Zeit in den Activity-Eintrag. true, wenn es den Eintrag gab.
