@@ -5129,3 +5129,24 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .rs-open-btn { justify-content: center; }
 .friend-game-res.rs-score { width: auto; min-width: 1.8rem; padding: 0 0.35rem; border-radius: 0.9rem; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .rs-card th, .rs-card td { padding: 0.25rem 0.3rem; font-size: 0.78rem; }
+
+/* Rundenübersicht (v4.182.0): Score-Verteilung und zugeklappte „Weitere Zahlen“ */
+.sc-mix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.55rem 0.2rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface); }
+.sc-mix-item { text-align: center; min-width: 0; }
+.sc-mix-item + .sc-mix-item { border-left: 1px solid var(--md-sys-color-outline-variant); }
+.sc-mix-item b { display: block; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sc-mix-item span { display: block; font-size: 0.68rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.sc-mix-item.birdie b { color: var(--sc-good); }
+.sc-mix-item.double b { color: var(--sc-bad); }
+.sc-mix-item.zero b { color: var(--md-sys-color-on-surface-variant); opacity: 0.6; }
+.sc-more { border-radius: 0.9rem; background-color: var(--md-sys-color-surface); }
+.sc-more > summary { list-style: none; display: flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.8rem; cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--md-sys-color-primary); }
+.sc-more > summary::-webkit-details-marker { display: none; }
+.sc-more > summary .material-symbols-rounded { transition: transform 0.15s ease; }
+.sc-more[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.sc-more-list { display: flex; flex-direction: column; padding: 0 0.8rem; }
+.sc-more-row { display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0; border: 0; border-top: 1px solid var(--md-sys-color-outline-variant); background: none; font: inherit; font-size: 0.88rem; color: inherit; text-align: left; }
+button.sc-more-row { cursor: pointer; }
+.sc-more-row b { font-variant-numeric: tabular-nums; }
+.sc-more-row .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-primary); opacity: 0.7; }
+.sc-more > .sc-hint { padding: 0.4rem 0.8rem 0.7rem; }
