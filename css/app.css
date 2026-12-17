@@ -3999,8 +3999,16 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 /* ===== SCOREKARTE: STABLEFORD BRUTTO UND NETTO (v4.101.0) ===== */
 .sc-table.sc-card tr.sc-card-player td { border-bottom: 0; padding-bottom: 0.2rem; }
 .sc-table.sc-card tr.sc-card-stb td { border-bottom: 0; font-size: 0.78em; color: var(--md-sys-color-on-surface-variant); padding-top: 0.1rem; padding-bottom: 0.1rem; font-variant-numeric: tabular-nums; }
-.sc-table.sc-card tr.sc-card-stb + tr.sc-card-stb td { border-bottom: 1px solid var(--md-sys-color-outline-variant); padding-bottom: 0.35rem; }
-.sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 1rem; font-style: italic; }
+.sc-table.sc-card tr.sc-card-stb td { border-bottom: 1px solid var(--md-sys-color-outline-variant); padding-bottom: 0.35rem; }
+.sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 1rem; }
+/* v4.195.0: aufgeräumte Scorekarte – Hcp leise, Abschnitt für deine Werte, aktuelles Loch hinterlegt */
+.sc-table.sc-card tr.sc-card-hcp td { font-size: 0.78em; color: var(--md-sys-color-on-surface-variant); padding-top: 0.2rem; padding-bottom: 0.2rem; }
+.sc-table.sc-card tr.sc-card-par td { font-weight: 600; }
+.sc-table.sc-card tr.sc-card-sec td { border-top: 2px solid var(--md-sys-color-outline-variant); }
+.sc-table.sc-card tr.sc-card-club td { font-size: 0.68rem; }
+.sc-table.sc-card th.cur, .sc-table.sc-card td.cur { background-color: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent); }
+.sc-table.sc-card th.cur { color: var(--md-sys-color-primary); }
+.sc-card-note { margin: 0.35rem 0.3rem 0; }
 .sc-table.sc-card tr.sc-card-stb td.sum { font-weight: 700; color: var(--md-sys-color-on-surface); }
 @media (max-width: 420px) { .sc-table.sc-card tr.sc-card-stb td:first-child { padding-left: 0.7rem; } }
 

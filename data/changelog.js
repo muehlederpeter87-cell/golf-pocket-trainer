@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.194.0',
+    version: 'v4.195.0',
     date: 'Aktuell',
-    title: 'Loch-Eingabe: nur Schläge und Putts',
+    title: 'Scorekarte aufgeräumt',
     latest: true,
+    notes: [
+      'Je Spieler stehen nur noch die Schläge und eine Zeile Stableford-Punkte – netto, wenn alle einen HCP-Index haben, sonst für alle brutto. Bisher waren es drei Zeilen pro Spieler (Schläge, brutto, netto).',
+      'Deine Putts stehen in einem eigenen Abschnitt unter den Spielern. Fairway, GIR, Sand und Schläger ins Grün zeigt die Scorekarte nur noch in der Rundenansicht, beim Scoren bleibt sie schlank.',
+      'Das aktuelle Loch ist in der Scorekarte hinterlegt, die Hcp-Zeile ist dezenter, und ein kurzer Hinweis sagt, was „Pkt.“ bedeutet.'
+    ]
+  },
+  {
+    version: 'v4.194.0',
+    date: 'Vorherige Version',
+    title: 'Loch-Eingabe: nur Schläge und Putts',
+    latest: false,
     notes: [
       'Beim Scoren stehen oben nur noch Schläge und Putts – direkt darunter die Scores deiner Mitspieler. Mehr brauchst du für Score, Stableford und Spielformen nicht.',
       'Abschlag, Schlag ins Grün, erster Putt, Strafschläge und Bunker findest du aufklappbar unter „Für Coach & Statistik“. Alles ist optional – je mehr du erfasst, desto genauer werden Statistik und Coach-Tipps. Die Kopfzeile zeigt, was auf dem Loch schon erfasst ist.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.193.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielformen und Scoring passen zusammen',
     latest: false,
     notes: [
