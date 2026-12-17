@@ -139,3 +139,13 @@ test('Übernommene Runde: Empfänger bekommt seinen Abschlag, Absender seinen (v
   assert.equal(f.len, null);
   assert.deepEqual(f.pl[0].tee, weiss);
 });
+
+test('Verlauf mit Runden der Freunde: nach Datum, eigene zuerst, ungültige weg', () => {
+  const { rsFeedMerge } = require('../js/round-share.js');
+  const mine = [{ id: 'a', date: '2026-12-10' }, { id: 'b', date: '2026-11-01' }];
+  const f = { id: 'f1', n: 'Alois' };
+  const list = [{ f, rounds: [{ id: 'x', date: '2026-12-10', par: [4], s: [5] }, { id: 'y', date: '2026-11-20', par: [4], s: [4] }, { id: 'z', date: 'kaputt', par: [], s: [] }, { id: 'w', date: '2026-10-01' }] }];
+  const out = rsFeedMerge(mine, list);
+  assert.deepEqual(out.map(it => (it.me ? it.r.id : `${it.f.n}:${it.x.id}`)), ['a', 'Alois:x', 'Alois:y', 'b']);
+  assert.equal(rsFeedMerge(mine, []).length, 2);
+});

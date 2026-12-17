@@ -104,6 +104,7 @@ function fsFormat(unit, v) {
   if (v === null || v === undefined) return '–';
   const dec = (x) => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   if (unit === 'pct') return `${Math.round(v)} %`;
+  if (unit === 'hcp') return v < 0 ? `+${dec(-v)}` : dec(v);
   if (unit === 'par') return v === 0 ? '±0' : v > 0 ? `+${dec(v)}` : `−${dec(-v)}`;
   return dec(v);
 }
@@ -132,7 +133,7 @@ function fsCompareRows(mine, his) {
    oder ein Schlüssel aus FS_METRICS. Ergebnis: { rows: [{ id, name, me, v, text, rank, bar }], none: [Namen
    ohne Wert], myRank, count }. Gleiche Werte teilen sich den Platz; bar in Prozent (Bester 100, Schlechtester 30). */
 function fsRanking(entries, key) {
-  const m = key === 'form' ? { k: 'form', low: false, unit: 'int' } : FS_METRICS.find(x => x.k === key);
+  const m = key === 'form' ? { k: 'form', low: false, unit: 'int' } : key === 'hcp' ? { k: 'hcp', low: true, unit: 'hcp' } : FS_METRICS.find(x => x.k === key);
   if (!m) return { rows: [], none: [], myRank: null, count: 0 };
   const val = (s) => {
     if (!s) return null;
@@ -154,6 +155,36 @@ function fsRanking(entries, key) {
   return { rows, none, myRank: mine ? mine.rank : null, count: rows.length };
 }
 
+/* Kurzfassung für die Statistik: die ersten max Plätze, dazu ich, falls weiter hinten (v4.199.0) */
+function fsCompactRows(rows, max) {
+  const top = (rows || []).slice(0, max);
+  const me = (rows || []).find(r => r.me);
+  return me && !top.includes(me) ? top.concat(me) : top;
+}
+
+/* Rangliste nach Handicap-Index (v4.199.0): entries [{ id, name, me, hi }], kleiner = besser.
+   Gleiches Format wie fsRanking. */
+function fsHcpRanking(entries) {
+  return fsRanking((entries || []).map(e => ({ ...e, s: typeof e.hi === 'number' && Number.isFinite(e.hi) ? { st: { hcp: e.hi } } : null })), 'hcp');
+}
+
+// Durchschnitt der Freunde (ohne mich) für einen Wert – null, wenn keiner einen hat (v4.199.0)
+function fsFlightAvg(entries, key) {
+  const vals = (entries || []).filter(e => !e.me && e.s && e.s.st && typeof e.s.st[key] === 'number').map(e => e.s.st[key]);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
+/* Trend gegenüber den Runden davor (v4.199.0): { d, better, text } oder null, wenn ein Wert fehlt oder sich
+   kaum etwas getan hat (Prozent: unter 1, sonst unter 0,1). */
+function fsTrend(key, cur, prev) {
+  const m = FS_METRICS.find(x => x.k === key);
+  if (!m || typeof cur !== 'number' || typeof prev !== 'number') return null;
+  const d = cur - prev;
+  if (Math.abs(d) < (m.unit === 'pct' ? 1 : 0.1)) return null;
+  const abs = m.unit === 'pct' ? `${Math.round(Math.abs(d))} %` : Math.abs(d).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return { d, better: m.low ? d < 0 : d > 0, text: `${d > 0 ? '↑' : '↓'} ${abs}` };
+}
+
 // „72 · In Form · ↑ 5“ – kurze Zeile für die Liste der Golffreunde
 function fsFormLine(s) {
   if (!s || s.f === undefined) return '';
@@ -163,7 +194,7 @@ function fsFormLine(s) {
 
 /* ---------- App-Teil (Browser) ---------- */
 
-const fsUi = { busy: false, missing: false, metric: 'form' };
+const fsUi = { busy: false, missing: false, metric: 'form', statMetric: null, flightSig: '', overviewSig: '' };
 
 // Meine Zusammenfassung – so, wie Freunde sie sehen
 function fsMyPayload() {
@@ -173,13 +204,28 @@ function fsMyPayload() {
     const now = computeGolfForm(today);
     form = { value: now.value, weekAgo: formValueAt(dailyTrainingLoad(), shiftDayKey(today, -7)), status: golfFormStatus(now.value, !!now.lastDay) };
   } catch (e) { form = null; }
-  const rounds = fsWindowRounds(typeof statRounds === 'function' ? statRounds() : [], today);
+  return fsSummaryOf(fsWindowRounds(typeof statRounds === 'function' ? statRounds() : [], today), today, form);
+}
+
+// Zusammenfassung aus einer Liste Runden (neueste zuerst)
+function fsSummaryOf(rounds, today, form) {
   if (!rounds.length) return fsBuildPayload(form, null, today);
   const net = fsNetPer18(rounds.map(r => {
     const st = computeRoundStats(r);
     return { toPar: st.toPar, played: st.played, ch: roundCourseHcp(r) };
   }));
   return fsBuildPayload(form, computeRoundsAggregate(rounds), today, { net, from: rounds[rounds.length - 1].date, to: rounds[0].date });
+}
+
+// Meine Werte der 10 Runden vor dem geteilten Zeitraum – für den Trend in der Statistik
+function fsMyPrevStats() {
+  const today = localDateKey();
+  const all = typeof statRounds === 'function' ? statRounds() : [];
+  const win = fsWindowRounds(all, today);
+  if (!win.length) return null;
+  const start = all.indexOf(win[win.length - 1]) + 1;
+  const prev = all.slice(start, start + FS_ROUNDS);
+  return prev.length ? fsBuildPayload(null, computeRoundsAggregate(prev), today).st || null : null;
 }
 
 // Nach dem Laden der Freunde: geteilte Zusammenfassung aktuell halten (nur bei Änderung)
@@ -277,6 +323,31 @@ function fsLinkedFriends() {
   return (typeof golfFriends !== 'undefined' ? golfFriends : []).filter(f => f.uid && foOnlineOf(f));
 }
 
+// Ich + verbundene Freunde, die teilen – Einträge für fsRanking
+function fsEntries() {
+  const sharing = fsLinkedFriends().filter(f => fsOf(f));
+  return [{ id: 'me', name: 'Du', me: true, s: fsSanitize(fsMyPayload()) }].concat(sharing.map(f => ({ id: f.id, name: f.n, s: fsOf(f), f })));
+}
+
+// Listenansicht einer Rangliste (Dashboard und Statistik)
+function fsRankListHtml(rows, entries) {
+  if (!rows.length) return '';
+  const byId = {};
+  entries.forEach(e => { byId[e.id] = e; });
+  const myName = typeof userProfile !== 'undefined' && userProfile.n ? userProfile.n : '';
+  const avatar = (r) => (r.me ? (typeof profileAvatarHtml === 'function' ? profileAvatarHtml('xs') : '') : friendAvatarHtml(byId[r.id].f, 'xs'));
+  const sub = (r) => (r.me ? '' : [r.n ? `${r.n} ${r.n === 1 ? 'Runde' : 'Runden'}` : '', r.at ? `Stand ${r.at.slice(8, 10)}.${r.at.slice(5, 7)}.` : ''].filter(Boolean).join(' · '));
+  return `<ol class="fs-rank">${rows.map(r => `<li class="${r.me ? 'me' : ''}">
+      <span class="fs-rank-pos">${r.rank}.</span>
+      ${avatar(r)}
+      <span class="fs-rank-main">
+        <span class="fs-rank-name"><strong>${escRound(r.me ? (myName ? `Du (${myName})` : 'Du') : r.name)}</strong>${sub(r) ? `<small>${escRound(sub(r))}</small>` : ''}</span>
+        <span class="fs-rank-bar"><span style="width: ${r.bar}%;"></span></span>
+      </span>
+      <span class="fs-rank-val">${escRound(r.text)}</span>
+    </li>`).join('')}</ol>`;
+}
+
 function fsDashboardHtml() {
   if (typeof foReady !== 'function' || !foReady() || !fo.profile) return '';
   const mineOn = !!fo.profile.share_stats;
@@ -285,7 +356,7 @@ function fsDashboardHtml() {
   const head = (title) => `<div class="md-home-row">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">leaderboard</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Vergleich · letzte ${FS_ROUNDS} Runden</span>
+        <span class="md-today-label">Dein Flight · letzte ${FS_ROUNDS} Runden</span>
         <span class="md-today-title">${title}</span>
       </span>
     </div>`;
@@ -303,35 +374,157 @@ function fsDashboardHtml() {
     <p class="sc-hint" style="margin: 0;">${linked.length ? 'Deine Golffreunde teilen ihre Golf-Form noch nicht. Sobald sie es unter „Freunde mit Konto“ einschalten, erscheint hier die Rangliste.' : 'Lade Golffreunde ein – sobald sie ihre Golf-Form teilen, erscheint hier die Rangliste.'}</p>
   </article>`;
   }
-  const mine = fsSanitize(fsMyPayload());
-  const myName = typeof userProfile !== 'undefined' && userProfile.n ? userProfile.n : '';
-  const entries = [{ id: 'me', name: 'Du', me: true, s: mine }].concat(sharing.map(f => ({ id: f.id, name: f.n, s: fsOf(f), f })));
+  const entries = fsEntries();
   const metrics = [{ k: 'form', short: 'Golf-Form' }].concat(FS_METRICS);
   if (!metrics.some(m => m.k === fsUi.metric)) fsUi.metric = 'form';
   const cur = metrics.find(m => m.k === fsUi.metric);
   const rk = fsRanking(entries, cur.k);
-  const byId = {};
-  entries.forEach(e => { byId[e.id] = e; });
-  const avatar = (r) => (r.me ? (typeof profileAvatarHtml === 'function' ? profileAvatarHtml('xs') : '') : friendAvatarHtml(byId[r.id].f, 'xs'));
-  const sub = (r) => (r.me ? '' : [r.n ? `${r.n} ${r.n === 1 ? 'Runde' : 'Runden'}` : '', r.at ? `Stand ${r.at.slice(8, 10)}.${r.at.slice(5, 7)}.` : ''].filter(Boolean).join(' · '));
   const better = cur.k === 'form' ? 'höher ist besser' : cur.low ? 'weniger ist besser' : 'mehr ist besser';
   return `<article class="md-home-card fs-dash">
     ${head(rk.myRank ? `Platz ${rk.myRank} von ${rk.count} · ${escRound(cur.label || 'Golf-Form')}` : escRound(cur.label || 'Golf-Form'))}
     <div class="fs-chips" role="radiogroup" aria-label="Wert für die Rangliste">${metrics.map(m => `<button type="button" role="radio" class="sc-chip ${m.k === cur.k ? 'on' : ''}" aria-checked="${m.k === cur.k}" onclick="fsSetMetric('${m.k}')">${escRound(m.short)}</button>`).join('')}</div>
-    ${rk.rows.length ? `<ol class="fs-rank">${rk.rows.map(r => `<li class="${r.me ? 'me' : ''}">
-      <span class="fs-rank-pos">${r.rank}.</span>
-      ${avatar(r)}
-      <span class="fs-rank-main">
-        <span class="fs-rank-name"><strong>${escRound(r.me ? (myName ? `Du (${myName})` : 'Du') : r.name)}</strong>${sub(r) ? `<small>${escRound(sub(r))}</small>` : ''}</span>
-        <span class="fs-rank-bar"><span style="width: ${r.bar}%;"></span></span>
-      </span>
-      <span class="fs-rank-val">${escRound(r.text)}</span>
-    </li>`).join('')}</ol>` : ''}
+    ${fsRankListHtml(rk.rows, entries)}
     ${rk.none.length ? `<p class="sc-hint" style="margin: 0;">Zu wenig Daten: ${escRound(rk.none.join(', '))}</p>` : ''}
     <p class="sc-hint" style="margin: 0;">${cur.k === 'form' ? 'Golf-Form aus dem Training der letzten Wochen' : `Je 18 Loch, letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate${cur.k === 'net' ? ', nur Runden mit Spielvorgabe' : ''}`} – ${better}.</p>
   </article>`;
 }
 
+/* ---------- Dein Flight in der Statistik (v4.199.0) ----------
+   Auf jeder Bereichsseite der Statistik der passende Ausschnitt der Rangliste. Grundlage wie beim Teilen:
+   die letzten 10 Runden der letzten 12 Monate – auch für mich, damit es fair bleibt. */
+
+const FS_STAT_AREAS = {
+  score: ['toPar', 'net', 'pen'],
+  tee: ['fw'],
+  approach: ['gir'],
+  short: ['ud'],
+  putting: ['putts']
+};
+
+function fsSetStatMetric(k) {
+  fsUi.statMetric = k;
+  if (typeof renderRoundsView === 'function') renderRoundsView();
+}
+
+function fsOpenFlight() {
+  if (typeof openMenuPage === 'function') openMenuPage('friends');
+}
+
+// Was die Flight-Karte zeigt – ändert es sich nach dem Laden der Freunde, wird die Statistik neu gezeichnet
+function fsFlightSig() {
+  if (typeof foReady !== 'function' || !foReady() || !fo.profile) return '';
+  return JSON.stringify([!!fo.profile.share_stats, fo.list.filter(x => x.rel === 'accepted').map(x => [x.uid, x.hcp, x.stats_on, x.stats])]);
+}
+
+function fsFlightCardHtml(areaKey) {
+  if (typeof foReady !== 'function' || !foReady()) return '';
+  // Freunde noch nicht geladen: im Hintergrund holen, die Karte kommt dann nach
+  if (fo.profile === undefined) { setTimeout(() => foRefresh(false), 0); fsUi.flightSig = ''; return ''; }
+  fsUi.flightSig = fsFlightSig();
+  if (!fo.profile) return '';
+  const linked = fsLinkedFriends();
+  if (!linked.length) return '';
+  const card = (label, title, body) => `<article class="md-home-card ps-card fs-flight">
+      <div class="md-home-row">
+        <span class="md-today-icon"><span class="material-symbols-rounded filled">groups</span></span>
+        <span class="md-today-text">
+          <span class="md-today-label">${label}</span>
+          <span class="md-today-title">${title}</span>
+        </span>
+      </div>
+      ${body}
+    </article>`;
+  const more = `<button type="button" class="md-text-btn fs-flight-more" onclick="fsOpenFlight()">Ganzer Flight<span class="material-symbols-rounded" style="font-size: 18px;">chevron_right</span></button>`;
+  if (areaKey === 'hcp') {
+    const hi = typeof perfRefHcp === 'function' ? perfRefHcp() : null;
+    const entries = [{ id: 'me', name: 'Du', me: true, hi }].concat(linked.map(f => {
+      const o = foOnlineOf(f);
+      return { id: f.id, name: f.n, f, hi: o && typeof o.hcp === 'number' ? o.hcp : null };
+    }));
+    const rk = fsHcpRanking(entries);
+    if (rk.count < 2) return '';
+    return card('Dein Flight · Handicap-Index', rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Handicap-Index',
+      `${fsRankListHtml(fsCompactRows(rk.rows, 3), entries)}${more}`);
+  }
+  const keys = FS_STAT_AREAS[areaKey];
+  if (!keys) return '';
+  const metrics = keys.map(k => FS_METRICS.find(m => m.k === k));
+  if (!fo.profile.share_stats) {
+    const others = linked.filter(f => (foOnlineOf(f) || {}).stats_on).length;
+    if (!others) return '';
+    return card('Dein Flight', 'Wo stehst du im Flight?',
+      `<p class="sc-hint" style="margin: 0;">${others === 1 ? 'Ein Freund teilt' : `${others} Freunde teilen`} schon ${escRound(metrics[0].label)} und mehr. Teilst du auch, siehst du hier deinen Platz.</p>
+      <button type="button" class="md-tonal-btn" onclick="fsToggleShare(true)"${fsUi.busy ? ' disabled' : ''}><span class="material-symbols-rounded">monitoring</span>Golf-Form &amp; Statistik teilen</button>`);
+  }
+  const entries = fsEntries();
+  if (entries.length < 2) return '';
+  const cur = metrics.find(m => m.k === fsUi.statMetric) || metrics[0];
+  const rk = fsRanking(entries, cur.k);
+  const chips = metrics.length > 1 ? `<div class="fs-chips" role="radiogroup" aria-label="Wert für die Rangliste">${metrics.map(m => `<button type="button" role="radio" class="sc-chip ${m.k === cur.k ? 'on' : ''}" aria-checked="${m.k === cur.k}" onclick="fsSetStatMetric('${m.k}')">${escRound(m.short)}</button>`).join('')}</div>` : '';
+  const better = cur.low ? 'weniger ist besser' : 'mehr ist besser';
+  return card(`Dein Flight · ${escRound(cur.label)}`, rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Noch zu wenig Daten von dir',
+    `${chips}${fsRankListHtml(fsCompactRows(rk.rows, 3), entries)}
+      ${rk.none.length ? `<p class="sc-hint" style="margin: 0;">Zu wenig Daten: ${escRound(rk.none.join(', '))}</p>` : ''}
+      <p class="sc-hint" style="margin: 0;">Für alle gleich: je 18 Loch, letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate${cur.k === 'net' ? ', nur Runden mit Spielvorgabe' : ''} – ${better}.</p>
+      ${more}`);
+}
+
+/* ---------- Dein Flight in „Deine Zahlen“ (v4.199.0) ----------
+   Umschalter „vs. HCP | vs. Flight“. Im Flight-Modus je Zeile: mein Wert mit Trend, Flight-Durchschnitt und
+   mein Platz – Tippen auf den Platz öffnet die Rangliste für diesen Wert. */
+
+const FS_CMP_KEY = 'gpg_perf_cmp';
+const FS_AREA_METRIC = { score: 'toPar', tee: 'fw', approach: 'gir', short: 'ud', putting: 'putts' };
+
+// Daten für die Übersicht oder null (kein Flight: ich teile nicht oder kein Freund teilt)
+function fsOverviewData() {
+  if (typeof foReady !== 'function' || !foReady()) return null;
+  if (fo.profile === undefined) { fsUi.overviewSig = ''; setTimeout(() => foRefresh(false), 0); return null; }
+  fsUi.overviewSig = fsFlightSig();
+  if (!fo.profile || !fo.profile.share_stats) return null;
+  const entries = fsEntries();
+  if (entries.length < 2) return null;
+  return { entries, prev: fsMyPrevStats() };
+}
+
+function fsCmpMode() {
+  try { return localStorage.getItem(FS_CMP_KEY) === 'hcp' ? 'hcp' : 'flight'; } catch (e) { return 'flight'; }
+}
+
+function fsSetCmpMode(mode) {
+  try { localStorage.setItem(FS_CMP_KEY, mode === 'hcp' ? 'hcp' : 'flight'); } catch (e) { /* egal */ }
+  if (typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
+}
+
+// Umschalter rechts neben „Deine Zahlen“
+function fsCmpToggleHtml(hi, mode) {
+  const b = (k, label) => `<button type="button" role="radio" aria-checked="${mode === k}" class="${mode === k ? 'on' : ''}" onclick="fsSetCmpMode('${k}')">${label}</button>`;
+  return `<span class="pc-cmp" role="radiogroup" aria-label="Vergleich">${b('hcp', hi !== null ? `vs. HCP ${formatHcp(hi)}` : 'vs. HCP')}${b('flight', 'vs. Flight')}</span>`;
+}
+
+// Eine Zeile im Flight-Modus: { text, trend, avg, rank } für einen Bereich
+function fsOverviewRow(data, areaKey) {
+  const key = FS_AREA_METRIC[areaKey];
+  const m = FS_METRICS.find(x => x.k === key);
+  const me = data.entries.find(e => e.me);
+  const mine = me && me.s && me.s.st ? me.s.st[key] : undefined;
+  const rk = fsRanking(data.entries, key);
+  const avg = fsFlightAvg(data.entries, key);
+  return {
+    key, value: typeof mine === 'number' ? mine : null,
+    trend: fsTrend(key, mine, data.prev ? data.prev[key] : undefined),
+    avg: avg === null ? '–' : fsFormat(m.unit, m.unit === 'pct' ? Math.round(avg) : Math.round(avg * 10) / 10),
+    rank: rk.myRank, count: rk.count + (rk.myRank ? 0 : 1), first: rk.myRank === 1
+  };
+}
+
+// Rangliste für einen Wert öffnen (Golffreunde, Dashboard oben)
+function fsOpenRanking(key) {
+  fsUi.metric = key;
+  if (typeof openMenuPage === 'function') openMenuPage('friends');
+  window.scrollTo(0, 0);
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { FS_METRICS, FS_ROUNDS, FS_MONTHS, fsBuildPayload, fsSanitize, fsFormat, fsCompareRows, fsFormLine, fsWindowRounds, fsNetPer18, fsRanking };
+  module.exports = { FS_METRICS, FS_ROUNDS, FS_MONTHS, fsBuildPayload, fsSanitize, fsFormat, fsCompareRows, fsFormLine, fsWindowRounds, fsNetPer18, fsRanking, fsCompactRows, fsHcpRanking, fsFlightAvg, fsTrend };
 }

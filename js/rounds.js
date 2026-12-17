@@ -2420,16 +2420,22 @@ function roundListItemHtml(r) {
 }
 
 // Runden nach Jahr gruppiert: das neueste Jahr offen, ältere Jahre aufklappbar
-function roundsByYearHtml(done) {
-  const years = [...new Set(done.map(r => r.date.slice(0, 4)))];
-  if (years.length < 2) return done.map(roundListItemHtml).join('');
+function roundsByYearHtml(done, friendLists) {
+  // Runden der Freunde (v4.199.0, js/round-share.js) nach Datum dazwischen; Zahlen im Jahreskopf bleiben deine
+  const lists = friendLists && friendLists.length && typeof rsFeedMerge === 'function' ? friendLists : null;
+  const allYears = done.map(r => r.date.slice(0, 4)).concat(lists ? lists.flatMap(l => l.rounds.map(x => String(x.date || '').slice(0, 4))).filter(y => /^\d{4}$/.test(y)) : []);
+  const years = [...new Set(allYears)].sort().reverse();
+  const forYear = (y) => (lists ? lists.map(l => ({ f: l.f, rounds: l.rounds.filter(x => String(x.date || '').startsWith(y)) })) : null);
+  if (years.length < 2) return lists ? rsFeedMerge(done, lists).map(it => (it.me ? roundListItemHtml(it.r) : rsFeedItemHtml(it.f, it.x))).join('') : done.map(roundListItemHtml).join('');
   return years.map((y, idx) => {
     const rs = done.filter(r => r.date.startsWith(y));
     const full = rs.filter(r => r.holes === 18 && r.h.every(x => x.s !== null)).map(r => computeRoundStats(r).strokes);
     const best = full.length ? Math.min(...full) : null;
+    const fl = forYear(y);
+    const body = fl ? rsFeedMerge(rs, fl).map(it => (it.me ? roundListItemHtml(it.r) : rsFeedItemHtml(it.f, it.x))).join('') : rs.map(roundListItemHtml).join('');
     return `<details class="sc-year" ${idx === 0 ? 'open' : ''}>
       <summary><span>${y}</span><span class="sc-year-meta">${rs.length} ${rs.length === 1 ? 'Runde' : 'Runden'}${best !== null ? ` · beste 18 Loch: ${best}` : ''}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-      <div class="md-home-stack" style="gap: 0.5rem;">${rs.map(roundListItemHtml).join('')}</div>
+      <div class="md-home-stack" style="gap: 0.5rem;">${body}</div>
     </details>`;
   }).join('');
 }
@@ -2614,7 +2620,8 @@ function renderPerfHcpHtml() {
       ${saving ? `<p class="pc-hcp-text pc-hcp-saving"><span class="material-symbols-rounded" aria-hidden="true">savings</span><span>${escRound(saving)}</span></p>` : ''}
       ${basis}
     </article>
-    <button type="button" class="md-tonal-btn pc-wide-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Ziel-Handicap ändern' : 'Ziel-Handicap eintragen'}</span></button>`;
+    <button type="button" class="md-tonal-btn pc-wide-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Ziel-Handicap ändern' : 'Ziel-Handicap eintragen'}</span></button>
+    ${typeof fsFlightCardHtml === 'function' ? fsFlightCardHtml('hcp') : ''}`;
 }
 
 /* Unterseite eines Bereichs (v4.158.0, vorher „Statistik“ mit allem untereinander): Kopf mit Niveau,
@@ -2686,6 +2693,7 @@ function renderRoundStatsHtml() {
       ${extra}
       <p class="sc-hint" style="margin: 0;">${basis}</p>
     </article>
+    ${typeof fsFlightCardHtml === 'function' ? fsFlightCardHtml(area ? key : 'score') : ''}
     ${coachHtml ? `<article class="md-home-card ps-card">${coachHtml}</article>` : ''}
     ${sg}${disp}`;
 }
@@ -2893,8 +2901,9 @@ function renderRoundLogHtml() {
       <span class="material-symbols-rounded" style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
     </button>` : ''}
     <div class="md-home-section">Gespielte Runden (${done.length})</div>
+    ${typeof rsFeedSwitchHtml === 'function' ? rsFeedSwitchHtml() : ''}
     <div class="md-home-stack">
-      ${roundsByYearHtml(done)}
+      ${roundsByYearHtml(done, typeof rsFeedLists === 'function' ? rsFeedLists() : null)}
     </div>` : '';
   // Leerer Verlauf auf einem neuen Gerät (v4.186.0): Anmelden ist dann der naheliegende Weg zu den Runden
   const emptySignin = !done.length && typeof accountConfigured === 'function' && accountConfigured() && !accountSignedIn();

@@ -392,6 +392,122 @@ function rsFriendRoundsHtml(f) {
     </div>`;
 }
 
+/* ---------- Runden der Freunde im Verlauf (v4.199.0) ----------
+   Schalter über „Gespielte Runden“: blendet die geteilten Runden der verbundenen Golffreunde in die eigene Liste
+   ein – nach Datum einsortiert, mit Bild und Name. Tippen klappt die Scorekarte auf. Gilt wie unter Golffreunde
+   nur, wenn ihr beide „Runden mit Freunden teilen“ eingeschaltet habt. */
+
+const RS_FEED_KEY = 'gpg_rounds_feed';
+const RS_FEED_GAP_MS = 5 * 60 * 1000;
+const rsFeed = { loading: false, loadedAt: 0, lists: [], error: '', open: null, sig: '' };
+
+/* Reine Funktion: eigene Runden und Listen der Freunde ([{ f, rounds }]) nach Datum zusammenführen.
+   Ergebnis: [{ me: true, r } | { me: false, f, x }], neueste zuerst; bei gleichem Datum die eigene zuerst. */
+function rsFeedMerge(mine, lists) {
+  const out = (mine || []).map(r => ({ me: true, r, date: r.date }));
+  (lists || []).forEach(l => (l.rounds || []).forEach(x => {
+    if (x && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.par) && Array.isArray(x.s)) out.push({ me: false, f: l.f, x, date: x.date });
+  }));
+  return out.sort((a, b) => (a.date === b.date ? (a.me === b.me ? 0 : a.me ? -1 : 1) : a.date < b.date ? 1 : -1));
+}
+
+function rsFeedOn() {
+  try { return localStorage.getItem(RS_FEED_KEY) === '1'; } catch (e) { return false; }
+}
+
+// Verbundene Freunde, die ihre Runden teilen
+function rsFeedFriends() {
+  return (typeof golfFriends !== 'undefined' ? golfFriends : []).filter(f => {
+    const o = f.uid && typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
+    return !!(o && o.shares);
+  });
+}
+
+// Schalter nur, wenn angemeldet und Freundesliste geladen
+function rsFeedAvailable() {
+  return typeof foReady === 'function' && foReady() && !!fo.profile && rsLinkedCount() > 0;
+}
+
+function rsLinkedCount() {
+  return (typeof golfFriends !== 'undefined' ? golfFriends : []).filter(f => f.uid && typeof foOnlineOf === 'function' && foOnlineOf(f)).length;
+}
+
+async function rsFeedLoad(force) {
+  if (rsFeed.loading || !rsFeedAvailable() || !fo.profile.share_rounds) return;
+  if (!force && Date.now() - rsFeed.loadedAt < RS_FEED_GAP_MS) return;
+  rsFeed.loading = true;
+  rsFeed.error = '';
+  try {
+    const friends = rsFeedFriends();
+    const res = await Promise.all(friends.map(f => accountRpc('friend_rounds', { p_uid: f.uid }).then(d => ({ f, d })).catch(() => ({ f, d: null }))));
+    rsFeed.lists = res.filter(x => x.d && Array.isArray(x.d.rounds)).map(x => ({ f: x.f, rounds: x.d.rounds }));
+    rsFeed.loadedAt = Date.now();
+  } catch (e) {
+    rsFeed.error = foErrorText(e);
+  } finally {
+    rsFeed.loading = false;
+    if (typeof renderRoundsView === 'function') renderRoundsView();
+  }
+}
+
+function rsFeedToggle(on) {
+  try { localStorage.setItem(RS_FEED_KEY, on ? '1' : '0'); } catch (e) { /* egal */ }
+  if (on) rsFeedLoad(true);
+  if (typeof renderRoundsView === 'function') renderRoundsView();
+}
+
+function rsFeedToggleRound(key) {
+  rsFeed.open = rsFeed.open === key ? null : key;
+  if (typeof renderRoundsView === 'function') renderRoundsView();
+}
+
+// Schalter über der Liste
+// Was der Schalter zeigt – ändert es sich nach dem Laden der Freunde, wird der Verlauf neu gezeichnet
+function rsFeedSig() {
+  return rsFeedAvailable() ? `1${fo.profile.share_rounds ? 1 : 0}${rsFeedFriends().length}` : '0';
+}
+
+function rsFeedSwitchHtml() {
+  rsFeed.sig = rsFeedSig();
+  if (typeof foReady === 'function' && foReady() && fo.profile === undefined) setTimeout(() => foRefresh(false), 0);
+  if (!rsFeedAvailable()) return '';
+  const on = rsFeedOn();
+  let note = '';
+  if (on && !fo.profile.share_rounds) note = 'Schalte unter Golffreunde „Runden mit Freunden teilen“ ein – dann siehst du die Runden der Freunde, die auch teilen.';
+  else if (on && rsFeed.loading && !rsFeed.loadedAt) note = 'Lädt Runden deiner Freunde …';
+  else if (on && rsFeed.error) note = rsFeed.error;
+  else if (on && rsFeed.loadedAt && !rsFeed.lists.some(l => l.rounds.length)) note = 'Deine Golffreunde teilen noch keine Runden.';
+  if (on && fo.profile.share_rounds) setTimeout(() => rsFeedLoad(false), 0);
+  return `<label class="cal-prep-pause coach-auto rs-feed-switch">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="rsFeedToggle(this.checked)" />
+      <span><strong>Runden deiner Freunde einblenden</strong><small>${note ? escRound(note) : 'Geteilte Runden deiner Golffreunde, nach Datum einsortiert.'}</small></span>
+    </label>`;
+}
+
+// Runden der Freunde für die Liste – leer, wenn der Schalter aus ist
+function rsFeedLists() {
+  return rsFeedAvailable() && rsFeedOn() && fo.profile.share_rounds ? rsFeed.lists : [];
+}
+
+// Eine Runde eines Freundes in der Liste
+function rsFeedItemHtml(f, x) {
+  const key = `${f.id}:${x.id}`;
+  const open = rsFeed.open === key;
+  const tp = !x.played ? '' : x.toPar === 0 ? '±0' : x.toPar > 0 ? `+${x.toPar}` : String(x.toPar);
+  const holes = x.played === x.holes || !x.played ? `${x.holes} Loch` : `${x.played}/${x.holes} Loch`;
+  return `<div class="rs-feed-item${open ? ' open' : ''}">
+    <button type="button" class="sc-round-item rs-feed-btn" aria-expanded="${open}" onclick="rsFeedToggleRound('${escRound(key)}')">
+      <span class="sc-round-score">${x.played ? x.strokes : '–'}<small>${tp || 'Team'}</small></span>
+      <span class="sc-round-main">
+        <span class="rs-feed-who">${friendAvatarHtml(f, 'xs')}<span>${escRound(f.n)}</span></span>
+        <strong>${escRound(x.course || 'Runde')}</strong>
+        <span>${formatRoundDate(x.date)} · ${holes}${x.stb !== null && x.stb !== undefined ? ` · ${x.stb} Stableford` : ''}</span>
+      </span>
+      <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${open ? 'expand_less' : 'expand_more'}</span>
+    </button>${open ? rsMiniCardHtml(x) : ''}
+  </div>`;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { rsRoundSummary, rsShareList, rsCompactRound, rsRoundsToSend, rsFlipRound, rsFindDuplicate, rsDaysBetween };
+  module.exports = { rsFeedMerge, rsRoundSummary, rsShareList, rsCompactRound, rsRoundsToSend, rsFlipRound, rsFindDuplicate, rsDaysBetween };
 }

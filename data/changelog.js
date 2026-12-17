@@ -3,10 +3,24 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.198.0',
+    version: 'v4.199.0',
     date: 'Aktuell',
-    title: 'Golf-Form und Statistik mit Freunden vergleichen',
+    title: 'Dein Flight in der Statistik und Runden der Freunde im Verlauf',
     latest: true,
+    notes: [
+      '„Deine Zahlen“ hat einen Umschalter „vs. HCP | vs. Flight“. Im Flight-Modus siehst du je Zeile deinen Wert mit Trend zu den 10 Runden davor, den Durchschnitt deiner Freunde und deinen Platz – Tipp auf den Platz öffnet die Rangliste für genau diesen Wert.',
+      'Verlauf → Runden: Mit „Runden deiner Freunde einblenden“ stehen die geteilten Runden deiner Golffreunde nach Datum zwischen deinen eigenen – mit Bild und Name, Tipp zeigt die Scorekarte.',
+      'Auf jeder Bereichsseite der Statistik zeigt „Dein Flight“, wo du mit deinen Golffreunden stehst – beim Score über Par, netto und Strafschläge, beim Abschlag die Fairways, bei der Annäherung die Grüns, im Kurzspiel Up & Down und beim Putten die Putts.',
+      'Auf der Handicap-Seite steht dein Flight nach Handicap-Index – dafür reicht ein verbundenes Konto, Teilen der Statistik ist nicht nötig.',
+      'Gezeigt werden die ersten drei und du, mit deinem Platz. „Ganzer Flight“ führt zur kompletten Rangliste unter Golffreunde, die jetzt ebenfalls „Dein Flight“ heißt.',
+      'Für alle gilt dieselbe Grundlage: die letzten 10 Runden der letzten 12 Monate – auch für dich, egal welchen Zeitraum du oben in der Statistik gewählt hast.'
+    ]
+  },
+  {
+    version: 'v4.198.0',
+    date: 'Vorherige Version',
+    title: 'Golf-Form und Statistik mit Freunden vergleichen',
+    latest: false,
     notes: [
       'Neu unter Golffreunde: „Golf-Form & Statistik mit Freunden teilen“. Freiwillig – geteilt werden nur deine Golf-Form mit Trend zur Vorwoche und deine Hauptwerte der letzten 10 Runden aus den letzten 12 Monaten: über Par, netto über Par, Putts, Fairways, Grüns, Up & Down und Strafschläge je 18 Loch. Keine einzelnen Runden, keine Trainings.',
       'Bei verbundenen Golffreunden steht die Golf-Form direkt in der Liste. Tippst du auf den Namen, siehst du euch im Vergleich – der jeweils bessere Wert ist grün.',
@@ -17,7 +31,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.197.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Golffreunde per Link einladen',
     latest: false,
     notes: [
