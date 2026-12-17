@@ -128,10 +128,62 @@ function sanitizeRoundGames(r, n, holes) {
   return out;
 }
 
-// Team-Ball-Spiel, das Loch i abdeckt (dort gibt es nur den Team-Score, kein Einzel-Scoring)
+// Deckt das Spiel Loch i ab? (ab Startloch bis zum Ende bzw. bis zum letzten Loch)
+function gameCovers(g, i) {
+  return !!g && i >= (g.from || 0) && (!Number.isInteger(g.end) || i <= g.end);
+}
+
+/* Team-Ball-Spiel, das Loch i abdeckt (dort gibt es nur den Team-Score, kein Einzel-Scoring).
+   v4.193.0: Es entscheidet das zuletzt gestartete Spiel auf dem Loch. Vorher blieb ein vorzeitig
+   entschiedener Vierer (z. B. 5 & 4) auf den Restlöchern aktiv – ein danach gestartetes Einzel-Spiel
+   bekam dort keine Einzel-Scores und lief ins Leere. */
 function teamBallGameAt(r, i) {
-  const games = rawRoundGames(r).filter(g => isTeamBallMode(g.k) && i >= (g.from || 0) && (!Number.isInteger(g.end) || i <= g.end));
-  return games.length ? games[games.length - 1] : null;
+  const games = rawRoundGames(r).filter(g => gameCovers(g, i));
+  const g = games.length ? games[games.length - 1] : null;
+  return g && isTeamBallMode(g.k) ? g : null;
+}
+
+function hasScore(v) {
+  return v !== null && v !== undefined;
+}
+
+// Löcher ab from (bis end bzw. zum letzten Loch) mit Einzel-Scores – von mir oder einem Mitspieler
+function singleScoreHoles(r, from, end) {
+  const last = Number.isInteger(end) ? end : r.holes - 1;
+  const out = [];
+  for (let i = Math.max(0, from || 0); i <= last; i++) {
+    if (hasScore(r.h[i] && r.h[i].s) || (r.pl || []).some(p => Array.isArray(p.s) && hasScore(p.s[i]))) out.push(i);
+  }
+  return out;
+}
+
+// Löcher ab from mit Team-Scores eines anderen Team-Ball-Spiels (exceptId = das Spiel selbst)
+function teamScoreHoles(r, from, end, exceptId) {
+  const last = Number.isInteger(end) ? end : r.holes - 1;
+  const out = [];
+  for (let i = Math.max(0, from || 0); i <= last; i++) {
+    const hit = rawRoundGames(r).some(g => g && g.id !== exceptId && isTeamBallMode(g.k) && gameCovers(g, i)
+      && Array.isArray(g.ts) && g.ts.some(row => Array.isArray(row) && hasScore(row[i])));
+    if (hit) out.push(i);
+  }
+  return out;
+}
+
+// „Loch 3“, „Loch 3–5“, „Loch 3, 7–9“
+function holeListText(list) {
+  const parts = [];
+  list.forEach(i => {
+    const last = parts[parts.length - 1];
+    if (last && last[1] === i - 1) last[1] = i; else parts.push([i, i]);
+  });
+  return `Loch ${parts.map(([a, b]) => (a === b ? `${a + 1}` : `${a + 1}–${b + 1}`)).join(', ')}`;
+}
+
+// Fortsetzen nur fürs zuletzt gestartete Spiel – sonst überlappt es das spätere (v4.193.0)
+function canResumeGame(r, gid) {
+  const list = rawRoundGames(r);
+  const g = list.find(x => x && x.id === gid);
+  return !!g && Number.isInteger(g.end) && list[list.length - 1] === g;
 }
 
 // Ein Spiel läuft noch: nicht beendet und noch nicht entschieden
@@ -596,7 +648,8 @@ function gameResult(r, names, game) {
 /* Jahreswertung (v4.84.0): Wer hat gewonnen? Sieg = 1 Punkt, geteilt = ½, zu dritt Zweiter ½ (v4.173.0).
    Jedes entschiedene Spiel der Runde zählt einzeln (Lochspiel-Formen nach dem Ergebnis, Skins und 4-2-0
    nach Punkten). Gibt es kein gewertetes Spiel, zählt die Einzelwertung (Zählspiel, alle mit gleich
-   vielen Löchern, mindestens 9). Spieler werden über den Namen erkannt, ich = ''. */
+   vielen Löchern, mindestens 9) – nicht, wenn alle zusammen ein Team waren. Spieler werden über den
+   Namen erkannt, ich = ''. */
 function roundStandingsList(r) {
   return roundStandingsGames(r).map(x => x.ps);
 }
@@ -610,9 +663,11 @@ function roundStandingsGames(r) {
   const entry = (side, rank) => names.map((name, i) => ({ key: i ? name.toLowerCase() : '', name, side: side[i], rank: rank[i] }));
   const list = [];
   let skipped = false;
+  let oneTeam = false;
   rawRoundGames(r).forEach(game => {
     if (game && game.nc) { skipped = true; return; }
     const g = gameResult(r, names, game);
+    if (g && !g.issue && g.sides && g.sides.length === 1) oneTeam = true;
     if (!g || g.issue || g.winner === null || g.winner === undefined) return;
     if (g.kind === 'skins' || g.kind === 'tally') {
       list.push({ label: g.label, ps: entry(names.map((_, i) => i), g.tally.map(v => 1 + g.tally.filter(o => o > v).length)) });
@@ -624,6 +679,9 @@ function roundStandingsGames(r) {
   if (list.length) return list;
   // Ein Spiel „zählt nicht“: dann auch keine Einzelwertung als Ersatz (v4.175.0)
   if (skipped) return [];
+  // Ihr habt als ein Team gespielt (Vierball zu zweit, Scramble alle zusammen): keine Einzelwertung
+  // gegeneinander, sonst stünde im Cup ein Duell zwischen Partnern (v4.193.0)
+  if (oneTeam) return [];
   const lb = gmLib.roundLeaderboard(r);
   const most = Math.max(...lb.rows.map(x => x.played));
   if (most < 9 || lb.rows.some(x => x.played !== most)) return [];
@@ -756,6 +814,11 @@ if (typeof module !== 'undefined' && module.exports) {
     rawRoundGames,
     isGameRunning,
     teamBallGameAt,
+    gameCovers,
+    singleScoreHoles,
+    teamScoreHoles,
+    holeListText,
+    canResumeGame,
     gameSides,
     teamBallHandicap,
     gameHandicaps,

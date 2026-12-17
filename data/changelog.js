@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.192.0',
+    version: 'v4.193.0',
     date: 'Aktuell',
-    title: 'Runden: Cup und Freunde passen zusammen',
+    title: 'Spielformen und Scoring passen zusammen',
     latest: true,
+    notes: [
+      'Ist ein Vierer, Greensome oder Scramble vorzeitig entschieden (z. B. 5 & 4) und ihr startet danach ein Einzel-Spiel wie Skins, tragt ihr auf den restlichen Löchern wieder Einzel-Scores ein. Bisher blieb dort die Team-Eingabe stehen und das neue Spiel bekam keine Scores.',
+      'Startest du eine Team-Ball-Form auf Löchern, auf denen schon Einzel-Scores stehen, fragt die App nach und entfernt sie. Sonst zählten sie unsichtbar weiter in Statistik, Einzelwertung und Cup. Umgekehrt startet eine Einzel-Spielform nicht auf Löchern mit Team-Scores eines anderen Spiels.',
+      'Stellst du ein Spiel zwischen Team-Ball und Einzel-Form um, sagt die App vorher, welche Scores dabei nicht mehr passen. Beim Löschen eines Team-Ball-Spiels steht jetzt, dass seine Team-Scores verloren gehen – statt „Das Einzel-Scoring bleibt erhalten“.',
+      '„Fortsetzen“ gibt es nur noch beim zuletzt gestarteten Spiel, damit sich zwei Spiele nicht überlappen.',
+      'Habt ihr als ein Team gespielt (Vierball zu zweit, Scramble zu viert), zählt in Cup und Jahreswertung kein Einzel-Duell zwischen euch Partnern mehr.'
+    ]
+  },
+  {
+    version: 'v4.192.0',
+    date: 'Vorherige Version',
+    title: 'Runden: Cup und Freunde passen zusammen',
+    latest: false,
     notes: [
       'Bearbeitest du eine beendete Runde nach, bleibt sie dabei im Cup. Bisher fiel sie währenddessen heraus – zählte dein Eintrag, trat dann der deines Mitspielers an seine Stelle, und deine Korrektur kam im Cup nicht mehr an.',
       'Eine Runde, die du von einem Golffreund übernommen hast, schickt deine App nicht mehr an ihn zurück. Er bekam sonst seine eigene Runde noch einmal als „gemeinsame Runde“.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.191.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cups: neue Saison mit einem Tipp',
     latest: false,
     notes: [
