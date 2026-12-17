@@ -55,7 +55,7 @@ test('Bestätigter Freund mit gleichem Namen wird verknüpft', () => {
   const r = foMergeFriends(local, online, opts);
   assert.equal(r.changed, true);
   assert.deepEqual(r.added, []);
-  assert.deepEqual(r.friends[0], { id: 'fa', n: 'Max', hi: 16.2, av: 'g2', col: 1, uid: U1, un: 'max_golf' });
+  assert.deepEqual(r.friends[0], { id: 'fa', n: 'Max', hi: 16.2, av: 'g2', col: 4, uid: U1, un: 'max_golf' });
   assert.equal(local[0].uid, undefined, 'Original bleibt unverändert');
   // Zweiter Durchlauf: nichts mehr zu tun
   assert.equal(foMergeFriends(r.friends, online, opts).changed, false);
@@ -71,6 +71,9 @@ test('Neuer Freund wird angelegt, Name bleibt bei Umbenennung', () => {
   const r2 = foMergeFriends(r.friends, [{ ...online[0], name: 'Evi', hcp: 30 }], opts);
   assert.equal(r2.friends[0].n, 'Eva');
   assert.equal(r2.friends[0].hi, 30);
+  // Bild und Farbe folgen dem Profil (v4.184.0), auch zurück auf Initialen
+  const r3 = foMergeFriends([{ ...r2.friends[0], av: 'g1', col: 0 }], [{ ...online[0], avatar: 'nix', col: 2 }], opts);
+  assert.deepEqual([r3.friends[0].av, r3.friends[0].col], ['', 2]);
 });
 
 test('Namenskonflikt: Spielername statt Anzeigename', () => {

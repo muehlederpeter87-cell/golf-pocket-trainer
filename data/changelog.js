@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.183.0',
+    version: 'v4.184.0',
     date: 'Aktuell',
-    title: 'Jahreswertung zum Aufklappen',
+    title: 'Freunde mit Konto: Bild aus ihrem Profil',
     latest: true,
+    notes: [
+      'Bei Golffreunden, die mit ihrem Konto verbunden sind, kommen Avatar und Farbe jetzt immer aus ihrem Profil. Ändern sie ihr Bild, siehst du es beim nächsten Abgleich.',
+      'Für sie lässt sich bei dir kein eigenes Bild mehr wählen. Bei Freunden ohne Konto wählst du es wie bisher mit einem Tipp aufs Bild.'
+    ]
+  },
+  {
+    version: 'v4.183.0',
+    date: 'Vorherige Version',
+    title: 'Jahreswertung zum Aufklappen',
+    latest: false,
     notes: [
       'Auf der Seite Cups lässt sich die Jahreswertung jetzt auf- und zuklappen. Zugeklappt siehst du deinen Platz und deine Punkte.',
       'Bist du in einem gemeinsamen Cup, ist sie anfangs zu. Danach merkt sich die App, ob du sie offen oder zu haben willst.'
@@ -14,7 +24,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.182.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Rundenübersicht aufgeräumt',
     latest: false,
     notes: [

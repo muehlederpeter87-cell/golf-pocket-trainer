@@ -3962,6 +3962,7 @@ body.has-session-timer .md-toast { bottom: calc(5.4rem + 3.5rem + env(safe-area-
 .friend-av { flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; position: relative; }
 .friend-av:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 .friend-av[aria-expanded="true"] .pf-avatar { box-shadow: 0 0 0 2px var(--md-sys-color-surface), 0 0 0 4px var(--md-sys-color-on-surface); }
+span.friend-av { cursor: default; }
 .friend-pick { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 0.75rem 0.75rem; }
 .sc-pl-play .sc-pl-who { flex: 1; }
 
