@@ -90,3 +90,15 @@ test('Dein Flight in der Statistik: Kurzfassung und Handicap-Rangliste', () => {
   assert.equal(rk.myRank, 3);
   assert.deepEqual(rk.none, ['Carl']);
 });
+
+test('Deine Zahlen im Flight: Durchschnitt ohne mich und Trend je Richtung', () => {
+  const e = [{ me: true, s: { st: { putts: 30 } } }, { s: { st: { putts: 32, fw: 50 } } }, { s: { st: { putts: 33 } } }, { s: null }];
+  assert.equal(F.fsFlightAvg(e, 'putts'), 32.5);
+  assert.equal(F.fsFlightAvg(e, 'gir'), null);
+  assert.deepEqual(F.fsTrend('putts', 31.2, 32.5), { d: 31.2 - 32.5, better: true, text: '↓ 1,3' });
+  assert.equal(F.fsTrend('fw', 55, 50).better, true);
+  assert.equal(F.fsTrend('fw', 55, 50).text, '↑ 5 %');
+  assert.equal(F.fsTrend('toPar', 6.4, 5.1).better, false);
+  assert.equal(F.fsTrend('fw', 50.4, 50), null);
+  assert.equal(F.fsTrend('putts', 31, undefined), null);
+});

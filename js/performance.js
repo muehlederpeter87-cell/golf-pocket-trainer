@@ -350,11 +350,33 @@ const PERF_CMP_BADGE = { better: ['strong', '▲ besser'], same: ['even', 'gleic
 function perfNumbersHtml(rows, planTopic, hi) {
   if (!statRounds().length) return '';
   const score = perfScoreRow();
-  const line = (key, label, text, badgeCls, badgeTxt, focus, none) => `<button type="button" class="pc-num-row" onclick="${none ? "openRoundsPage('auto')" : `openPerfDetail('${key}')`}">
-      <span class="pc-num-text"><strong>${label}${focus ? '<span class="pc-num-focus">● Coach-Fokus</span>' : ''}</strong><span>${text}</span></span>
+  // Dein Flight (v4.199.0, js/form-share.js): Vergleich mit den Golffreunden statt mit der HCP-Klasse
+  const flight = typeof fsOverviewData === 'function' ? fsOverviewData() : null;
+  const mode = flight ? fsCmpMode() : 'hcp';
+  const line = (key, label, text, badgeCls, badgeTxt, focus, none) => {
+    const open = none ? "openRoundsPage('auto')" : `openPerfDetail('${key}')`;
+    const head = `<strong>${label}${focus ? '<span class="pc-num-focus">● Coach-Fokus</span>' : ''}</strong>`;
+    if (mode === 'flight') {
+      const f = fsOverviewRow(flight, key);
+      const metric = FS_METRICS.find(m => m.k === f.key);
+      const own = f.value === null ? 'Zu wenig Daten' : key === 'score' ? `${fsFormat('par', f.value)} über Par` : PERF_AREA_METRIC_TEXT[key](f.value);
+      const trend = f.trend ? `<span class="pc-trend ${f.trend.better ? 'good' : 'bad'}">${f.trend.text}</span>` : '';
+      return `<div class="pc-num-wrap">
+        <button type="button" class="pc-num-row" onclick="${open}">
+          <span class="pc-num-text">${head}<span>${own}${trend}</span></span>
+          <span class="pc-flight-avg"><small>Flight Ø</small><b>${f.avg}</b></span>
+          <span class="pc-rank-slot" aria-hidden="true"></span>
+          <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="pc-rank${f.first ? ' first' : ''}" onclick="fsOpenRanking('${f.key}')" aria-label="${f.rank ? `Platz ${f.rank} von ${f.count}` : 'Noch kein Platz'} bei ${metric.label} – Rangliste öffnen">${f.rank ? `${f.rank}/${f.count}` : '–'}</button>
+      </div>`;
+    }
+    return `<div class="pc-num-wrap"><button type="button" class="pc-num-row" onclick="${open}">
+      <span class="pc-num-text">${head}<span>${text}</span></span>
       ${badgeTxt ? `<span class="pc-badge ${badgeCls}">${badgeTxt}</span>` : ''}
       <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
-    </button>`;
+    </button></div>`;
+  };
   const scoreBadge = score.cmp ? PERF_CMP_BADGE[score.cmp] : null;
   const areaLines = rows.map(({ area, value, verdict }) => {
     const none = value === null || value === undefined;
@@ -362,10 +384,15 @@ function perfNumbersHtml(rows, planTopic, hi) {
     return line(area.key, area.label, none ? 'Noch keine Werte' : PERF_AREA_METRIC_TEXT[area.key](value), verdict, v ? `${v.mark} ${v.label}` : '', area.key === planTopic, none);
   }).join('');
   const n = Math.min(PERF_ROUNDS, statRounds().length);
-  return `<div class="pc-section"><span>Deine Zahlen</span><span>${n ? `letzte ${n} ${n === 1 ? 'Runde' : 'Runden'}` : ''}${hi !== null ? ` · vs. HCP ${formatHcp(hi)}` : ''}</span></div>
+  const right = flight
+    ? fsCmpToggleHtml(hi, mode)
+    : `<span>${n ? `letzte ${n} ${n === 1 ? 'Runde' : 'Runden'}` : ''}${hi !== null ? ` · vs. HCP ${formatHcp(hi)}` : ''}</span>`;
+  const basis = mode === 'flight' ? `<p class="sc-hint pc-flight-note">Letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate, je 18 Loch · Trend zu den ${FS_ROUNDS} Runden davor · Tipp auf den Platz zeigt die Rangliste.</p>` : '';
+  return `<div class="pc-section"><span>Deine Zahlen</span>${right}</div>
     <div class="md-home-card pc-nums">
       ${line('score', 'Score', score.text, scoreBadge ? scoreBadge[0] : '', scoreBadge ? scoreBadge[1] : '', false, score.value === null || score.value === undefined)}
       ${areaLines}
+      ${basis}
     </div>`;
 }
 

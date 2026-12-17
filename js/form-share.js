@@ -168,6 +168,23 @@ function fsHcpRanking(entries) {
   return fsRanking((entries || []).map(e => ({ ...e, s: typeof e.hi === 'number' && Number.isFinite(e.hi) ? { st: { hcp: e.hi } } : null })), 'hcp');
 }
 
+// Durchschnitt der Freunde (ohne mich) für einen Wert – null, wenn keiner einen hat (v4.199.0)
+function fsFlightAvg(entries, key) {
+  const vals = (entries || []).filter(e => !e.me && e.s && e.s.st && typeof e.s.st[key] === 'number').map(e => e.s.st[key]);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
+/* Trend gegenüber den Runden davor (v4.199.0): { d, better, text } oder null, wenn ein Wert fehlt oder sich
+   kaum etwas getan hat (Prozent: unter 1, sonst unter 0,1). */
+function fsTrend(key, cur, prev) {
+  const m = FS_METRICS.find(x => x.k === key);
+  if (!m || typeof cur !== 'number' || typeof prev !== 'number') return null;
+  const d = cur - prev;
+  if (Math.abs(d) < (m.unit === 'pct' ? 1 : 0.1)) return null;
+  const abs = m.unit === 'pct' ? `${Math.round(Math.abs(d))} %` : Math.abs(d).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return { d, better: m.low ? d < 0 : d > 0, text: `${d > 0 ? '↑' : '↓'} ${abs}` };
+}
+
 // „72 · In Form · ↑ 5“ – kurze Zeile für die Liste der Golffreunde
 function fsFormLine(s) {
   if (!s || s.f === undefined) return '';
@@ -177,7 +194,7 @@ function fsFormLine(s) {
 
 /* ---------- App-Teil (Browser) ---------- */
 
-const fsUi = { busy: false, missing: false, metric: 'form', statMetric: null, flightSig: '' };
+const fsUi = { busy: false, missing: false, metric: 'form', statMetric: null, flightSig: '', overviewSig: '' };
 
 // Meine Zusammenfassung – so, wie Freunde sie sehen
 function fsMyPayload() {
@@ -187,13 +204,28 @@ function fsMyPayload() {
     const now = computeGolfForm(today);
     form = { value: now.value, weekAgo: formValueAt(dailyTrainingLoad(), shiftDayKey(today, -7)), status: golfFormStatus(now.value, !!now.lastDay) };
   } catch (e) { form = null; }
-  const rounds = fsWindowRounds(typeof statRounds === 'function' ? statRounds() : [], today);
+  return fsSummaryOf(fsWindowRounds(typeof statRounds === 'function' ? statRounds() : [], today), today, form);
+}
+
+// Zusammenfassung aus einer Liste Runden (neueste zuerst)
+function fsSummaryOf(rounds, today, form) {
   if (!rounds.length) return fsBuildPayload(form, null, today);
   const net = fsNetPer18(rounds.map(r => {
     const st = computeRoundStats(r);
     return { toPar: st.toPar, played: st.played, ch: roundCourseHcp(r) };
   }));
   return fsBuildPayload(form, computeRoundsAggregate(rounds), today, { net, from: rounds[rounds.length - 1].date, to: rounds[0].date });
+}
+
+// Meine Werte der 10 Runden vor dem geteilten Zeitraum – für den Trend in der Statistik
+function fsMyPrevStats() {
+  const today = localDateKey();
+  const all = typeof statRounds === 'function' ? statRounds() : [];
+  const win = fsWindowRounds(all, today);
+  if (!win.length) return null;
+  const start = all.indexOf(win[win.length - 1]) + 1;
+  const prev = all.slice(start, start + FS_ROUNDS);
+  return prev.length ? fsBuildPayload(null, computeRoundsAggregate(prev), today).st || null : null;
 }
 
 // Nach dem Laden der Freunde: geteilte Zusammenfassung aktuell halten (nur bei Änderung)
@@ -437,6 +469,62 @@ function fsFlightCardHtml(areaKey) {
       ${more}`);
 }
 
+/* ---------- Dein Flight in „Deine Zahlen“ (v4.199.0) ----------
+   Umschalter „vs. HCP | vs. Flight“. Im Flight-Modus je Zeile: mein Wert mit Trend, Flight-Durchschnitt und
+   mein Platz – Tippen auf den Platz öffnet die Rangliste für diesen Wert. */
+
+const FS_CMP_KEY = 'gpg_perf_cmp';
+const FS_AREA_METRIC = { score: 'toPar', tee: 'fw', approach: 'gir', short: 'ud', putting: 'putts' };
+
+// Daten für die Übersicht oder null (kein Flight: ich teile nicht oder kein Freund teilt)
+function fsOverviewData() {
+  if (typeof foReady !== 'function' || !foReady()) return null;
+  if (fo.profile === undefined) { fsUi.overviewSig = ''; setTimeout(() => foRefresh(false), 0); return null; }
+  fsUi.overviewSig = fsFlightSig();
+  if (!fo.profile || !fo.profile.share_stats) return null;
+  const entries = fsEntries();
+  if (entries.length < 2) return null;
+  return { entries, prev: fsMyPrevStats() };
+}
+
+function fsCmpMode() {
+  try { return localStorage.getItem(FS_CMP_KEY) === 'hcp' ? 'hcp' : 'flight'; } catch (e) { return 'flight'; }
+}
+
+function fsSetCmpMode(mode) {
+  try { localStorage.setItem(FS_CMP_KEY, mode === 'hcp' ? 'hcp' : 'flight'); } catch (e) { /* egal */ }
+  if (typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
+}
+
+// Umschalter rechts neben „Deine Zahlen“
+function fsCmpToggleHtml(hi, mode) {
+  const b = (k, label) => `<button type="button" role="radio" aria-checked="${mode === k}" class="${mode === k ? 'on' : ''}" onclick="fsSetCmpMode('${k}')">${label}</button>`;
+  return `<span class="pc-cmp" role="radiogroup" aria-label="Vergleich">${b('hcp', hi !== null ? `vs. HCP ${formatHcp(hi)}` : 'vs. HCP')}${b('flight', 'vs. Flight')}</span>`;
+}
+
+// Eine Zeile im Flight-Modus: { text, trend, avg, rank } für einen Bereich
+function fsOverviewRow(data, areaKey) {
+  const key = FS_AREA_METRIC[areaKey];
+  const m = FS_METRICS.find(x => x.k === key);
+  const me = data.entries.find(e => e.me);
+  const mine = me && me.s && me.s.st ? me.s.st[key] : undefined;
+  const rk = fsRanking(data.entries, key);
+  const avg = fsFlightAvg(data.entries, key);
+  return {
+    key, value: typeof mine === 'number' ? mine : null,
+    trend: fsTrend(key, mine, data.prev ? data.prev[key] : undefined),
+    avg: avg === null ? '–' : fsFormat(m.unit, m.unit === 'pct' ? Math.round(avg) : Math.round(avg * 10) / 10),
+    rank: rk.myRank, count: rk.count + (rk.myRank ? 0 : 1), first: rk.myRank === 1
+  };
+}
+
+// Rangliste für einen Wert öffnen (Golffreunde, Dashboard oben)
+function fsOpenRanking(key) {
+  fsUi.metric = key;
+  if (typeof openMenuPage === 'function') openMenuPage('friends');
+  window.scrollTo(0, 0);
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { FS_METRICS, FS_ROUNDS, FS_MONTHS, fsBuildPayload, fsSanitize, fsFormat, fsCompareRows, fsFormLine, fsWindowRounds, fsNetPer18, fsRanking, fsCompactRows, fsHcpRanking };
+  module.exports = { FS_METRICS, FS_ROUNDS, FS_MONTHS, fsBuildPayload, fsSanitize, fsFormat, fsCompareRows, fsFormLine, fsWindowRounds, fsNetPer18, fsRanking, fsCompactRows, fsHcpRanking, fsFlightAvg, fsTrend };
 }
