@@ -24,3 +24,30 @@ test('Golffreunde: Startfarbe hängt nur vom Namen ab', () => {
   const cols = new Set(['Anna', 'Ben', 'Chris', 'Dora', 'Emil', 'Fritz', 'Gabi', 'Hans'].map(friendDefaultCol));
   assert.ok(cols.size >= 3);
 });
+
+test('Zusammenführen: Golffreund behält Namen und Runden, bekommt die Verbindung', () => {
+  const { friendMergeInto } = require('../js/friends.js');
+  const uid = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  const friends = [
+    { id: 'fa', n: 'Maxi', hi: 20, av: '', col: 1 },
+    { id: 'fb', n: 'Max Huber', hi: 18.4, av: 'golfer-3', col: 4, uid, un: 'max.h' },
+    { id: 'fc', n: 'Anna', hi: null, av: '', col: 2 }
+  ];
+  const rounds = [
+    { id: 'r1', pl: [{ n: 'Maxi' }, { n: 'Anna' }] },
+    { id: 'r2', pl: [{ n: 'max huber' }] },
+    { id: 'r3', pl: [{ n: 'Max Huber' }, { n: 'Maxi' }] }
+  ];
+  const res = friendMergeInto(friends, rounds, 'fa', 'fb');
+  assert.equal(res.friends.length, 2);
+  assert.deepEqual(res.friends[0], { id: 'fa', n: 'Maxi', hi: 18.4, av: 'golfer-3', col: 4, uid, un: 'max.h' });
+  assert.deepEqual(res.rounds[1].pl, [{ n: 'Maxi' }]);
+  // Beide in derselben Runde: zwei Personen, nicht umbenennen
+  assert.deepEqual(res.rounds[2].pl, rounds[2].pl);
+  assert.equal(res.rounds[0], rounds[0]);
+  assert.equal(res.renamed, 1);
+  // Nur von verbunden nach unverbunden
+  assert.equal(friendMergeInto(friends, rounds, 'fb', 'fa'), null);
+  assert.equal(friendMergeInto(friends, rounds, 'fa', 'fc'), null);
+  assert.equal(friendMergeInto(friends, rounds, 'fa', 'fa'), null);
+});

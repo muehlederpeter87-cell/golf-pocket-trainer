@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.188.0',
+    version: 'v4.189.0',
     date: 'Aktuell',
-    title: 'Konto: alles gleich auf allen Geräten',
+    title: 'Golffreunde zusammenführen',
     latest: true,
+    notes: [
+      'Heißt ein Freund bei dir anders als in seinem Profil (bei dir „Maxi“, im Profil „Max Huber“), legte die App beim Verbinden einen zweiten Golffreund an. Tipp jetzt beim verbundenen Freund auf den Namen und wähle unter „Schon unter anderem Namen?“ deinen bisherigen Eintrag – dann bleibt es ein Golffreund mit deinem Namen, euren Runden und eurer Bilanz.',
+      'Das Handicap verbundener Freunde ist jetzt auch gesperrt, solange die Freundesliste noch lädt – so überschreibt das Profil nichts, was du gerade eingetippt hast.',
+      'Das Wolken-Zeichen „mit Konto verbunden“ erscheint nur noch, wenn du angemeldet bist.',
+      'Beim Anlegen eines Golffreunds erinnert ein Hinweis daran, Freunde mit der App über ihren Spielernamen zu suchen.'
+    ]
+  },
+  {
+    version: 'v4.188.0',
+    date: 'Vorherige Version',
+    title: 'Konto: alles gleich auf allen Geräten',
+    latest: false,
     notes: [
       'Trittst du einem Cup bei, verlässt ihn oder ordnest Namen zu, kommt das jetzt gleich auf deine anderen Geräte – nicht erst beim nächsten Öffnen der App. Dasselbe gilt für Coach-Einstellungen, Packliste der Challenge, Setup-Check, Töne und die Freunde-Hinweise.',
       'Auch die Wahl „Schnell“ oder „Detail“ bei der Loch-Eingabe gilt jetzt auf allen deinen Geräten.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.187.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Dein Konto im Profil',
     latest: false,
     notes: [
