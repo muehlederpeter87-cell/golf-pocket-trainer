@@ -44,6 +44,38 @@ function sanitizeFriends(raw) {
   return out.slice(0, FRIENDS_MAX);
 }
 
+/* Zusammenführen (v4.189.0): Ein Freund mit Konto wurde als eigener Golffreund angelegt, weil er bei dir
+   anders heißt („Max Huber“ aus seinem Profil, bei dir „Maxi“). keepId = dein bisheriger Golffreund (Name und
+   Runden bleiben), dropId = der verbundene Eintrag. Die Verbindung (uid, Spielername, Bild, Farbe, Handicap)
+   wandert zu keep, Mitspieler mit dem Namen von drop heißen in den Runden danach wie keep.
+   Pur: liefert { friends, rounds, renamed } oder null, wenn es nicht passt. */
+function friendMergeInto(friends, rounds, keepId, dropId) {
+  const keep = (friends || []).find(f => f.id === keepId);
+  const drop = (friends || []).find(f => f.id === dropId);
+  if (!keep || !drop || keep === drop || keep.uid || !drop.uid) return null;
+  const merged = { ...keep, uid: drop.uid };
+  if (drop.un) merged.un = drop.un;
+  merged.av = drop.av || '';
+  merged.col = drop.col;
+  if (typeof drop.hi === 'number') merged.hi = drop.hi;
+  const from = drop.n.toLowerCase();
+  const to = keep.n.toLowerCase();
+  let renamed = 0;
+  const outRounds = (rounds || []).map(r => {
+    if (!r || !Array.isArray(r.pl)) return r;
+    const names = r.pl.map(p => String(p && p.n || '').toLowerCase());
+    // Stehen beide in derselben Runde, sind es offenbar zwei Personen – dann nichts umbenennen
+    if (!names.includes(from) || names.includes(to)) return r;
+    renamed++;
+    return { ...r, pl: r.pl.map(p => (String(p && p.n || '').toLowerCase() === from ? { ...p, n: keep.n } : p)) };
+  });
+  return {
+    friends: friends.filter(f => f !== drop).map(f => (f === keep ? merged : f)),
+    rounds: outRounds,
+    renamed
+  };
+}
+
 function sortedFriends() {
   return [...golfFriends].sort((a, b) => a.n.localeCompare(b.n, 'de'));
 }
@@ -215,6 +247,42 @@ function friendRecordDetailHtml(f, fr) {
   </div>`;
 }
 
+// Für einen verbundenen Golffreund: „Schon unter anderem Namen da?“ – nur, wenn es Golffreunde ohne Konto gibt
+function friendMergeHtml(f) {
+  if (!f.uid) return '';
+  const others = sortedFriends().filter(g => !g.uid && g.id !== f.id);
+  if (!others.length) return '';
+  return `<div class="friend-rec friend-merge">
+    <label class="md-today-label" for="friendMerge-${f.id}">Hast du ${escRound(f.n)} schon unter anderem Namen?</label>
+    <div class="friend-merge-row">
+      <select id="friendMerge-${f.id}" class="sc-input">
+        <option value="">Wählen …</option>
+        ${others.map(g => `<option value="${g.id}">${escRound(g.n)}</option>`).join('')}
+      </select>
+      <button type="button" class="md-tonal-btn" onclick="mergeFriendFromForm('${f.id}')"><span>Zusammenführen</span></button>
+    </div>
+    <p class="sc-hint" style="margin: 0;">Dann bleibt es ein Golffreund: mit deinem Namen und euren Runden, verbunden mit dem Konto von @${escRound(f.un || f.n)}.</p>
+  </div>`;
+}
+
+function mergeFriendFromForm(dropId) {
+  const keepId = document.getElementById(`friendMerge-${dropId}`)?.value;
+  const drop = golfFriends.find(x => x.id === dropId);
+  const keep = golfFriends.find(x => x.id === keepId);
+  if (!drop || !keep) { showToast('Bitte zuerst einen Golffreund wählen.'); return; }
+  if (!window.confirm(`${drop.n} und ${keep.n} sind dieselbe Person?\n\nEs bleibt „${keep.n}“ mit euren Runden, verbunden mit dem Konto von @${drop.un || drop.n}. Mitspieler „${drop.n}“ in deinen Runden heißen danach „${keep.n}“.`)) return;
+  const res = friendMergeInto(golfFriends, scoredRounds, keepId, dropId);
+  if (!res) { showToast('Das lässt sich nicht zusammenführen.'); return; }
+  golfFriends = sanitizeFriends(res.friends);
+  scoredRounds = res.rounds;
+  friendOpenId = keepId;
+  savePersistedState();
+  if (typeof cupAfterRoundChange === 'function') cupAfterRoundChange();
+  updateMenuBadges();
+  renderFriendsView();
+  showToast(`Zusammengeführt: ${keep.n} ist jetzt mit @${drop.un || drop.n} verbunden.`);
+}
+
 function openFriendGameRound(id) {
   if (typeof switchMainTab === 'function') switchMainTab('roundlog');
   setRoundsMode('detail', id);
@@ -246,13 +314,16 @@ function renderFriendsView() {
         const locked = friendLookLocked(f);
         const picking = !locked && friendPickId === f.id;
         const online = typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
-        const hiFromAccount = !!(online && typeof online.hcp === 'number');
+        const ready = typeof foReady === 'function' && foReady();
+        const listLoaded = typeof fo !== 'undefined' && fo.profile !== undefined;
+        // Handicap aus dem Profil des Freundes – auch solange die Freundesliste noch lädt, damit nichts überschrieben wird
+        const hiFromAccount = !!(f.uid && ready && (online ? typeof online.hcp === 'number' : !listLoaded));
         return `<div class="friend-item${open || picking ? ' open' : ''}"><div class="friend-row">
           ${locked ? `<span class="friend-av" title="Bild aus dem Profil von ${escRound(f.n)}">${friendAvatarHtml(f, 'md')}</span>` : `<button type="button" class="friend-av" aria-expanded="${picking}" aria-label="Bild für ${escRound(f.n)} wählen" title="Bild wählen" onclick="toggleFriendPicker('${f.id}')">${friendAvatarHtml(f, 'md')}</button>`}
-          <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}${f.uid ? ` <span class="material-symbols-rounded fo-linked" title="Mit Konto verbunden" aria-label="mit Konto verbunden">cloud_done</span>` : ''}</strong>${f.un ? `<span>@${escRound(f.un)}</span>` : ''}<span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
+          <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}${f.uid && ready ? ` <span class="material-symbols-rounded fo-linked" title="Mit Konto verbunden" aria-label="mit Konto verbunden">cloud_done</span>` : ''}</strong>${f.un ? `<span>@${escRound(f.un)}</span>` : ''}<span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
           <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)"${hiFromAccount ? ' disabled title="Kommt aus dem Profil deines Freundes"' : ''} />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
-        </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}${open && f.uid && typeof rsFriendRoundsHtml === 'function' ? `<div class="friend-rec">${rsFriendRoundsHtml(f)}</div>` : ''}</div>`;
+        </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}${open ? friendMergeHtml(f) : ''}${open && f.uid && typeof rsFriendRoundsHtml === 'function' ? `<div class="friend-rec">${rsFriendRoundsHtml(f)}</div>` : ''}</div>`;
       }).join('')}
     </div>` : ''}
   </article>
@@ -268,10 +339,10 @@ function renderFriendsView() {
     <div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
       ${recent.map((p, i) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="adoptRecentAsFriend(${i})"><span class="material-symbols-rounded">add</span>${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
     </div>` : ''}
-    <p class="sc-hint" style="margin: 0;">Plus-Handicap mit „+“, z. B. +1,2.</p>
+    <p class="sc-hint" style="margin: 0;">Plus-Handicap mit „+“, z. B. +1,2.${typeof foReady === 'function' && foReady() ? ' Hat dein Freund die App? Dann such ihn oben über seinen Spielernamen – Bild und Handicap kommen danach von selbst.' : ''}</p>
   </article>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { sanitizeFriends, friendDefaultCol };
+  module.exports = { sanitizeFriends, friendDefaultCol, friendMergeInto };
 }
