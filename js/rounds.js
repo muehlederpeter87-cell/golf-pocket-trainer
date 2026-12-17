@@ -2614,7 +2614,8 @@ function renderPerfHcpHtml() {
       ${saving ? `<p class="pc-hcp-text pc-hcp-saving"><span class="material-symbols-rounded" aria-hidden="true">savings</span><span>${escRound(saving)}</span></p>` : ''}
       ${basis}
     </article>
-    <button type="button" class="md-tonal-btn pc-wide-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Ziel-Handicap ändern' : 'Ziel-Handicap eintragen'}</span></button>`;
+    <button type="button" class="md-tonal-btn pc-wide-btn" onclick="openProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">flag</span><span>${typeof f.goal === 'number' ? 'Ziel-Handicap ändern' : 'Ziel-Handicap eintragen'}</span></button>
+    ${typeof fsFlightCardHtml === 'function' ? fsFlightCardHtml('hcp') : ''}`;
 }
 
 /* Unterseite eines Bereichs (v4.158.0, vorher „Statistik“ mit allem untereinander): Kopf mit Niveau,
@@ -2686,6 +2687,7 @@ function renderRoundStatsHtml() {
       ${extra}
       <p class="sc-hint" style="margin: 0;">${basis}</p>
     </article>
+    ${typeof fsFlightCardHtml === 'function' ? fsFlightCardHtml(area ? key : 'score') : ''}
     ${coachHtml ? `<article class="md-home-card ps-card">${coachHtml}</article>` : ''}
     ${sg}${disp}`;
 }

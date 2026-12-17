@@ -80,3 +80,13 @@ test('Rangliste: Richtung, gleiche Plätze, Balken, ohne Wert', () => {
   assert.equal(F.fsRanking(e, 'fw').myRank, null);
   assert.equal(F.fsRanking(e, 'nope').count, 0);
 });
+
+test('Dein Flight in der Statistik: Kurzfassung und Handicap-Rangliste', () => {
+  const rows = [1, 2, 3, 4, 5].map(i => ({ id: `x${i}`, me: i === 5 }));
+  assert.deepEqual(F.fsCompactRows(rows, 3).map(r => r.id), ['x1', 'x2', 'x3', 'x5']);
+  assert.deepEqual(F.fsCompactRows(rows.slice(0, 3), 3).map(r => r.id), ['x1', 'x2', 'x3']);
+  const rk = F.fsHcpRanking([{ id: 'me', name: 'Du', me: true, hi: 12.4 }, { id: 'a', name: 'Anna', hi: 8.1 }, { id: 'b', name: 'Ben', hi: -1.2 }, { id: 'c', name: 'Carl', hi: null }]);
+  assert.deepEqual(rk.rows.map(r => [r.id, r.text]), [['b', '+1,2'], ['a', '8,1'], ['me', '12,4']]);
+  assert.equal(rk.myRank, 3);
+  assert.deepEqual(rk.none, ['Carl']);
+});

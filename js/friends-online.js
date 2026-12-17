@@ -178,6 +178,8 @@ function foRerender() {
   }
   if (currentMainTab === 'standings' && typeof cupRerender === 'function') cupRerender();
   if (currentMainTab === 'profile' && typeof renderProfileAccount === 'function') renderProfileAccount();
+  // Dein Flight in der Statistik (v4.199.0, js/form-share.js): nur neu zeichnen, wenn sich etwas geändert hat
+  if (currentMainTab === 'roundstats' && typeof fsFlightSig === 'function' && typeof fsUi !== 'undefined' && fsFlightSig() !== fsUi.flightSig && typeof renderRoundsView === 'function') renderRoundsView();
   if (typeof updateMenuBadges === 'function') updateMenuBadges();
 }
 

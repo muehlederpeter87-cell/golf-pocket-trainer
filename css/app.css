@@ -2307,6 +2307,7 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .fs-rank-name small { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.72rem; opacity: 0.75; }
 .fs-rank-bar { height: 6px; border-radius: 3px; background-color: var(--md-sys-color-surface-container-highest); overflow: hidden; }
 .fs-rank-bar span { display: block; height: 100%; border-radius: 3px; background-color: var(--md-sys-color-primary); }
+.fs-flight-more { align-self: flex-end; }
 .fs-rank-val { flex: 0 0 auto; min-width: 3.2rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .friend-rec { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.75rem 0.75rem; }
 .friend-merge-row { display: flex; gap: 0.5rem; align-items: center; }
