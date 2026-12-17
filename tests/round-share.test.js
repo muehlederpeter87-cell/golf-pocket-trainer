@@ -119,3 +119,11 @@ test('Doppelte Runde wird erkannt', () => {
   assert.equal(rsFindDuplicate(mine, { date: '2026-12-10', course: 'Sterngartl' }).id, 'rx');
   assert.equal(rsFindDuplicate(mine, { date: '2026-12-12', course: 'Sterngartl' }), null);
 });
+
+test('Übernommene Runden gehen nicht zurück (v4.192.0)', () => {
+  const r = { id: 'r1', date: '2026-12-15', course: 'GC Regau', status: 'done', holes: 9, h: Array.from({ length: 9 }, () => ({ par: 4, s: 5 })), pl: [{ n: 'Max', hi: 18, s: Array(9).fill(5) }] };
+  const friends = [{ id: 'f1', n: 'Max', uid: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }];
+  assert.equal(rsRoundsToSend([r], friends, {}, '2026-12-17').length, 1);
+  assert.equal(rsRoundsToSend([r], friends, {}, '2026-12-17', 30, ['r1']).length, 0);
+  assert.equal(rsRoundsToSend([r], friends, {}, '2026-12-17', 30, ['r9']).length, 1);
+});

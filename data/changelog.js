@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.191.0',
+    version: 'v4.192.0',
     date: 'Aktuell',
-    title: 'Cups: neue Saison mit einem Tipp',
+    title: 'Runden: Cup und Freunde passen zusammen',
     latest: true,
+    notes: [
+      'Bearbeitest du eine beendete Runde nach, bleibt sie dabei im Cup. Bisher fiel sie währenddessen heraus – zählte dein Eintrag, trat dann der deines Mitspielers an seine Stelle, und deine Korrektur kam im Cup nicht mehr an.',
+      'Eine Runde, die du von einem Golffreund übernommen hast, schickt deine App nicht mehr an ihn zurück. Er bekam sonst seine eigene Runde noch einmal als „gemeinsame Runde“.',
+      'Beim Löschen einer Runde steht jetzt dabei, aus welchem Cup sie verschwindet und dass es mit Konto für alle deine Geräte gilt.'
+    ]
+  },
+  {
+    version: 'v4.191.0',
+    date: 'Vorherige Version',
+    title: 'Cups: neue Saison mit einem Tipp',
+    latest: false,
     notes: [
       'Ein Cup gilt für eine Saison. Ist sie vorbei, zeigt die Cup-Karte den Sieger und „Saison 2027 starten“. Der neue Cup übernimmt Namen, „du spielst als“ und deine Zuordnungen; Golffreunde mit Konto aus dem alten Cup werden gleich eingeladen.',
       'Wer als Erster startet, legt den Cup für alle an: Bei den anderen steht im alten Cup dann „Saison 2027 beitreten“ – so landet ihr im selben Cup statt in zwei verschiedenen.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.190.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cup: Hinweis bei abweichendem Ergebnis',
     latest: false,
     notes: [

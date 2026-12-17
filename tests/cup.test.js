@@ -443,3 +443,11 @@ test('Saisonwechsel: vorbei, Nachfolger, Name, Cups je Saison', () => {
   assert.equal(C.cupGameLog(entries, 2026).length, 1);
   assert.deepEqual(C.cupNamesFromEntries(entries), ['Max', 'Peter']);
 });
+
+test('Nachbearbeitete Runde bleibt im Cup (v4.192.0)', () => {
+  const r = round('r1', '2026-05-01', ['Ich', 'Max'], [1, 2]);
+  const editing = { ...r, status: 'active', edit: true };
+  const live = { ...r, status: 'active' };
+  assert.equal(C.cupEntriesFromRounds([editing], 'Peter', 2026).length, 1);
+  assert.equal(C.cupEntriesFromRounds([live], 'Peter', 2026).length, 0);
+});

@@ -789,7 +789,11 @@ function reopenScoredRound(id) {
 function deleteScoredRound(id) {
   const r = scoredRounds.find(x => x.id === id);
   if (!r) return;
-  if (!window.confirm(`Runde „${r.course}“ vom ${formatRoundDate(r.date)} löschen?\n\nDas kann nicht rückgängig gemacht werden.`)) return;
+  // v4.192.0: sagen, wo die Runde überall verschwindet – Cups und (mit Konto) alle Geräte
+  const cups = typeof cupRoundCups === 'function' && typeof cupConfigured === 'function' && cupConfigured() ? cupRoundCups(r).filter(x => x.on).map(x => `„${x.cup.name}“`) : [];
+  const cupNote = cups.length ? `\n\nSie wird auch aus ${cups.length === 1 ? `dem Cup ${cups[0]}` : `den Cups ${cups.join(', ')}`} genommen. Hat ein Mitspieler sie auch eingetragen, zählt dort seine.` : '';
+  const syncNote = typeof accountSyncNote === 'function' ? accountSyncNote() : '';
+  if (!window.confirm(`Runde „${r.course}“ vom ${formatRoundDate(r.date)} löschen?\n\nDas kann nicht rückgängig gemacht werden.${cupNote}${syncNote}`)) return;
   scoredRounds = scoredRounds.filter(x => x !== r);
   syncRoundCreditForDay(r.date, false);
   savePersistedState();
