@@ -316,6 +316,22 @@ function profileLevelHtml() {
   </button>`;
 }
 
+// Menü (v4.200.0): Mein Bag und Golffreunde stehen im Profil
+function profileGolfHtml() {
+  const n = typeof foIncomingCount === 'function' ? foIncomingCount() : 0;
+  const friends = typeof golfFriends !== 'undefined' ? golfFriends.length : 0;
+  const row = (onclick, icon, label, badge) => `<button type="button" class="hub-row" onclick="${onclick}">
+      <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">${icon}</span>
+      <span class="hub-row-text">${label}</span>${badge ? `<span class="md-menu-badge${badge.hot ? ' hub-hot' : ''}">${badge.t}</span>` : ''}
+      <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+    </button>`;
+  return `<div class="md-home-section">Mein Golf</div>
+  <div class="md-home-card hub-list">
+    ${row("openMenuPage('bag')", 'backpack', 'Mein Bag', { t: `${myBag.length}/${BAG_MAX_CLUBS}` })}
+    ${row("openMenuPage('friends')", 'group', 'Golffreunde', { t: n ? `${friends} · ${n} neu` : String(friends), hot: !!n })}
+  </div>`;
+}
+
 function renderProfileView() {
   const root = document.getElementById('profileRoot');
   if (!root) return;
@@ -325,6 +341,7 @@ function renderProfileView() {
   <article id="profileHero" class="md-home-card pf-hero"></article>
   ${profileLevelHtml()}
   <div id="profileAccount"></div>
+  ${profileGolfHtml()}
 
   <div class="md-home-section">Über dich</div>
   <article class="md-home-card pf-form">

@@ -553,7 +553,7 @@ function toggleDrillCompleted(drillId) {
 // Bestätigung vor dem Löschen von Fortschritt
 function confirmReset(what) {
   const note = typeof accountSyncNote === 'function' ? accountSyncNote() : '';
-  return window.confirm(`${what} wirklich zurücksetzen?\n\nDas kann nicht rückgängig gemacht werden. Tipp: Sichere vorher deine Daten im Menü ⋮ unter „Daten & Backup“.${note}`);
+  return window.confirm(`${what} wirklich zurücksetzen?\n\nDas kann nicht rückgängig gemacht werden. Tipp: Sichere vorher deine Daten unter Menü ⋮ → Einstellungen → „Daten & Backup“.${note}`);
 }
 
 function resetCompletedDrills() {

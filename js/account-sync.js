@@ -480,9 +480,9 @@ function accountAskConflict(info) {
     ? `In deinem Konto ist schon ein Stand gespeichert (von ${from}).\n\nDiesen Stand auf dieses Gerät laden?\nDie Daten, die jetzt auf diesem Gerät sind, werden dabei ersetzt.`
     : `Auf ${from} wurde auch etwas geändert.\n\nDen Stand aus deinem Konto laden?\nDie Änderungen auf diesem Gerät seit dem letzten Abgleich gehen dabei verloren.`);
   if (loadCloud) { m.conflict = false; saveAccountMeta(); return 'cloud'; }
-  const keepDevice = window.confirm('Stattdessen den Stand dieses Geräts behalten?\n\nEr wird in deinem Konto gespeichert und ersetzt dort den anderen Stand – auch auf deinen anderen Geräten.\n\nAbbrechen = später entscheiden (Menü ⋮ → Daten & Backup).');
+  const keepDevice = window.confirm('Stattdessen den Stand dieses Geräts behalten?\n\nEr wird in deinem Konto gespeichert und ersetzt dort den anderen Stand – auch auf deinen anderen Geräten.\n\nAbbrechen = später entscheiden (Menü ⋮ → Einstellungen → Daten & Backup).');
   if (keepDevice) { m.conflict = false; saveAccountMeta(); return 'device'; }
-  showToast('Abgleich pausiert, bis du entschieden hast (Menü ⋮ → Daten & Backup).', 5000);
+  showToast('Abgleich pausiert, bis du entschieden hast (Menü ⋮ → Einstellungen → Daten & Backup).', 5000);
   return null;
 }
 
@@ -779,7 +779,7 @@ function accountHintDismiss(event) {
   m.hintNo += 1;
   saveAccountMeta();
   if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
-  showToast('Okay. Ein Konto kannst du jederzeit im Menü ⋮ unter „Konto & Geräte“ anlegen.', 3600);
+  showToast('Okay. Ein Konto kannst du jederzeit in deinem Profil unter „Konto“ anlegen.', 3600);
 }
 
 // Mode 'signin' z. B. vom leeren Rundenverlauf auf einem neuen Gerät (v4.186.0)

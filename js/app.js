@@ -796,7 +796,7 @@ const NAV_GROUPS = {
 };
 // Diese drei Teile teilen sich die Runden-Seite (tabRounds), zeigen aber je etwas anderes
 const ROUND_TABS = ['rounds', 'roundlog', 'roundstats', 'standings'];
-// Seiten, die nur über das Menü ⋮ erreichbar sind (mit Zurück-Knopf)
+// Seiten, die über das Menü ⋮ (Profil, Plätze, Wissen, Einstellungen) erreichbar sind (mit Zurück-Knopf)
 const MENU_PAGES = {
   technique: 'Schlagtechnik',
   profile: 'Mein Profil',
@@ -808,7 +808,10 @@ const MENU_PAGES = {
   courses: 'Plätze',
   // v4.91.0: Level gehört zum Profil (vorher Performance → Level)
   progress: 'Level & Erfolge',
-  data: 'Daten & Backup'
+  data: 'Daten & Backup',
+  // v4.200.0: Menü mit vier Einträgen – Wissen und Einstellungen sind Übersichtsseiten
+  knowledge: 'Wissen',
+  settings: 'Einstellungen'
 };
 // Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
 const menuParent = {};
@@ -899,6 +902,13 @@ function updateMenuBadges() {
   }
   const bb = document.getElementById('dropdownBagBadge');
   if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
+  // v4.200.0: Golffreunde stehen im Profil – neue Anfragen zeigen sich am Menüpunkt Profil
+  const pb = document.getElementById('dropdownProfileBadge');
+  if (pb) {
+    const n = typeof foIncomingCount === 'function' ? foIncomingCount() : 0;
+    pb.textContent = n ? `${n} neu` : '';
+    pb.classList.toggle('hidden', !n);
+  }
 }
 
 // v4.141.0: nächste Einheit im Start-Fenster (wie beim spontanen Training); ohne aktive Challenge zur Übersicht
@@ -957,7 +967,9 @@ function switchMainTab(tabKey) {
     friends: 'tabFriends',
     profile: 'tabProfile',
     courses: 'tabCourses',
-    data: 'tabData'
+    data: 'tabData',
+    knowledge: 'tabKnowledge',
+    settings: 'tabSettings'
   };
 
   const shownId = sections[tabKey];

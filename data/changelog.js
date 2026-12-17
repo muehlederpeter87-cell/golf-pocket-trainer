@@ -5,9 +5,13 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.200.0',
     date: 'Aktuell',
-    title: 'Freunde statt Flight',
+    title: 'Aufgeräumtes Menü und Freunde statt Flight',
     latest: true,
     notes: [
+      'Das Menü ⋮ hat nur noch vier Einträge: Profil, Plätze, Wissen und Einstellungen. Alles andere steht auf diesen Seiten.',
+      'Profil: jetzt mit „Mein Golf“ – Mein Bag und Golffreunde. Neue Freundschaftsanfragen zeigen sich im Menü direkt bei Profil.',
+      'Wissen: eine Übersicht mit Schlagtechnik, Golfregeln, Spielstrategie und Schläger-Vergleich. „Zurück“ führt wieder zur Übersicht.',
+      'Einstellungen: Darstellung (Farbe & Design, Hell/Dunkel, Ton), Coach (anpassen, Hinweise an/aus, Verlauf), Daten & Backup und Hilfe (App-Tour, Versionsverlauf).',
       'Der Vergleich mit deinen Golffreunden heißt jetzt überall einfach „Freunde“: „vs. Freunde“ in „Deine Zahlen“, „Freunde Ø“ in den Zeilen, „Unter Freunden“ auf den Statistik-Seiten mit dem Link „Alle Freunde“ und „Rangliste“ unter Golffreunde.'
     ]
   },

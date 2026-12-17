@@ -329,7 +329,7 @@ function skipCoachSetup(event) {
   coachState.snz = setupSnoozeUntil(localDateKey());
   saveCoachState();
   if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
-  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Den Coach findest du jederzeit im Menü ⋮.`, 3200);
+  showToast(`Alles klar – ich frag in ${SETUP_SNOOZE_DAYS} Tagen nochmal. Den Coach findest du jederzeit unter Menü ⋮ → Einstellungen.`, 3200);
 }
 
 function coachLabel() {
@@ -485,12 +485,12 @@ function cycleCoachCue(id) {
 
 function toggleCoachAuto(id) {
   setCoachAuto(!coachState.auto);
-  showToast(coachState.auto ? 'Coach meldet sich wieder von selbst.' : 'Coach ist leise. Über das Coach-Symbol oder Menü ⋮ → Coach-Hinweise schaltest du ihn wieder an.', 3500);
+  showToast(coachState.auto ? 'Coach meldet sich wieder von selbst.' : 'Coach ist leise. Über das Coach-Symbol oder Menü ⋮ → Einstellungen → Coach-Hinweise schaltest du ihn wieder an.', 3500);
   const round = scoredRounds.find(r => r.id === id);
   if (round) coachSheetOpen(coachBriefingHtml(round));
 }
 
-/* Menü ⋮ → Coach: Coach-Hinweise an/aus (v4.113.0) */
+/* Menü ⋮ → Einstellungen → Coach: Coach-Hinweise an/aus (v4.113.0) */
 function updateCoachMenu() {
   const icon = document.getElementById('coachMenuIcon');
   const badge = document.getElementById('coachMenuBadge');
@@ -513,7 +513,7 @@ function toggleCoachFromMenu() {
   setCoachAuto(!coachState.auto);
   showToast(coachState.auto
     ? 'Coach-Hinweise sind an: Briefing, Loch-Tipps, Reset und Tipps im Training.'
-    : 'Coach-Hinweise sind aus. Einschalten jederzeit über Menü ⋮ → Coach-Hinweise.', 3500);
+    : 'Coach-Hinweise sind aus. Einschalten jederzeit über Menü ⋮ → Einstellungen → Coach-Hinweise.', 3500);
 }
 
 /* Gleich nach dem Start einer Runde */
@@ -1433,7 +1433,7 @@ function dismissCoachTrainingTip(tag, ev) {
 function muteCoachTraining(ev) {
   if (ev) ev.stopPropagation();
   setCoachAuto(false);
-  showToast('Coach ist leise. Wieder einschalten: Menü ⋮ → Coach-Hinweise oder unten im Trainingsplan.', 4000);
+  showToast('Coach ist leise. Wieder einschalten: Menü ⋮ → Einstellungen → Coach-Hinweise oder unten im Trainingsplan.', 4000);
 }
 
 // Im Trainingsplan, wenn der Coach leise ist: kleiner Knopf zum Wiedereinschalten

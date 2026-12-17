@@ -261,7 +261,7 @@ function skipTour() {
     savePersistedState();
   }
   closeTour();
-  showToast('Die Tour findest du jederzeit im Menü ⋮ unter „App-Tour“.', 3200);
+  showToast('Die Tour findest du jederzeit unter Menü ⋮ → Einstellungen → „App-Tour“.', 3200);
 }
 
 function closeTour() {
@@ -402,7 +402,7 @@ function renderTour() {
       <div class="cal-field tour-field"><span>Bild</span>${tourAvatarPicks('coachAv', `<span class="coach-avatar coach-avatar-pick">${COACH_ICON}</span>`, 'Klemmbrett (Standard)')}</div>
       <label class="cal-prep-pause coach-auto">
         <input type="checkbox" ${tourUi.coachAuto ? 'checked' : ''} onchange="tourInput('coachAuto', this.checked)" />
-        <span><strong>Hinweise von selbst</strong><small>Briefing, Loch-Tipps, Reset und Tipps im Training. Abschalten geht jederzeit im Menü ⋮.</small></span>
+        <span><strong>Hinweise von selbst</strong><small>Briefing, Loch-Tipps, Reset und Tipps im Training. Abschalten geht jederzeit unter Menü ⋮ → Einstellungen.</small></span>
       </label>`;
   } else {
     const first = tourFirstStep(tourUi.goals, tourUi.level);
@@ -421,10 +421,10 @@ function renderTour() {
       </ul>
       ${tourAccountOffered() ? `<div class="tour-acc-offer">
         <span class="material-symbols-rounded" aria-hidden="true">devices</span>
-        <span class="tour-acc-offer-text"><strong>Mehrere Geräte oder Golffreunde?</strong><small>Mit einem Konto ist dein Stand überall gleich. Geht auch später im Menü ⋮ unter „Konto &amp; Geräte“.</small></span>
+        <span class="tour-acc-offer-text"><strong>Mehrere Geräte oder Golffreunde?</strong><small>Mit einem Konto ist dein Stand überall gleich. Geht auch später in deinem Profil unter „Konto“.</small></span>
         <button type="button" class="md-tonal-btn" onclick="tourOpenAccount('signup')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">person_add</span><span>Konto</span></button>
       </div>` : typeof accountSignedIn === 'function' && accountSignedIn() ? `<p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">cloud_done</span>Du bist angemeldet – deine Daten werden auf deinen Geräten abgeglichen.</p>` : ''}
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Dein Profil öffnest du über dein Bild oben rechts. Im Menü ⋮ daneben findest du Wissen wie Schlagtechnik und Regeln, dein Bag, Plätze, Golffreunde, den Coach, Daten &amp; Backup und diese Tour.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Dein Profil öffnest du über dein Bild oben rechts. Im Menü ⋮ daneben: Profil (mit Bag und Golffreunden), Plätze, Wissen (Schlagtechnik, Regeln, Strategie) und Einstellungen (Design, Coach, Daten &amp; Backup, diese Tour).</p>`;
   }
 
   if (k === 'welcome') {

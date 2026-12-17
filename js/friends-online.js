@@ -292,7 +292,7 @@ function foCaptureInvite() {
   fo.inviter = undefined;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   setTimeout(() => {
-    showToast(`@${u} lädt dich als Golffreund ein – du findest die Einladung unter Golffreunde (Menü ⋮).`, 6000);
+    showToast(`@${u} lädt dich als Golffreund ein – du findest die Einladung unter Golffreunde (Menü ⋮ → Profil).`, 6000);
     if (typeof updateMenuBadges === 'function') updateMenuBadges();
   }, 1200);
 }

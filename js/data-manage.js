@@ -1,5 +1,5 @@
 /* Golf Pocket Trainer – Daten & Backup (v4.95.0, bis v4.155.0 „Daten verwalten“).
-   Sichern, Wiederherstellen und Zurücksetzen an einem Ort (Menü ⋮ → Einstellungen).
+   Sichern, Wiederherstellen und Zurücksetzen an einem Ort (Menü ⋮ → Einstellungen → Daten & Backup).
    Der einzige Ort, an dem sich Fortschritt im Ganzen zurücksetzen lässt.
    Vorher standen diese Knöpfe auf den Seiten Drills, Challenge, Weg zu Scratch (heute Spielstrategie) und Activity –
    zu nah an Knöpfen, die man täglich benutzt. Jeder Punkt sagt, was genau gelöscht wird. */
