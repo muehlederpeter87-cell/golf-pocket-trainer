@@ -467,6 +467,39 @@ function cupSyncPlan(entries, sent) {
   return { upload, remove, all: entries };
 }
 
+/* Saisonwechsel (v4.191.0): Ein Cup gilt für eine Saison. Wer als Erster die neue Saison startet, legt einen
+   neuen Cup an und hinterlegt dessen Code im alten Cup unter dem Schlüssel CUP_NEXT_KEY – so landen alle im
+   selben Nachfolger, statt dass jeder einen eigenen gründet. Der Eintrag hat kein Datum und keine Spiele und
+   zählt deshalb nirgends mit; ältere App-Versionen übersehen ihn einfach. */
+const CUP_NEXT_KEY = '#next';
+
+function cupSeasonOver(cup, today) {
+  const y = Number(String(today || '').slice(0, 4));
+  return !!(cup && Number(cup.season) && y > Number(cup.season));
+}
+
+// Nachfolger-Cup aus den Einträgen eines Cups: { code, name, season } oder null
+function cupNextOf(entries, season) {
+  const e = (entries || []).find(x => x && x.key === CUP_NEXT_KEY);
+  const p = e && e.payload;
+  if (!p || typeof p !== 'object') return null;
+  const code = cupCleanCode(p.next);
+  const s = Number(p.season);
+  if (code.length !== 8 || !(s > Number(season))) return null;
+  return { code, name: cupCleanName(p.name, 40) || 'Cup', season: s };
+}
+
+// „Freitagsrunde 2026“ → „Freitagsrunde 2027“; ohne Jahreszahl bleibt der Name
+function cupNextName(name, oldSeason, newSeason) {
+  const n = cupCleanName(name, 40) || 'Cup';
+  return n.includes(String(oldSeason)) ? n.split(String(oldSeason)).join(String(newSeason)) : n;
+}
+
+// Wie viele Cups derselben Saison? Bei nur einem gehen alle Runden mit Mitspielern hinein – alte Saisons zählen nicht mit
+function cupSeasonCount(cups, season) {
+  return (cups || []).filter(c => c && String(c.season) === String(season)).length;
+}
+
 /* Gespeicherter Stand (v4.172.0): { device, active, cups: [{ code, name, season, me, sent, alias, manual, entries, syncedAt }] }.
    Bis v4.171 lag genau ein Cup direkt im Objekt ({ device, code, name, … }); der wird hier übernommen. */
 function cupMigrateStore(raw) {
@@ -618,7 +651,95 @@ function cupAlias(c) {
 // Deine Einträge für diesen Cup – genauso berechnet wie beim Hochladen
 function cupOwnEntries(s) {
   const st = loadCupStore();
-  return [...cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, cupAlias(s), cupTags(s)), s, st.cups.length < 2, st.picks), ...cupManualEntries(s)];
+  return [...cupEntriesForCup(cupEntriesFromRounds(playedRounds(), s.me, s.season, cupAlias(s), cupTags(s)), s, cupSeasonCount(st.cups, s.season) < 2, st.picks), ...cupManualEntries(s)];
+}
+
+/* Neue Saison starten oder dem Nachfolger beitreten (v4.191.0). Name, „du spielst als“ und deine Zuordnungen
+   gehen mit. Wer den Nachfolger anlegt, lädt die Golffreunde mit Konto aus dem alten Cup gleich ein. */
+async function cupStartNextSeason() {
+  const old = loadCupState();
+  if (!old.code || cupUi.busy) return;
+  const year = Number(localDateKey().slice(0, 4));
+  const st = loadCupStore();
+  cupUi.busy = true;
+  cupUi.error = '';
+  cupRerender();
+  try {
+    let rows = await cupRpc('cup_rounds', { p_code: old.code, p_device: old.device });
+    let next = cupNextOf(rows, old.season);
+    let created = false;
+    if (!next) {
+      if (st.cups.length >= CUP_MAX) throw new Error('full');
+      const info = await cupRpc('cup_create', { p_name: cupNextName(old.name, old.season, year), p_season: year });
+      const res = await cupRpc('cup_submit', { p_code: old.code, p_device: old.device, p_key: CUP_NEXT_KEY, p_payload: { v: 1, next: info.code, name: info.name, season: info.season } });
+      if (res === 'exists') {
+        // Gleichzeitig hat jemand anderes gestartet – dann gilt seiner
+        rows = await cupRpc('cup_rounds', { p_code: old.code, p_device: old.device });
+        next = cupNextOf(rows, old.season);
+      } else {
+        next = { code: info.code, name: info.name, season: info.season };
+        created = true;
+      }
+    }
+    if (!next) throw new Error('notfound');
+    old.entries = Array.isArray(rows) ? rows.map(x => ({ key: x.key, payload: x.payload, mine: !!x.mine })) : old.entries;
+    let c = st.cups.find(x => x.code === next.code);
+    if (!c) {
+      if (st.cups.length >= CUP_MAX) throw new Error('full');
+      c = cupWithDevice({
+        code: next.code, name: next.name, season: next.season, me: old.me, sent: {},
+        alias: { ...(old.alias || {}) }, manual: {}, distinct: [...(old.distinct || [])], okdiff: {}, entries: [], syncedAt: null
+      });
+      st.cups.push(c);
+    }
+    st.active = c.code;
+    saveCupState();
+    cupUi.busy = false;
+    let invited = 0;
+    if (created) invited = await cupInviteFromOld(old, c);
+    showToast(created
+      ? `Saison ${c.season} gestartet: „${c.name}“.${invited ? ` ${invited} ${invited === 1 ? 'Golffreund ist' : 'Golffreunde sind'} eingeladen.` : ''} Den anderen schickst du den Code – oder sie tippen im alten Cup auf „Beitreten“.`
+      : `Du bist jetzt in „${c.name}“ (Saison ${c.season}).`, 6000);
+    await cupSync(true, c);
+  } catch (e) {
+    cupUi.error = e.message === 'full' ? `Du bist schon in ${CUP_MAX} Cups – verlass zuerst einen, z. B. eine alte Saison.` : 'Das hat nicht geklappt. Später nochmal versuchen.';
+  } finally {
+    cupUi.busy = false;
+    cupRerender();
+  }
+}
+
+// Golffreunde mit Konto, die im alten Cup mitgespielt haben, in den neuen einladen
+async function cupInviteFromOld(old, c) {
+  if (typeof accountRpc !== 'function' || typeof foReady !== 'function' || !foReady()) return 0;
+  const tags = new Set(Object.keys(cupTagNames(old.entries)));
+  const friends = (typeof golfFriends !== 'undefined' ? golfFriends : []).filter(f => f.uid && tags.has(cupUidTag(f.uid, old.code)));
+  let n = 0;
+  for (const f of friends) {
+    try {
+      await accountRpc('cup_invite', { p_uid: f.uid, p_code: c.code, p_name: c.name });
+      if (typeof fo !== 'undefined') fo.sent[`${c.code}:${f.uid}`] = true;
+      n++;
+    } catch (e) { /* einzeln weiter */ }
+  }
+  return n;
+}
+
+function cupSeasonNoteHtml(st, s, y) {
+  if (!cupSeasonOver(s, localDateKey())) return '';
+  const year = Number(localDateKey().slice(0, 4));
+  const top = y.rows.filter(x => x.rank === 1 && x.pts > 0).map(x => x.name);
+  const next = cupNextOf(s.entries, s.season);
+  const joined = next && st.cups.some(c => c.code === next.code);
+  const busy = cupUi.busy ? ' disabled' : '';
+  const btn = joined
+    ? `<button type="button" class="md-filled-btn" onclick="cupSwitch('${escRound(next.code)}')"><span>Zur Saison ${next.season}</span></button>`
+    : `<button type="button" class="md-filled-btn" onclick="cupStartNextSeason()"${busy}><span>${next ? `Saison ${next.season} beitreten` : `Saison ${year} starten`}</span></button>`;
+  return `<div class="cup-names-note cup-season-note" role="group" aria-label="Saison vorbei">
+      <span class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
+      <span>Saison ${s.season} ist vorbei${top.length ? ` – gewonnen hat ${top.map(escRound).join(' & ')}` : ''}. Runden aus ${year} zählen hier nicht mehr.${next && !joined ? ` Die Saison ${next.season} läuft schon („${escRound(next.name)}“).` : ''}</span>
+      ${btn}
+    </div>`;
 }
 
 // „Passt so“: die abweichende Fassung im Cup bestätigen; ändert sie sich später, kommt der Hinweis wieder
@@ -642,13 +763,13 @@ function cupRoundCups(r) {
     return st.cups.filter(c => String(c.season) === year).map(c => {
       const known = new Set(cupNamesFromEntries([...(c.entries || []), ...cupManualEntries(c)]).map(cupNameKey));
       const alias = cupAlias(c);
-      const auto = st.cups.length < 2 || names.some(n => known.has(n) || (alias[n] && known.has(cupNameKey(alias[n]))));
+      const auto = cupSeasonCount(st.cups, c.season) < 2 || names.some(n => known.has(n) || (alias[n] && known.has(cupNameKey(alias[n]))));
       return { cup: c, on: pick ? pick.includes(c.code) : auto, ok: true };
     });
   }
   return st.cups.filter(c => String(c.season) === year).map(c => {
     const entry = cupEntriesFromRounds([r], c.me, c.season, cupAlias(c), cupTags(c));
-    return { cup: c, on: entry.length > 0 && cupEntriesForCup(entry, c, st.cups.length < 2, st.picks).length > 0, ok: entry.length > 0 };
+    return { cup: c, on: entry.length > 0 && cupEntriesForCup(entry, c, cupSeasonCount(st.cups, c.season) < 2, st.picks).length > 0, ok: entry.length > 0 };
   }).filter(x => x.ok);
 }
 
@@ -658,7 +779,15 @@ function cupRoundPickHtml(r, bare) {
   const live = r.status === 'active';
   if (live && !(r.pl && r.pl.length)) return '';
   const list = cupRoundCups(r);
-  if (!list.length) return '';
+  if (!list.length) {
+    // Neues Jahr, Cups nur aus der alten Saison (v4.191.0): sagen, warum die Runde nirgends zählt
+    const year = Number(String(r.date || '').slice(0, 4));
+    const past = loadCupStore().cups.filter(c => Number(c.season) < year);
+    if (!past.length || !(r.pl && r.pl.length) || loadCupStore().cups.some(c => Number(c.season) === year)) return '';
+    const hint = `<p class="sc-hint" style="margin: 0;">Deine Cups gelten für ${Math.max(...past.map(c => Number(c.season)))} – diese Runde zählt dort nicht. Starte die Saison ${year} unter Spielen → Cups, dann kommt sie hinein.</p>`;
+    return bare ? hint : `<div class="md-home-section">Zählt im Cup</div>
+  <article class="md-home-card">${hint}</article>`;
+  }
   const own = Array.isArray(loadCupStore().picks[r.id]);
   const n = list.filter(x => x.on).length;
   const where = n ? `in ${n === 1 ? 'einem Cup' : `${n} Cups`}` : 'in keinem Cup';
@@ -1241,6 +1370,7 @@ function cupCardHtml() {
     ${cupSwitcherHtml(st, s)}
     <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">groups</span>${escRound(s.name)}${String(s.name).includes(String(s.season)) ? '' : ` · ${s.season}`}</div>
     <div class="md-today-label">Code <b style="letter-spacing: 0.1em;">${escRound(s.code)}</b> · du spielst als <b>${escRound(s.me)}</b> <button type="button" class="cup-link" onclick="cupOpenForm('rename')">ändern</button> · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}</div>
+    ${cupSeasonNoteHtml(st, s, y)}
     ${merges.map((m, i) => `<div class="cup-merge" role="group" aria-label="Doppelte Namen">
       <p class="cup-text" style="margin: 0;"><b>${escRound(m.short)}</b> und <b>${escRound(m.long)}</b> – dieselbe Person?</p>
       <div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
@@ -1288,5 +1418,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupResultSig, cupResultConflicts, cupUidTag, cupTagNames, cupAutoAlias, cupAliasName, cupApplyAlias, cupMergeSuggestions, cupMergeInto, cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { CUP_NEXT_KEY, cupSeasonOver, cupNextOf, cupNextName, cupSeasonCount, cupResultSig, cupResultConflicts, cupUidTag, cupTagNames, cupAutoAlias, cupAliasName, cupApplyAlias, cupMergeSuggestions, cupMergeInto, cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }
