@@ -91,7 +91,6 @@ function foMergeFriends(local, online, opts) {
     let f = friends.find(g => g.uid === x.uid)
       || friends.find(g => !g.uid && g.n.toLowerCase() === display.toLowerCase())
       || friends.find(g => !g.uid && g.n.toLowerCase() === String(x.username).toLowerCase());
-    const isNew = !f;
     if (!f) {
       if (friends.length >= max || typeof o.makeFriend !== 'function') return;
       // Name schon vergeben (anderer Freund): Spielername nehmen
@@ -105,9 +104,10 @@ function foMergeFriends(local, online, opts) {
     }
     set(f, 'uid', x.uid);
     set(f, 'un', x.username);
-    // Avatar aus dem Profil des Freundes; die Farbe nur beim Anlegen (danach bleibt deine Wahl)
-    if (keys.includes(x.avatar)) set(f, 'av', x.avatar);
-    if (isNew && Number.isInteger(x.col)) set(f, 'col', ((x.col % colors) + colors) % colors);
+    // Bild und Farbe kommen aus dem Profil des Freundes (v4.184.0: bei dir nicht mehr änderbar).
+    // Ohne gültiges Bild im Profil: Initialen.
+    if (x.avatar !== undefined) set(f, 'av', keys.includes(x.avatar) ? x.avatar : '');
+    if (Number.isInteger(x.col)) set(f, 'col', ((x.col % colors) + colors) % colors);
     if (x.hcp !== null && x.hcp !== undefined && Number.isFinite(Number(x.hcp))) set(f, 'hi', Math.round(Number(x.hcp) * 10) / 10);
   });
   return { friends, changed, added };

@@ -129,14 +129,20 @@ function partnerAvatarHtml(name, size) {
 
 let friendPickId = null;   // Golffreund, dessen Bildauswahl offen ist
 
+// Freunde mit Konto (uid): Bild und Farbe kommen aus ihrem Profil, keine eigene Auswahl (v4.184.0)
+function friendLookLocked(f) {
+  return !!(f && f.uid);
+}
+
 function toggleFriendPicker(id) {
+  if (friendLookLocked(golfFriends.find(x => x.id === id))) return;
   friendPickId = friendPickId === id ? null : id;
   renderFriendsView();
 }
 
 function setFriendLook(id, field, value) {
   const f = golfFriends.find(x => x.id === id);
-  if (!f) return;
+  if (!f || friendLookLocked(f)) return;
   if (field === 'av') f.av = friendAvatarKeys().includes(value) ? value : '';
   else if (field === 'col') f.col = Math.max(0, Math.min(FRIEND_COLORS - 1, Number(value) || 0));
   savePersistedState();
@@ -230,18 +236,19 @@ function renderFriendsView() {
         <span class="md-today-title">${list.length ? 'Deine festen Mitspieler' : 'Leg deine Golffreunde an'}</span>
       </span>
     </div>
-    <p class="sc-hint" style="margin: 0;">Tipp aufs Bild wählt einen Avatar, Tipp auf den Namen zeigt eure Bilanz.</p>
+    <p class="sc-hint" style="margin: 0;">Tipp aufs Bild wählt einen Avatar – bei Freunden mit Konto kommt er aus ihrem Profil. Tipp auf den Namen zeigt eure Bilanz.</p>
     ${list.length ? `<div class="md-home-stack" style="gap: 0.4rem;">
       ${list.map(f => {
         const info = friendRoundInfo(f.n);
         const fr = friendRecord(typeof playedRounds === 'function' ? playedRounds() : finishedRounds(), f.n);
         const recLine = friendRecordLine(fr);
         const open = friendOpenId === f.id;
-        const picking = friendPickId === f.id;
+        const locked = friendLookLocked(f);
+        const picking = !locked && friendPickId === f.id;
         const online = typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
         const hiFromAccount = !!(online && typeof online.hcp === 'number');
         return `<div class="friend-item${open || picking ? ' open' : ''}"><div class="friend-row">
-          <button type="button" class="friend-av" aria-expanded="${picking}" aria-label="Bild für ${escRound(f.n)} wählen" title="Bild wählen" onclick="toggleFriendPicker('${f.id}')">${friendAvatarHtml(f, 'md')}</button>
+          ${locked ? `<span class="friend-av" title="Bild aus dem Profil von ${escRound(f.n)}">${friendAvatarHtml(f, 'md')}</span>` : `<button type="button" class="friend-av" aria-expanded="${picking}" aria-label="Bild für ${escRound(f.n)} wählen" title="Bild wählen" onclick="toggleFriendPicker('${f.id}')">${friendAvatarHtml(f, 'md')}</button>`}
           <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}${f.uid ? ` <span class="material-symbols-rounded fo-linked" title="Mit Konto verbunden" aria-label="mit Konto verbunden">cloud_done</span>` : ''}</strong>${f.un ? `<span>@${escRound(f.un)}</span>` : ''}<span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
           <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)"${hiFromAccount ? ' disabled title="Kommt aus dem Profil deines Freundes"' : ''} />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
