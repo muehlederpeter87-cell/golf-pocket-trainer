@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.200.0',
+    version: 'v4.201.0',
     date: 'Aktuell',
-    title: 'Aufgeräumtes Menü und Freunde statt Flight',
+    title: 'Profil aufgeräumt',
     latest: true,
+    notes: [
+      'Das Profil ist deutlich kürzer: oben deine Karte mit Handicap, Abschlag und Zahlen, darunter „Mein Golf“ als Liste – Mein Bag, Golffreunde, Level & Erfolge und Konto & Geräte.',
+      'Angaben (Name, Club, Heimatplatz, Handicap, Abschlag, Wertung, Spielhand) und das Profilbild klappen erst auf, wenn du sie brauchst. Tipp auf dein Bild oben öffnet direkt die Bildauswahl.',
+      'Herren und Rechtshänder stehen nicht mehr als eigene Schilder oben – nur Damen bzw. Linkshänder, wenn es so eingestellt ist.'
+    ]
+  },
+  {
+    version: 'v4.200.0',
+    date: 'Vorherige Version',
+    title: 'Aufgeräumtes Menü und Freunde statt Flight',
+    latest: false,
     notes: [
       'Das Menü ⋮ hat nur noch vier Einträge: Profil, Plätze, Wissen und Einstellungen. Alles andere steht auf diesen Seiten.',
       'Profil: jetzt mit „Mein Golf“ – Mein Bag und Golffreunde. Neue Freundschaftsanfragen zeigen sich im Menü direkt bei Profil.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.199.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Vergleich mit Freunden in der Statistik und Runden der Freunde im Verlauf',
     latest: false,
     notes: [
