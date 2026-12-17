@@ -350,7 +350,7 @@ const PERF_CMP_BADGE = { better: ['strong', '▲ besser'], same: ['even', 'gleic
 function perfNumbersHtml(rows, planTopic, hi) {
   if (!statRounds().length) return '';
   const score = perfScoreRow();
-  // Dein Flight (v4.199.0, js/form-share.js): Vergleich mit den Golffreunden statt mit der HCP-Klasse
+  // Vergleich mit Freunden (v4.199.0, js/form-share.js): Vergleich mit den Golffreunden statt mit der HCP-Klasse
   const flight = typeof fsOverviewData === 'function' ? fsOverviewData() : null;
   const mode = flight ? fsCmpMode() : 'hcp';
   const line = (key, label, text, badgeCls, badgeTxt, focus, none) => {
@@ -364,7 +364,7 @@ function perfNumbersHtml(rows, planTopic, hi) {
       return `<div class="pc-num-wrap">
         <button type="button" class="pc-num-row" onclick="${open}">
           <span class="pc-num-text">${head}<span>${own}${trend}</span></span>
-          <span class="pc-flight-avg"><small>Flight Ø</small><b>${f.avg}</b></span>
+          <span class="pc-flight-avg"><small>Freunde Ø</small><b>${f.avg}</b></span>
           <span class="pc-rank-slot" aria-hidden="true"></span>
           <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
         </button>

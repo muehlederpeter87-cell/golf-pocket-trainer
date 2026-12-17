@@ -356,7 +356,7 @@ function fsDashboardHtml() {
   const head = (title) => `<div class="md-home-row">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">leaderboard</span></span>
       <span class="md-today-text">
-        <span class="md-today-label">Dein Flight · letzte ${FS_ROUNDS} Runden</span>
+        <span class="md-today-label">Rangliste · letzte ${FS_ROUNDS} Runden</span>
         <span class="md-today-title">${title}</span>
       </span>
     </div>`;
@@ -389,7 +389,7 @@ function fsDashboardHtml() {
   </article>`;
 }
 
-/* ---------- Dein Flight in der Statistik (v4.199.0) ----------
+/* ---------- Unter Freunden in der Statistik (v4.199.0, Name seit v4.200.0) ----------
    Auf jeder Bereichsseite der Statistik der passende Ausschnitt der Rangliste. Grundlage wie beim Teilen:
    die letzten 10 Runden der letzten 12 Monate – auch für mich, damit es fair bleibt. */
 
@@ -410,7 +410,7 @@ function fsOpenFlight() {
   if (typeof openMenuPage === 'function') openMenuPage('friends');
 }
 
-// Was die Flight-Karte zeigt – ändert es sich nach dem Laden der Freunde, wird die Statistik neu gezeichnet
+// Was die Karte „Unter Freunden“ zeigt – ändert es sich nach dem Laden der Freunde, wird die Statistik neu gezeichnet
 function fsFlightSig() {
   if (typeof foReady !== 'function' || !foReady() || !fo.profile) return '';
   return JSON.stringify([!!fo.profile.share_stats, fo.list.filter(x => x.rel === 'accepted').map(x => [x.uid, x.hcp, x.stats_on, x.stats])]);
@@ -434,7 +434,7 @@ function fsFlightCardHtml(areaKey) {
       </div>
       ${body}
     </article>`;
-  const more = `<button type="button" class="md-text-btn fs-flight-more" onclick="fsOpenFlight()">Ganzer Flight<span class="material-symbols-rounded" style="font-size: 18px;">chevron_right</span></button>`;
+  const more = `<button type="button" class="md-text-btn fs-flight-more" onclick="fsOpenFlight()">Alle Freunde<span class="material-symbols-rounded" style="font-size: 18px;">chevron_right</span></button>`;
   if (areaKey === 'hcp') {
     const hi = typeof perfRefHcp === 'function' ? perfRefHcp() : null;
     const entries = [{ id: 'me', name: 'Du', me: true, hi }].concat(linked.map(f => {
@@ -443,7 +443,7 @@ function fsFlightCardHtml(areaKey) {
     }));
     const rk = fsHcpRanking(entries);
     if (rk.count < 2) return '';
-    return card('Dein Flight · Handicap-Index', rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Handicap-Index',
+    return card('Unter Freunden · Handicap-Index', rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Handicap-Index',
       `${fsRankListHtml(fsCompactRows(rk.rows, 3), entries)}${more}`);
   }
   const keys = FS_STAT_AREAS[areaKey];
@@ -452,7 +452,7 @@ function fsFlightCardHtml(areaKey) {
   if (!fo.profile.share_stats) {
     const others = linked.filter(f => (foOnlineOf(f) || {}).stats_on).length;
     if (!others) return '';
-    return card('Dein Flight', 'Wo stehst du im Flight?',
+    return card('Unter Freunden', 'Wo stehst du unter Freunden?',
       `<p class="sc-hint" style="margin: 0;">${others === 1 ? 'Ein Freund teilt' : `${others} Freunde teilen`} schon ${escRound(metrics[0].label)} und mehr. Teilst du auch, siehst du hier deinen Platz.</p>
       <button type="button" class="md-tonal-btn" onclick="fsToggleShare(true)"${fsUi.busy ? ' disabled' : ''}><span class="material-symbols-rounded">monitoring</span>Golf-Form &amp; Statistik teilen</button>`);
   }
@@ -462,21 +462,21 @@ function fsFlightCardHtml(areaKey) {
   const rk = fsRanking(entries, cur.k);
   const chips = metrics.length > 1 ? `<div class="fs-chips" role="radiogroup" aria-label="Wert für die Rangliste">${metrics.map(m => `<button type="button" role="radio" class="sc-chip ${m.k === cur.k ? 'on' : ''}" aria-checked="${m.k === cur.k}" onclick="fsSetStatMetric('${m.k}')">${escRound(m.short)}</button>`).join('')}</div>` : '';
   const better = cur.low ? 'weniger ist besser' : 'mehr ist besser';
-  return card(`Dein Flight · ${escRound(cur.label)}`, rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Noch zu wenig Daten von dir',
+  return card(`Unter Freunden · ${escRound(cur.label)}`, rk.myRank ? `Platz ${rk.myRank} von ${rk.count}` : 'Noch zu wenig Daten von dir',
     `${chips}${fsRankListHtml(fsCompactRows(rk.rows, 3), entries)}
       ${rk.none.length ? `<p class="sc-hint" style="margin: 0;">Zu wenig Daten: ${escRound(rk.none.join(', '))}</p>` : ''}
       <p class="sc-hint" style="margin: 0;">Für alle gleich: je 18 Loch, letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate${cur.k === 'net' ? ', nur Runden mit Spielvorgabe' : ''} – ${better}.</p>
       ${more}`);
 }
 
-/* ---------- Dein Flight in „Deine Zahlen“ (v4.199.0) ----------
-   Umschalter „vs. HCP | vs. Flight“. Im Flight-Modus je Zeile: mein Wert mit Trend, Flight-Durchschnitt und
+/* ---------- Freunde in „Deine Zahlen“ (v4.199.0) ----------
+   Umschalter „vs. HCP | vs. Freunde“. Im Freunde-Modus je Zeile: mein Wert mit Trend, Durchschnitt der Freunde und
    mein Platz – Tippen auf den Platz öffnet die Rangliste für diesen Wert. */
 
 const FS_CMP_KEY = 'gpg_perf_cmp';
 const FS_AREA_METRIC = { score: 'toPar', tee: 'fw', approach: 'gir', short: 'ud', putting: 'putts' };
 
-// Daten für die Übersicht oder null (kein Flight: ich teile nicht oder kein Freund teilt)
+// Daten für die Übersicht oder null (kein Vergleich: ich teile nicht oder kein Freund teilt)
 function fsOverviewData() {
   if (typeof foReady !== 'function' || !foReady()) return null;
   if (fo.profile === undefined) { fsUi.overviewSig = ''; setTimeout(() => foRefresh(false), 0); return null; }
@@ -499,10 +499,10 @@ function fsSetCmpMode(mode) {
 // Umschalter rechts neben „Deine Zahlen“
 function fsCmpToggleHtml(hi, mode) {
   const b = (k, label) => `<button type="button" role="radio" aria-checked="${mode === k}" class="${mode === k ? 'on' : ''}" onclick="fsSetCmpMode('${k}')">${label}</button>`;
-  return `<span class="pc-cmp" role="radiogroup" aria-label="Vergleich">${b('hcp', hi !== null ? `vs. HCP ${formatHcp(hi)}` : 'vs. HCP')}${b('flight', 'vs. Flight')}</span>`;
+  return `<span class="pc-cmp" role="radiogroup" aria-label="Vergleich">${b('hcp', hi !== null ? `vs. HCP ${formatHcp(hi)}` : 'vs. HCP')}${b('flight', 'vs. Freunde')}</span>`;
 }
 
-// Eine Zeile im Flight-Modus: { text, trend, avg, rank } für einen Bereich
+// Eine Zeile im Freunde-Modus: { text, trend, avg, rank } für einen Bereich
 function fsOverviewRow(data, areaKey) {
   const key = FS_AREA_METRIC[areaKey];
   const m = FS_METRICS.find(x => x.k === key);
