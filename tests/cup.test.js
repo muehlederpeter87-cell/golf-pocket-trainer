@@ -398,3 +398,28 @@ test('Automatisch zuordnen: auch Namen aus Einträgen anderer, aber nie mehrdeut
   assert.deepEqual(C.cupMergeSuggestions(two, []), []);
   assert.equal(C.cupMergeSuggestions([entries[1], { key: 'y', payload: { v: 1, date: '2026-05-01', games: [{ label: 'Z', ps: [{ n: 'Max Huber', s: 0, r: 1 }, { n: 'Anna', s: 1, r: 2 }] }] } }], []).length, 1);
 });
+
+/* v4.190.0: abweichende Ergebnisse derselben Runde */
+test('Abweichendes Ergebnis: nur bei fremdem Eintrag mit anderen Platzierungen', () => {
+  const mine = C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max', 'Anna'], [1, 2, 3])], 'Peter', 2026);
+  const same = C.cupEntriesFromRounds([round('r9', '2026-05-01', ['Ich', 'Peter', 'Anna'], [2, 1, 3], 'Golfclub Regau')], 'Max', 2026);
+  const other = C.cupEntriesFromRounds([round('r9', '2026-05-01', ['Ich', 'Peter', 'Anna'], [1, 2, 3])], 'Max', 2026);
+  assert.equal(mine[0].key, other[0].key);
+  // Gleiche Platzierungen (anderer Platzname): kein Hinweis
+  assert.deepEqual(C.cupResultConflicts(mine, [{ key: same[0].key, payload: same[0].payload, mine: false }], {}), []);
+  // Eigener Eintrag zählt: kein Hinweis
+  assert.deepEqual(C.cupResultConflicts(mine, [{ key: mine[0].key, payload: other[0].payload, mine: true }], {}), []);
+  // Max hat sich als Sieger eingetragen
+  const theirs = { ...other[0].payload, who: { n: 'Max', u: 'abcdefabcdef' } };
+  const d = C.cupResultConflicts(mine, [{ key: other[0].key, payload: theirs, mine: false }], {});
+  assert.equal(d.length, 1);
+  assert.equal(d[0].who, 'Max');
+  assert.equal(d[0].mine, 'Peter');
+  assert.equal(d[0].theirs, 'Max');
+  // „Passt so“ für genau diese Fassung
+  assert.deepEqual(C.cupResultConflicts(mine, [{ key: other[0].key, payload: theirs, mine: false }], {}, { [d[0].key]: d[0].sig }), []);
+  // Zuordnung („Maxi“ im Cup = „Max“ bei mir) wird berücksichtigt
+  const maxi = { ...same[0].payload, games: same[0].payload.games.map(g => ({ ...g, ps: g.ps.map(x => (x.n === 'Max' ? { ...x, n: 'Maxi' } : x)) })) };
+  assert.equal(C.cupResultConflicts(mine, [{ key: mine[0].key, payload: maxi, mine: false }], {}).length, 1);
+  assert.equal(C.cupResultConflicts(mine, [{ key: mine[0].key, payload: maxi, mine: false }], { maxi: 'Max' }).length, 0);
+});
