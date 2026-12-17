@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.181.0',
+    version: 'v4.182.0',
     date: 'Aktuell',
-    title: 'Gleich beim Start anmelden',
+    title: 'Rundenübersicht aufgeräumt',
     latest: true,
+    notes: [
+      'Oben in der Runde stehen jetzt nur noch Score, Stableford netto, drei Kennzahlen (Putts, Fairways, Grüns in Regulation) und die Verteilung: Birdies, Pars, Bogeys, Doppelbogeys.',
+      'Die doppelte Quoten-Leiste ist weg. Up & Down, Scrambling, Schläge ins Grün, Sandschläge, 1. Putt, SG Putten, 3-Putts, Strafschläge, Spielvorgabe und Differential stehen zugeklappt unter „Weitere Zahlen“ – mit Verlauf, wo es einen gibt.'
+    ]
+  },
+  {
+    version: 'v4.181.0',
+    date: 'Vorherige Version',
+    title: 'Gleich beim Start anmelden',
+    latest: false,
     notes: [
       'Öffnest du die App auf einem neuen Gerät, kannst du dich schon im ersten Bild der Tour anmelden („Schon ein Konto?“). Die App holt dann deinen Stand – Runden, Trainings, Profil und Einstellungen – und die Einrichtung entfällt.',
       'Liegt in deinem Konto noch nichts, geht es einfach mit den Einrichtungsfragen weiter.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.180.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cups: dein Cup steht oben',
     latest: false,
     notes: [

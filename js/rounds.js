@@ -1883,42 +1883,66 @@ function initHoleSwipe() {
   }, { passive: true });
 }
 
+/* Rundenübersicht (v4.182.0): oben nur das Wichtigste – drei Kennzahlen (Putts, Fairways, Grüns) und die
+   Verteilung der Scores. Alles Weitere steht zugeklappt unter „Weitere Zahlen“ als ruhige Liste. */
 function roundKpisHtml(st, r) {
-  const plain = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
-  const kpi = (key, value, label) => (r ? metricKpi(key, value, label, r.id) : plain(value, label));
+  const kpi = (key, value, label) => metricKpi(key, value, label, r.id);
   return `<div class="sc-kpis">
-    ${kpi('putts', st.puttHoles ? st.putts : '–', st.puttHoles && st.puttHoles < st.played ? `Putts (${st.puttHoles} Loch)` : 'Putts')}
+    ${kpi('putts', st.puttHoles ? st.putts : '–', st.puttHoles && st.puttHoles < st.played ? `Putts · ${st.puttHoles} Loch` : 'Putts')}
     ${kpi('fw', st.fwHoles ? `${st.fwHit}/${st.fwHoles}` : '–', 'Fairways')}
     ${kpi('gir', st.girHoles ? `${st.gir}/${st.girHoles}` : '–', 'Grüns in Reg.')}
-    ${kpi('birdies', st.eagles + st.birdies, 'Birdies+')}
-    ${plain(st.pars, 'Pars')}
-    ${kpi('pen', st.pen, 'Strafschläge')}
-  </div>
-  ${st.apHoles || st.sandHoles || st.d1Holes ? `<div class="sc-kpis ${st.d1Holes ? 'sc-kpis-2' : ''}">
-    ${kpi('ap', st.apHoles ? `${st.ap.green}/${st.apHoles}` : '–', 'Schläge ins Grün')}
-    ${kpi('sand', st.sandHoles ? st.sand : '–', st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge')}
-    ${kpi('d1', st.d1Holes ? `${formatDec(st.d1Sum / st.d1Holes)} m` : '–', 'Ø Abstand 1. Putt')}
-    ${st.d1Holes ? kpi('sgPutt', formatSigned(st.sgPutt), `SG Putten (${st.d1Holes} ${st.d1Holes === 1 ? 'Grün' : 'Grüns'})`) : ''}
-  </div>` : ''}`;
+  </div>`;
 }
 
-function roundHcpSummaryHtml(r) {
-  if (!r.tee) return '';
+// Score-Verteilung in einer Zeile: Birdies+, Pars, Bogeys, Doppelbogeys+
+function roundScoreMixHtml(st) {
+  const items = [
+    ['birdie', st.eagles + st.birdies, st.eagles + st.birdies === 1 ? 'Birdie+' : 'Birdies+'],
+    ['par', st.pars, st.pars === 1 ? 'Par' : 'Pars'],
+    ['bogey', st.bogeys, st.bogeys === 1 ? 'Bogey' : 'Bogeys'],
+    ['double', st.doubles, 'Doppel+']
+  ];
+  return `<div class="sc-mix" aria-label="Verteilung der Scores">${items.map(([k, n, label]) => `<div class="sc-mix-item ${k}${n ? '' : ' zero'}"><b>${n}</b><span>${label}</span></div>`).join('')}</div>`;
+}
+
+// Spielvorgabe, Stableford netto und Differential einer Runde (null ohne Abschlag)
+function roundHcpData(r) {
+  if (!r.tee) return null;
   const ch = roundCourseHcp(r);
   const stb = ch !== null ? r.h.reduce((a, h, i) => a + holeStableford(h, strokesReceived(ch, r.si[i])), 0) : null;
-  const d = roundDifferential(r);
-  const kpi = (value, label) => `<div class="sc-kpi"><b>${value}</b><span>${label}</span></div>`;
-  return `<div class="md-today-label">Abschlag ${escRound(r.tee.label)} · CR ${formatDec(r.tee.cr)} / Slope ${r.tee.slope}${typeof r.hi === 'number' ? ` · HCP-Index ${formatHcp(r.hi)}` : ''}</div>
-    <div class="sc-kpis">
-      ${kpi(ch === null ? '–' : (ch < 0 ? `+${-ch}` : ch), 'Spielvorgabe')}
-      ${kpi(stb === null ? '–' : stb, 'Stableford netto')}
-      ${d ? metricKpi('diff', formatDec(d.diff), 'Score-Differential', r.id) : kpi('–', 'Score-Differential')}
-    </div>
-    <p class="sc-hint">${d ? `Differential = 113 / Slope × (Brutto ${d.ags} − CR). ` : 'Differential erst nach 18 Löchern. '}${ch === null ? 'Ohne HCP-Index keine Spielvorgabe. ' : ''}Schätzung nach WHS.</p>`;
+  return { ch, stb, d: roundDifferential(r) };
+}
+
+// „Weitere Zahlen“: zugeklappte Liste, Werte mit Verlauf antippbar
+function roundMoreStatsHtml(st, r) {
+  const row = (label, value, key) => key
+    ? `<button type="button" class="sc-more-row" onclick="openRoundMetric('${key}', '${escRound(r.id)}')"><span>${label}</span><b>${value}</b><span class="material-symbols-rounded" aria-hidden="true">show_chart</span></button>`
+    : `<div class="sc-more-row"><span>${label}</span><b>${value}</b><span></span></div>`;
+  const q = (ok, n) => (n ? `${ok}/${n}` : '–');
+  const hcp = roundHcpData(r);
+  const rows = [
+    row('Up & Down', q(st.udOk, st.scrambleTry)),
+    row('Scrambling', q(st.scrambleOk, st.scrambleTry)),
+    st.apHoles ? row('Schläge ins Grün', q(st.ap.green, st.apHoles), 'ap') : '',
+    st.sandHoles || st.sandTry ? row(st.sandTry ? `Sandschläge · Save ${st.sandOk}/${st.sandTry}` : 'Sandschläge', st.sandHoles ? st.sand : '–', 'sand') : '',
+    st.d1Holes ? row('Ø Abstand 1. Putt', `${formatDec(st.d1Sum / st.d1Holes)} m`, 'd1') : '',
+    st.d1Holes ? row(`SG Putten · ${st.d1Holes} ${st.d1Holes === 1 ? 'Grün' : 'Grüns'}`, formatSigned(st.sgPutt), 'sgPutt') : '',
+    row('3-Putts', st.threePutts),
+    row('Strafschläge', st.pen, 'pen'),
+    hcp ? row('Spielvorgabe', hcp.ch === null ? '–' : (hcp.ch < 0 ? `+${-hcp.ch}` : hcp.ch)) : '',
+    hcp ? row('Score-Differential', hcp.d ? formatDec(hcp.d.diff) : '–', hcp.d ? 'diff' : '') : ''
+  ].filter(Boolean).join('');
+  const tee = r.tee ? `<p class="sc-hint" style="margin: 0;">Abschlag ${escRound(r.tee.label)} · CR ${formatDec(r.tee.cr)} / Slope ${r.tee.slope}${typeof r.hi === 'number' ? ` · HCP-Index ${formatHcp(r.hi)}` : ''}. ${hcp.d ? `Differential = 113 / Slope × (Brutto ${hcp.d.ags} − CR). ` : 'Differential erst nach 18 Löchern. '}${hcp.ch === null ? 'Ohne HCP-Index keine Spielvorgabe. ' : ''}Schätzung nach WHS.</p>` : '';
+  return `<details class="sc-more">
+    <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Weitere Zahlen</span></summary>
+    <div class="sc-more-list">${rows}</div>
+    ${tee}
+  </details>`;
 }
 
 function renderRoundDetailHtml(r) {
   const st = computeRoundStats(r);
+  const hcpHead = roundHcpData(r);
   const credit = roundCreditHoles(r);
   const tb = teamBallSummary(r);
   const teamOnly = !st.played;
@@ -1947,17 +1971,12 @@ function renderRoundDetailHtml(r) {
         <div class="md-today-label">${formatRoundDate(r.date)} · ${st.played} von ${r.holes} Loch</div>
         <div class="font-display" style="font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere;">${escRound(r.course)}</div>
       </div>
-      <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}</div>
+      <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}${hcpHead && hcpHead.stb !== null ? `<br>${hcpHead.stb} Stableford netto` : ''}</div>
     </div>
     ${teamMeta}
-    ${st.fwHoles || st.girHoles ? roundShortGameStripHtml(st, null) : ''}
     ${roundKpisHtml(st, r)}
-    <div class="md-home-meta">${[
-      st.bogeys ? `${st.bogeys}× Bogey` : '',
-      st.doubles ? `${st.doubles}× Doppelbogey oder schlechter` : '',
-      st.threePutts ? `${st.threePutts}× 3-Putt` : ''
-    ].filter(Boolean).join(' · ') || 'Saubere Runde!'}</div>
-    ${roundHcpSummaryHtml(r)}
+    ${roundScoreMixHtml(st)}
+    ${roundMoreStatsHtml(st, r)}
     ${st.sgHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> Strokes Gained aus ${st.sgHoles} getrackten ${st.sgHoles === 1 ? 'Loch' : 'Löchern'}: Abschlag ${formatSigned(st.sgOtt)} · Annäherung ${formatSigned(st.sgApp)} · Kurzspiel ${formatSigned(st.sgArg)} · Putten ${formatSigned(st.sgPuttT)} · gesamt <strong>${formatSigned(st.sgTot)}</strong></div>` : st.trackedHoles ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">timeline</span> ${st.trackedHoles} ${st.trackedHoles === 1 ? 'Loch' : 'Löcher'} getrackt – für Strokes Gained müssen Schläge + Putts + Strafschläge den Score ergeben und die Grünmitte gespeichert sein.</div>` : ''}
     ${roundExtMetaHtml(r, st)}
     ${r.src === 'hole19' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Hole19 übernommen${r.ext && !r.h.some(x => x.p !== null) ? ' – Putts, Fairways und Grüns sind Rundensummen.' : '.'}</div>` : ''}
