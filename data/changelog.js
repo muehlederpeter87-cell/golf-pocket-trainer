@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.196.0',
+    version: 'v4.197.0',
     date: 'Aktuell',
-    title: 'Neue Runde: Auswahllisten und Abschlag je Mitspieler',
+    title: 'Golffreunde per Link einladen',
     latest: true,
+    notes: [
+      'Unter Golffreunde gibt es „Freunde einladen“: Du schickst deinen persönlichen Link per WhatsApp, Mail oder kopiert. Den Spielernamen musst du niemandem mehr buchstabieren.',
+      'Wer den Link öffnet, sieht unter Golffreunde „Einladung per Link“ mit deinem Namen und Avatar und verbindet sich mit einem Tipp. Hat er noch kein Konto oder keinen Spielernamen, merkt sich die App die Einladung, bis er so weit ist.',
+      'Du bekommst dann wie gewohnt eine Anfrage und nimmst sie an. Eine offene Einladung zählt am Menüpunkt Golffreunde mit.'
+    ]
+  },
+  {
+    version: 'v4.196.0',
+    date: 'Vorherige Version',
+    title: 'Neue Runde: Auswahllisten und Abschlag je Mitspieler',
+    latest: false,
     notes: [
       'Löcher und Abschlag wählst du jetzt aus einer Liste. Herren oder Damen steckt mit im Abschlag (z. B. „Gelb · Herren“), daneben steht dein Handicap-Index – das Formular ist deutlich kürzer.',
       'Jeder Mitspieler bekommt einen eigenen Abschlag. Daneben steht gleich seine Spielvorgabe. Sie zählt für Stableford, Einzelwertung und Spielformen – z. B. Rot · Damen mit anderem Course Rating und Slope als deine Herren-Wertung von Weiß.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.195.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Scorekarte aufgeräumt',
     latest: false,
     notes: [

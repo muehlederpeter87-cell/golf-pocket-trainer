@@ -113,6 +113,30 @@ function foMergeFriends(local, online, opts) {
   return { friends, changed, added };
 }
 
+/* Einladungslink (v4.197.0): …/?freund=spielername. Wer ihn öffnet, sieht unter Golffreunde
+   „<Name> lädt dich ein“ und fragt mit einem Tipp an – auch erst nach Konto und Spielernamen. */
+const FO_INVITE_PARAM = 'freund';
+const FO_INVITE_KEY = 'gpg_friend_invite';
+
+function foInviteLink(base, username) {
+  const u = foCleanUsername(username);
+  return u ? `${String(base || '').split(/[?#]/)[0]}?${FO_INVITE_PARAM}=${encodeURIComponent(u)}` : '';
+}
+
+// Spielername aus der Adresse ('' = keine gültige Einladung)
+function foInviteFromSearch(search) {
+  const m = new RegExp(`[?&]${FO_INVITE_PARAM}=([^&#]*)`).exec(String(search || ''));
+  if (!m) return '';
+  let u = '';
+  try { u = foCleanUsername(decodeURIComponent(m[1])); } catch (e) { return ''; }
+  return foUsernameProblem(u) ? '' : u;
+}
+
+function foInviteText(name, username, link) {
+  const who = String(name || '').trim();
+  return `${who ? `${who} hier – ` : ''}trainier und spiel mit mir im Golf Pocket Trainer! Über diesen Link verbindest du dich mit mir (@${foCleanUsername(username)}) als Golffreund: ${link}`;
+}
+
 /* ---------- App-Teil (Browser) ---------- */
 
 const fo = {
@@ -231,13 +255,104 @@ function foAfterSync() {
 
 // Abgemeldet oder Konto gelöscht: nichts mehr anzeigen (die Golffreunde bleiben)
 function foReset() {
-  Object.assign(fo, { profile: undefined, list: [], invites: [], results: null, q: '', busy: false, error: '', editName: false, loadedAt: 0, sent: {} });
+  Object.assign(fo, { profile: undefined, list: [], invites: [], results: null, q: '', busy: false, error: '', editName: false, loadedAt: 0, sent: {}, inviter: undefined });
   if (typeof rs !== 'undefined') { rs.inbox = []; rs.view = {}; }
 }
 
 function foIncomingCount() {
   const rounds = typeof rs !== 'undefined' ? rs.inbox.length : 0;
-  return foReady() ? fo.list.filter(x => x.rel === 'incoming').length + fo.invites.length + rounds : 0;
+  const link = foPendingInvite() ? 1 : 0;
+  return foReady() ? fo.list.filter(x => x.rel === 'incoming').length + fo.invites.length + rounds + link : link;
+}
+
+/* --- Einladungslink --- */
+
+function foPendingInvite() {
+  try { return foInviteFromSearch(`?${FO_INVITE_PARAM}=${localStorage.getItem(FO_INVITE_KEY) || ''}`); } catch (e) { return ''; }
+}
+
+function foClearInvite() {
+  try { localStorage.removeItem(FO_INVITE_KEY); } catch (e) {}
+  fo.inviter = undefined;
+}
+
+// Beim Start: Einladung aus der Adresse merken und die Adresse wieder sauber machen
+function foCaptureInvite() {
+  if (typeof location === 'undefined') return;
+  const u = foInviteFromSearch(location.search);
+  if (!u) return;
+  try { localStorage.setItem(FO_INVITE_KEY, u); } catch (e) {}
+  fo.inviter = undefined;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  setTimeout(() => {
+    showToast(`@${u} lädt dich als Golffreund ein – du findest die Einladung unter Golffreunde (Menü ⋮).`, 6000);
+    if (typeof updateMenuBadges === 'function') updateMenuBadges();
+  }, 1200);
+}
+if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', foCaptureInvite);
+
+// Wer lädt ein? Einmal über die Suche nachschlagen (genauer Spielername)
+async function foLookupInviter() {
+  const u = foPendingInvite();
+  if (!u || fo.inviter !== undefined || !foReady() || !fo.profile) return;
+  fo.inviter = null;
+  try {
+    const res = await accountRpc('profile_search', { p_q: u });
+    const hit = (Array.isArray(res) ? res : []).find(x => x.username === u) || null;
+    if (!hit && fo.profile.username === u) { foClearInvite(); return; }
+    if (hit && (foRelOf(hit.uid) || hit.rel) === 'accepted') {
+      showToast(`Du bist mit ${hit.name || `@${hit.username}`} schon verbunden.`);
+      foClearInvite();
+    } else fo.inviter = hit || { username: u, missing: true };
+  } catch (e) {
+    fo.inviter = undefined;
+    return;
+  }
+  foRerender();
+}
+
+async function foAcceptInvite() {
+  const x = fo.inviter;
+  if (!x || !x.uid) return;
+  await foAction('request', x.uid);
+  if (!fo.error) foClearInvite();
+  foRerender();
+}
+
+function foDismissLinkInvite() {
+  foClearInvite();
+  foRerender();
+  if (typeof updateMenuBadges === 'function') updateMenuBadges();
+}
+
+// Hinweis oben auf der Seite: wer dich eingeladen hat und was als Nächstes kommt
+function foLinkInviteHtml() {
+  const u = foPendingInvite();
+  if (!u) return '';
+  const no = `<button type="button" class="md-text-btn" onclick="foDismissLinkInvite()"><span>Nein danke</span></button>`;
+  const box = (text, btn) => `<div class="cup-names-note fo-invite"><span>${text}</span><span class="fo-invite-btns">${btn}${no}</span></div>`;
+  if (!foReady()) return box(`<b>@${escRound(u)}</b> lädt dich als Golffreund ein. Leg ein Konto an oder melde dich an – danach verbindest du dich mit einem Tipp.`, '');
+  if (!fo.profile) return box(`<b>@${escRound(u)}</b> lädt dich als Golffreund ein. Wähle zuerst deinen Spielernamen, danach verbindest du dich mit einem Tipp.`, '');
+  if (fo.inviter === undefined) { setTimeout(foLookupInviter, 0); return ''; }
+  const x = fo.inviter;
+  if (!x) return '';
+  if (x.missing) return box(`Die Einladung von <b>@${escRound(u)}</b> passt zu keinem Spielernamen mehr – vielleicht hat er ihn geändert. Frag ihn nach dem neuen.`, '');
+  const rel = foRelOf(x.uid) || x.rel;
+  if (rel === 'outgoing') return box(`Anfrage an <b>${escRound(x.name || `@${x.username}`)}</b> ist verschickt – sobald er annimmt, seid ihr verbunden.`, '');
+  const busy = fo.busy ? ' disabled' : '';
+  return `<span class="md-today-label">Einladung per Link</span>${foPersonHtml(x, `<button type="button" class="md-filled-btn" onclick="foAcceptInvite()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>${rel === 'incoming' ? 'Annehmen' : 'Verbinden'}</span></button>${no}`)}`;
+}
+
+// Eigenen Einladungslink teilen (Teilen-Menü, sonst kopieren)
+async function foShareInvite() {
+  if (!fo.profile) return;
+  const link = foInviteLink(location.origin + location.pathname, fo.profile.username);
+  const text = foInviteText(userProfile && userProfile.n, fo.profile.username, link);
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Golf Pocket Trainer', text }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); showToast('Einladung kopiert – schick sie per WhatsApp oder Mail.'); }
+  catch (e) { showToast(link, 6000); }
 }
 
 /* --- Spielername --- */
@@ -481,6 +596,7 @@ function foCardHtml() {
   if (!accountSignedIn()) {
     return `<article class="md-home-card">
     ${head('Freunde in der App finden')}
+    ${foLinkInviteHtml()}
     <p class="sc-hint" style="margin: 0;">Mit einem Konto findest du Freunde über ihren Spielernamen. Avatar und Handicap deiner Golffreunde kommen dann automatisch, und du lädst sie mit einem Tipp in deine Cups ein.</p>
     <button type="button" class="md-tonal-btn" style="justify-content: center;" onclick="openMenuPage('data')"><span class="material-symbols-rounded" style="font-size: 18px;">login</span><span>Konto anlegen oder anmelden</span></button>
   </article>`;
@@ -495,6 +611,7 @@ function foCardHtml() {
     const suggest = fo.profile ? fo.profile.username : foSuggestUsername(userProfile.n);
     return `<article class="md-home-card">
     ${head(fo.profile ? 'Spielernamen ändern' : 'Wähle deinen Spielernamen')}
+    ${fo.profile ? '' : foLinkInviteHtml()}
     <p class="sc-hint" style="margin: 0;">Unter diesem Namen finden dich deine Freunde. Sie sehen deinen Namen aus dem Profil und deinen Avatar, nach dem Annehmen auch dein Handicap. Deine E-Mail sieht niemand, und eine Liste aller Nutzer gibt es nicht.</p>
     <form class="acc-form" onsubmit="foSaveUsername(event)" novalidate>
       <label class="acc-label" for="foUsername">Spielername (3–20 Zeichen: a–z, 0–9, Punkt, Unterstrich)</label>
@@ -512,12 +629,15 @@ function foCardHtml() {
   const accepted = fo.list.filter(x => x.rel === 'accepted');
   return `<article class="md-home-card">
     ${head(`Du bist @${escRound(fo.profile.username)}`)}
+    ${foLinkInviteHtml()}
     ${foInvitesHtml()}
     ${typeof rsInboxHtml === 'function' ? rsInboxHtml() : ''}
     ${incoming.length ? `<span class="md-today-label">Anfragen an dich</span>
     ${incoming.map(x => foPersonHtml(x, `<button type="button" class="md-filled-btn" onclick="foAction('accept', '${escRound(x.uid)}')"${busy}><span>Annehmen</span></button>
       <button type="button" class="md-text-btn" onclick="foAction('decline', '${escRound(x.uid)}')"${busy}><span>Ablehnen</span></button>`)).join('')}` : ''}
-    <label class="acc-label" for="foSearch">Freund suchen</label>
+    <button type="button" class="md-tonal-btn" style="justify-content: center;" onclick="foShareInvite()"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Freunde einladen</span></button>
+    <p class="sc-hint" style="margin: 0;">Schick deinen Link per WhatsApp oder Mail. Wer ihn öffnet, verbindet sich mit einem Tipp mit dir – auch wenn er die App erst noch einrichtet.</p>
+    <label class="acc-label" for="foSearch">Oder Freund suchen</label>
     <div class="fo-at-wrap"><span aria-hidden="true">@</span><input id="foSearch" class="sc-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Spielername deines Freundes" value="${escRound(fo.q)}" oninput="foSearchInput(this.value)"></div>
     <div id="foResults" class="fo-results">${foResultsHtml()}</div>
     ${err}
@@ -535,5 +655,5 @@ function foOnlineOf(f) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { foCleanUsername, foUsernameProblem, foSuggestUsername, foErrorText, foPublicFields, foProfileDiffers, foMergeFriends };
+  module.exports = { foCleanUsername, foUsernameProblem, foSuggestUsername, foErrorText, foPublicFields, foProfileDiffers, foMergeFriends, foInviteLink, foInviteFromSearch, foInviteText };
 }

@@ -28,7 +28,7 @@ js/cup-sync.js        gemeinsamer Cup über Supabase (freiwillig, bis zu 10 Cups
 js/account-sync.js    Konto & Geräte-Abgleich über Supabase (E-Mail + Passwort, freiwillig; gleicht den Backup-Inhalt ab, fragt bei Konflikten; getestet)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
-js/friends-online.js  Freunde mit Konto: Spielername, Suche, Anfragen, Verknüpfung mit den Golffreunden (Avatar, Handicap), Cup-Einladungen (getestet)
+js/friends-online.js  Freunde mit Konto: Spielername, Suche, Einladungslink, Anfragen, Verknüpfung mit den Golffreunden (Avatar, Handicap), Cup-Einladungen (getestet)
 js/round-share.js     Runden mit Freunden: geteilte Runden ansehen, gemeinsame Runde an verbundene Mitspieler schicken und aus ihrer Sicht übernehmen (getestet)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
