@@ -2235,6 +2235,11 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-pl-row { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
 .sc-pl-row .sc-pl-name { flex: 1 1 55%; min-width: 0; }
 .sc-pl-row .sc-pl-hi { flex: 1 1 35%; min-width: 0; }
+.sc-pl-form + .sc-pl-form { margin-top: 0.3rem; }
+/* v4.196.0: Abschlag je Mitspieler unter Name und HCP, daneben seine Spielvorgabe */
+.sc-pl-tee { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.35rem; padding-right: 3.15rem; }
+.sc-pl-tee select { flex: 1 1 auto; min-width: 0; }
+.sc-pl-ch { flex: 0 0 auto; font-size: 0.8rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
 .sc-pl-del { width: 2.75rem; height: 2.75rem; flex-shrink: 0; border-radius: 999px; display: grid; place-items: center; color: var(--md-sys-color-on-surface-variant); background-color: var(--md-sys-color-surface-container); }
 .sc-pl-del.sm { width: 2rem; height: 2rem; background: none; }
 .sc-pl-del.sm .material-symbols-rounded { font-size: 18px; }

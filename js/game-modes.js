@@ -375,7 +375,7 @@ function skinsResult(nets) {
 function gameResult(r, names, game) {
   const fmt = game || rawRoundGames(r)[0];
   if (!fmt || fmt.k === 'stroke') return null;
-  const players = [{ s: r.h.map(x => x.s), hi: r.hi }, ...(r.pl || []).map(p => ({ s: p.s, hi: p.hi }))];
+  const players = [{ s: r.h.map(x => x.s), hi: r.hi }, ...(r.pl || []).map(p => ({ s: p.s, hi: p.hi, tee: p.tee }))];
   const n = players.length;
   const nm = (i) => (names && names[i]) || (i ? `Spieler ${i + 1}` : 'Ich');
   const info = gameModeInfo(fmt.k);
@@ -395,7 +395,7 @@ function gameResult(r, names, game) {
   const teamBall = isTeamBallMode(fmt.k);
   const isTeam = GAME_TEAM_MODES.includes(fmt.k);
   const sideName = (s) => (isTeam ? s.map(nm).join(' & ') : nm(s[0]));
-  const chs = players.map(p => gmLib.playerCourseHcp(r, p.hi));
+  const chs = players.map(p => gmLib.playerCourseHcp(r, p.hi, p.tee));
   const net = !fmt.gross && Array.isArray(r.si) && chs.every(c => c !== null);
   const hc = net ? gameHandicaps(fmt.k, chs, sides) : null;
   const si = (i) => (Array.isArray(r.si) ? r.si[i] : null);

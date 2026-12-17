@@ -53,7 +53,7 @@ function rsCompactRound(r) {
     id: r.id, date: r.date, course: r.course, holes: r.holes,
     tee: r.tee || null, si: r.si || null, len: r.len || null, hi: typeof r.hi === 'number' ? r.hi : null,
     h: r.h.map(x => ({ par: x.par, s: x.s })),
-    pl: (r.pl || []).map(p => ({ n: p.n, hi: p.hi, s: p.s })),
+    pl: (r.pl || []).map(p => ({ n: p.n, hi: p.hi, s: p.s, ...(p.tee ? { tee: p.tee } : {}) })),
     ...(Array.isArray(r.games) && r.games.length ? { games: r.games } : {})
   };
 }
@@ -103,6 +103,10 @@ function rsFlipRound(payload, opts) {
     return own || r.pl[p - 1].n;
   };
   const hiOf = p => (p === 0 ? r.hi : r.pl[p - 1].hi);
+  // v4.196.0: Abschlag je Spieler – der Empfänger bekommt seinen als Abschlag der Runde
+  const teeOf = p => (p === 0 ? r.tee || null : r.pl[p - 1].tee || r.tee || null);
+  const myTee = teeOf(j);
+  const sameTee = (a, b) => !!a && !!b && a.cr === b.cr && a.slope === b.slope && (a.par || null) === (b.par || null);
   const mine = rsScoresOf(r, j);
   const games = (r.games || []).map(g => {
     let t = order.map(p => (Array.isArray(g.t) && (g.t[p] === 0 || g.t[p] === 1) ? g.t[p] : 0));
@@ -116,9 +120,11 @@ function rsFlipRound(payload, opts) {
     id: o.newId || `r${Date.now().toString(36)}`,
     date: r.date, course: r.course, holes: r.holes, status: 'done', cur: 0,
     h: r.h.map((x, i) => ({ par: x.par, s: Number.isInteger(mine[i]) ? mine[i] : null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null })),
-    tee: r.tee, si: r.si, len: r.len,
+    tee: myTee, si: r.si,
+    // Längen gelten für den Abschlag des Absenders
+    len: sameTee(myTee, r.tee) || (!myTee && !r.tee) ? r.len : null,
     hi: typeof hiOf(j) === 'number' ? hiOf(j) : null,
-    pl: order.slice(1).map(p => ({ n: nameOf(p), hi: hiOf(p), s: rsScoresOf(r, p) })),
+    pl: order.slice(1).map(p => ({ n: nameOf(p), hi: hiOf(p), s: rsScoresOf(r, p), ...(teeOf(p) && !sameTee(teeOf(p), myTee) ? { tee: teeOf(p) } : {}) })),
     ...(games.length ? { games } : {})
   };
 }

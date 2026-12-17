@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.195.0',
+    version: 'v4.196.0',
     date: 'Aktuell',
-    title: 'Scorekarte aufgeräumt',
+    title: 'Neue Runde: Auswahllisten und Abschlag je Mitspieler',
     latest: true,
+    notes: [
+      'Löcher und Abschlag wählst du jetzt aus einer Liste. Herren oder Damen steckt mit im Abschlag (z. B. „Gelb · Herren“), daneben steht dein Handicap-Index – das Formular ist deutlich kürzer.',
+      'Jeder Mitspieler bekommt einen eigenen Abschlag. Daneben steht gleich seine Spielvorgabe. Sie zählt für Stableford, Einzelwertung und Spielformen – z. B. Rot · Damen mit anderem Course Rating und Slope als deine Herren-Wertung von Weiß.',
+      'Schickst du die Runde einem verbundenen Golffreund, bekommt er seinen Abschlag als Abschlag der Runde und du stehst mit deinem bei ihm drin.'
+    ]
+  },
+  {
+    version: 'v4.195.0',
+    date: 'Vorherige Version',
+    title: 'Scorekarte aufgeräumt',
+    latest: false,
     notes: [
       'Je Spieler stehen nur noch die Schläge und eine Zeile Stableford-Punkte – netto, wenn alle einen HCP-Index haben, sonst für alle brutto. Bisher waren es drei Zeilen pro Spieler (Schläge, brutto, netto).',
       'Deine Putts stehen in einem eigenen Abschnitt unter den Spielern. Fairway, GIR, Sand und Schläger ins Grün zeigt die Scorekarte nur noch in der Rundenansicht, beim Scoren bleibt sie schlank.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.194.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Loch-Eingabe: nur Schläge und Putts',
     latest: false,
     notes: [

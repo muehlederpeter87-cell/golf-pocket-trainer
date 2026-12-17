@@ -176,11 +176,24 @@ function roundCourseHcp(r) {
   return playerCourseHcp(r, r.hi);
 }
 
-// Spielvorgabe für einen beliebigen Handicap-Index auf dem Abschlag der Runde (auch für Mitspieler)
-function playerCourseHcp(r, hi) {
-  if (!r.tee || r.holes !== 18 || typeof hi !== 'number') return null;
-  const par = r.h.reduce((a, x) => a + x.par, 0);
-  return Math.round(hi * (r.tee.slope / 113) + (r.tee.cr - par));
+/* Spielvorgabe für einen Handicap-Index. tee (v4.196.0): eigener Abschlag eines Mitspielers
+   { label, cr, slope, par? } – sonst der Abschlag der Runde. par = Par dieses Abschlags, falls es von den
+   Pars der Runde abweicht (z. B. Damen-Par). Nach WHS: Index × Slope/113 + (Course Rating − Par). */
+function playerCourseHcp(r, hi, tee) {
+  const t = tee || r.tee;
+  if (!t || r.holes !== 18 || typeof hi !== 'number') return null;
+  const par = typeof t.par === 'number' ? t.par : r.h.reduce((a, x) => a + x.par, 0);
+  return Math.round(hi * (t.slope / 113) + (t.cr - par));
+}
+
+// Abschlag mit Wertung prüfen: { label, cr, slope, par? } oder null
+function sanitizeTee(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return null;
+  const cr = Number(t.cr), slope = Number(t.slope);
+  if (!(Number.isFinite(cr) && cr >= 50 && cr <= 85 && Number.isInteger(slope) && slope >= 55 && slope <= 155)) return null;
+  const label = typeof t.label === 'string' ? t.label.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+  const par = Number.isInteger(t.par) && t.par >= 27 && t.par <= 80 ? t.par : null;
+  return { label, cr: Math.round(cr * 10) / 10, slope, ...(par ? { par } : {}) };
 }
 
 /* Mitspieler auf der Scorekarte (v4.76.0): bis zu 3, je Name, Handicap-Index (optional) und Schläge pro Loch */
@@ -199,14 +212,16 @@ function sanitizePartners(raw, holes) {
       const v = Array.isArray(p.s) ? p.s[i] : null;
       s.push(Number.isInteger(v) && v >= 1 && v <= 20 ? v : null);
     }
-    out.push({ n, hi, s });
+    // v4.196.0: eigener Abschlag (sonst gilt der Abschlag der Runde)
+    const tee = sanitizeTee(p.tee);
+    out.push({ n, hi, s, ...(tee ? { tee } : {}) });
   });
   return out;
 }
 
 // Brutto, Netto-Stableford und Spielvorgabe eines Spielers. scores = Schläge pro Loch (null = offen)
-function playerRoundResult(r, scores, hi) {
-  const ch = playerCourseHcp(r, hi);
+function playerRoundResult(r, scores, hi, tee) {
+  const ch = playerCourseHcp(r, hi, tee);
   const withStb = ch !== null && Array.isArray(r.si);
   let strokes = 0, par = 0, played = 0, stb = 0;
   r.h.forEach((x, i) => {
@@ -223,7 +238,7 @@ function playerRoundResult(r, scores, hi) {
 // Wertung aller Spieler der Runde: ich + Mitspieler, sortiert nach Stableford (falls für alle vorhanden), sonst nach Brutto zu Par
 function roundLeaderboard(r) {
   const me = { name: 'Ich', me: true, ...playerRoundResult(r, r.h.map(x => x.s), r.hi) };
-  const rows = [me, ...(r.pl || []).map((p, i) => ({ name: p.n, idx: i, ...playerRoundResult(r, p.s, p.hi) }))];
+  const rows = [me, ...(r.pl || []).map((p, i) => ({ name: p.n, idx: i, ...playerRoundResult(r, p.s, p.hi, p.tee) }))];
   const byStb = rows.every(x => x.stb !== null);
   const key = (x) => byStb ? -x.stb : x.played ? x.toPar : 1e9;
   const sorted = rows.slice().sort((a, b) => key(a) - key(b) || (a.me ? -1 : b.me ? 1 : 0));
@@ -774,6 +789,7 @@ if (typeof module !== 'undefined' && module.exports) {
     formatMetricDelta,
     formatSigned,
     playerCourseHcp,
+    sanitizeTee,
     PARTNERS_MAX,
     sanitizePartners,
     playerRoundResult,
