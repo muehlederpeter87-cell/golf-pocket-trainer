@@ -142,8 +142,48 @@ function accountSanitizeMeta(raw) {
     dirty: s.dirty === true,
     conflict: s.conflict === true,
     syncedAt: str(s.syncedAt, 40),
-    device: str(s.device, 40)
+    device: str(s.device, 40),
+    hintSnz: /^\d{4}-\d{2}-\d{2}$/.test(s.hintSnz) ? s.hintSnz : '',
+    hintNo: Number.isInteger(s.hintNo) && s.hintNo > 0 ? Math.min(s.hintNo, 99) : 0
   };
+}
+
+/* Hinweis auf „Heute“ für alle ohne Konto: gelegentlich, mit wechselnden Vorteilen.
+   Nach „Nicht jetzt“ erst nach 14, dann 30, dann 60 Tagen wieder. */
+const ACCOUNT_HINTS = [
+  { icon: 'devices', title: 'Dein Stand auf allen Geräten', sub: 'Mit einem Konto siehst du Runden, Trainings und Statistik auf Handy, Tablet und Computer – immer gleich.' },
+  { icon: 'shield', title: 'Nichts geht verloren', sub: 'Handy weg oder neu? Mit einem Konto meldest du dich an und alles ist wieder da – ganz ohne Backup-Datei.' },
+  { icon: 'group', title: 'Golffreunde finden', sub: 'Mit einem Konto findest du Freunde über ihren Spielernamen – Handicap und Profilbild kommen automatisch.' },
+  { icon: 'sports_golf', title: 'Runden mit Freunden teilen', sub: 'Gemeinsam gespielt? Mit einem Konto landet die Runde auch bei deinen Mitspielern – und zum Cup lädst du mit einem Tipp ein.' }
+];
+const ACCOUNT_HINT_SNOOZE_DAYS = [14, 30, 60];
+const ACCOUNT_HINT_GRACE_DAYS = 3;
+
+function accountAddDays(day, n) {
+  const [y, m, d] = String(day).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+// ctx: { configured, signedIn, hasData, since: erster Tag mit der App ('YYYY-MM-DD' | '') }
+function accountHintDue(meta, today, ctx) {
+  const m = meta || {};
+  const c = ctx || {};
+  if (!c.configured || c.signedIn || !c.hasData) return false;
+  // Wer hier schon ein Konto hatte (abgemeldet), bekommt keine Werbung dafür
+  if (m.uid) return false;
+  if (c.since && String(today) < accountAddDays(c.since, ACCOUNT_HINT_GRACE_DAYS)) return false;
+  return !m.hintSnz || String(today) >= m.hintSnz;
+}
+
+function accountHintSnooze(no, today) {
+  const n = Math.max(0, Number(no) || 0);
+  return accountAddDays(today, ACCOUNT_HINT_SNOOZE_DAYS[Math.min(n, ACCOUNT_HINT_SNOOZE_DAYS.length - 1)]);
+}
+
+// Jedes Mal ein anderer Vorteil
+function accountHintPick(no) {
+  const n = Math.max(0, Number(no) || 0);
+  return ACCOUNT_HINTS[n % ACCOUNT_HINTS.length];
 }
 
 /* ---------- App-Teil (Browser) ---------- */
@@ -152,6 +192,7 @@ let accountMeta = null;
 const accountUi = { mode: 'signin', busy: false, error: '', info: '', pwForm: false, remote: null, offline: false, expired: false };
 let accountPushTimer = null;
 let accountApplying = false;
+let accountReloading = false;
 let accountRunning = null;
 let accountLastPull = 0;
 
@@ -346,6 +387,7 @@ async function accountPull() {
   m.syncedAt = new Date().toISOString();
   saveAccountMeta();
   clearTimeout(accountPushTimer);
+  accountReloading = true;
   showToast(`Stand vom ${row.device || 'anderen Gerät'} geladen. App lädt neu …`);
   setTimeout(() => location.reload(), 900);
   return true;
@@ -464,10 +506,13 @@ async function accountSubmit(event) {
   if (event) event.preventDefault();
   if (accountUi.busy) return;
   const signup = accountUi.mode === 'signup';
-  const email = accountCleanEmail(accountFormVal('accEmail'));
-  const password = accountFormVal('accPassword');
+  // Das Formular gibt es in „Daten & Backup“ und in der Start-Tour: Werte aus dem abgeschickten lesen
+  const fields = event && event.target && event.target.elements;
+  const val = (name) => (fields && fields[name] ? fields[name].value : accountFormVal('acc' + name[0].toUpperCase() + name.slice(1)));
+  const email = accountCleanEmail(val('email'));
+  const password = val('password');
   const problem = accountCredentialProblem(email, password, signup);
-  if (signup && !problem && password !== accountFormVal('accPassword2')) {
+  if (signup && !problem && password !== val('password2')) {
     accountUi.error = 'Die beiden Passwörter sind nicht gleich.';
     accountRerender();
     return;
@@ -487,8 +532,10 @@ async function accountSubmit(event) {
     accountUi.busy = false;
     accountUi.mode = 'signin';
     accountUpdateMenu();
+    if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
     showToast(signup ? 'Konto erstellt. Deine Daten werden abgeglichen …' : 'Angemeldet. Deine Daten werden abgeglichen …');
     await accountSync({ quiet: true });
+    if (typeof tourAfterAccount === 'function') tourAfterAccount(signup);
   } catch (e) {
     accountUi.error = accountErrorText(e);
   } finally {
@@ -567,6 +614,7 @@ async function accountDelete() {
 /* ---------- Anzeige ---------- */
 
 function accountRerender() {
+  if (typeof tourAccountRerender === 'function') tourAccountRerender();
   if (typeof currentMainTab !== 'undefined' && currentMainTab === 'data' && typeof renderDataManageView === 'function') {
     // Eingaben im Formular nicht verlieren
     const keep = ['accEmail', 'accPassword', 'accPassword2', 'accNewPassword', 'accNewPassword2'].map(id => [id, accountFormVal(id)]);
@@ -596,6 +644,32 @@ function accountStatusLine() {
   return 'Noch nicht abgeglichen.';
 }
 
+// Anmelde-/Registrier-Formular; prefix trennt die IDs von „Daten & Backup“ und Start-Tour
+function accountFormHtml(prefix) {
+  const esc = typeof escRound === 'function' ? escRound : String;
+  const m = loadAccountMeta();
+  const signup = accountUi.mode === 'signup';
+  const busy = accountUi.busy ? ' disabled' : '';
+  const err = accountUi.error ? `<p class="sc-hint acc-error" role="alert" style="margin: 0;">${esc(accountUi.error)}</p>` : '';
+  return `<form class="acc-form" onsubmit="accountSubmit(event)" novalidate>
+      <label class="acc-label" for="${prefix}Email">E-Mail</label>
+      <input id="${prefix}Email" name="email" class="sc-input" type="email" autocomplete="${signup ? 'email' : 'username'}" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(accountUi.expired ? m.email : '')}" required>
+      <label class="acc-label" for="${prefix}Password">Passwort${signup ? ` (mindestens ${ACCOUNT_MIN_PASSWORD} Zeichen)` : ''}</label>
+      <input id="${prefix}Password" name="password" class="sc-input" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required>
+      ${signup ? `<label class="acc-label" for="${prefix}Password2">Passwort wiederholen</label>
+      <input id="${prefix}Password2" name="password2" class="sc-input" type="password" autocomplete="new-password" required>` : ''}
+      ${err}
+      <button type="submit" class="md-filled-btn" style="justify-content: center;"${busy}>
+        <span class="material-symbols-rounded" style="font-size: 18px;">${signup ? 'person_add' : 'login'}</span><span>${accountUi.busy ? 'Moment …' : signup ? 'Konto erstellen' : 'Anmelden'}</span>
+      </button>
+    </form>
+    <p class="sc-hint" style="margin: 0;">${signup
+      ? 'Schon ein Konto? <button type="button" class="cup-link" onclick="accountSetMode(\'signin\')">Anmelden</button>'
+      : 'Noch kein Konto? <button type="button" class="cup-link" onclick="accountSetMode(\'signup\')">Konto erstellen</button>'}</p>
+    <p class="sc-hint" style="margin: 0;">Merk dir dein Passwort gut: Es gibt keine E-Mail zum Zurücksetzen. Wer die App betreut, kann es im Supabase-Projekt neu setzen.</p>
+`;
+}
+
 function accountCardHtml() {
   if (!accountConfigured()) return '';
   const esc = typeof escRound === 'function' ? escRound : String;
@@ -616,22 +690,7 @@ function accountCardHtml() {
     ${head}
     ${accountUi.expired ? `<p class="sc-hint" style="margin: 0;"><strong>Bitte melde dich neu an</strong> (${esc(m.email)}) – zum Beispiel, weil das Passwort auf einem anderen Gerät geändert wurde. Deine Daten auf diesem Gerät bleiben.</p>`
       : `<p class="sc-hint" style="margin: 0;">Mit einem Konto siehst du auf Handy, Tablet und Computer dieselben Runden, Trainings und Einstellungen. Ohne Konto bleibt alles nur auf diesem Gerät. Gespeichert wird dasselbe wie im Backup, keine Fotos oder Videos.</p>`}
-    <form class="acc-form" onsubmit="accountSubmit(event)" novalidate>
-      <label class="acc-label" for="accEmail">E-Mail</label>
-      <input id="accEmail" class="sc-input" type="email" autocomplete="${signup ? 'email' : 'username'}" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(accountUi.expired ? m.email : '')}" required>
-      <label class="acc-label" for="accPassword">Passwort${signup ? ` (mindestens ${ACCOUNT_MIN_PASSWORD} Zeichen)` : ''}</label>
-      <input id="accPassword" class="sc-input" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required>
-      ${signup ? `<label class="acc-label" for="accPassword2">Passwort wiederholen</label>
-      <input id="accPassword2" class="sc-input" type="password" autocomplete="new-password" required>` : ''}
-      ${err}
-      <button type="submit" class="md-filled-btn" style="justify-content: center;"${busy}>
-        <span class="material-symbols-rounded" style="font-size: 18px;">${signup ? 'person_add' : 'login'}</span><span>${accountUi.busy ? 'Moment …' : signup ? 'Konto erstellen' : 'Anmelden'}</span>
-      </button>
-    </form>
-    <p class="sc-hint" style="margin: 0;">${signup
-      ? 'Schon ein Konto? <button type="button" class="cup-link" onclick="accountSetMode(\'signin\')">Anmelden</button>'
-      : 'Noch kein Konto? <button type="button" class="cup-link" onclick="accountSetMode(\'signup\')">Konto erstellen</button>'}</p>
-    <p class="sc-hint" style="margin: 0;">Merk dir dein Passwort gut: Es gibt keine E-Mail zum Zurücksetzen. Wer die App betreut, kann es im Supabase-Projekt neu setzen.</p>
+    ${accountFormHtml('acc')}
   </article>`;
   }
 
@@ -681,6 +740,44 @@ function accountCardHtml() {
   </article>`;
 }
 
+/* ---------- Hinweis auf „Heute“ ---------- */
+
+function accountTodayHintDue() {
+  if (typeof accountConfigured !== 'function' || !accountConfigured()) return false;
+  const since = typeof userProfile !== 'undefined' ? (userProfile.tour || userProfile.since || '') : '';
+  return accountHintDue(loadAccountMeta(), localDateKey(), {
+    configured: true,
+    signedIn: accountSignedIn(),
+    hasData: typeof buildStateSnapshot === 'function' && accountSnapshotHasData(buildStateSnapshot()),
+    since: /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : ''
+  });
+}
+
+function accountTodayHint() {
+  return accountHintPick(loadAccountMeta().hintNo);
+}
+
+function accountHintDismiss(event) {
+  if (event) event.stopPropagation();
+  const m = loadAccountMeta();
+  m.hintSnz = accountHintSnooze(m.hintNo, localDateKey());
+  m.hintNo += 1;
+  saveAccountMeta();
+  if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
+  showToast('Okay. Ein Konto kannst du jederzeit im Menü ⋮ unter „Konto & Geräte“ anlegen.', 3600);
+}
+
+function accountOpenFromHint() {
+  accountUi.mode = 'signup';
+  accountUi.error = '';
+  if (typeof openMenuPage === 'function') openMenuPage('data');
+  setTimeout(() => {
+    const card = document.querySelector('.acc-card');
+    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    document.getElementById('accEmail')?.focus({ preventScroll: true });
+  }, 120);
+}
+
 function accountMaybePull() {
   if (!accountSignedIn() || Date.now() - accountLastPull < ACCOUNT_PULL_GAP_MS) return;
   accountSync({ quiet: true });
@@ -701,5 +798,5 @@ function accountInit() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
+  module.exports = { ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
 }

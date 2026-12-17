@@ -197,6 +197,9 @@ function todaySetupPrompt() {
   // Heute schon das Profil weggetippt: nicht gleich mit der nächsten Frage kommen
   if (!hasProfile() && userProfile.snz === setupSnoozeUntil(today)) return null;
   if (typeof coachSetupDue === 'function' && coachSetupDue(today)) return 'coach';
+  // Coach heute weggetippt: nicht gleich mit dem Konto kommen
+  if (typeof coachState !== 'undefined' && coachState.snz === setupSnoozeUntil(today)) return null;
+  if (typeof accountTodayHintDue === 'function' && accountTodayHintDue()) return 'account';
   return null;
 }
 
@@ -219,13 +222,16 @@ function renderTodayProfileCard() {
     ? row('person_add', 'Mein Profil', 'Leg dein Profil an', 'Name, Heimatplatz und Handicap – dann passen Begrüßung, Vorgaben und Coach zu dir.', 'Nicht jetzt', 'skipProfileSetup')
     : kind === 'coach'
       ? row('sports', 'Dein Coach', 'Richte deinen Coach ein', 'Gib ihm einen Namen und ein Bild – er begleitet dich auf der Runde und im Training.', 'Nicht jetzt', 'skipCoachSetup')
-      : '';
+      : kind === 'account'
+        ? (h => row(h.icon, 'Konto &amp; Geräte', h.title, h.sub, 'Nicht jetzt', 'accountHintDismiss'))(accountTodayHint())
+        : '';
 }
 
 // Tipp auf die Karte: Profil oder Coach öffnen
 function openTodaySetupPrompt() {
   const kind = document.getElementById('todayProfileCard')?.dataset.kind;
-  if (kind === 'coach' && typeof openCoachSettings === 'function') openCoachSettings();
+  if (kind === 'account' && typeof accountOpenFromHint === 'function') accountOpenFromHint();
+  else if (kind === 'coach' && typeof openCoachSettings === 'function') openCoachSettings();
   else openProfile();
 }
 

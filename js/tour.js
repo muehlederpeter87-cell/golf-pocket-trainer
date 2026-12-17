@@ -105,6 +105,7 @@ function openTour() {
   if (typeof closeToolsDropdown === 'function') closeToolsDropdown();
   Object.assign(tourUi, {
     step: 0,
+    acct: null,
     goals: tourCleanGoals(userProfile.why),
     level: tourCleanLevel(userProfile.lvl) || (userHcp === 'none' ? 'pr' : typeof userHcp === 'number' ? 'hcp' : ''),
     hcp: typeof userHcp === 'number' ? formatHcp(userHcp) : '',
@@ -154,6 +155,65 @@ function tourNext() {
   tourUi.step = Math.min(TOUR_STEP_KEYS.length - 1, tourUi.step + 1);
   renderTour();
   document.querySelector('#tourModal .md-dialog-body')?.scrollTo(0, 0);
+}
+
+/* ---------- Konto in der Tour: anmelden (anderes Gerät) oder am Ende anlegen ---------- */
+
+function tourAccountOffered() {
+  return typeof accountConfigured === 'function' && accountConfigured() && !accountSignedIn();
+}
+
+function tourOpenAccount(mode) {
+  if (typeof accountSetMode !== 'function') return;
+  tourUi.acct = mode === 'signup' ? 'signup' : 'signin';
+  accountUi.mode = tourUi.acct;
+  accountUi.error = '';
+  renderTour();
+  document.querySelector('#tourModal .md-dialog-body')?.scrollTo(0, 0);
+  setTimeout(() => { if (!document.activeElement?.closest?.('.tour-acc-form')) document.getElementById('tourAccEmail')?.focus(); }, 50);
+}
+
+function tourCloseAccount() {
+  tourUi.acct = null;
+  if (typeof accountUi !== 'undefined') accountUi.error = '';
+  renderTour();
+}
+
+// Aus accountRerender: Formular in der Tour neu zeichnen, Eingaben behalten
+function tourAccountRerender() {
+  if (!tourUi.acct || !document.getElementById('tourModal')?.classList.contains('open')) return;
+  const keep = ['tourAccEmail', 'tourAccPassword', 'tourAccPassword2'].map(id => [id, document.getElementById(id)?.value || '']);
+  const focus = document.activeElement && document.activeElement.id;
+  renderTour();
+  keep.forEach(([id, v]) => { const el = document.getElementById(id); if (el && v) el.value = v; });
+  if (focus) document.getElementById(focus)?.focus();
+}
+
+// Nach erfolgreicher Anmeldung aus der Tour. Lag schon ein Stand im Konto, lädt die App ohnehin neu.
+function tourAfterAccount(signup) {
+  if (!tourUi.acct || !accountSignedIn()) return;
+  if (typeof accountReloading !== 'undefined' && accountReloading) return;
+  const fromDone = tourKey() === 'done';
+  tourUi.acct = null;
+  if (fromDone) {
+    renderTour();
+    showToast('Konto erstellt – deine Daten sind jetzt auf allen Geräten gleich.', 3600);
+    return;
+  }
+  // Konto ohne gespeicherten Stand: einfach mit der Einrichtung weitermachen
+  if (tourKey() === 'welcome') tourUi.step = 1;
+  renderTour();
+  showToast(signup ? 'Konto erstellt. Jetzt stellen wir die App auf dich ein.' : 'Angemeldet. In deinem Konto ist noch nichts gespeichert – richte die App jetzt ein.', 4200);
+}
+
+function tourAccountHtml() {
+  const signup = tourUi.acct === 'signup';
+  return `
+      <h2 id="tourTitle" class="tour-title font-display">${signup ? 'Konto erstellen' : 'Mit deinem Konto anmelden'}</h2>
+      <p class="tour-lead">${signup
+        ? 'Dann siehst du auf Handy, Tablet und Computer denselben Stand – und kannst Golffreunde finden, Runden teilen und zu Cups einladen.'
+        : 'Du nutzt die App schon auf einem anderen Gerät? Melde dich an, dann holt die App deinen Stand – Runden, Trainings, Profil und Einstellungen.'}</p>
+      <div class="tour-acc-form">${accountFormHtml('tourAcc')}</div>`;
 }
 
 function tourBack() {
@@ -259,18 +319,37 @@ function renderTour() {
   const q = TOUR_QUESTIONS.indexOf(k);
   if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'idea' ? 'Die Idee' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
 
+  // Auch kurz nach der Anmeldung (Abgleich läuft) das Formular zeigen; tourAfterAccount schaltet weiter
+  if (tourUi.acct && typeof accountConfigured === 'function' && accountConfigured()) {
+    if (kicker) kicker.textContent = tourUi.acct === 'signup' ? 'Konto' : 'Anmelden';
+    body.innerHTML = tourAccountHtml();
+    actions.innerHTML = `
+      <button type="button" class="md-text-btn" onclick="tourCloseAccount()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_back</span><span>Zurück</span></button>
+      <span></span>`;
+    return;
+  }
+  tourUi.acct = null;
+
   if (k === 'welcome') {
+    const acc = tourAccountOffered();
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Dein Golf-Trainer für die Hosentasche</h2>
       <p class="tour-lead">Der Golf Pocket Trainer hilft dir, gezielter zu üben und besser zu spielen – mit Plan statt wahllos Bälle zu schlagen.</p>
+      ${acc ? `<div class="tour-acc-offer">
+        <span class="material-symbols-rounded" aria-hidden="true">cloud_sync</span>
+        <span class="tour-acc-offer-text"><strong>Schon ein Konto?</strong><small>Du nutzt die App auf einem anderen Gerät – dann hol dir deinen Stand.</small></span>
+        <button type="button" class="md-tonal-btn" onclick="tourOpenAccount('signin')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">login</span><span>Anmelden</span></button>
+      </div>` : ''}
       <ul class="tour-points">
         <li><span class="material-symbols-rounded" aria-hidden="true">fitness_center</span><span><strong>Trainieren</strong> – Trainingsplan in Sekunden, Drills mit Video und Challenges über mehrere Wochen.</span></li>
         <li><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span><strong>Spielen</strong> – Runden Loch für Loch scoren, mit GPS-Entfernungen und Mitspielern.</span></li>
         <li><span class="material-symbols-rounded" aria-hidden="true">insights</span><span><strong>Auswerten</strong> – Statistik und Handicap zeigen, wo du die meisten Schläge verlierst.</span></li>
         <li><span class="material-symbols-rounded" aria-hidden="true">sports</span><span><strong>Dein Coach</strong> – sagt dir, was als Nächstes am meisten bringt.</span></li>
       </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Alles bleibt auf deinem Handy – außer du machst freiwillig bei einem gemeinsamen Cup mit. Kein Konto, keine Anmeldung.</p>
-      <p class="tour-lead">Gleich zeige ich dir die Idee dahinter, dann stellen ein paar kurze Fragen die App auf dich ein.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>${acc
+        ? 'Ohne Konto bleibt alles auf deinem Handy und die App funktioniert genauso. Ein Konto ist freiwillig – für mehrere Geräte und Golffreunde.'
+        : 'Alles bleibt auf deinem Handy – außer du machst freiwillig bei einem gemeinsamen Cup mit. Kein Konto, keine Anmeldung.'}</p>
+      <p class="tour-lead">${acc ? 'Neu hier? ' : ''}Gleich zeige ich dir die Idee dahinter, dann stellen ein paar kurze Fragen die App auf dich ein.</p>`;
   } else if (k === 'idea') {
     const node = (i, pos) => `<div class="tour-loop-node ${pos}"><span class="material-symbols-rounded" aria-hidden="true">${TOUR_LOOP[i].icon}</span><strong>${TOUR_LOOP[i].label}</strong></div>`;
     const arrow = (dir) => `<span class="tour-loop-arrow material-symbols-rounded" aria-hidden="true">${dir}</span>`;
@@ -340,6 +419,11 @@ function renderTour() {
       <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
         <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
       </ul>
+      ${tourAccountOffered() ? `<div class="tour-acc-offer">
+        <span class="material-symbols-rounded" aria-hidden="true">devices</span>
+        <span class="tour-acc-offer-text"><strong>Mehrere Geräte oder Golffreunde?</strong><small>Mit einem Konto ist dein Stand überall gleich. Geht auch später im Menü ⋮ unter „Konto &amp; Geräte“.</small></span>
+        <button type="button" class="md-tonal-btn" onclick="tourOpenAccount('signup')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">person_add</span><span>Konto</span></button>
+      </div>` : typeof accountSignedIn === 'function' && accountSignedIn() ? `<p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">cloud_done</span>Du bist angemeldet – deine Daten werden auf deinen Geräten abgeglichen.</p>` : ''}
       <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Dein Profil öffnest du über dein Bild oben rechts. Im Menü ⋮ daneben findest du Wissen wie Schlagtechnik und Regeln, dein Bag, Plätze, Golffreunde, den Coach, Daten &amp; Backup und diese Tour.</p>`;
   }
 
