@@ -127,3 +127,15 @@ test('Übernommene Runden gehen nicht zurück (v4.192.0)', () => {
   assert.equal(rsRoundsToSend([r], friends, {}, '2026-12-17', 30, ['r1']).length, 0);
   assert.equal(rsRoundsToSend([r], friends, {}, '2026-12-17', 30, ['r9']).length, 1);
 });
+
+test('Übernommene Runde: Empfänger bekommt seinen Abschlag, Absender seinen (v4.196.0)', () => {
+  const weiss = { label: 'Weiß', cr: 70.3, slope: 128 };
+  const rot = { label: 'Rot (Damen)', cr: 70.3, slope: 121 };
+  const payload = { v: 1, idx: 1, uids: [null, 'u1'], round: {
+    id: 'r1', date: '2026-12-10', course: 'GC Sterngartl', holes: 18, tee: weiss, si: null, len: Array(18).fill(300), hi: 2.5,
+    h: Array(18).fill(null).map(() => ({ par: 4, s: 4 })), pl: [{ n: 'Anna', hi: 30, s: Array(18).fill(5), tee: rot }] } };
+  const f = rsFlipRound(payload, { senderName: 'Peter', newId: 'rx' });
+  assert.deepEqual(f.tee, rot);
+  assert.equal(f.len, null);
+  assert.deepEqual(f.pl[0].tee, weiss);
+});

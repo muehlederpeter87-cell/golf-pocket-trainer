@@ -116,12 +116,9 @@ function sanitizeRoundCourseInfo(r) {
   const arr = (a, min, max) => Array.isArray(a) && a.length === r.holes && a.every(v => sanitizeRoundInt(v, min, max) !== null) ? a.map(Number) : null;
   out.si = arr(r.si, 1, 18);
   out.len = arr(r.len, 30, 800);
-  if (isPlainObject(r.tee)) {
-    const cr = Number(r.tee.cr), slope = Number(r.tee.slope);
-    if (Number.isFinite(cr) && cr >= 50 && cr <= 85 && Number.isInteger(slope) && slope >= 55 && slope <= 155) {
-      out.tee = { label: cleanCourseName(r.tee.label).slice(0, 24), cr: Math.round(cr * 10) / 10, slope };
-    }
-  }
+  // v4.196.0: über sanitizeTee – behält auch ein abweichendes Par des Abschlags (übernommene Runden)
+  const tee = sanitizeTee(r.tee);
+  if (tee) out.tee = { ...tee, label: cleanCourseName(tee.label).slice(0, 24) };
   const hi = typeof r.hi === 'number' ? sanitizeHcp(r.hi) : null;
   out.hi = typeof hi === 'number' ? hi : null;
   // Importierte Runden (v4.49.0, Garmin seit v4.163.0): Herkunft und Rundensummen, falls Werte pro Loch fehlen
@@ -387,6 +384,13 @@ function openNewRoundForm() {
 function updateNewRoundForm(field, value) {
   if (!roundsUi.form) return;
   if (field === 'holes') { roundsUi.form.holes = value === 9 ? 9 : 18; renderRoundsView(); return; }
+  if (field === 'teeChoice') {
+    const [tee, g] = String(value).split('|');
+    roundsUi.form.tee = tee;
+    roundsUi.form.gender = g === 'w' ? 'w' : 'm';
+    renderRoundsView();
+    return;
+  }
   const hadPreset = !!presetFor(roundsUi.form.course);
   roundsUi.form[field] = value;
   if (field === 'tee' || field === 'gender' || field === 'pickPreset') {
@@ -581,6 +585,14 @@ function startScoredRound() {
     };
     if (f.holes !== 18) info.tee = null;
   }
+  // v4.196.0: eigener Abschlag je Mitspieler – nur gespeichert, wenn er von meinem abweicht
+  const roundPar = pars.reduce((a, b) => a + b, 0);
+  const partnerTeeFor = (p) => {
+    if (!preset || f.holes !== 18 || !info.tee) return {};
+    const t = presetTeeInfo(preset, formPartnerTeeSel(f, p), roundPar);
+    const same = t.cr === info.tee.cr && t.slope === info.tee.slope && !t.par;
+    return same ? {} : { tee: t };
+  };
   scoredRounds.unshift({
     ...info,
     id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
@@ -589,7 +601,7 @@ function startScoredRound() {
     holes: f.holes,
     status: 'active',
     cur: 0,
-    pl: sanitizePartners((f.pl || []).map(p => ({ n: p.n, hi: parseHcpInput(p.hi), s: [] })), f.holes),
+    pl: sanitizePartners((f.pl || []).map(p => ({ n: p.n, hi: parseHcpInput(p.hi), s: [], ...partnerTeeFor(p) })), f.holes),
     ...(f.k && f.k !== 'stroke' ? { games: sanitizeRoundGames({ games: [{ id: 'g1', k: f.k, t: formTeams(f), gross: !!f.gross, nc: !!f.nc, from: 0, end: null, ts: isTeamBallMode(f.k) ? [[], []] : undefined }] }, 1 + plNames.length, f.holes) } : {}),
     h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
   });
@@ -867,7 +879,7 @@ function scorecardTableHtml(r, highlight) {
   const myCh = roundCourseHcp(r);
   const netOk = (ch) => ch !== null && Array.isArray(r.si);
   // Punkte-Zeile: netto, wenn alle eine Vorgabe haben, sonst für alle brutto – so bleibt sie vergleichbar
-  const allNet = netOk(myCh) && (r.pl || []).every(p => netOk(playerCourseHcp(r, p.hi)));
+  const allNet = netOk(myCh) && (r.pl || []).every(p => netOk(playerCourseHcp(r, p.hi, p.tee)));
   const block = (from, to, label, withTotal) => {
     const idx = [];
     for (let i = from; i < to; i++) idx.push(i);
@@ -888,7 +900,7 @@ function scorecardTableHtml(r, highlight) {
     const player = (name, title, scores, ch) => `<tr class="sc-card-player"><td${title ? ` title="${escRound(title)}"` : ''}>${name}</td>${idx.map(i => scoreCell(scores[i], i)).join('')}${sumCells(i => scores[i])}</tr>${ptsRow(scores, ch)}`;
     const players = [
       player(r.pl && r.pl.length ? 'Ich' : 'Score', '', r.h.map(x => x.s), myCh),
-      ...(r.pl || []).map(p => player(escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n), p.n, p.s, playerCourseHcp(r, p.hi)))
+      ...(r.pl || []).map(p => player(escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n), p.n, p.s, playerCourseHcp(r, p.hi, p.tee)))
     ].join('');
     const anyP = r.h.some(x => x.p !== null);
     const puttRow = anyP ? row('Putts', 'sc-card-sec', i => cell(i, r.h[i].p === null ? '·' : r.h[i].p), i => r.h[i].p) : '';
@@ -966,24 +978,52 @@ function newRoundPresetFieldsHtml() {
     if (!quick.length) return '';
     return `<div class="sc-chips" style="justify-content: flex-start;">${quick.map(c => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="updateNewRoundForm('pickPreset', ${escRound(JSON.stringify(c.name))})"><span class="material-symbols-rounded">verified</span>${escRound(c.name)}</button>`).join('')}</div>`;
   }
-  const { tee, women } = presetTeeOf(preset, f);
-  return `
-    <div class="sc-field">Abschlag
-      <div class="sc-chips" role="group" aria-label="Abschlag wählen">
-        ${preset.tees.map(t => `<button type="button" class="sc-chip ${t.key === tee.key ? 'on' : ''}" aria-pressed="${t.key === tee.key}" onclick="updateNewRoundForm('tee', '${t.key}')"><span class="sc-tee-dot" style="background: ${t.color};"></span>${t.label}</button>`).join('')}
-      </div>
-    </div>
-    ${f.holes === 18 ? `<div class="sc-row2">
-      <div class="sc-field">Wertung
-        <div class="sc-chips" role="group" aria-label="Herren- oder Damenwertung">
-          <button type="button" class="sc-chip ${!women ? 'on' : ''}" ${tee.m ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'm')">Herren</button>
-          <button type="button" class="sc-chip ${women ? 'on' : ''}" ${tee.w ? '' : 'disabled style="opacity: 0.45;"'} onclick="updateNewRoundForm('gender', 'w')">Damen</button>
-        </div>
-      </div>
-      <label class="sc-field">Handicap-Index
-        <input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 28,4" value="${escRound(f.hi)}" oninput="updateNewRoundForm('hi', this.value)" />
+  // v4.196.0: Abschlag und Herren/Damen in einer Auswahlliste, daneben der Handicap-Index
+  return `<div class="${f.holes === 18 ? 'sc-row2' : ''}">
+      <label class="sc-field">Abschlag
+        ${teeSelectHtml(preset, f.holes, f, "updateNewRoundForm('teeChoice', this.value)")}
       </label>
-    </div>` : ''}`;
+      ${f.holes === 18 ? `<label class="sc-field">Handicap-Index
+        <input class="sc-input" type="text" inputmode="decimal" placeholder="z. B. 28,4" value="${escRound(f.hi)}" oninput="updateNewRoundForm('hi', this.value)" />
+      </label>` : ''}
+    </div>`;
+}
+
+/* Abschlag-Auswahl (v4.196.0): je Abschlag und Wertung ein Eintrag, z. B. „🟡 Gelb · Herren“.
+   Bei 9 Loch gibt es keine Spielvorgabe – dann nur die Abschläge. sel = { tee, gender } wie im Formular. */
+const TEE_DOTS = { weiss: '⚪', gelb: '🟡', blau: '🔵', rot: '🔴', orange: '🟠' };
+
+function teeChoices(preset, holes) {
+  const out = [];
+  preset.tees.forEach(t => {
+    const dot = TEE_DOTS[t.key] || '●';
+    if (holes !== 18) { out.push({ v: `${t.key}|${t.m ? 'm' : 'w'}`, key: t.key, label: `${dot} ${t.label}` }); return; }
+    if (t.m) out.push({ v: `${t.key}|m`, key: t.key, g: 'm', label: `${dot} ${t.label} · Herren` });
+    if (t.w) out.push({ v: `${t.key}|w`, key: t.key, g: 'w', label: `${dot} ${t.label} · Damen` });
+  });
+  return out;
+}
+
+function teeChoiceValue(preset, holes, sel) {
+  const { tee, women } = presetTeeOf(preset, sel);
+  return holes === 18 ? `${tee.key}|${women ? 'w' : 'm'}` : teeChoices(preset, holes).find(c => c.key === tee.key).v;
+}
+
+function teeSelectHtml(preset, holes, sel, onchange, aria) {
+  const cur = teeChoiceValue(preset, holes, sel);
+  return `<select class="sc-input"${aria ? ` aria-label="${escRound(aria)}"` : ''} onchange="${onchange}">${teeChoices(preset, holes).map(c => `<option value="${c.v}"${c.v === cur ? ' selected' : ''}>${escRound(c.label)}</option>`).join('')}</select>`;
+}
+
+// Wertung eines Abschlags für die Runde: { label, cr, slope, par? } (par nur, wenn es von den Pars der Runde abweicht)
+function presetTeeInfo(preset, sel, roundPar) {
+  const { tee, rating, women } = presetTeeOf(preset, sel);
+  const par = presetLayout(preset, 18, tee).pars.reduce((a, b) => a + b, 0);
+  return { label: `${tee.label}${women ? ' (Damen)' : ''}`, cr: rating.cr, slope: rating.slope, ...(par !== roundPar ? { par } : {}) };
+}
+
+// Abschlag eines Mitspielers im Formular: eigener oder (noch nicht gewählt) derselbe wie meiner
+function formPartnerTeeSel(f, p) {
+  return { tee: p.tee || f.tee, gender: p.g || f.gender };
 }
 
 /* ========================================================================
@@ -1039,7 +1079,18 @@ function rememberPartnersAsFriends(pl) {
 
 function updateFormPartner(i, field, value) {
   const f = roundsUi.form;
+  if (f && f.pl[i] && field === 'teeChoice') {
+    const [tee, g] = String(value).split('|');
+    f.pl[i].tee = tee;
+    f.pl[i].g = g === 'w' ? 'w' : 'm';
+    renderRoundsView();
+    return;
+  }
   if (f && f.pl[i]) f.pl[i][field] = value;
+  if (field === 'hi') {
+    const el = document.getElementById(`scPlCh${i}`);
+    if (el) el.textContent = formPartnerChText(f, f.pl[i]);
+  }
   // v4.161.0: Spielformen passen sich beim Tippen an – nur dieser Abschnitt, damit das Eingabefeld den Fokus behält
   if (field === 'n') {
     const box = document.getElementById('newRoundGame');
@@ -1059,8 +1110,20 @@ function partnerHcpPlaceholder() {
   return roundsUi.form && roundsUi.form.holes === 18 ? 'HCP-Index' : 'HCP (optional)';
 }
 
+// Spielvorgabe eines Mitspielers im Formular (nach seinem Abschlag), z. B. „Vorgabe 21“
+function formPartnerChText(f, p) {
+  const preset = presetFor(f.course);
+  const hi = parseHcpInput(p.hi);
+  if (!preset || f.holes !== 18 || typeof hi !== 'number') return '';
+  const lay = presetLayout(preset, 18, presetTeeOf(preset, f).tee);
+  const info = presetTeeInfo(preset, formPartnerTeeSel(f, p), lay.pars.reduce((a, b) => a + b, 0));
+  const ch = playerCourseHcp({ holes: 18, tee: info, h: lay.pars.map(par => ({ par })) }, hi);
+  return ch === null ? '' : `Vorgabe ${ch < 0 ? `+${-ch}` : ch}`;
+}
+
 function newRoundPartnersHtml() {
   const f = roundsUi.form;
+  const preset = presetFor(f.course);
   const taken = new Set(f.pl.map(p => p.n.trim().toLowerCase()));
   const friends = sortedFriends();
   const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
@@ -1068,10 +1131,16 @@ function newRoundPartnersHtml() {
       ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
         ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')">${on ? '<span class="material-symbols-rounded">check</span>' : friendAvatarHtml(fr, 'xs')}${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
       </div>` : ''}
-      ${f.pl.map((p, i) => `<div class="sc-pl-row">
+      ${f.pl.map((p, i) => `<div class="sc-pl-form">
+      <div class="sc-pl-row">
         <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
         <input class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="${partnerHcpPlaceholder()}" aria-label="Handicap-Index Mitspieler ${i + 1}" value="${escRound(p.hi)}" oninput="updateFormPartner(${i}, 'hi', this.value)" />
         <button type="button" class="sc-pl-del" aria-label="Mitspieler ${i + 1} entfernen" onclick="removeFormPartner(${i})"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      ${preset ? `<div class="sc-pl-tee">
+        ${teeSelectHtml(preset, f.holes, formPartnerTeeSel(f, p), `updateFormPartner(${i}, 'teeChoice', this.value)`, `Abschlag ${p.n.trim() || `Mitspieler ${i + 1}`}`)}
+        ${f.holes === 18 ? `<span class="sc-pl-ch" id="scPlCh${i}">${formPartnerChText(f, p)}</span>` : ''}
+      </div>` : ''}
       </div>`).join('')}
       ${f.pl.length < PARTNERS_MAX ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
         <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>${friends.length ? 'Jemand anderes' : 'Mitspieler'}</button>
@@ -1144,7 +1213,7 @@ function partnersPlayHtml(r) {
   const pl = r.pl || [];
   const rows = pl.map((p, i) => {
     const s = p.s[r.cur];
-    const ch = playerCourseHcp(r, p.hi);
+    const ch = playerCourseHcp(r, p.hi, p.tee);
     const rec = ch !== null && r.si ? strokesReceived(ch, r.si[r.cur]) : null;
     const pts = rec !== null && s !== null ? holeStableford({ s, par: x.par }, rec) : null;
     const info = [
@@ -1694,11 +1763,11 @@ function renderNewRoundHtml() {
       <label class="sc-field">Datum
         <input class="sc-input" type="date" max="${localDateKey()}" value="${f.date}" onchange="updateNewRoundForm('date', this.value)" />
       </label>
-      <div class="sc-field">Löcher
-        <div class="sc-chips" role="group" aria-label="Anzahl Löcher">
-          ${[9, 18].map(n => `<button type="button" class="sc-chip ${f.holes === n ? 'on' : ''}" aria-pressed="${f.holes === n}" onclick="updateNewRoundForm('holes', ${n})" style="min-height: 44px;">${n} Loch</button>`).join('')}
-        </div>
-      </div>
+      <label class="sc-field">Löcher
+        <select class="sc-input" onchange="updateNewRoundForm('holes', Number(this.value))">
+          ${[18, 9].map(n => `<option value="${n}"${f.holes === n ? ' selected' : ''}>${n} Loch</option>`).join('')}
+        </select>
+      </label>
     </div>
     ${newRoundPresetFieldsHtml()}
     <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>

@@ -609,3 +609,19 @@ test('Score-Vorschlag aus Schlag ins Grün, Putts und Strafen', () => {
   assert.equal(S.suggestHoleScore(h({ par: 3, ap: 'green', p: 0 })), 1, 'Hole in One');
   assert.equal(S.suggestHoleScore(h({ par: 5, ap: 'green', p: 1 })), 4, 'Par 5: Grün in Regulation, 1 Putt = Birdie');
 });
+
+test('Mitspieler mit eigenem Abschlag: Spielvorgabe nach seinem Rating (v4.196.0)', () => {
+  const r = { holes: 18, tee: { label: 'Weiß', cr: 70.3, slope: 128 }, si: Array.from({ length: 18 }, (_, i) => i + 1), h: Array(18).fill(null).map(() => ({ par: 4, s: 5 })) };
+  // Par 72: 18,4 × 128/113 + (70,3 − 72) = 19,1 → 19
+  assert.equal(S.playerCourseHcp(r, 18.4), 19);
+  const red = { label: 'Rot (Damen)', cr: 70.3, slope: 121 };
+  assert.equal(S.playerCourseHcp(r, 30, red), 30); // 32,1 − 1,7 = 30,4
+  // abweichendes Par des Abschlags
+  assert.equal(S.playerCourseHcp(r, 30, { ...red, par: 73 }), 29);
+  const [p] = S.sanitizePartners([{ n: 'Anna', hi: 30, s: [], tee: red }], 18);
+  assert.deepEqual(p.tee, red);
+  assert.equal(S.sanitizePartners([{ n: 'Max', hi: 10, s: [], tee: { cr: 'x' } }], 18)[0].tee, undefined);
+  r.pl = [p];
+  const lb = S.roundLeaderboard(r);
+  assert.equal(lb.rows.find(x => x.name === 'Anna').ch, 30);
+});
