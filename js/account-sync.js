@@ -623,6 +623,7 @@ async function accountDelete() {
 
 function accountRerender() {
   if (typeof tourAccountRerender === 'function') tourAccountRerender();
+  if (typeof currentMainTab !== 'undefined' && currentMainTab === 'profile' && typeof renderProfileAccount === 'function') renderProfileAccount();
   if (typeof currentMainTab !== 'undefined' && currentMainTab === 'data' && typeof renderDataManageView === 'function') {
     // Eingaben im Formular nicht verlieren
     const keep = ['accEmail', 'accPassword', 'accPassword2', 'accNewPassword', 'accNewPassword2'].map(id => [id, accountFormVal(id)]);

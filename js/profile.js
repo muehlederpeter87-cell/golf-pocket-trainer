@@ -78,8 +78,29 @@ function profileGreeting(hour) {
   return 'Guten Abend';
 }
 
+/* Konto im Profil (v4.187.0), pur: was die Karte „Konto“ zeigt.
+   ctx = { configured, signedIn, email, username (undefined = noch nicht geladen, '' = keiner), status }
+   Ergebnis: null (Konten aus) oder { on, title, lines: [Text], hint } */
+function profileAccountSummary(ctx) {
+  const c = ctx || {};
+  if (!c.configured) return null;
+  if (!c.signedIn) {
+    return { on: false, title: 'Kein Konto', lines: ['Mit einem Konto siehst du auf allen Geräten dasselbe und kannst dich mit Golffreunden verbinden.'], hint: 'Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.' };
+  }
+  const lines = [];
+  if (c.username) lines.push(`Spielername @${c.username}`);
+  else if (c.username === '') lines.push('Noch kein Spielername – unter Golffreunde wählst du einen, damit dich Freunde finden.');
+  if (c.status) lines.push(c.status);
+  return {
+    on: true,
+    title: String(c.email || 'Angemeldet'),
+    lines,
+    hint: 'Kommt über dein Konto auf alle deine Geräte. Name, Profilbild und Handicap sehen deine verbundenen Golffreunde. Beim Teilen steht dein Vorname statt „Ich“.'
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { sanitizeProfile, emptyProfile, profileInitials, profileFirstName, profileGreeting, PROFILE_TEES, setupReminderDue, setupSnoozeUntil, SETUP_SNOOZE_DAYS };
+  module.exports = { profileAccountSummary, sanitizeProfile, emptyProfile, profileInitials, profileFirstName, profileGreeting, PROFILE_TEES, setupReminderDue, setupSnoozeUntil, SETUP_SNOOZE_DAYS };
 }
 
 /* ---------- App-Teil ---------- */
@@ -303,6 +324,7 @@ function renderProfileView() {
   root.innerHTML = `
   <article id="profileHero" class="md-home-card pf-hero"></article>
   ${profileLevelHtml()}
+  <div id="profileAccount"></div>
 
   <div class="md-home-section">Über dich</div>
   <article class="md-home-card pf-form">
@@ -348,7 +370,48 @@ function renderProfileView() {
     </div>`}
   </article>
 
-  <p class="sc-hint" style="margin: 0 0.2rem;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>
+  <p id="profileStoreHint" class="sc-hint" style="margin: 0 0.2rem;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>
   ${hasProfile() ? '<button type="button" class="md-text-btn md-text-btn-quiet" style="align-self: center;" onclick="resetProfile()">Profil löschen</button>' : ''}`;
   renderProfileHero();
+  renderProfileAccount();
+}
+
+function profileAccountState() {
+  const configured = typeof accountConfigured === 'function' && accountConfigured();
+  const signedIn = configured && typeof accountSignedIn === 'function' && accountSignedIn();
+  const prof = typeof fo !== 'undefined' ? fo.profile : undefined;
+  return profileAccountSummary({
+    configured,
+    signedIn,
+    email: signedIn && typeof loadAccountMeta === 'function' ? loadAccountMeta().email : '',
+    username: prof === undefined ? undefined : (prof && prof.username) || '',
+    status: signedIn && typeof accountStatusLine === 'function' ? accountStatusLine() : ''
+  });
+}
+
+// Karte „Konto“ im Profil; wird auch nach Abgleich und Laden der Freunde aufgefrischt, ohne das Formular neu zu zeichnen
+function renderProfileAccount() {
+  const el = document.getElementById('profileAccount');
+  if (!el) return;
+  const a = profileAccountState();
+  const hint = document.getElementById('profileStoreHint');
+  if (hint && a) hint.textContent = a.hint;
+  if (!a) { el.innerHTML = ''; return; }
+  const body = `<div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">${a.on ? 'cloud_done' : 'cloud_off'}</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Konto &amp; Geräte</span>
+        <span class="md-today-title pf-account-title">${escRound(a.title)}</span>
+        ${a.lines.map(l => `<span class="md-today-sub">${escRound(l)}</span>`).join('')}
+      </span>
+    </div>`;
+  el.innerHTML = `<div class="md-home-section">Konto</div>
+  <article class="md-home-card pf-account">
+    ${body}
+    <div class="backup-card-btns">${a.on
+      ? `<button type="button" class="md-outlined-btn" onclick="openMenuPage('data')"><span class="material-symbols-rounded" style="font-size: 18px;">manage_accounts</span><span>Konto verwalten</span></button>
+         <button type="button" class="md-text-btn" onclick="openMenuPage('friends')">Golffreunde</button>`
+      : `<button type="button" class="md-filled-btn" onclick="accountOpenFromHint()"><span class="material-symbols-rounded" style="font-size: 18px;">person_add</span><span>Konto anlegen</span></button>
+         <button type="button" class="md-text-btn" onclick="accountOpenFromHint('signin')">Anmelden</button>`}</div>
+  </article>`;
 }

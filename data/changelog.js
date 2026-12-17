@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.186.0',
+    version: 'v4.187.0',
     date: 'Aktuell',
-    title: 'Cups erkennen Freunde mit Konto',
+    title: 'Dein Konto im Profil',
     latest: true,
+    notes: [
+      'Im Profil steht jetzt eine Karte „Konto“: Bist du angemeldet, siehst du deine E-Mail, deinen Spielernamen und wann zuletzt abgeglichen wurde – mit „Konto verwalten“ und „Golffreunde“ einen Tipp entfernt.',
+      'Ohne Konto legst du dort eines an oder meldest dich an.',
+      'Der Hinweis unten im Profil sagt jetzt, wohin deine Angaben gehen: mit Konto auf alle deine Geräte, Name, Bild und Handicap auch zu deinen verbundenen Golffreunden.'
+    ]
+  },
+  {
+    version: 'v4.186.0',
+    date: 'Vorherige Version',
+    title: 'Cups erkennen Freunde mit Konto',
+    latest: false,
     notes: [
       'Golffreunde, die mit ihrem Konto verbunden sind, ordnet der Cup jetzt von selbst zu: Heißt jemand bei dir „Maxi“ und im Cup „Max“, läuft er automatisch als „Max“. Gemeinsame Runden zählen so nur einmal, „Namen zuordnen“ ist für sie nicht mehr nötig.',
       'Spielen zwei Leute mit eigenem Konto, fragt der Cup nicht mehr, ob sie dieselbe Person sind.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.185.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Backup und Konto passen zusammen',
     latest: false,
     notes: [
