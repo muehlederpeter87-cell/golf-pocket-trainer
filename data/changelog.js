@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.180.0',
+    version: 'v4.181.0',
     date: 'Aktuell',
-    title: 'Cups: dein Cup steht oben',
+    title: 'Gleich beim Start anmelden',
     latest: true,
+    notes: [
+      'Öffnest du die App auf einem neuen Gerät, kannst du dich schon im ersten Bild der Tour anmelden („Schon ein Konto?“). Die App holt dann deinen Stand – Runden, Trainings, Profil und Einstellungen – und die Einrichtung entfällt.',
+      'Liegt in deinem Konto noch nichts, geht es einfach mit den Einrichtungsfragen weiter.',
+      'Am Ende der Tour kannst du direkt ein Konto anlegen – für mehrere Geräte und Golffreunde. Ohne Konto funktioniert alles wie bisher.'
+    ]
+  },
+  {
+    version: 'v4.180.0',
+    date: 'Vorherige Version',
+    title: 'Cups: dein Cup steht oben',
+    latest: false,
     notes: [
       'Bist du in einem gemeinsamen Cup, beginnt die Seite Spielen → Cups jetzt mit dem Cup. Der große Kasten „Jahreswertung“ oben entfällt dann – deine Jahreswertung steht weiter als Tabelle darunter.',
       'Ohne gemeinsamen Cup bleibt alles wie bisher.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.179.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Cup: doppelte Namen zusammenführen',
     latest: false,
     notes: [
