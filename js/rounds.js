@@ -2671,12 +2671,19 @@ function seasonCupChampionsHtml(done) {
     </article>`;
 }
 
+// Bist du in einem gemeinsamen Cup? Dann steht der Cup oben, die Jahreswertung nur als Tabelle darunter (v4.180.0)
+function inSharedCup() {
+  return typeof cupConfigured === 'function' && cupConfigured() && typeof loadCupStore === 'function' && loadCupStore().cups.length > 0;
+}
+
 function renderStandingsPageHtml() {
   const done = playedRounds();
   const table = yearStandingsHtml(done, true);
+  const shared = inSharedCup();
   if (!table) {
     const cup = typeof cupCardHtml === 'function' ? cupCardHtml() : '';
     if (cup) cupMaybeAutoSync();
+    if (shared) return cup;
     return `<article class="md-home-card cup-hero">
       <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Cups</div>
       <div class="cup-title">Wer holt den Cup?</div>
@@ -2702,6 +2709,8 @@ function renderStandingsPageHtml() {
     </article>` : '';
   const cup = typeof cupCardHtml === 'function' ? cupCardHtml() : '';
   if (cup) cupMaybeAutoSync();
+  // Im gemeinsamen Cup: kein großer Jahreswertungs-Kasten oben – die Tabelle unter dem Cup zeigt dasselbe
+  if (shared) return `${cup}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
   return `${seasonCupHeroHtml(done)}${cup}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
 }
 
