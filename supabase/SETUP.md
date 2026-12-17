@@ -37,3 +37,89 @@ die Cup-Funktionen, und jede verlangt den Cup-Code.
 
 Ein kostenloses Supabase-Projekt wird nach etwa einer Woche ohne Zugriffe pausiert und lässt sich im
 Dashboard mit einem Klick wieder starten. Während der Saison passiert das durch die Abgleiche nicht.
+
+---
+
+# Konto & Geräte-Abgleich einrichten (ab v4.176.0)
+
+Damit du (und deine Freunde) die App mit einem Konto auf mehreren Geräten nutzen könnt. Läuft im **selben**
+Supabase-Projekt wie der Cup, kostet nichts extra und dauert etwa 5 Minuten. Voraussetzung: Der Cup ist wie oben
+eingerichtet (URL und Schlüssel stehen in `data/cup-config.js`).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/account.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Links **Authentication** → **Sign In / Providers** (bzw. **Providers**) → **Email**:
+   - **Enable Email provider**: an
+   - **Confirm email**: **aus** – sonst müsste jedes neue Konto eine Bestätigungsmail bekommen, und der
+     eingebaute Mail-Versand von Supabase schafft nur sehr wenige Mails (für Freunde reicht das nicht).
+   - **Minimum password length**: 8 (die App verlangt ohnehin mindestens 8 Zeichen)
+   - **Speichern**.
+3. Fertig – die App braucht keine neuen Schlüssel. Nach dem Veröffentlichen erscheint unter
+   **Menü ⋮ → Konto & Geräte** die Anmeldung.
+
+## So funktioniert es
+
+- Jeder legt in der App mit E-Mail und Passwort ein Konto an. Auf dem zweiten Gerät meldet man sich mit denselben
+  Daten an.
+- Gespeichert wird pro Konto genau ein Stand: dasselbe wie in der Backup-Datei (Runden, Trainings, Freunde, Bag,
+  Profil, Pläne, Challenges, Coach, Cups, Hell/Dunkel, Farbe) – **keine Fotos oder Videos**.
+- Änderungen gehen ein paar Sekunden später ins Konto. Beim Öffnen der App holt sie den neuesten Stand.
+- Wurde auf zwei Geräten gleichzeitig etwas geändert, fragt die App, welcher Stand bleiben soll. Die Datenbank
+  überschreibt nie einen Stand, den das Gerät nicht kannte.
+- Jeder sieht nur seinen eigenen Stand: Die Tabelle ist gesperrt, die Funktionen arbeiten nur mit dem angemeldeten
+  Konto. Den E-Mail-Adressen der anderen kommt niemand nahe.
+- Der vorige Stand bleibt bei jedem Speichern in der Spalte `prev` erhalten (Table Editor → `user_state`) – falls
+  jemand aus Versehen einen alten Stand hochlädt.
+
+## Passwort vergessen
+
+Es gibt keine Mail zum Zurücksetzen (siehe „Confirm email: aus“). Wer die App betreut, setzt ein neues Passwort im
+**SQL Editor** (E-Mail und Passwort anpassen, dann **Run**):
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('NeuesPasswort123', extensions.gen_salt('bf'))
+where email = 'freund@example.com';
+```
+
+Danach meldet sich die Person mit dem neuen Passwort an und ändert es in der App unter **Konto & Geräte →
+Passwort ändern**. Alternativ unter **Authentication → Users** das Konto löschen: Die Daten auf den Geräten bleiben,
+danach ein neues Konto anlegen – die App lädt den Stand vom Gerät hoch.
+
+Wer später doch E-Mails will (Passwort vergessen, Bestätigung): unter **Authentication → Emails → SMTP Settings**
+einen kostenlosen Mail-Dienst wie Brevo oder Resend eintragen.
+
+---
+
+# Freunde mit Konto einrichten (ab v4.177.0, Runden teilen ab v4.178.0)
+
+Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt, „Confirm email“ aus).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/friends.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+   Hast du `friends.sql` schon für v4.177.0 ausgeführt: für v4.178.0 einfach **noch einmal** ausführen – das Skript
+   ergänzt nur, was fehlt (Runden teilen), und lässt Profile und Freundschaften stehen.
+2. Fertig. In der App erscheint unter **Menü ⋮ → Golffreunde** oben die Karte „Freunde mit Konto“.
+
+## So funktioniert es
+
+- Jeder wählt einmal einen **Spielernamen** (3–20 Zeichen: a–z, 0–9, Punkt, Unterstrich), z. B. `peter.golf`.
+  Ohne Spielernamen ist man nicht auffindbar.
+- Gesucht wird nur nach dem Spielernamen (ganz oder Anfang, ab 2 Zeichen, höchstens 10 Treffer). Eine Liste
+  aller Nutzer gibt es nicht, E-Mail-Adressen sieht niemand.
+- In der Suche sieht man Spielername, Name und Avatar. Das **Handicap** sehen nur bestätigte Freunde.
+- Nimmt jemand eine Anfrage an, landet er bei den Golffreunden. Avatar und Handicap kommen dann automatisch aus
+  seinem Profil, der Name bleibt so, wie er bei dir steht (daran hängen die Mitspieler deiner Runden).
+- Wer einen verbundenen Golffreund löscht, beendet die Freundschaft für beide.
+- Cup-Einladungen gehen nur an bestätigte Freunde und enthalten nur Code und Name des Cups.
+- „Nicht mehr auffindbar sein“ löscht den Spielernamen samt allen Freundschaften und Einladungen.
+
+## Runden mit Freunden (ab v4.178.0)
+
+- **Gemeinsame Runde:** Spielst du mit einem verbundenen Golffreund (gleicher Name wie bei deinen Golffreunden),
+  geht die beendete Runde der letzten 30 Tage an ihn. Gesendet werden Platz, Datum, Par, Vorgaben, die Schläge aller
+  Spieler und die Spielformen – keine Putts, Fairways oder GPS-Daten. Er übernimmt sie unter Golffreunde; die App
+  rechnet sie auf seine Sicht um. Ändert der Absender die Runde, kommt sie als „geändert“ noch einmal.
+- **Runden sehen:** Mit „Runden mit Freunden teilen“ liegt eine kompakte Liste der letzten 50 Runden im Profil
+  (Datum, Platz, Par und Schläge je Loch, Ergebnis). Ein Freund sieht sie nur, wenn ihr **beide** teilt.
+  Ausschalten löscht die Liste wieder.

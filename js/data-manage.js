@@ -70,6 +70,7 @@ function renderDataManageView() {
   if (!root) return;
   const items = dataManageItems();
   root.innerHTML = `
+  ${typeof accountCardHtml === 'function' ? accountCardHtml() : ''}
   <article class="md-home-card">
     <div class="md-home-row">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">download</span></span>

@@ -53,6 +53,7 @@ function applyAccent(key, persist = true) {
   else document.documentElement.setAttribute('data-accent', k);
   if (persist) {
     try { localStorage.setItem('gpg_accent', k); } catch (e) {}
+    if (typeof accountNoteChange === 'function') accountNoteChange();
   }
   syncThemeColorMeta();
   updateAccentMenuBadge();

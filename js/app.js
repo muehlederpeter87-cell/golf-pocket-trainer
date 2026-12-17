@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.175.0';
+const APP_VERSION = 'v4.178.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -390,6 +390,8 @@ function savePersistedState() {
     if (readStoredSchemaVersion() <= STORAGE_SCHEMA_VERSION) {
       localStorage.setItem('gpg_schema', String(STORAGE_SCHEMA_VERSION));
     }
+    // Konto angemeldet: Stand kurz danach auf die anderen Geräte bringen (v4.176.0)
+    if (typeof accountNoteChange === 'function') accountNoteChange();
     return true;
   } catch (e) {
     if (!storageWarningShown) {
@@ -725,6 +727,7 @@ function applyTheme(theme, persist = true) {
   if (badge) badge.textContent = theme === 'dark' ? 'Dunkel' : 'Hell';
   if (persist) {
     try { localStorage.setItem('gpg_theme', theme); } catch (e) {}
+    if (typeof accountNoteChange === 'function') accountNoteChange();
   }
   if (typeof syncThemeColorMeta === 'function') syncThemeColorMeta();
   if (typeof renderClubView === 'function') renderClubView();
@@ -889,7 +892,11 @@ function updateMenuBadges() {
   const cb = document.getElementById('dropdownCoursesBadge');
   if (cb) cb.textContent = String(COURSE_PRESETS.length + savedCourses.filter(c => !presetFor(c.name)).length);
   const fb = document.getElementById('dropdownFriendsBadge');
-  if (fb) fb.textContent = String(golfFriends.length);
+  if (fb) {
+    // Offene Freundschaftsanfragen und Cup-Einladungen (v4.177.0) zeigen sich am Menüpunkt
+    const n = typeof foIncomingCount === 'function' ? foIncomingCount() : 0;
+    fb.textContent = n ? `${golfFriends.length} · ${n} neu` : String(golfFriends.length);
+  }
   const bb = document.getElementById('dropdownBagBadge');
   if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
 }
@@ -1064,4 +1071,5 @@ window.addEventListener('DOMContentLoaded', () => {
   // Neue Nutzer bekommen die Tour (v4.148.0), alle anderen ggf. „Was ist neu?“
   setTimeout(() => { openChallengePromoModal(); maybeStartTour(); }, 350);
   window.addEventListener('load', registerServiceWorker);
+  if (typeof accountInit === 'function') accountInit();
 });
