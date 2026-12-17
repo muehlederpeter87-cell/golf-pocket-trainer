@@ -297,7 +297,7 @@ function scoreName(s, par) {
   return `+${d}`;
 }
 
-/* Score-Vorschlag aus der Detail-Eingabe (v4.126.0): bis einschließlich Schlag ins Grün
+/* Score-Vorschlag aus „Für Coach & Statistik“ (v4.126.0): bis einschließlich Schlag ins Grün
    werden Par − 2 Schläge angenommen. Grün verfehlt: mindestens ein Schlag mehr bis aufs Grün
    (bei mehreren Sandschlägen so viele). Dazu Putts und Strafschläge. Ohne Putts oder ohne
    Ergebnis des Schlags ins Grün gibt es keinen Vorschlag. */

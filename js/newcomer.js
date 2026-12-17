@@ -1,13 +1,14 @@
 /* Golf Pocket Trainer – Einstieg für Neue (v4.160.0).
-   Reine Funktionen (ohne DOM, getestet): Schnell-Eingabe als Start für Neue und
+   Reine Funktionen (ohne DOM, getestet): Loch-Eingabe ohne Details als Start für Neue und
    drei Drills „Für dich empfohlen“ oben im Drills-Bereich.
    Klassisches Skript (global), geladen vor js/training.js und js/app.js. */
 
 // So viele Drills zeigt die ungefilterte Liste, bis man „Alle zeigen“ tippt
 const DRILLS_PREVIEW_COUNT = 6;
 
-/* Schnell- oder Detail-Eingabe beim Scoren. Hat jemand schon einmal umgeschaltet, gilt das.
-   Sonst starten Neue mit „Schnell“; wer schon fertige Runden hat, behält „Detail“ wie bisher. */
+/* Loch-Eingabe: „Für Coach & Statistik“ zu (true) oder offen (false). Hat jemand schon einmal
+   auf- oder zugeklappt, gilt das. Sonst starten Neue zugeklappt; wer schon fertige Runden hat, sieht
+   die Details offen wie bisher (früher „Schnell“/„Detail“, seit v4.194.0 aufklappbar). */
 function entryQuickDefault(stored, hasDoneRound) {
   if (stored === '1') return true;
   if (stored === '0') return false;
