@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.190.0',
+    version: 'v4.191.0',
     date: 'Aktuell',
-    title: 'Cup: Hinweis bei abweichendem Ergebnis',
+    title: 'Cups: neue Saison mit einem Tipp',
     latest: true,
+    notes: [
+      'Ein Cup gilt für eine Saison. Ist sie vorbei, zeigt die Cup-Karte den Sieger und „Saison 2027 starten“. Der neue Cup übernimmt Namen, „du spielst als“ und deine Zuordnungen; Golffreunde mit Konto aus dem alten Cup werden gleich eingeladen.',
+      'Wer als Erster startet, legt den Cup für alle an: Bei den anderen steht im alten Cup dann „Saison 2027 beitreten“ – so landet ihr im selben Cup statt in zwei verschiedenen.',
+      'Spielst du im neuen Jahr, bevor die Saison gestartet ist, sagt die Runde jetzt, warum sie in keinem Cup zählt.',
+      'Bist du je Saison nur in einem Cup, kommen deine Runden wie gewohnt automatisch hinein – alte Saisons zählen dabei nicht mehr als weiterer Cup.'
+    ]
+  },
+  {
+    version: 'v4.190.0',
+    date: 'Vorherige Version',
+    title: 'Cup: Hinweis bei abweichendem Ergebnis',
+    latest: false,
     notes: [
       'Zählen mehrere dieselbe Runde mit, gilt im Cup der Eintrag, der zuerst ankam. Steht bei dir ein anderes Ergebnis – etwa weil sich jemand vertippt hat –, zeigt die Cup-Karte das jetzt an: wessen Eintrag zählt und wer jeweils gewonnen hat.',
       'Stimmt deines, bitte deinen Mitspieler, seine Runde zu korrigieren – sein Eintrag im Cup ändert sich dann von selbst. Stimmt seines, tippst du auf „Passt so“ und der Hinweis verschwindet.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.189.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Golffreunde zusammenführen',
     latest: false,
     notes: [

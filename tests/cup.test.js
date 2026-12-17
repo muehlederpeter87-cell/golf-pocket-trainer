@@ -423,3 +423,23 @@ test('Abweichendes Ergebnis: nur bei fremdem Eintrag mit anderen Platzierungen',
   assert.equal(C.cupResultConflicts(mine, [{ key: mine[0].key, payload: maxi, mine: false }], {}).length, 1);
   assert.equal(C.cupResultConflicts(mine, [{ key: mine[0].key, payload: maxi, mine: false }], { maxi: 'Max' }).length, 0);
 });
+
+/* v4.191.0: Saisonwechsel */
+test('Saisonwechsel: vorbei, Nachfolger, Name, Cups je Saison', () => {
+  assert.equal(C.cupSeasonOver({ season: 2026 }, '2026-12-31'), false);
+  assert.equal(C.cupSeasonOver({ season: 2026 }, '2027-01-01'), true);
+  assert.equal(C.cupSeasonOver({}, '2027-01-01'), false);
+  const next = { key: C.CUP_NEXT_KEY, payload: { v: 1, next: 'wxyz2345', name: 'Freitagsrunde 2027', season: 2027 } };
+  assert.deepEqual(C.cupNextOf([{ key: 'a', payload: {} }, next], 2026), { code: 'WXYZ2345', name: 'Freitagsrunde 2027', season: 2027 });
+  assert.equal(C.cupNextOf([next], 2027), null);
+  assert.equal(C.cupNextOf([{ key: C.CUP_NEXT_KEY, payload: { next: 'kurz', season: 2027 } }], 2026), null);
+  assert.equal(C.cupNextName('Freitagsrunde 2026', 2026, 2027), 'Freitagsrunde 2027');
+  assert.equal(C.cupNextName('Sommer-Cup', 2026, 2027), 'Sommer-Cup');
+  assert.equal(C.cupSeasonCount([{ season: 2026 }, { season: 2027 }, { season: 2027 }], 2027), 2);
+  assert.equal(C.cupSeasonCount([{ season: 2026 }, { season: 2027 }], 2027), 1);
+  // Der Nachfolger-Eintrag zählt weder in der Tabelle noch in der Spieleliste
+  const entries = [next, ...C.cupEntriesFromRounds([round('r1', '2026-05-01', ['Ich', 'Max'], [1, 2])], 'Peter', 2026)];
+  assert.equal(C.cupStandings(entries, 'Peter', 2026).rounds, 1);
+  assert.equal(C.cupGameLog(entries, 2026).length, 1);
+  assert.deepEqual(C.cupNamesFromEntries(entries), ['Max', 'Peter']);
+});
