@@ -2286,6 +2286,14 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .friend-item { border-radius: 0.9rem; background-color: var(--md-sys-color-surface); }
 .friend-item.open { outline: 1px solid var(--md-sys-color-outline-variant); }
 .friend-who .friend-recline { color: var(--md-sys-color-primary); font-weight: 700; }
+/* v4.198.0: Golf-Form & Statistik im Vergleich mit einem Freund */
+.fs-compare { display: flex; flex-direction: column; gap: 0.4rem; }
+.fs-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.fs-table th, .fs-table td { padding: 0.35rem 0.4rem; text-align: right; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.fs-table th { font-weight: 700; color: var(--md-sys-color-on-surface-variant); font-size: 0.8rem; }
+.fs-table td:first-child, .fs-table th:first-child { text-align: left; color: var(--md-sys-color-on-surface-variant); }
+.fs-table tr:last-child td { border-bottom: 0; }
+.fs-table td.fs-better { font-weight: 800; color: var(--md-sys-color-primary); }
 .friend-rec { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.75rem 0.75rem; }
 .friend-merge-row { display: flex; gap: 0.5rem; align-items: center; }
 .friend-merge-row select { flex: 1 1 auto; min-width: 0; }

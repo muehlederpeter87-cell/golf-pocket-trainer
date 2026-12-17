@@ -199,6 +199,8 @@ function foRefresh(force) {
       foApplyLinks();
       foNotifyNew();
       await foPublish();
+      // Golf-Form & Statistik teilen (v4.198.0, js/form-share.js)
+      if (typeof fsPublish === 'function') await fsPublish();
       // Runden mit Freunden (v4.178.0, js/round-share.js): Postfach, geteilte Liste, gemeinsame Runden senden
       if (typeof rsAfterRefresh === 'function') await rsAfterRefresh();
     } catch (e) {
@@ -645,6 +647,7 @@ function foCardHtml() {
     ${outgoing.map(x => foPersonHtml(x, `<button type="button" class="md-text-btn" onclick="foAction('withdraw', '${escRound(x.uid)}')"${busy}><span>Zurückziehen</span></button>`)).join('')}` : ''}
     <p class="sc-hint" style="margin: 0;">${accepted.length ? `${accepted.length} ${accepted.length === 1 ? 'Freund ist' : 'Freunde sind'} verbunden – bei ihnen steht unten ein <span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">cloud_done</span>. Avatar und Handicap kommen aus ihrem Profil.` : 'Sobald jemand annimmt, erscheint er unten bei deinen Golffreunden – Avatar und Handicap kommen dann aus seinem Profil.'}</p>
     ${typeof rsSettingsHtml === 'function' ? rsSettingsHtml() : ''}
+    ${typeof fsSettingsHtml === 'function' ? fsSettingsHtml() : ''}
     <p class="sc-hint" style="margin: 0;"><button type="button" class="cup-link" onclick="foEditUsername(true)">Spielernamen ändern</button> · <button type="button" class="cup-link" onclick="foDeleteProfile()">Nicht mehr auffindbar sein</button></p>
   </article>`;
 }

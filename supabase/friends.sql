@@ -1,4 +1,4 @@
--- Golf Pocket Trainer · Freunde mit Konto (v4.177.0, Runden teilen ab v4.178.0)
+-- Golf Pocket Trainer · Freunde mit Konto (v4.177.0, Runden teilen ab v4.178.0, Golf-Form teilen ab v4.198.0)
 --
 -- Einmal im Supabase-Projekt ausführen: Dashboard → SQL Editor → New query → diesen Text einfügen → Run.
 -- Voraussetzung: account.sql ist schon ausgeführt. Das Skript kann gefahrlos noch einmal ausgeführt werden.
@@ -13,6 +13,9 @@
 -- - cup_invites: Einladung in einen Cup an einen bestätigten Freund (nur Code und Name des Cups).
 -- - Runden sehen (v4.178.0): Wer „Runden mit Freunden teilen“ einschaltet, legt eine kompakte Liste seiner Runden
 --   ins Profil (Datum, Platz, Schläge je Loch, Ergebnis). Ein Freund sieht sie nur, wenn beide teilen.
+-- - Golf-Form & Statistik (v4.198.0): Wer „Golf-Form & Statistik mit Freunden teilen“ einschaltet, legt eine kleine
+--   Zusammenfassung ins Profil (Golf-Form, Hauptwerte der letzten Runden je 18 Loch). Ein Freund sieht sie nur,
+--   wenn beide teilen.
 -- - shared_rounds (v4.178.0): Gemeinsam gespielte Runde an einen bestätigten Freund, der sie übernehmen kann.
 -- Alle Tabellen sind per Row Level Security gesperrt; die App kommt nur über die Funktionen unten an die Daten.
 
@@ -29,6 +32,10 @@ create table if not exists public.profiles (
 -- v4.178.0: Runden mit Freunden teilen
 alter table public.profiles add column if not exists share_rounds boolean not null default false;
 alter table public.profiles add column if not exists rounds jsonb;
+
+-- v4.198.0: Golf-Form & Statistik mit Freunden teilen
+alter table public.profiles add column if not exists share_stats boolean not null default false;
+alter table public.profiles add column if not exists stats jsonb;
 
 create table if not exists public.shared_rounds (
   id uuid primary key default gen_random_uuid(),
@@ -73,7 +80,7 @@ revoke all on public.cup_invites from anon, authenticated;
 create or replace function public.profile_get_mine()
 returns json language sql stable security definer set search_path = public as $$
   select json_build_object('username', username, 'name', display_name, 'avatar', avatar, 'col', col, 'hcp', hcp,
-                           'share_rounds', share_rounds)
+                           'share_rounds', share_rounds, 'share_stats', share_stats)
   from profiles where user_id = auth.uid();
 $$;
 
@@ -195,6 +202,11 @@ returns json language sql stable security definer set search_path = public as $$
     'uid', p.user_id, 'username', p.username, 'name', p.display_name, 'avatar', p.avatar, 'col', p.col,
     'hcp', case when f.status = 'accepted' then p.hcp end,
     'shares', case when f.status = 'accepted' then p.share_rounds else false end,
+    -- v4.198.0: Golf-Form & Statistik – sichtbar nur bei bestätigter Freundschaft, wenn beide teilen
+    'stats_on', case when f.status = 'accepted' then p.share_stats else false end,
+    'stats', case when f.status = 'accepted' and p.share_stats
+                   and coalesce((select m.share_stats from profiles m where m.user_id = auth.uid()), false)
+              then p.stats end,
     'rel', case when f.status = 'accepted' then 'accepted' when f.requested_by = auth.uid() then 'outgoing' else 'incoming' end
   ) order by p.username), '[]'::json)
   from friendships f
@@ -240,6 +252,17 @@ begin
   if p_on and (p_rounds is null or jsonb_typeof(p_rounds) <> 'array') then raise exception 'bad data'; end if;
   if p_on and octet_length(p_rounds::text) > 512 * 1024 then raise exception 'too large'; end if;
   update profiles set share_rounds = coalesce(p_on, false), rounds = case when p_on then p_rounds end
+  where user_id = auth.uid();
+end $$;
+
+-- Golf-Form & Statistik teilen ein/aus (v4.198.0). p_stats = kleine Zusammenfassung (nur wenn an), höchstens 8 KB
+create or replace function public.profile_share_stats(p_on boolean, p_stats jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from profiles where user_id = auth.uid()) then raise exception 'no profile'; end if;
+  if p_on and (p_stats is null or jsonb_typeof(p_stats) <> 'object') then raise exception 'bad data'; end if;
+  if p_on and octet_length(p_stats::text) > 8 * 1024 then raise exception 'too large'; end if;
+  update profiles set share_stats = coalesce(p_on, false), stats = case when p_on then p_stats end
   where user_id = auth.uid();
 end $$;
 
@@ -297,7 +320,7 @@ begin
     'profile_search(text)', 'friend_request(uuid)', 'friend_respond(uuid, boolean)', 'friend_remove(uuid)',
     'friends_list()', 'cup_invite(uuid, text, text)', 'cup_invites_mine()', 'cup_invite_done(uuid)',
     'profile_share_rounds(boolean, jsonb)', 'friend_rounds(uuid)', 'round_send(uuid, text, jsonb)',
-    'rounds_inbox()', 'round_inbox_done(uuid)'
+    'rounds_inbox()', 'round_inbox_done(uuid)', 'profile_share_stats(boolean, jsonb)'
   ] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
