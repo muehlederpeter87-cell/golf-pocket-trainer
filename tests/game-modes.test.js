@@ -479,3 +479,41 @@ test('Spielform-Auswahl: ausgeklappt nur passende Formen, gewählte bleibt sicht
   // ohne Einzel (laufende Runde: weiteres Spiel)
   assert.ok(!G.visibleGameModes(2, 'match', false, true).keys.includes('stroke'));
 });
+
+test('Entschiedener Vierer: danach gestartetes Einzel-Spiel übernimmt die Restlöcher (v4.193.0)', () => {
+  const pl = ['A', 'B', 'C'].map(n => ({ n, hi: 10, s: [] }));
+  const r = round({ me: [], pl, status: 'active', cur: 14 });
+  const ts = [fill(null), fill(null)];
+  for (let i = 0; i < 14; i++) { ts[0][i] = i < 5 ? 3 : 4; ts[1][i] = i < 5 ? 5 : 4; }
+  r.games = [{ id: 'g1', k: 'foursome', t: [0, 0, 1, 1], from: 0, end: null, gross: true, ts }];
+  const g = G.gameResult(r, null, r.games[0]);
+  assert.equal(g.winner, 0);
+  assert.equal(G.teamBallGameAt(r, 14).id, 'g1');
+  r.games.push({ id: 'g2', k: 'skins', t: [0, 0, 0, 0], from: 14, end: null });
+  assert.equal(G.teamBallGameAt(r, 13).id, 'g1');
+  assert.equal(G.teamBallGameAt(r, 14), null);
+  assert.equal(G.teamBallGameAt(r, 17), null);
+  // Fortsetzen nur fürs zuletzt gestartete Spiel
+  r.games[0].end = 13;
+  assert.equal(G.canResumeGame(r, 'g1'), false);
+  r.games[1].end = 15;
+  assert.equal(G.canResumeGame(r, 'g2'), true);
+});
+
+test('Score-Prüfung beim Start einer Spielform: Einzel- und Team-Scores je Loch', () => {
+  const r = round({ me: [4, 5, null, 4], pl: [{ n: 'Anna', hi: 10, s: [null, null, 5] }] });
+  assert.deepEqual(G.singleScoreHoles(r, 1, 5), [1, 2, 3]);
+  assert.deepEqual(G.singleScoreHoles(r, 4, null), []);
+  r.games = [{ id: 'g1', k: 'scramble', t: [0, 0], from: 6, end: null, ts: [[null, null, null, null, null, null, 3, 4, null, 4], []] }];
+  assert.deepEqual(G.teamScoreHoles(r, 0, null, null), [6, 7, 9]);
+  assert.deepEqual(G.teamScoreHoles(r, 0, null, 'g1'), []);
+  assert.equal(G.holeListText([6, 7, 9]), 'Loch 7–8, 10');
+  assert.equal(G.holeListText([2]), 'Loch 3');
+});
+
+test('Zu zweit als Team: keine Einzelwertung gegeneinander (v4.193.0)', () => {
+  const r = round({ me: fill(4), pl: [{ n: 'Anna', hi: 10, s: fill(5) }] });
+  assert.equal(G.roundStandingsGames(r).length, 1); // ohne Spiel: Einzel
+  r.games = [{ id: 'g1', k: 'fourball', t: [0, 0], from: 0, end: null }];
+  assert.deepEqual(G.roundStandingsGames(r), []);
+});

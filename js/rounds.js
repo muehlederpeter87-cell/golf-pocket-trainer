@@ -1357,6 +1357,7 @@ function startNewGame() {
   const n = 1 + (r.pl || []).length;
   const issue = gameSetupIssue(ng.k, ng.t, n);
   if (issue) { showToast(issue, 3200); return; }
+  if (!confirmGameHoles(r, ng.k, ng.from, null, null)) return;
   const g = { id: `g${Date.now().toString(36)}`, k: ng.k, t: ng.t.slice(), gross: !!ng.gross, nc: !!ng.nc, from: ng.from, end: null };
   if (isTeamBallMode(ng.k)) g.ts = [[], []];
   r.games = [...roundGameList(r), g];
@@ -1383,8 +1384,42 @@ function closeGameEdit() {
 function changeGame(rid, gid, change) {
   const { r, g } = findGame(rid, gid);
   if (!r || !g) return;
-  Object.assign(g, change(g));
+  const next = change(g);
+  // Wechsel zwischen Team-Ball (nur Team-Score) und Einzel-Spielform: die Scores passen nicht mehr
+  if (next.k && next.k !== g.k && isTeamBallMode(next.k) !== isTeamBallMode(g.k)) {
+    if (!confirmGameHoles(r, next.k, g.from || 0, Number.isInteger(g.end) ? g.end : null, g)) return;
+  }
+  Object.assign(g, next);
+  if (!isTeamBallMode(g.k)) delete g.ts;
+  else if (!Array.isArray(g.ts)) g.ts = [[], []];
   saveGames(r);
+}
+
+/* Passen die eingetragenen Scores zur Spielform auf diesen Löchern? (v4.193.0)
+   Team-Ball (Vierer, Greensome, Scramble) hat nur den Team-Score: Einzel-Scores dort würden unsichtbar
+   weiter in Statistik, Einzelwertung und Cup zählen – sie werden nach Rückfrage entfernt. Eine Einzel-
+   Spielform auf Löchern mit Team-Scores eines anderen Spiels geht nicht; beim Umstellen eines Team-Ball-
+   Spiels auf eine Einzel-Form gehen seine Team-Scores nach Rückfrage verloren. Liefert true = weiter. */
+function confirmGameHoles(r, k, from, end, game) {
+  const label = gameModeInfo(k).label;
+  if (isTeamBallMode(k)) {
+    const singles = singleScoreHoles(r, from, end);
+    if (singles.length && !window.confirm(`Auf ${holeListText(singles)} stehen schon Einzel-Scores.\n\nBei ${label} gibt es dort nur den Team-Score – die Einzel-Scores dieser Löcher werden gelöscht.`)) return false;
+    singles.forEach(i => {
+      r.h[i].s = null;
+      r.h[i].p = null;
+      (r.pl || []).forEach(p => { if (Array.isArray(p.s)) p.s[i] = null; });
+    });
+    return true;
+  }
+  const teams = teamScoreHoles(r, from, end, game ? game.id : null);
+  if (teams.length) {
+    showToast(`Auf ${holeListText(teams)} stehen Team-Scores eines anderen Spiels – starte ${label} erst danach.`, 3600);
+    return false;
+  }
+  const own = game && Array.isArray(game.ts) ? game.ts.flatMap((row, j) => (Array.isArray(row) ? row.map((v, i) => (v !== null && v !== undefined ? i : -1)) : [])).filter(i => i >= 0) : [];
+  if (own.length && !window.confirm(`${gameModeInfo(game.k).label} hat Team-Scores auf ${holeListText([...new Set(own)].sort((a, b) => a - b))}.\n\nBei ${label} zählen Einzel-Scores – die Team-Scores gehen verloren, Einzel-Scores gibt es auf diesen Löchern nicht.`)) return false;
+  return true;
 }
 
 function endGame(rid, gid) {
@@ -1407,12 +1442,19 @@ function endGame(rid, gid) {
 }
 
 function resumeGame(rid, gid) {
+  const { r } = findGame(rid, gid);
+  if (!r || !canResumeGame(r, gid)) { showToast('Fortsetzen geht nur beim zuletzt gestarteten Spiel.', 2800); return; }
   changeGame(rid, gid, () => ({ end: null }));
 }
 
 function deleteGame(rid, gid) {
   const { r, g } = findGame(rid, gid);
-  if (!r || !g || !window.confirm(`${gameModeInfo(g.k).label} aus der Runde löschen? Das Einzel-Scoring bleibt erhalten.`)) return;
+  if (!r || !g) return;
+  const teamHoles = Array.isArray(g.ts) ? [...new Set(g.ts.flatMap(row => (Array.isArray(row) ? row.map((v, i) => (v !== null && v !== undefined ? i : -1)) : [])).filter(i => i >= 0))].sort((a, b) => a - b) : [];
+  const keep = teamHoles.length
+    ? `Die Team-Scores auf ${holeListText(teamHoles)} gehen verloren – Einzel-Scores gibt es auf diesen Löchern nicht.`
+    : 'Das Einzel-Scoring bleibt erhalten.';
+  if (!window.confirm(`${gameModeInfo(g.k).label} aus der Runde löschen? ${keep}`)) return;
   r.games = roundGameList(r).filter(x => x.id !== gid);
   if (roundsUi.gameEdit && roundsUi.gameEdit.gid === gid) roundsUi.gameEdit = null;
   saveGames(r);
@@ -1534,7 +1576,7 @@ function gameCardHtml(r, g, live) {
   const actions = `<div class="md-home-btns" style="margin-top: 0; flex-wrap: wrap;">
       ${btn('edit', 'Ändern', `openGameEdit('${r.id}', '${g.id}')`)}
       ${running ? btn('flag', 'Spielform beenden', `endGame('${r.id}', '${g.id}')`) : ''}
-      ${ended ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
+      ${ended && canResumeGame(r, g.id) ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
       ${!running ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`) : ''}
     </div>`;
   if (g.issue) {
@@ -1576,7 +1618,7 @@ function roundSettingsHtml(r) {
       <div class="md-home-btns" style="margin-top: 0; flex-wrap: wrap;">
         ${btn('edit', 'Ändern', `openGameEdit('${r.id}', '${g.id}')`)}
         ${running && !g.issue ? btn('flag', 'Spielform beenden', `endGame('${r.id}', '${g.id}')`) : ''}
-        ${g.ended ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
+        ${g.ended && canResumeGame(r, g.id) ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
         ${!running || g.issue ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`) : ''}
       </div>
     </div>`;
