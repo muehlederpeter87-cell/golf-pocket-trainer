@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.176.0';
+const APP_VERSION = 'v4.177.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -892,7 +892,11 @@ function updateMenuBadges() {
   const cb = document.getElementById('dropdownCoursesBadge');
   if (cb) cb.textContent = String(COURSE_PRESETS.length + savedCourses.filter(c => !presetFor(c.name)).length);
   const fb = document.getElementById('dropdownFriendsBadge');
-  if (fb) fb.textContent = String(golfFriends.length);
+  if (fb) {
+    // Offene Freundschaftsanfragen und Cup-Einladungen (v4.177.0) zeigen sich am Menüpunkt
+    const n = typeof foIncomingCount === 'function' ? foIncomingCount() : 0;
+    fb.textContent = n ? `${golfFriends.length} · ${n} neu` : String(golfFriends.length);
+  }
   const bb = document.getElementById('dropdownBagBadge');
   if (bb) bb.textContent = `${myBag.length}/${BAG_MAX_CLUBS}`;
 }

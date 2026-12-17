@@ -393,6 +393,7 @@ async function accountSyncRun(opts) {
     }
     accountUi.offline = false;
     if (!opts.quiet) showToast('Alles abgeglichen.');
+    if (typeof foAfterSync === 'function') foAfterSync();
   } catch (e) {
     accountUi.offline = !!e.offline;
     if (!e.offline && accountSignedIn()) {
@@ -507,6 +508,7 @@ async function accountSignOut() {
   if (token) accountRequest('/auth/v1/logout', { token }).catch(() => {});
   accountUi.expired = false;
   accountUi.error = '';
+  if (typeof foReset === 'function') foReset();
   accountUpdateMenu();
   accountRerender();
   showToast('Abgemeldet.');
@@ -550,6 +552,7 @@ async function accountDelete() {
     accountMeta = accountSanitizeMeta({ device: loadAccountMeta().device });
     saveAccountMeta();
     accountUi.remote = null;
+    if (typeof foReset === 'function') foReset();
     accountUpdateMenu();
     showToast('Konto gelöscht. Deine Daten sind weiter auf diesem Gerät.');
   } catch (e) {

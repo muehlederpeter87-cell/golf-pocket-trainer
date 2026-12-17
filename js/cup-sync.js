@@ -952,10 +952,14 @@ function cupCardHtml() {
   const err = cupUi.error ? `<p class="sc-hint" style="margin: 0; color: var(--md-error, #b3261e);">${escRound(cupUi.error)}</p>` : '';
   const busy = cupUi.busy ? ' disabled' : '';
   if (['join', 'create', 'pick'].includes(cupUi.form)) return cupFormHtml(err, busy);
+  // Einladungen von Golffreunden mit Konto (v4.177.0, js/friends-online.js)
+  const invites = typeof foInvitesHtml === 'function' ? foInvitesHtml() : '';
+  if (typeof foRefresh === 'function') setTimeout(() => foRefresh(false), 0);
   if (!s.code || cupUi.form === 'add') {
     const adding = !!s.code;
     return `${head}
     <article class="md-home-card">
+      ${invites}
       ${adding ? `<div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">add_circle</span>Weiterer Cup</div>
       <p class="cup-text" style="margin: 0;">Du kannst in bis zu ${CUP_MAX} Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. Eine Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt.</p>`
         : `<p class="cup-text" style="margin: 0;">Spielt mit Freunden einen Cup, bei dem alle denselben Stand sehen. Jeder trägt seine Runden ein, doppelt gezählte Runden werden erkannt.</p>
@@ -982,6 +986,7 @@ function cupCardHtml() {
     : ' Bei mehreren Cups kommt eine Runde hierher, sobald einer deiner Mitspieler in diesem Cup vorkommt – also wenn ein Freund beitritt und spielt oder du ein Ergebnis mit ihm nachträgst.') : '';
   return `${head}
   <article class="md-home-card">
+    ${invites}
     ${cupSwitcherHtml(st, s)}
     <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">groups</span>${escRound(s.name)}${String(s.name).includes(String(s.season)) ? '' : ` · ${s.season}`}</div>
     <div class="md-today-label">Code <b style="letter-spacing: 0.1em;">${escRound(s.code)}</b> · du spielst als <b>${escRound(s.me)}</b> <button type="button" class="cup-link" onclick="cupOpenForm('rename')">ändern</button> · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}</div>
@@ -1002,6 +1007,7 @@ function cupCardHtml() {
     </div>` : ''}
     ${cupGameLogHtml(s)}
     <p class="sc-hint" style="margin: 0;">Spielt ihr zusammen und zählen mehrere mit, wird die Runde nur einmal gewertet.${multiHint}${synced ? ` Stand: ${synced}.` : ''}</p>
+    ${typeof foCupInviteHtml === 'function' ? foCupInviteHtml(s) : ''}
     ${err}
     <div class="md-home-btns" style="flex-wrap: wrap;">
       <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupSync()"${busy}><span class="material-symbols-rounded" style="font-size: 18px;">sync</span><span>${cupUi.busy ? 'Gleicht ab …' : 'Aktualisieren'}</span></button>

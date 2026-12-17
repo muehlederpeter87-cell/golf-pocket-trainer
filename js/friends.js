@@ -3,7 +3,7 @@
    Klassisches Skript (global), geladen vor js/app.js. */
 
 const FRIENDS_MAX = 30;
-let golfFriends = [];   // { id, n, hi, av, col }
+let golfFriends = [];   // { id, n, hi, av, col, uid?, un? } – uid/un: verknüpftes Konto (v4.177.0, js/friends-online.js)
 
 // Avatar je Golffreund (v4.98.0): Golfer-Avatar (av) oder Initialen, Hintergrund col = Index in PROFILE_COLORS
 const FRIEND_COLORS = 6;
@@ -33,7 +33,13 @@ function sanitizeFriends(raw) {
     const hi = typeof f.hi === 'number' ? sanitizeHcp(f.hi) : null;
     const av = friendAvatarKeys().includes(f.av) ? f.av : '';
     const col = Number.isInteger(f.col) && f.col >= 0 && f.col < FRIEND_COLORS ? f.col : friendDefaultCol(n);
-    out.push({ id: f.id, n, hi: typeof hi === 'number' ? hi : null, av, col });
+    const item = { id: f.id, n, hi: typeof hi === 'number' ? hi : null, av, col };
+    // Verknüpftes Konto (v4.177.0): uid aus Supabase, un = Spielername
+    if (typeof f.uid === 'string' && /^[0-9a-f-]{36}$/i.test(f.uid) && !out.some(x => x.uid === f.uid)) {
+      item.uid = f.uid.toLowerCase();
+      if (typeof f.un === 'string' && /^[a-z0-9][a-z0-9_.]{2,19}$/.test(f.un)) item.un = f.un;
+    }
+    out.push(item);
   });
   return out.slice(0, FRIENDS_MAX);
 }
@@ -91,10 +97,12 @@ function updateFriendHcp(id, value) {
   showToast(`${f.n}: ${hi === null ? 'kein Handicap' : `HCP ${formatHcp(hi)}`}`);
 }
 
-function removeFriend(id) {
+async function removeFriend(id) {
   const f = golfFriends.find(x => x.id === id);
   if (!f) return;
-  if (!window.confirm(`${f.n} aus deinen Golffreunden entfernen?\n\nGespielte Runden mit ${f.n} bleiben erhalten.`)) return;
+  if (!window.confirm(`${f.n} aus deinen Golffreunden entfernen?\n\nGespielte Runden mit ${f.n} bleiben erhalten.${f.uid ? `\nDie Freundschaft mit @${f.un || f.n} in der App wird dabei auch gelöst.` : ''}`)) return;
+  // Verknüpfter Freund: erst online lösen, sonst käme er beim nächsten Abgleich zurück
+  if (f.uid && typeof foRemoveLinkedFriend === 'function' && !(await foRemoveLinkedFriend(f))) return;
   golfFriends = golfFriends.filter(x => x !== f);
   savePersistedState();
   updateMenuBadges();
@@ -211,7 +219,9 @@ function renderFriendsView() {
   if (!root) return;
   const list = sortedFriends();
   const recent = recentPartners().filter(x => !friendByName(x.n));
+  if (typeof foRefresh === 'function') setTimeout(() => foRefresh(false), 0);
   root.innerHTML = `
+  ${typeof foCardHtml === 'function' ? foCardHtml() : ''}
   <article class="md-home-card">
     <div class="md-home-row">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">group</span></span>
@@ -228,10 +238,12 @@ function renderFriendsView() {
         const recLine = friendRecordLine(fr);
         const open = friendOpenId === f.id;
         const picking = friendPickId === f.id;
+        const online = typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
+        const hiFromAccount = !!(online && typeof online.hcp === 'number');
         return `<div class="friend-item${open || picking ? ' open' : ''}"><div class="friend-row">
           <button type="button" class="friend-av" aria-expanded="${picking}" aria-label="Bild für ${escRound(f.n)} wählen" title="Bild wählen" onclick="toggleFriendPicker('${f.id}')">${friendAvatarHtml(f, 'md')}</button>
-          <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}</strong><span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
-          <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)" />
+          <button type="button" class="friend-who" aria-expanded="${open}" onclick="toggleFriendRecord('${f.id}')"><strong>${escRound(f.n)}${f.uid ? ` <span class="material-symbols-rounded fo-linked" title="Mit Konto verbunden" aria-label="mit Konto verbunden">cloud_done</span>` : ''}</strong>${f.un ? `<span>@${escRound(f.un)}</span>` : ''}<span>${info.count ? `${info.count} ${info.count === 1 ? 'Runde' : 'Runden'} zusammen · zuletzt ${formatRoundDate(info.last)}` : 'noch keine Runde zusammen'}</span>${recLine ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">emoji_events</span> ${recLine}</span>` : ''}</button>
+          <input class="sc-input friend-hi" type="text" inputmode="decimal" placeholder="HCP" aria-label="Handicap-Index ${escRound(f.n)}" value="${typeof f.hi === 'number' ? formatHcp(f.hi) : ''}" onchange="updateFriendHcp('${f.id}', this.value)"${hiFromAccount ? ' disabled title="Kommt aus dem Profil deines Freundes"' : ''} />
           <button type="button" class="md-icon-btn" style="width: 2.4rem; height: 2.4rem;" aria-label="${escRound(f.n)} entfernen" onclick="removeFriend('${f.id}')"><span class="material-symbols-rounded" style="font-size: 20px;">delete</span></button>
         </div>${picking ? friendPickerHtml(f) : ''}${open ? friendRecordDetailHtml(f, fr) : ''}</div>`;
       }).join('')}

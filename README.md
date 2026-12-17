@@ -28,6 +28,7 @@ js/cup-sync.js        gemeinsamer Cup über Supabase (freiwillig, bis zu 10 Cups
 js/account-sync.js    Konto & Geräte-Abgleich über Supabase (E-Mail + Passwort, freiwillig; gleicht den Backup-Inhalt ab, fragt bei Konflikten; getestet)
 js/bag.js             Mein Bag (Schläger, Weiten, Lücken)
 js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, Bilanz je Freund)
+js/friends-online.js  Freunde mit Konto: Spielername, Suche, Anfragen, Verknüpfung mit den Golffreunden (Avatar, Handicap), Cup-Einladungen (getestet)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
 js/share-card.js      Ergebnis und Jahreswertung als Bild teilen (Scorekarten-Grafik)
@@ -65,7 +66,7 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)
-supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich) und Anleitung SETUP.md
+supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich), friends.sql (Freunde mit Konto) und Anleitung SETUP.md
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

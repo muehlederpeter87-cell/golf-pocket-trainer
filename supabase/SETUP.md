@@ -88,3 +88,26 @@ danach ein neues Konto anlegen – die App lädt den Stand vom Gerät hoch.
 
 Wer später doch E-Mails will (Passwort vergessen, Bestätigung): unter **Authentication → Emails → SMTP Settings**
 einen kostenlosen Mail-Dienst wie Brevo oder Resend eintragen.
+
+---
+
+# Freunde mit Konto einrichten (ab v4.177.0)
+
+Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt, „Confirm email“ aus).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/friends.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Fertig. In der App erscheint unter **Menü ⋮ → Golffreunde** oben die Karte „Freunde mit Konto“.
+
+## So funktioniert es
+
+- Jeder wählt einmal einen **Spielernamen** (3–20 Zeichen: a–z, 0–9, Punkt, Unterstrich), z. B. `peter.golf`.
+  Ohne Spielernamen ist man nicht auffindbar.
+- Gesucht wird nur nach dem Spielernamen (ganz oder Anfang, ab 2 Zeichen, höchstens 10 Treffer). Eine Liste
+  aller Nutzer gibt es nicht, E-Mail-Adressen sieht niemand.
+- In der Suche sieht man Spielername, Name und Avatar. Das **Handicap** sehen nur bestätigte Freunde.
+- Nimmt jemand eine Anfrage an, landet er bei den Golffreunden. Avatar und Handicap kommen dann automatisch aus
+  seinem Profil, der Name bleibt so, wie er bei dir steht (daran hängen die Mitspieler deiner Runden).
+- Wer einen verbundenen Golffreund löscht, beendet die Freundschaft für beide.
+- Cup-Einladungen gehen nur an bestätigte Freunde und enthalten nur Code und Name des Cups.
+- „Nicht mehr auffindbar sein“ löscht den Spielernamen samt allen Freundschaften und Einladungen.

@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.176.0',
+    version: 'v4.177.0',
     date: 'Aktuell',
-    title: 'Konto: auf allen Geräten derselbe Stand',
+    title: 'Freunde mit Konto finden',
     latest: true,
+    notes: [
+      'Unter Golffreunde wählst du einen Spielernamen, z. B. @peter.golf. Unter diesem Namen finden dich deine Freunde – eine Liste aller Nutzer gibt es nicht, deine E-Mail sieht niemand.',
+      'Such deine Freunde über ihren Spielernamen und schick eine Anfrage. Nimmt jemand an, erscheint er bei deinen Golffreunden – Avatar und Handicap kommen dann automatisch aus seinem Profil.',
+      'Unter Spielen → Cups lädst du Golffreunde mit Konto mit einem Tipp in deinen Cup ein. Wer eingeladen ist, sieht die Einladung und tritt mit „Beitreten“ bei.',
+      'Neue Anfragen und Einladungen zeigt die App beim Öffnen und im Menü bei Golffreunde.'
+    ]
+  },
+  {
+    version: 'v4.176.0',
+    date: 'Vorherige Version',
+    title: 'Konto: auf allen Geräten derselbe Stand',
+    latest: false,
     notes: [
       'Unter Menü ⋮ → Konto & Geräte legst du mit E-Mail und Passwort ein Konto an. Danach siehst du auf Handy, Tablet und Computer dieselben Runden, Trainings, Freunde und Einstellungen.',
       'Der Abgleich läuft von selbst: Änderungen gehen kurz danach in dein Konto, beim Öffnen der App kommt der neueste Stand von deinen anderen Geräten.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.175.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runde: Einstellungen zugeklappt, Cup-Wahl schon beim Spielen',
     latest: false,
     notes: [

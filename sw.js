@@ -8,7 +8,7 @@
    - Bewegungserkennung der Schwunganalyse (jsdelivr + Google-Modell, feste Version): cache-first.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.176.0';
+const VERSION = 'v4.177.0';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -36,6 +36,7 @@ const SHELL_FILES = [
   './js/courses.js',
   './js/bag.js',
   './js/friends.js',
+  './js/friends-online.js',
   './js/avatars.js',
   './js/profile.js',
   './js/share-card.js',
