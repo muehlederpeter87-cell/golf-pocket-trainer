@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.179.0',
+    version: 'v4.180.0',
     date: 'Aktuell',
-    title: 'Cup: doppelte Namen zusammenführen',
+    title: 'Cups: dein Cup steht oben',
     latest: true,
+    notes: [
+      'Bist du in einem gemeinsamen Cup, beginnt die Seite Spielen → Cups jetzt mit dem Cup. Der große Kasten „Jahreswertung“ oben entfällt dann – deine Jahreswertung steht weiter als Tabelle darunter.',
+      'Ohne gemeinsamen Cup bleibt alles wie bisher.'
+    ]
+  },
+  {
+    version: 'v4.179.0',
+    date: 'Vorherige Version',
+    title: 'Cup: doppelte Namen zusammenführen',
+    latest: false,
     notes: [
       'Steht im Cup jemand einmal mit Vornamen und einmal mit vollem Namen („Peter“ und „Peter Mühleder“), fragt die Cup-Karte: „dieselbe Person?“. Du wählst, unter welchem Namen er weiterläuft, oder „Nein, zwei Spieler“.',
       'Zusammengeführt wird in deiner Tabelle und Spieleliste, in deinen nachgetragenen Spielen und bei deinen Runden. Einträge deiner Freunde zeigt deine App zusammengeführt an; auf ihrem Handy fragt der Cup sie selbst.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.178.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runden mit Freunden',
     latest: false,
     notes: [
