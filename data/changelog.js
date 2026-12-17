@@ -10,7 +10,8 @@ const CHANGELOG_ENTRIES = [
     notes: [
       'Öffnest du die App auf einem neuen Gerät, kannst du dich schon im ersten Bild der Tour anmelden („Schon ein Konto?“). Die App holt dann deinen Stand – Runden, Trainings, Profil und Einstellungen – und die Einrichtung entfällt.',
       'Liegt in deinem Konto noch nichts, geht es einfach mit den Einrichtungsfragen weiter.',
-      'Am Ende der Tour kannst du direkt ein Konto anlegen – für mehrere Geräte und Golffreunde. Ohne Konto funktioniert alles wie bisher.'
+      'Am Ende der Tour kannst du direkt ein Konto anlegen – für mehrere Geräte und Golffreunde. Ohne Konto funktioniert alles wie bisher.',
+      'Ohne Konto zeigt „Heute“ ab und zu einen Hinweis, was ein Konto bringt – jedes Mal ein anderer Vorteil. Nach „Nicht jetzt“ kommt er erst nach 2 Wochen wieder, danach nach einem und dann nach zwei Monaten. Wer sich schon einmal angemeldet hatte, sieht ihn nicht.'
     ]
   },
   {

@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const A = require('../js/account-sync.js');
 const {
   ACCOUNT_EXTRA_KEYS, accountStripCupStore, accountHash, accountContentHash, accountValidEmail, accountCleanEmail,
   accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta
@@ -80,7 +81,7 @@ test('Entscheidung beim Abgleich', () => {
 });
 
 test('Gespeicherte Konto-Daten werden bereinigt', () => {
-  assert.deepEqual(accountSanitizeMeta(null), { uid: '', email: '', access: '', refresh: '', exp: 0, at: null, hash: '', dirty: false, conflict: false, syncedAt: '', device: '' });
+  assert.deepEqual(accountSanitizeMeta(null), { uid: '', email: '', access: '', refresh: '', exp: 0, at: null, hash: '', dirty: false, conflict: false, syncedAt: '', device: '', hintSnz: '', hintNo: 0 });
   const m = accountSanitizeMeta({ uid: 'u1', dirty: 'ja', conflict: true, exp: '17', at: 5, evil: '<b>' });
   assert.equal(m.uid, 'u1');
   assert.equal(m.dirty, false);
@@ -105,4 +106,35 @@ test('Cup-Zwischenspeicher wandert nicht mit', () => {
 test('Gerätebezogene Einstellungen werden nicht abgeglichen', () => {
   for (const k of ['gpg_backup', 'gpg_account', 'gpg_gps_on', 'gpg_session_timer', 'gpg_wx']) assert.ok(!ACCOUNT_EXTRA_KEYS.includes(k), k);
   assert.ok(ACCOUNT_EXTRA_KEYS.includes('gpg_cup'));
+});
+
+test('Konto-Hinweis: nur ohne Konto, mit Daten, nach der Eingewöhnung', () => {
+  const base = { configured: true, signedIn: false, hasData: true, since: '2026-12-01' };
+  assert.equal(A.accountHintDue({}, '2026-12-17', base), true);
+  assert.equal(A.accountHintDue({}, '2026-12-17', { ...base, configured: false }), false);
+  assert.equal(A.accountHintDue({}, '2026-12-17', { ...base, signedIn: true }), false);
+  assert.equal(A.accountHintDue({}, '2026-12-17', { ...base, hasData: false }), false);
+  // Schon einmal angemeldet gewesen (abgemeldet): keine Werbung
+  assert.equal(A.accountHintDue({ uid: 'x' }, '2026-12-17', base), false);
+  // Die ersten Tage noch nicht
+  assert.equal(A.accountHintDue({}, '2026-12-03', base), false);
+  assert.equal(A.accountHintDue({}, '2026-12-04', base), true);
+  assert.equal(A.accountHintDue({}, '2026-12-17', { ...base, since: '' }), true);
+  // Weggetippt: bis zum Tag X nicht
+  assert.equal(A.accountHintDue({ hintSnz: '2026-12-31' }, '2026-12-17', base), false);
+  assert.equal(A.accountHintDue({ hintSnz: '2026-12-31' }, '2026-12-31', base), true);
+});
+
+test('Konto-Hinweis: Pause wird länger, Vorteile wechseln', () => {
+  assert.equal(A.accountHintSnooze(0, '2026-12-17'), '2026-12-31');
+  assert.equal(A.accountHintSnooze(1, '2026-12-17'), '2027-01-16');
+  assert.equal(A.accountHintSnooze(2, '2026-12-17'), '2027-02-15');
+  assert.equal(A.accountHintSnooze(9, '2026-12-17'), '2027-02-15');
+  const titles = [0, 1, 2, 3].map(n => A.accountHintPick(n).title);
+  assert.equal(new Set(titles).size, 4);
+  assert.equal(A.accountHintPick(4).title, titles[0]);
+  const m = A.accountSanitizeMeta({ hintSnz: '2027-01-16', hintNo: 2 });
+  assert.equal(m.hintSnz, '2027-01-16');
+  assert.equal(m.hintNo, 2);
+  assert.deepEqual([A.accountSanitizeMeta({ hintSnz: 'bad', hintNo: -1 }).hintSnz, A.accountSanitizeMeta({ hintNo: 1.5 }).hintNo], ['', 0]);
 });

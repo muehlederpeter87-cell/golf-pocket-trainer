@@ -142,8 +142,48 @@ function accountSanitizeMeta(raw) {
     dirty: s.dirty === true,
     conflict: s.conflict === true,
     syncedAt: str(s.syncedAt, 40),
-    device: str(s.device, 40)
+    device: str(s.device, 40),
+    hintSnz: /^\d{4}-\d{2}-\d{2}$/.test(s.hintSnz) ? s.hintSnz : '',
+    hintNo: Number.isInteger(s.hintNo) && s.hintNo > 0 ? Math.min(s.hintNo, 99) : 0
   };
+}
+
+/* Hinweis auf „Heute“ für alle ohne Konto: gelegentlich, mit wechselnden Vorteilen.
+   Nach „Nicht jetzt“ erst nach 14, dann 30, dann 60 Tagen wieder. */
+const ACCOUNT_HINTS = [
+  { icon: 'devices', title: 'Dein Stand auf allen Geräten', sub: 'Mit einem Konto siehst du Runden, Trainings und Statistik auf Handy, Tablet und Computer – immer gleich.' },
+  { icon: 'shield', title: 'Nichts geht verloren', sub: 'Handy weg oder neu? Mit einem Konto meldest du dich an und alles ist wieder da – ganz ohne Backup-Datei.' },
+  { icon: 'group', title: 'Golffreunde finden', sub: 'Mit einem Konto findest du Freunde über ihren Spielernamen – Handicap und Profilbild kommen automatisch.' },
+  { icon: 'sports_golf', title: 'Runden mit Freunden teilen', sub: 'Gemeinsam gespielt? Mit einem Konto landet die Runde auch bei deinen Mitspielern – und zum Cup lädst du mit einem Tipp ein.' }
+];
+const ACCOUNT_HINT_SNOOZE_DAYS = [14, 30, 60];
+const ACCOUNT_HINT_GRACE_DAYS = 3;
+
+function accountAddDays(day, n) {
+  const [y, m, d] = String(day).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+// ctx: { configured, signedIn, hasData, since: erster Tag mit der App ('YYYY-MM-DD' | '') }
+function accountHintDue(meta, today, ctx) {
+  const m = meta || {};
+  const c = ctx || {};
+  if (!c.configured || c.signedIn || !c.hasData) return false;
+  // Wer hier schon ein Konto hatte (abgemeldet), bekommt keine Werbung dafür
+  if (m.uid) return false;
+  if (c.since && String(today) < accountAddDays(c.since, ACCOUNT_HINT_GRACE_DAYS)) return false;
+  return !m.hintSnz || String(today) >= m.hintSnz;
+}
+
+function accountHintSnooze(no, today) {
+  const n = Math.max(0, Number(no) || 0);
+  return accountAddDays(today, ACCOUNT_HINT_SNOOZE_DAYS[Math.min(n, ACCOUNT_HINT_SNOOZE_DAYS.length - 1)]);
+}
+
+// Jedes Mal ein anderer Vorteil
+function accountHintPick(no) {
+  const n = Math.max(0, Number(no) || 0);
+  return ACCOUNT_HINTS[n % ACCOUNT_HINTS.length];
 }
 
 /* ---------- App-Teil (Browser) ---------- */
@@ -492,6 +532,7 @@ async function accountSubmit(event) {
     accountUi.busy = false;
     accountUi.mode = 'signin';
     accountUpdateMenu();
+    if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
     showToast(signup ? 'Konto erstellt. Deine Daten werden abgeglichen …' : 'Angemeldet. Deine Daten werden abgeglichen …');
     await accountSync({ quiet: true });
     if (typeof tourAfterAccount === 'function') tourAfterAccount(signup);
@@ -699,6 +740,44 @@ function accountCardHtml() {
   </article>`;
 }
 
+/* ---------- Hinweis auf „Heute“ ---------- */
+
+function accountTodayHintDue() {
+  if (typeof accountConfigured !== 'function' || !accountConfigured()) return false;
+  const since = typeof userProfile !== 'undefined' ? (userProfile.tour || userProfile.since || '') : '';
+  return accountHintDue(loadAccountMeta(), localDateKey(), {
+    configured: true,
+    signedIn: accountSignedIn(),
+    hasData: typeof buildStateSnapshot === 'function' && accountSnapshotHasData(buildStateSnapshot()),
+    since: /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : ''
+  });
+}
+
+function accountTodayHint() {
+  return accountHintPick(loadAccountMeta().hintNo);
+}
+
+function accountHintDismiss(event) {
+  if (event) event.stopPropagation();
+  const m = loadAccountMeta();
+  m.hintSnz = accountHintSnooze(m.hintNo, localDateKey());
+  m.hintNo += 1;
+  saveAccountMeta();
+  if (typeof renderTodayProfileCard === 'function') renderTodayProfileCard();
+  showToast('Okay. Ein Konto kannst du jederzeit im Menü ⋮ unter „Konto & Geräte“ anlegen.', 3600);
+}
+
+function accountOpenFromHint() {
+  accountUi.mode = 'signup';
+  accountUi.error = '';
+  if (typeof openMenuPage === 'function') openMenuPage('data');
+  setTimeout(() => {
+    const card = document.querySelector('.acc-card');
+    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    document.getElementById('accEmail')?.focus({ preventScroll: true });
+  }, 120);
+}
+
 function accountMaybePull() {
   if (!accountSignedIn() || Date.now() - accountLastPull < ACCOUNT_PULL_GAP_MS) return;
   accountSync({ quiet: true });
@@ -719,5 +798,5 @@ function accountInit() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
+  module.exports = { ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
 }
