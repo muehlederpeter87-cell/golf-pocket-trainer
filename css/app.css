@@ -5150,3 +5150,13 @@ button.sc-more-row { cursor: pointer; }
 .sc-more-row b { font-variant-numeric: tabular-nums; }
 .sc-more-row .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-primary); opacity: 0.7; }
 .sc-more > .sc-hint { padding: 0.4rem 0.8rem 0.7rem; }
+
+/* Jahreswertung aufklappbar (v4.183.0) */
+.sc-year-fold > summary { list-style: none; display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.sc-year-fold > summary::-webkit-details-marker { display: none; }
+.sc-year-fold-title { font-family: var(--gpt-font-display); font-size: 1.2rem; font-weight: 800; }
+.sc-year-fold-sum { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.sc-year-fold > summary .material-symbols-rounded { color: var(--md-sys-color-on-surface-variant); transition: transform 0.2s ease; }
+.sc-year-fold[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.sc-year-fold[open] > summary { margin-bottom: 0.2rem; }
+.sc-year-fold:not([open]) { gap: 0; padding-top: 0.35rem; padding-bottom: 0.35rem; }

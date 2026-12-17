@@ -2616,6 +2616,19 @@ function standingsTitle(y) {
   return y.year ? `Jahreswertung ${y.year}` : 'Jahreswertung gesamt';
 }
 
+const YEAR_FOLD_KEY = 'gpg_year_open';
+
+function yearFoldOpen() {
+  let v = null;
+  try { v = localStorage.getItem(YEAR_FOLD_KEY); } catch (e) { v = null; }
+  if (v === '1' || v === '0') return v === '1';
+  return !(typeof inSharedCup === 'function' && inSharedCup());
+}
+
+function setYearFoldOpen(on) {
+  try { localStorage.setItem(YEAR_FOLD_KEY, on ? '1' : '0'); } catch (e) {}
+}
+
 // Jahreswertung auf der Seite Spielen → Cups; withAll: Auswahl „Gesamt“ (alle Jahre) anbieten
 function yearStandingsHtml(done, withAll) {
   const years = standingsYears(done);
@@ -2625,8 +2638,11 @@ function yearStandingsHtml(done, withAll) {
   const y = standingsFor(done, year);
   const rec = (d) => `${d.w}–${d.h}–${d.l}`;
   const medal = ['🥇', '🥈', '🥉'];
-  return `<div class="md-home-section">Jahreswertung</div>
-    <article class="md-home-card">
+  // v4.183.0: aufklappbar; zu, wenn du in einem gemeinsamen Cup bist (bis du es selbst öffnest oder schließt)
+  const me = y.rows.find(x => x.me);
+  const sum = me ? `Platz ${me.rank} · ${formatHalf(me.pts) || '0'} ${me.pts === 1 ? 'Punkt' : 'Punkte'}` : `${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`;
+  return `<details class="md-home-card sc-year-fold" ${yearFoldOpen() ? 'open' : ''} ontoggle="setYearFoldOpen(this.open)">
+      <summary><span class="sc-year-fold-title">Jahreswertung${year === 'all' ? '' : ` ${year}`}</span><span class="sc-year-fold-sum">${sum}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
       ${opts.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start; flex-wrap: wrap;">${opts.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v === 'all' ? 'Gesamt' : v}</button>`).join('')}</div>` : ''}
       <div class="md-today-label">${year === 'all' ? `Gesamt ${y.span}` : year} · ${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}</div>
       <div class="sc-table-wrap"><table class="sc-table sc-lb">
@@ -2646,7 +2662,7 @@ function yearStandingsHtml(done, withAll) {
         <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
       </div>
-    </article>`;
+    </details>`;
 }
 
 /* Spielen → Cups (v4.174.0; v4.159.0 „Saison-Cup“, davor „Rangliste“ seit v4.89.0): oben der Stand der laufenden Saison mit
