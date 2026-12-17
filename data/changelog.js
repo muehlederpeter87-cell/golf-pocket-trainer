@@ -3,10 +3,34 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.184.0',
+    version: 'v4.186.0',
     date: 'Aktuell',
-    title: 'Freunde mit Konto: Bild aus ihrem Profil',
+    title: 'Cups erkennen Freunde mit Konto',
     latest: true,
+    notes: [
+      'Golffreunde, die mit ihrem Konto verbunden sind, ordnet der Cup jetzt von selbst zu: Heißt jemand bei dir „Maxi“ und im Cup „Max“, läuft er automatisch als „Max“. Gemeinsame Runden zählen so nur einmal, „Namen zuordnen“ ist für sie nicht mehr nötig.',
+      'Spielen zwei Leute mit eigenem Konto, fragt der Cup nicht mehr, ob sie dieselbe Person sind.',
+      'Das klappt, sobald ihr beide diese Version habt und angemeldet seid. Für Mitspieler ohne Konto bleibt „Namen zuordnen“ wie bisher; was du selbst zugeordnet hast, gilt weiter.',
+      'Im Cup steht dafür nur ein Kennzeichen, das in jedem Cup anders ist – deine Konto-Daten sieht dort niemand.',
+      'Noch keine Runden auf einem neuen Gerät? Der Rundenverlauf bietet jetzt „Anmelden“ an, damit deine Runden aus dem Konto kommen.'
+    ]
+  },
+  {
+    version: 'v4.185.0',
+    date: 'Vorherige Version',
+    title: 'Backup und Konto passen zusammen',
+    latest: false,
+    notes: [
+      'Bist du mit einem Konto angemeldet, erinnert „Heute“ nicht mehr ans Backup – dein Stand ist im Konto gesichert. Unter Daten & Backup steht das jetzt auch so; eine Backup-Datei kannst du weiter als zusätzliche Kopie sichern.',
+      'Ohne Konto zeigt „Heute“ nicht mehr zwei Karten zum selben Thema: Steht dort der Hinweis aufs Konto, entfällt die Backup-Erinnerung.',
+      'Zurücksetzen und Backup wiederherstellen sagen jetzt vorher dazu, dass es mit Konto auch auf deinen anderen Geräten gilt.'
+    ]
+  },
+  {
+    version: 'v4.184.0',
+    date: 'Ältere Version',
+    title: 'Freunde mit Konto: Bild aus ihrem Profil',
+    latest: false,
     notes: [
       'Bei Golffreunden, die mit ihrem Konto verbunden sind, kommen Avatar und Farbe jetzt immer aus ihrem Profil. Ändern sie ihr Bild, siehst du es beim nächsten Abgleich.',
       'Für sie lässt sich bei dir kein eigenes Bild mehr wählen. Bei Freunden ohne Konto wählst du es wie bisher mit einem Tipp aufs Bild.'
@@ -14,7 +38,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.183.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Jahreswertung zum Aufklappen',
     latest: false,
     notes: [

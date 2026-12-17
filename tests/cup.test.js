@@ -332,3 +332,69 @@ test('Eigene Wahl je Runde: ein, mehrere oder kein Cup', () => {
   const st = C.cupMigrateStore({ cups: [{ code: 'AAAA2222' }], picks: { r1: ['aaaa2222', 'GONE9999'], r2: 'kaputt' } });
   assert.deepEqual(st.picks, { r1: ['AAAA2222'] });
 });
+
+/* v4.186.0: Spieler mit Konto werden im Cup automatisch zugeordnet */
+const UID_PETER = '11111111-2222-3333-4444-555555555555';
+const UID_MAX = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+
+test('Kennzeichen: gleich auf allen Handys, je Cup anders, ohne Konto-ID', () => {
+  const t = C.cupUidTag(UID_PETER, 'abcd1234');
+  assert.match(t, /^[0-9a-f]{12}$/);
+  assert.equal(C.cupUidTag(UID_PETER.toUpperCase(), 'ABCD1234'), t);
+  assert.notEqual(C.cupUidTag(UID_PETER, 'ABCD9999'), t);
+  assert.notEqual(C.cupUidTag(UID_MAX, 'ABCD1234'), t);
+  assert.ok(!t.includes('1111'));
+  assert.equal(C.cupUidTag('kein-uid', 'ABCD1234'), '');
+  assert.equal(C.cupUidTag(UID_PETER, 'ABC'), '');
+});
+
+test('Einträge mit Konto tragen Kennzeichen, ohne Konto bleibt alles wie bisher', () => {
+  const tp = C.cupUidTag(UID_PETER, 'ABCD1234');
+  const tm = C.cupUidTag(UID_MAX, 'ABCD1234');
+  const r = [round('r1', '2026-05-01', ['Ich', 'Maxi', 'Anna'], [1, 2, 3])];
+  const plain = C.cupEntriesFromRounds(r, 'Peter', 2026);
+  assert.equal(plain[0].payload.who, undefined);
+  assert.ok(plain[0].payload.games[0].ps.every(x => x.u === undefined));
+  const tagged = C.cupEntriesFromRounds(r, 'Peter', 2026, {}, { me: tp, byName: { maxi: tm } });
+  assert.deepEqual(tagged[0].payload.who, { n: 'Peter', u: tp });
+  const ps = tagged[0].payload.games[0].ps;
+  assert.equal(ps.find(x => x.n === 'Peter').u, tp);
+  assert.equal(ps.find(x => x.n === 'Maxi').u, tm);
+  assert.equal(ps.find(x => x.n === 'Anna').u, undefined);
+  assert.equal(tagged[0].key, plain[0].key);
+});
+
+test('Automatisch zuordnen: Golffreund mit Konto läuft unter seinem Cup-Namen', () => {
+  const tp = C.cupUidTag(UID_PETER, 'ABCD1234');
+  const tm = C.cupUidTag(UID_MAX, 'ABCD1234');
+  // Max spielt im Cup als „Max“ und hat mich als „Peter“ eingetragen
+  const fromMax = C.cupEntriesFromRounds([round('r9', '2026-05-02', ['Ich', 'Peter', 'Anna'], [1, 2, 3])], 'Max', 2026, {}, { me: tm, byName: { peter: tp } });
+  assert.deepEqual(C.cupTagNames(fromMax), { [tm]: 'Max' });
+  // Bei mir heißt er „Maxi“ – das wird automatisch „Max“
+  const alias = C.cupAutoAlias(fromMax, { maxi: tm });
+  assert.deepEqual(alias, { maxi: 'Max' });
+  const mine = C.cupEntriesFromRounds([round('r1', '2026-05-02', ['Ich', 'Maxi', 'Anna'], [2, 1, 3])], 'Peter', 2026, alias, { me: tp, byName: { maxi: tm } });
+  // Gleicher Schlüssel wie bei Max: die Runde zählt im Cup nur einmal
+  assert.equal(mine[0].key, fromMax[0].key);
+  // Ohne Konto-Freund keine Zuordnung
+  assert.deepEqual(C.cupAutoAlias(fromMax, {}), {});
+});
+
+test('Automatisch zuordnen: auch Namen aus Einträgen anderer, aber nie mehrdeutig', () => {
+  const tp = C.cupUidTag(UID_PETER, 'ABCD1234');
+  const tm = C.cupUidTag(UID_MAX, 'ABCD1234');
+  const who = (n, u, ps) => ({ key: n, payload: { v: 1, date: '2026-05-01', games: [{ label: 'Zählspiel', ps }], who: { n, u } } });
+  // Peter spielt als „Peter Mühleder“, Max hat ihn als „Peter“ (mit Kennzeichen) eingetragen
+  const entries = [
+    who('Peter Mühleder', tp, [{ n: 'Peter Mühleder', s: 0, r: 1, u: tp }, { n: 'Anna', s: 1, r: 2 }]),
+    who('Max', tm, [{ n: 'Max', s: 0, r: 1, u: tm }, { n: 'Peter', s: 1, r: 2, u: tp }])
+  ];
+  assert.deepEqual(C.cupAutoAlias(entries, {}), { peter: 'Peter Mühleder' });
+  // „Max“ ist schon der Cup-Name von Max – ein anderer Spieler mit Namen Max wird nicht umbenannt
+  const clash = [...entries, { key: 'x', payload: { v: 1, date: '2026-05-03', games: [{ label: 'Z', ps: [{ n: 'Max', s: 0, r: 1, u: tp }, { n: 'Anna', s: 1, r: 2 }] }] } }];
+  assert.equal(C.cupAutoAlias(clash, {}).max, undefined);
+  // Zusammenführen-Vorschlag entfällt, wenn beide ein eigenes Konto haben
+  const two = [who('Peter', tm, [{ n: 'Peter', s: 0, r: 1, u: tm }, { n: 'Anna', s: 1, r: 2 }]), entries[0]];
+  assert.deepEqual(C.cupMergeSuggestions(two, []), []);
+  assert.equal(C.cupMergeSuggestions([entries[1], { key: 'y', payload: { v: 1, date: '2026-05-01', games: [{ label: 'Z', ps: [{ n: 'Max Huber', s: 0, r: 1 }, { n: 'Anna', s: 1, r: 2 }] }] } }], []).length, 1);
+});

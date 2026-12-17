@@ -138,3 +138,9 @@ test('Konto-Hinweis: Pause wird länger, Vorteile wechseln', () => {
   assert.equal(m.hintNo, 2);
   assert.deepEqual([A.accountSanitizeMeta({ hintSnz: 'bad', hintNo: -1 }).hintSnz, A.accountSanitizeMeta({ hintNo: 1.5 }).hintNo], ['', 0]);
 });
+
+test('Hinweis auf die anderen Geräte nur mit Konto', () => {
+  assert.equal(A.accountAllDevicesNote(false), '');
+  assert.equal(A.accountAllDevicesNote(true), `\n\n${A.ACCOUNT_ALL_DEVICES_NOTE}`);
+  assert.match(A.ACCOUNT_ALL_DEVICES_NOTE, /anderen Geräten/);
+});
