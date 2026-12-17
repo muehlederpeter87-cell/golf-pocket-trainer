@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.197.0',
+    version: 'v4.198.0',
     date: 'Aktuell',
-    title: 'Golffreunde per Link einladen',
+    title: 'Golf-Form und Statistik mit Freunden vergleichen',
     latest: true,
+    notes: [
+      'Neu unter Golffreunde: „Golf-Form & Statistik mit Freunden teilen“. Freiwillig – geteilt werden nur deine Golf-Form mit Trend zur Vorwoche und deine Hauptwerte der letzten 10 Runden aus den letzten 12 Monaten: über Par, netto über Par, Putts, Fairways, Grüns, Up & Down und Strafschläge je 18 Loch. Keine einzelnen Runden, keine Trainings.',
+      'Bei verbundenen Golffreunden steht die Golf-Form direkt in der Liste. Tippst du auf den Namen, siehst du euch im Vergleich – der jeweils bessere Wert ist grün.',
+      'Neues Vergleichs-Dashboard oben auf der Freunde-Seite: eine Rangliste mit dir und allen Freunden, die teilen – wählbar nach Golf-Form, über Par, netto, Putts, Fairways, Grüns, Up & Down oder Strafschläge, mit deinem Platz und Balken. Ein Wert zählt erst mit genug Löchern dahinter, sonst steht „zu wenig Daten“.',
+      'Wie bei den Runden gilt: Ihr seht die Werte nur, wenn ihr beide teilt. Teilt dein Freund und du noch nicht, sagt dir die App das.',
+      'Für Supabase: supabase/friends.sql einmal neu ausführen (neue Spalten und die Funktion profile_share_stats).'
+    ]
+  },
+  {
+    version: 'v4.197.0',
+    date: 'Vorherige Version',
+    title: 'Golffreunde per Link einladen',
+    latest: false,
     notes: [
       'Unter Golffreunde gibt es „Freunde einladen“: Du schickst deinen persönlichen Link per WhatsApp, Mail oder kopiert. Den Spielernamen musst du niemandem mehr buchstabieren.',
       'Wer den Link öffnet, sieht unter Golffreunde „Einladung per Link“ mit deinem Namen und Avatar und verbindet sich mit einem Tipp. Hat er noch kein Konto oder keinen Spielernamen, merkt sich die App die Einladung, bis er so weit ist.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.196.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Runde: Auswahllisten und Abschlag je Mitspieler',
     latest: false,
     notes: [

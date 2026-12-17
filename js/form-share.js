@@ -1,0 +1,337 @@
+/* Golf Pocket Trainer – Golf-Form & Statistik mit Freunden teilen (v4.198.0).
+   Wer „Golf-Form & Statistik mit Freunden teilen“ einschaltet, legt eine kleine Zusammenfassung in sein Profil:
+   Golf-Form (Wert, Veränderung zur Vorwoche, Einstufung) und die Hauptwerte der Statistik über die letzten
+   Runden (über Par, Putts, Fairways, Grüns, Up & Down, Strafschläge – je 18 Loch). Keine Runden, keine Trainings.
+   Ein bestätigter Freund sieht sie nur, wenn ihr beide teilt (wie bei den Runden). Datenbank: supabase/friends.sql
+   (profile_share_stats, friends_list). Klassisches Skript, geladen nach js/round-share.js. Getestet in
+   tests/form-share.test.js.
+   v4.198.0 (Dashboard): oben auf der Freunde-Seite eine Rangliste je Wert (ich + Freunde, die teilen).
+   Gezählt werden die letzten 10 Runden der letzten 12 Monate; ein Wert steht nur drin, wenn genug Löcher
+   dahinter stehen (sonst „zu wenig Daten“). */
+
+const FS_ROUNDS = 10;
+const FS_MONTHS = 12;
+
+// Hauptwerte der Statistik: Schlüssel, Bezeichnung, Feld aus computeRoundsAggregate, besser = niedriger?
+// cnt/min: so viele Löcher (bzw. Versuche) braucht ein Wert mindestens, sonst bleibt er weg
+const FS_METRICS = [
+  { k: 'toPar', label: 'Über Par', short: 'Über Par', agg: 'toPar18', low: true, unit: 'par', cnt: 'holes', min: 18 },
+  { k: 'net', label: 'Netto über Par', short: 'Netto', agg: null, low: true, unit: 'par' },
+  { k: 'putts', label: 'Putts', short: 'Putts', agg: 'putts18', low: true, unit: 'dec', cnt: 'puttHoles', min: 27 },
+  { k: 'fw', label: 'Fairways', short: 'Fairways', agg: 'fwPct', low: false, unit: 'pct', cnt: 'fwHoles', min: 20 },
+  { k: 'gir', label: 'Grüns (GIR)', short: 'Grüns', agg: 'girPct', low: false, unit: 'pct', cnt: 'girHoles', min: 27 },
+  { k: 'ud', label: 'Up & Down', short: 'Up & Down', agg: 'udPct', low: false, unit: 'pct', cnt: 'scrambleTry', min: 10 },
+  { k: 'pen', label: 'Strafschläge', short: 'Strafen', agg: 'pen18', low: true, unit: 'dec', cnt: 'holes', min: 18 }
+];
+const FS_RANGE = { toPar: [-20, 80], net: [-30, 60], putts: [10, 60], fw: [0, 100], gir: [0, 100], ud: [0, 100], pen: [0, 30] };
+
+/* ---------- Reine Funktionen (getestet) ---------- */
+
+const fsRound1 = (v) => Math.round(v * 10) / 10;
+
+// Runden fürs Teilen: die letzten FS_ROUNDS der letzten FS_MONTHS Monate (rounds neueste zuerst)
+function fsWindowRounds(rounds, today) {
+  const d = new Date(`${today}T12:00:00`);
+  d.setMonth(d.getMonth() - FS_MONTHS);
+  const from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return (rounds || []).filter(r => r && typeof r.date === 'string' && r.date >= from && r.date <= today).slice(0, FS_ROUNDS);
+}
+
+/* Netto über Par je 18 Loch aus { toPar, played, ch } je Runde – nur Runden mit Spielvorgabe (ch),
+   die Vorgabe anteilig für die gespielten Löcher. Ab 18 Löchern, sonst null. */
+function fsNetPer18(list) {
+  let net = 0, played = 0;
+  (list || []).forEach(x => {
+    if (!x || typeof x.ch !== 'number' || !x.played) return;
+    net += x.toPar - (x.ch * x.played) / 18;
+    played += x.played;
+  });
+  return played >= 18 ? (net / played) * 18 : null;
+}
+
+/* Zusammenfassung fürs Profil. form: { value, weekAgo, status }, agg: computeRoundsAggregate(...) oder null,
+   extra: { net, from, to } (Netto über Par, ältestes und neuestes Rundendatum).
+   Werte ohne Grundlage (z. B. keine Putts eingetragen oder zu wenige Löcher) bleiben weg. */
+function fsBuildPayload(form, agg, today, extra) {
+  const out = { v: 1, at: today };
+  if (form && Number.isFinite(form.value)) {
+    out.f = Math.round(form.value);
+    if (Number.isFinite(form.weekAgo)) out.fd = Math.round(form.value) - Math.round(form.weekAgo);
+    if (form.status) out.fs = String(form.status).slice(0, 24);
+  }
+  if (agg && agg.rounds) {
+    out.n = agg.rounds;
+    const st = {};
+    FS_METRICS.forEach(m => {
+      const v = m.agg ? agg[m.agg] : extra ? extra[m.k] : null;
+      if (m.cnt && typeof agg[m.cnt] === 'number' && agg[m.cnt] < m.min) return;
+      if (typeof v === 'number' && Number.isFinite(v)) st[m.k] = m.unit === 'pct' ? Math.round(v) : fsRound1(v);
+    });
+    if (Object.keys(st).length) out.st = st;
+    const iso = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (extra && iso(extra.from)) out.r0 = extra.from;
+    if (extra && iso(extra.to)) out.r1 = extra.to;
+  }
+  return out;
+}
+
+// Geteilte Daten eines Freundes prüfen (kommt vom Server): nur bekannte Felder, Zahlen im sinnvollen Bereich
+function fsSanitize(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
+  const iso = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const out = { at: iso(raw.at) ? raw.at : null };
+  if (iso(raw.r0)) out.r0 = raw.r0;
+  if (iso(raw.r1)) out.r1 = raw.r1;
+  const f = num(raw.f, 0, 100);
+  if (f !== null) {
+    out.f = f;
+    const fd = num(raw.fd, -100, 100);
+    if (fd !== null) out.fd = fd;
+    if (typeof raw.fs === 'string') out.fs = raw.fs.slice(0, 24);
+  }
+  const n = num(raw.n, 1, 100);
+  if (n !== null) out.n = n;
+  if (raw.st && typeof raw.st === 'object') {
+    const st = {};
+    FS_METRICS.forEach(m => { const v = num(raw.st[m.k], ...FS_RANGE[m.k]); if (v !== null) st[m.k] = v; });
+    if (Object.keys(st).length) out.st = st;
+  }
+  return out.f !== undefined || out.st ? out : null;
+}
+
+function fsFormat(unit, v) {
+  if (v === null || v === undefined) return '–';
+  const dec = (x) => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (unit === 'pct') return `${Math.round(v)} %`;
+  if (unit === 'par') return v === 0 ? '±0' : v > 0 ? `+${dec(v)}` : `−${dec(-v)}`;
+  return dec(v);
+}
+
+/* Vergleich ich gegen Freund: Zeilen { k, label, me, him, better: 'me' | 'him' | null } – nur Werte, die
+   wenigstens einer hat. Die Golf-Form steht oben (höher = besser). */
+function fsCompareRows(mine, his) {
+  const a = mine || {}, b = his || {};
+  const rows = [];
+  if (a.f !== undefined || b.f !== undefined) {
+    const me = a.f ?? null, him = b.f ?? null;
+    rows.push({ k: 'form', label: 'Golf-Form', me: me === null ? '–' : String(me), him: him === null ? '–' : String(him),
+      better: me === null || him === null || me === him ? null : me > him ? 'me' : 'him' });
+  }
+  FS_METRICS.forEach(m => {
+    const me = a.st ? a.st[m.k] ?? null : null;
+    const him = b.st ? b.st[m.k] ?? null : null;
+    if (me === null && him === null) return;
+    const better = me === null || him === null || me === him ? null : (m.low ? me < him : me > him) ? 'me' : 'him';
+    rows.push({ k: m.k, label: m.label, me: fsFormat(m.unit, me), him: fsFormat(m.unit, him), better });
+  });
+  return rows;
+}
+
+/* Rangliste für das Dashboard. entries: [{ id, name, me, s }] (s = Zusammenfassung oder null), key: 'form'
+   oder ein Schlüssel aus FS_METRICS. Ergebnis: { rows: [{ id, name, me, v, text, rank, bar }], none: [Namen
+   ohne Wert], myRank, count }. Gleiche Werte teilen sich den Platz; bar in Prozent (Bester 100, Schlechtester 30). */
+function fsRanking(entries, key) {
+  const m = key === 'form' ? { k: 'form', low: false, unit: 'int' } : FS_METRICS.find(x => x.k === key);
+  if (!m) return { rows: [], none: [], myRank: null, count: 0 };
+  const val = (s) => {
+    if (!s) return null;
+    const v = key === 'form' ? s.f : s.st ? s.st[key] : undefined;
+    return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  };
+  const withV = [], none = [];
+  (entries || []).forEach(e => { const v = val(e.s); if (v === null) none.push(e.name); else withV.push({ ...e, v }); });
+  withV.sort((a, b) => (a.v === b.v ? (a.me ? -1 : b.me ? 1 : a.name.localeCompare(b.name, 'de')) : m.low ? a.v - b.v : b.v - a.v));
+  const best = withV.length ? withV[0].v : 0, worst = withV.length ? withV[withV.length - 1].v : 0;
+  let rank = 0, prev = null;
+  const rows = withV.map((e, i) => {
+    if (prev === null || e.v !== prev) rank = i + 1;
+    prev = e.v;
+    const bar = best === worst ? 100 : Math.round(30 + (70 * (e.v - worst)) / (best - worst));
+    return { id: e.id, name: e.name, me: !!e.me, v: e.v, text: key === 'form' ? String(Math.round(e.v)) : fsFormat(m.unit, e.v), rank, bar, n: e.s && e.s.n, at: e.s && e.s.at };
+  });
+  const mine = rows.find(r => r.me);
+  return { rows, none, myRank: mine ? mine.rank : null, count: rows.length };
+}
+
+// „72 · In Form · ↑ 5“ – kurze Zeile für die Liste der Golffreunde
+function fsFormLine(s) {
+  if (!s || s.f === undefined) return '';
+  const trend = !s.fd ? '' : s.fd > 0 ? ` · ↑ ${s.fd}` : ` · ↓ ${-s.fd}`;
+  return `Golf-Form ${s.f}${s.fs ? ` · ${s.fs}` : ''}${trend}`;
+}
+
+/* ---------- App-Teil (Browser) ---------- */
+
+const fsUi = { busy: false, missing: false, metric: 'form' };
+
+// Meine Zusammenfassung – so, wie Freunde sie sehen
+function fsMyPayload() {
+  const today = localDateKey();
+  let form = null;
+  try {
+    const now = computeGolfForm(today);
+    form = { value: now.value, weekAgo: formValueAt(dailyTrainingLoad(), shiftDayKey(today, -7)), status: golfFormStatus(now.value, !!now.lastDay) };
+  } catch (e) { form = null; }
+  const rounds = fsWindowRounds(typeof statRounds === 'function' ? statRounds() : [], today);
+  if (!rounds.length) return fsBuildPayload(form, null, today);
+  const net = fsNetPer18(rounds.map(r => {
+    const st = computeRoundStats(r);
+    return { toPar: st.toPar, played: st.played, ch: roundCourseHcp(r) };
+  }));
+  return fsBuildPayload(form, computeRoundsAggregate(rounds), today, { net, from: rounds[rounds.length - 1].date, to: rounds[0].date });
+}
+
+// Nach dem Laden der Freunde: geteilte Zusammenfassung aktuell halten (nur bei Änderung)
+async function fsPublish() {
+  if (!fo.profile || !fo.profile.share_stats) return;
+  const payload = fsMyPayload();
+  const hash = accountHash(JSON.stringify(payload));
+  const seen = foLoadSeen();
+  if (seen.fsHash === hash) return;
+  try {
+    await accountRpc('profile_share_stats', { p_on: true, p_stats: payload });
+    foSaveSeen({ ...foLoadSeen(), fsHash: hash });
+  } catch (e) {
+    if (!e.offline && String(e.message || '').toLowerCase().includes('could not find the function')) fsUi.missing = true;
+  }
+}
+
+async function fsToggleShare(on) {
+  if (!fo.profile) return;
+  fsUi.busy = true;
+  foRerender();
+  try {
+    const payload = on ? fsMyPayload() : null;
+    await accountRpc('profile_share_stats', { p_on: !!on, p_stats: payload });
+    fo.profile = { ...fo.profile, share_stats: !!on };
+    // Gerade geschickt: beim nächsten Laden nicht noch einmal
+    const s = foLoadSeen();
+    if (payload) s.fsHash = accountHash(JSON.stringify(payload)); else delete s.fsHash;
+    foSaveSeen(s);
+    fsUi.missing = false;
+    showToast(on ? 'Freunde, die auch teilen, sehen jetzt deine Golf-Form und Statistik.' : 'Golf-Form und Statistik sind nicht mehr geteilt.');
+    await foRefresh(true);
+  } catch (e) {
+    if (String(e.message || '').toLowerCase().includes('could not find the function')) fsUi.missing = true;
+    showToast(fsUi.missing ? 'Teilen der Golf-Form ist im Supabase-Projekt noch nicht eingerichtet (supabase/friends.sql noch einmal ausführen).' : foErrorText(e), 5000);
+  } finally {
+    fsUi.busy = false;
+    foRerender();
+  }
+}
+
+function fsSettingsHtml() {
+  if (!fo.profile) return '';
+  const busy = fsUi.busy ? ' disabled' : '';
+  return `<span class="md-today-label">Golf-Form &amp; Statistik</span>
+    <label class="cal-prep-pause coach-auto">
+      <input type="checkbox" ${fo.profile.share_stats ? 'checked' : ''} onchange="fsToggleShare(this.checked)"${busy} />
+      <span><strong>Golf-Form &amp; Statistik mit Freunden teilen</strong><small>Freunde, die auch teilen, sehen deine Golf-Form und deine Hauptwerte der letzten ${FS_ROUNDS} Runden aus den letzten ${FS_MONTHS} Monaten (über Par, netto, Putts, Fairways, Grüns, Up &amp; Down, Strafschläge) – keine einzelnen Runden oder Trainings.</small></span>
+    </label>${fsUi.missing ? '<p class="sc-hint acc-error" style="margin: 0;">Teilen der Golf-Form ist im Supabase-Projekt noch nicht eingerichtet (supabase/friends.sql noch einmal ausführen).</p>' : ''}`;
+}
+
+// Geteilte Zusammenfassung eines verbundenen Golffreunds (oder null)
+function fsOf(f) {
+  const online = typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
+  return online ? fsSanitize(online.stats) : null;
+}
+
+// Kurze Zeile in der Liste der Golffreunde
+function fsFriendLineHtml(f) {
+  const line = fsFormLine(fsOf(f));
+  return line ? `<span class="friend-recline"><span class="material-symbols-rounded" style="font-size: 14px; vertical-align: -2px;">monitoring</span> ${escRound(line)}</span>` : '';
+}
+
+// Vergleich in der aufgeklappten Bilanz
+function fsFriendDetailHtml(f) {
+  const online = typeof foOnlineOf === 'function' ? foOnlineOf(f) : null;
+  if (!online) return '';
+  const his = fsSanitize(online.stats);
+  const mineOn = !!(fo.profile && fo.profile.share_stats);
+  if (!his) {
+    if (online.stats_on && !mineOn) return `<p class="sc-hint" style="margin: 0;">${escRound(f.n)} teilt Golf-Form und Statistik. Schalte oben „Golf-Form &amp; Statistik mit Freunden teilen“ ein, dann seht ihr sie gegenseitig.</p>`;
+    return '';
+  }
+  const rows = fsCompareRows(fsMyPayload(), his);
+  const cell = (v, on) => `<td class="${on ? 'fs-better' : ''}">${escRound(v)}</td>`;
+  return `<div class="fs-compare">
+    <span class="md-today-label">Golf-Form &amp; Statistik${his.at ? ` · Stand ${escRound(formatRoundDate(his.at))}` : ''}</span>
+    <table class="fs-table">
+      <tr><th></th><th>Du</th><th>${escRound(f.n.length > 12 ? `${f.n.slice(0, 11)}…` : f.n)}</th></tr>
+      ${rows.map(r => `<tr><td>${escRound(r.label)}</td>${cell(r.me, r.better === 'me')}${cell(r.him, r.better === 'him')}</tr>`).join('')}
+    </table>
+    <p class="sc-hint" style="margin: 0;">Statistik je 18 Loch über die letzten ${FS_ROUNDS} Runden (höchstens ${FS_MONTHS} Monate)${his.n ? ` (bei ${escRound(f.n)}: ${his.n})` : ''}. Grün = besser.</p>
+  </div>`;
+}
+
+/* ---------- Dashboard: Vergleich mit allen Freunden, die teilen ---------- */
+
+function fsSetMetric(k) {
+  fsUi.metric = k;
+  foRerender();
+}
+
+// Verbundene Golffreunde (mit Konto, bestätigt)
+function fsLinkedFriends() {
+  return (typeof golfFriends !== 'undefined' ? golfFriends : []).filter(f => f.uid && foOnlineOf(f));
+}
+
+function fsDashboardHtml() {
+  if (typeof foReady !== 'function' || !foReady() || !fo.profile) return '';
+  const mineOn = !!fo.profile.share_stats;
+  const linked = fsLinkedFriends();
+  const sharing = linked.filter(f => fsOf(f));
+  const head = (title) => `<div class="md-home-row">
+      <span class="md-today-icon"><span class="material-symbols-rounded filled">leaderboard</span></span>
+      <span class="md-today-text">
+        <span class="md-today-label">Vergleich · letzte ${FS_ROUNDS} Runden</span>
+        <span class="md-today-title">${title}</span>
+      </span>
+    </div>`;
+  if (!mineOn) {
+    const others = linked.filter(f => (foOnlineOf(f) || {}).stats_on).length;
+    return `<article class="md-home-card">
+    ${head('Wie stehst du im Vergleich?')}
+    <p class="sc-hint" style="margin: 0;">Teile deine Golf-Form und Statistik, dann siehst du eine Rangliste mit allen Freunden, die auch teilen – Golf-Form, über Par, Putts, Fairways, Grüns und mehr.${others ? ` ${others === 1 ? 'Ein Freund teilt' : `${others} Freunde teilen`} schon.` : ''}</p>
+    <button type="button" class="md-tonal-btn" onclick="fsToggleShare(true)"${fsUi.busy ? ' disabled' : ''}><span class="material-symbols-rounded">monitoring</span>Golf-Form &amp; Statistik teilen</button>
+  </article>`;
+  }
+  if (!sharing.length) {
+    return `<article class="md-home-card">
+    ${head('Noch niemand zum Vergleichen')}
+    <p class="sc-hint" style="margin: 0;">${linked.length ? 'Deine Golffreunde teilen ihre Golf-Form noch nicht. Sobald sie es unter „Freunde mit Konto“ einschalten, erscheint hier die Rangliste.' : 'Lade Golffreunde ein – sobald sie ihre Golf-Form teilen, erscheint hier die Rangliste.'}</p>
+  </article>`;
+  }
+  const mine = fsSanitize(fsMyPayload());
+  const myName = typeof userProfile !== 'undefined' && userProfile.n ? userProfile.n : '';
+  const entries = [{ id: 'me', name: 'Du', me: true, s: mine }].concat(sharing.map(f => ({ id: f.id, name: f.n, s: fsOf(f), f })));
+  const metrics = [{ k: 'form', short: 'Golf-Form' }].concat(FS_METRICS);
+  if (!metrics.some(m => m.k === fsUi.metric)) fsUi.metric = 'form';
+  const cur = metrics.find(m => m.k === fsUi.metric);
+  const rk = fsRanking(entries, cur.k);
+  const byId = {};
+  entries.forEach(e => { byId[e.id] = e; });
+  const avatar = (r) => (r.me ? (typeof profileAvatarHtml === 'function' ? profileAvatarHtml('xs') : '') : friendAvatarHtml(byId[r.id].f, 'xs'));
+  const sub = (r) => (r.me ? '' : [r.n ? `${r.n} ${r.n === 1 ? 'Runde' : 'Runden'}` : '', r.at ? `Stand ${r.at.slice(8, 10)}.${r.at.slice(5, 7)}.` : ''].filter(Boolean).join(' · '));
+  const better = cur.k === 'form' ? 'höher ist besser' : cur.low ? 'weniger ist besser' : 'mehr ist besser';
+  return `<article class="md-home-card fs-dash">
+    ${head(rk.myRank ? `Platz ${rk.myRank} von ${rk.count} · ${escRound(cur.label || 'Golf-Form')}` : escRound(cur.label || 'Golf-Form'))}
+    <div class="fs-chips" role="radiogroup" aria-label="Wert für die Rangliste">${metrics.map(m => `<button type="button" role="radio" class="sc-chip ${m.k === cur.k ? 'on' : ''}" aria-checked="${m.k === cur.k}" onclick="fsSetMetric('${m.k}')">${escRound(m.short)}</button>`).join('')}</div>
+    ${rk.rows.length ? `<ol class="fs-rank">${rk.rows.map(r => `<li class="${r.me ? 'me' : ''}">
+      <span class="fs-rank-pos">${r.rank}.</span>
+      ${avatar(r)}
+      <span class="fs-rank-main">
+        <span class="fs-rank-name"><strong>${escRound(r.me ? (myName ? `Du (${myName})` : 'Du') : r.name)}</strong>${sub(r) ? `<small>${escRound(sub(r))}</small>` : ''}</span>
+        <span class="fs-rank-bar"><span style="width: ${r.bar}%;"></span></span>
+      </span>
+      <span class="fs-rank-val">${escRound(r.text)}</span>
+    </li>`).join('')}</ol>` : ''}
+    ${rk.none.length ? `<p class="sc-hint" style="margin: 0;">Zu wenig Daten: ${escRound(rk.none.join(', '))}</p>` : ''}
+    <p class="sc-hint" style="margin: 0;">${cur.k === 'form' ? 'Golf-Form aus dem Training der letzten Wochen' : `Je 18 Loch, letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate${cur.k === 'net' ? ', nur Runden mit Spielvorgabe' : ''}`} – ${better}.</p>
+  </article>`;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { FS_METRICS, FS_ROUNDS, FS_MONTHS, fsBuildPayload, fsSanitize, fsFormat, fsCompareRows, fsFormLine, fsWindowRounds, fsNetPer18, fsRanking };
+}

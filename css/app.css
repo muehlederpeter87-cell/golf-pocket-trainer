@@ -2286,6 +2286,28 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .friend-item { border-radius: 0.9rem; background-color: var(--md-sys-color-surface); }
 .friend-item.open { outline: 1px solid var(--md-sys-color-outline-variant); }
 .friend-who .friend-recline { color: var(--md-sys-color-primary); font-weight: 700; }
+/* v4.198.0: Golf-Form & Statistik im Vergleich mit einem Freund */
+.fs-compare { display: flex; flex-direction: column; gap: 0.4rem; }
+.fs-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.fs-table th, .fs-table td { padding: 0.35rem 0.4rem; text-align: right; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.fs-table th { font-weight: 700; color: var(--md-sys-color-on-surface-variant); font-size: 0.8rem; }
+.fs-table td:first-child, .fs-table th:first-child { text-align: left; color: var(--md-sys-color-on-surface-variant); }
+.fs-table tr:last-child td { border-bottom: 0; }
+.fs-table td.fs-better { font-weight: 800; color: var(--md-sys-color-primary); }
+.fs-chips { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; margin: 0 -0.2rem; padding: 0 0.2rem; }
+.fs-chips::-webkit-scrollbar { display: none; }
+.fs-chips .sc-chip { flex: 0 0 auto; padding: 0 0.7rem; }
+.fs-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.fs-rank li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 0.8rem; }
+.fs-rank li.me { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.fs-rank-pos { width: 1.6rem; flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fs-rank-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.fs-rank-name { display: flex; align-items: baseline; gap: 0.4rem; min-width: 0; }
+.fs-rank-name strong { flex: 0 1 auto; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
+.fs-rank-name small { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.72rem; opacity: 0.75; }
+.fs-rank-bar { height: 6px; border-radius: 3px; background-color: var(--md-sys-color-surface-container-highest); overflow: hidden; }
+.fs-rank-bar span { display: block; height: 100%; border-radius: 3px; background-color: var(--md-sys-color-primary); }
+.fs-rank-val { flex: 0 0 auto; min-width: 3.2rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .friend-rec { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.75rem 0.75rem; }
 .friend-merge-row { display: flex; gap: 0.5rem; align-items: center; }
 .friend-merge-row select { flex: 1 1 auto; min-width: 0; }
