@@ -177,7 +177,9 @@ function calBuildOwnPlan(start, weeks, slots, blocked) {
    hcp: eigener Handicap-Index oder null.
    Schwäche: Strokes Gained, sonst Abstand des Bereichs-Niveaus zum eigenen Handicap (4 HCP ≈ 1 Schlag).
    Dazu ein Aufschlag für Bereiche, die in den letzten 3 Wochen kaum trainiert wurden. */
-function calSuggestTraining(areas, hcp) {
+/* lead (v4.203.0): Bereich, den der Coach gerade als größten Hebel sieht (coachPlanTopicNow) – steht dann
+   vorne, damit Kalender und Coach-Fokus dasselbe sagen. Der zweite Bereich kommt wie bisher aus der Rangfolge. */
+function calSuggestTraining(areas, hcp, lead) {
   const withLevel = areas.filter(a => typeof a.level === 'number');
   const allSg = areas.length > 0 && areas.every(a => typeof a.sg === 'number');
   const ref = typeof hcp === 'number' ? hcp
@@ -193,9 +195,12 @@ function calSuggestTraining(areas, hcp) {
     // Gleichstand: weniger trainierter Bereich zuerst, dann feste Reihenfolge
     return { key: a.key, weak: Math.round(weak * 100) / 100, neglect, recent, total, priority: weak + neglect, i };
   }).sort((a, b) => b.priority - a.priority || a.total - b.total || a.i - b.i);
-  const primary = scored[0] || null;
-  const second = scored[1];
-  const secondary = primary && second && second.priority > 0.25 && second.priority >= primary.priority * 0.4 ? second : null;
+  const led = lead ? scored.find(x => x.key === lead) : null;
+  if (led) led.lead = true;
+  const order = led ? [led].concat(scored.filter(x => x !== led)) : scored;
+  const primary = order[0] || null;
+  const second = order[1];
+  const secondary = primary && second && second.priority > 0.25 && (led || second.priority >= primary.priority * 0.4) ? second : null;
   const keys = [primary, secondary].filter(Boolean).map(x => x.key);
   const focus = keys.map(k => CAL_AREA_FOCUS[k]).filter(Boolean);
   const greenOnly = keys.length && keys.every(k => k === 'short' || k === 'putting');
@@ -394,6 +399,11 @@ function calendarChallengeItems() {
 }
 
 function roundStrokesInfo(r) {
+  // Nur Team-Score: Schläge des Teams (v4.203.0)
+  if (!r.h.some(x => x.s !== null) && typeof teamBallSummary === 'function') {
+    const tb = teamBallSummary(r);
+    if (tb && tb.played) return { strokes: tb.strokes, toPar: tb.toPar, holes: tb.played, team: true };
+  }
   const played = r.h.filter(x => x.s !== null);
   const strokes = played.reduce((a, x) => a + x.s, 0);
   const par = played.reduce((a, x) => a + x.par, 0);
@@ -412,7 +422,8 @@ function calendarItemsInRange(from, to) {
   plannedEvents.forEach(e => add(e.date, { kind: 'event', ev: e }));
   scoredRounds.forEach(r => {
     if (r.status === 'active') add(r.date, { kind: 'live', round: r });
-    else if (r.status === 'done' && r.h.some(x => x.s !== null)) add(r.date, { kind: 'played', round: r });
+    // v4.203.0: auch Runden nur mit Team-Score (Vierer, Greensome, Scramble) – wie im Verlauf
+    else if (r.status === 'done' && roundPlayedHoles(r) > 0) add(r.date, { kind: 'played', round: r });
   });
   map.forEach(list => list.sort((a, b) => calItemSortKey(a).localeCompare(calItemSortKey(b))));
   return map;
@@ -433,7 +444,7 @@ function calendarActiveDays() {
 
 // Gespielte Runde am Tag eines geplanten Runden-/Turniertermins
 function calPlayedRoundOn(date) {
-  return scoredRounds.find(r => r.date === date && r.status === 'done' && r.h.some(x => x.s !== null)) || null;
+  return scoredRounds.find(r => r.date === date && r.status === 'done' && roundPlayedHoles(r) > 0) || null;
 }
 
 function calEventIsDone(ev) {
@@ -593,11 +604,24 @@ function toggleCalendarEventDone(id) {
 }
 
 // Geplante Runde/Turnier: Scorekarte mit dem Platz des Termins öffnen
+// Löcher für einen Platz aus dem Termin (v4.203.0): 9-Loch-Platz 9, eigener Platz wie gespeichert, sonst 18
+function calHolesForPlace(place) {
+  const pre = typeof presetFor === 'function' ? presetFor(place) : null;
+  if (pre) return pre.loop9 ? 9 : 18;
+  const own = (typeof savedCourses !== 'undefined' ? savedCourses : []).find(c => c.name.toLowerCase() === String(place).trim().toLowerCase());
+  return own ? own.holes : null;
+}
+
 function startRoundFromEvent(id) {
   const ev = plannedEvents.find(e => e.id === id);
   if (activeScoredRound()) { openRoundsPage('play'); return; }
   openNewRoundForm();
-  if (ev && ev.place && roundsUi.form) { roundsUi.form.course = ev.place; renderRoundsView(); }
+  if (ev && ev.place && roundsUi.form) {
+    roundsUi.form.course = ev.place;
+    const holes = calHolesForPlace(ev.place);
+    if (holes) roundsUi.form.holes = holes;
+    renderRoundsView();
+  }
 }
 
 function openCalendarChallenge(day) {
@@ -782,7 +806,11 @@ function calEnterRoundForEvent(id) {
   openNewRoundForm();
   if (ev && roundsUi.form) {
     roundsUi.form.date = ev.date;
-    if (ev.place) roundsUi.form.course = ev.place;
+    if (ev.place) {
+      roundsUi.form.course = ev.place;
+      const holes = calHolesForPlace(ev.place);
+      if (holes) roundsUi.form.holes = holes;
+    }
     renderRoundsView();
   }
 }
@@ -1276,12 +1304,16 @@ function calPerformanceAreas() {
 function calTrainingSuggestion() {
   const areas = calPerformanceAreas();
   const hcp = typeof userHcp === 'number' ? userHcp : null;
-  return { areas, hcp, res: calSuggestTraining(areas, hcp), rounds: Math.min(PERF_ROUNDS, statRounds().length) };
+  // v4.203.0: der Coach-Fokus (Statistik, Heute) steht vorne
+  const coach = typeof coachPlanTopicNow === 'function' && statRounds().length ? coachPlanTopicNow() : null;
+  const lead = coach && CAL_AREA_FOCUS[coach.topic] ? coach.topic : null;
+  return { areas, hcp, res: calSuggestTraining(areas, hcp, lead), rounds: Math.min(PERF_ROUNDS, statRounds().length) };
 }
 
 // Begründung je vorgeschlagenem Bereich
 function calSuggestionReason(entry, area, basis, hcp) {
   const parts = [];
+  if (entry.lead) parts.push('dein Coach-Fokus – hier liegt am meisten drin');
   if (basis === 'sg' && typeof area.sg === 'number') {
     parts.push(area.sg < 0 ? `du verlierst hier ${formatDec(-area.sg, 1)} Schläge pro Runde (Strokes Gained)` : `Strokes Gained ${formatSigned(area.sg)} pro Runde`);
   } else if (basis === 'rounds' && area.level !== null) {
@@ -1474,7 +1506,7 @@ function calItemHtml(it, date) {
     const live = it.kind === 'live';
     return `<button type="button" class="cal-item played" onclick="${live ? "openRoundsPage('play')" : `openCalendarRound('${r.id}')`}">
       <span class="cal-item-icon"><span class="material-symbols-rounded filled">${live ? 'play_circle' : 'sports_golf'}</span></span>
-      <span class="cal-item-text"><span class="cal-item-meta">${live ? `Laufende Runde · Loch ${r.cur + 1}` : 'Gespielt'}</span><strong>${escRound(r.course || 'Runde')}</strong><span class="cal-item-sub">${info.holes ? `${info.strokes} Schläge · ${formatToPar(info.toPar)} · ${info.holes} Loch` : `${r.holes} Loch`}</span></span>
+      <span class="cal-item-text"><span class="cal-item-meta">${live ? `Laufende Runde · Loch ${r.cur + 1}` : 'Gespielt'}</span><strong>${escRound(r.course || 'Runde')}</strong><span class="cal-item-sub">${info.holes ? `${info.team ? 'Team: ' : ''}${info.strokes} Schläge · ${formatToPar(info.toPar)} · ${info.holes} Loch` : `${r.holes} Loch`}</span></span>
       <span class="material-symbols-rounded cal-item-chev" aria-hidden="true">chevron_right</span>
     </button>`;
   }
