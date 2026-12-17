@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { foCleanUsername, foUsernameProblem, foSuggestUsername, foErrorText, foPublicFields, foProfileDiffers, foMergeFriends } = require('../js/friends-online.js');
+const { foCleanUsername, foUsernameProblem, foSuggestUsername, foErrorText, foPublicFields, foProfileDiffers, foMergeFriends, foInviteLink, foInviteFromSearch, foInviteText } = require('../js/friends-online.js');
 
 global.isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 global.sanitizeHcp = v => (typeof v === 'number' && v >= -10 && v <= 54 ? Math.round(v * 10) / 10 : null);
@@ -114,4 +114,19 @@ test('Golffreunde behalten die Verknüpfung beim Speichern', () => {
   assert.equal(out[1].uid, undefined);
   assert.equal(out[1].un, undefined);
   assert.equal(out[2].uid, undefined, 'dieselbe uid nur einmal');
+});
+
+test('Einladungslink: bauen, lesen, Text (v4.197.0)', () => {
+  const link = foInviteLink('https://golf.example/app/index.html?x=1#top', '@Peter.Golf');
+  assert.equal(link, 'https://golf.example/app/index.html?freund=peter.golf');
+  assert.equal(foInviteFromSearch('?freund=peter.golf'), 'peter.golf');
+  assert.equal(foInviteFromSearch('?a=1&freund=%40Peter.Golf&b=2'), 'peter.golf');
+  assert.equal(foInviteFromSearch('?freund=x'), '');            // zu kurz
+  assert.equal(foInviteFromSearch('?freund=bad%20name'), '');   // ungültig
+  assert.equal(foInviteFromSearch('?freund=%E0%A4%A'), '');     // kaputt kodiert
+  assert.equal(foInviteFromSearch(''), '');
+  assert.equal(foInviteLink('https://x/', ''), '');
+  const text = foInviteText('Peter', 'peter.golf', link);
+  assert.match(text, /^Peter hier – /);
+  assert.ok(text.includes('@peter.golf') && text.endsWith(link));
 });
