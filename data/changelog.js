@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.178.0',
+    version: 'v4.179.0',
     date: 'Aktuell',
-    title: 'Runden mit Freunden',
+    title: 'Cup: doppelte Namen zusammenführen',
     latest: true,
+    notes: [
+      'Steht im Cup jemand einmal mit Vornamen und einmal mit vollem Namen („Peter“ und „Peter Mühleder“), fragt die Cup-Karte: „dieselbe Person?“. Du wählst, unter welchem Namen er weiterläuft, oder „Nein, zwei Spieler“.',
+      'Zusammengeführt wird in deiner Tabelle und Spieleliste, in deinen nachgetragenen Spielen und bei deinen Runden. Einträge deiner Freunde zeigt deine App zusammengeführt an; auf ihrem Handy fragt der Cup sie selbst.',
+      'Änderst du „du spielst als“ von „Peter“ auf „Peter Mühleder“ (oder umgekehrt), ziehen deine nachgetragenen Spiele jetzt mit.'
+    ]
+  },
+  {
+    version: 'v4.178.0',
+    date: 'Vorherige Version',
+    title: 'Runden mit Freunden',
+    latest: false,
     notes: [
       'Spielst du mit einem verbundenen Golffreund, bekommt er die Runde nach dem Beenden geschickt. Unter Golffreunde tippt er auf „Übernehmen“ – mit seinen Schlägen als „ich“ und dir als Mitspieler, die Teams der Spielformen sind mitgedreht.',
       'Hat er die Runde schon selbst eingetragen, warnt die App. Änderst du die Runde später, kann er seine Fassung mit einem Tipp aktualisieren.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.177.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Freunde mit Konto finden',
     latest: false,
     notes: [

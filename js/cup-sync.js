@@ -92,6 +92,75 @@ function cupNamesFromEntries(entries) {
     .sort((a, b) => a.localeCompare(b, 'de'));
 }
 
+/* Zusammengeführte Namen (v4.179.0): alias = { Name in Kleinbuchstaben: Name im Cup } gilt auch für die
+   Anzeige – so werden z. B. „Peter“ und „Peter Mühleder“ in Tabelle und Spieleliste ein Spieler, auch in
+   den Einträgen der Freunde. Kommt ein Spieler danach in einem Spiel doppelt vor, zählt er einmal. */
+function cupAliasName(name, alias) {
+  const map = alias && typeof alias === 'object' ? alias : {};
+  let n = name;
+  for (let i = 0; i < 5; i++) {
+    const to = map[cupNameKey(n)];
+    if (!to || cupNameKey(to) === cupNameKey(n)) break;
+    n = to;
+  }
+  return n;
+}
+
+function cupApplyAlias(entries, alias) {
+  if (!alias || !Object.keys(alias).length) return entries || [];
+  return (entries || []).map(e => {
+    const p = e && e.payload;
+    if (!p || !Array.isArray(p.games)) return e;
+    const games = p.games.map(g => {
+      if (!g || !Array.isArray(g.ps)) return g;
+      const seen = new Set();
+      const ps = g.ps.map(x => (x ? { ...x, n: cupAliasName(x.n, alias) } : x)).filter(x => {
+        const k = x ? cupNameKey(x.n) : '';
+        if (k && seen.has(k)) return false;
+        if (k) seen.add(k);
+        return true;
+      });
+      return { ...g, ps };
+    });
+    return { ...e, payload: { ...p, games } };
+  });
+}
+
+/* Wohl dieselbe Person (v4.179.0): ein Name ist nur der Vorname des anderen („Alois“ und „Alois Mühleder“).
+   Gibt es zu einem Vornamen mehrere lange Namen, ist es unklar – dann kein Vorschlag. distinct = Paare,
+   die du als verschiedene Spieler markiert hast. Liefert [{ short, long, key }]. */
+function cupMergeSuggestions(entries, distinct) {
+  const names = cupNamesFromEntries(entries);
+  const keep = new Set(Array.isArray(distinct) ? distinct : []);
+  const out = [];
+  names.filter(n => !cupNameKey(n).includes(' ')).forEach(short => {
+    const sk = cupNameKey(short);
+    const longs = names.filter(n => cupNameKey(n).startsWith(`${sk} `));
+    if (longs.length !== 1) return;
+    const key = `${sk}|${cupNameKey(longs[0])}`;
+    if (!keep.has(key)) out.push({ short, long: longs[0], key });
+  });
+  return out;
+}
+
+/* Zusammenführen: from wird zu to – in der Anzeige (alias), in deinen nachgetragenen Spielen und bei deinem
+   eigenen Namen. Einträge der Freunde bleiben auf dem Server, wie sie sind, erscheinen bei dir aber zusammengeführt. */
+function cupMergeInto(cup, from, to) {
+  const c = cup;
+  const fk = cupNameKey(from);
+  if (!fk || fk === cupNameKey(to)) return c;
+  if (!c.alias || typeof c.alias !== 'object') c.alias = {};
+  Object.keys(c.alias).forEach(k => { if (cupNameKey(c.alias[k]) === fk) c.alias[k] = to; });
+  c.alias[fk] = to;
+  delete c.alias[cupNameKey(to)];
+  Object.values(c.manual && typeof c.manual === 'object' ? c.manual : {}).forEach(m => {
+    if (!m || !m.payload || !Array.isArray(m.payload.games)) return;
+    m.payload = { ...m.payload, games: m.payload.games.map(g => (g && Array.isArray(g.ps) ? { ...g, ps: g.ps.map(x => (x && cupNameKey(x.n) === fk ? { ...x, n: to } : x)) } : g)) };
+  });
+  if (cupNameKey(c.me) === fk) c.me = to;
+  return c;
+}
+
 // Vorschlag für „Wer bist du?“: der Name aus dem Profil, wenn er (oder sein Vorname) im Cup vorkommt
 function cupGuessName(names, profileName) {
   const full = cupNameKey(profileName);
@@ -165,7 +234,8 @@ function cupGameLog(entries, season) {
    day = Datumsformat (optional), url = Link zur App (optional). */
 function cupStandingsText(state, day, url) {
   const s = state || {};
-  const y = cupStandings(s.entries, s.me, s.season);
+  const view = cupApplyAlias(s.entries, s.alias);
+  const y = cupStandings(view, s.me, s.season);
   const fmt = typeof formatHalf === 'function' ? formatHalf : (x => String(x).replace('.5', '½'));
   const medal = ['🥇', '🥈', '🥉'];
   const title = String(s.name || 'Cup') + (String(s.name || '').includes(String(s.season)) ? '' : ` ${s.season}`);
@@ -175,7 +245,7 @@ function cupStandingsText(state, day, url) {
     const pts = fmt(x.pts) || '0';
     lines.push(`${x.rank <= 3 && x.pts ? medal[x.rank - 1] : `${x.rank}.`} ${x.name} – ${pts} ${pts === '1' ? 'Punkt' : 'Punkte'} (${x.rounds} ${x.rounds === 1 ? 'Spiel' : 'Spiele'}, ${x.w}–${x.h}–${x.l})`);
   });
-  const log = cupGameLog(s.entries, s.season).slice(0, 3);
+  const log = cupGameLog(view, s.season).slice(0, 3);
   if (log.length) {
     lines.push('', 'Letzte Spiele:');
     log.forEach(g => {
@@ -301,6 +371,7 @@ function cupMigrateStore(raw) {
       season: Number(c.season) || Number(String(c.syncedAt || '').slice(0, 4)) || new Date().getFullYear(),
       me: cupCleanName(c.me, 24),
       sent: obj(c.sent), alias: obj(c.alias), manual: obj(c.manual),
+      distinct: Array.isArray(c.distinct) ? c.distinct.filter(x => typeof x === 'string').slice(0, 50) : [],
       entries: Array.isArray(c.entries) ? c.entries : [],
       syncedAt: typeof c.syncedAt === 'string' ? c.syncedAt : null
     });
@@ -540,7 +611,7 @@ function cupOpenForm(kind) {
   cupUi.error = '';
   if (kind === 'rename') {
     const s = loadCupState();
-    cupUi.pending = { names: cupNamesFromEntries(s.entries), pick: s.me };
+    cupUi.pending = { names: cupNamesFromEntries(cupApplyAlias(s.entries, s.alias)), pick: s.me };
   } else if (kind !== 'pick') cupUi.pending = null;
   cupRerender();
 }
@@ -572,6 +643,10 @@ async function cupSubmitForm() {
   if (kind === 'rename') {
     const s = loadCupState();
     if (cupNameKey(me) !== cupNameKey(s.me) || me !== s.me) {
+      // v4.179.0: Nur Vorname ↔ voller Name („Peter“ → „Peter Mühleder“): deine nachgetragenen Spiele und die
+      // Anzeige ziehen mit. Ein ganz anderer Name (z. B. vertippt beim Beitreten) führt nichts zusammen.
+      const a = cupNameKey(s.me), b = cupNameKey(me);
+      if (a && a !== b && (b.startsWith(`${a} `) || a.startsWith(`${b} `))) cupMergeInto(s, s.me, me);
       s.me = me;
       s.syncedAt = null;
       saveCupState();
@@ -642,6 +717,24 @@ function cupSetAlias(i, j) {
   saveCupState();
   cupUi.matches = cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias);
   cupRerender();
+}
+
+// Vorschlag „dieselbe Person?“ beantworten (v4.179.0): how = 'long' | 'short' | 'no'
+async function cupMergeNames(i, how) {
+  const s = loadCupState();
+  const m = cupMergeSuggestions(cupApplyAlias(s.entries, s.alias), s.distinct)[i];
+  if (!m) return;
+  if (how === 'no') {
+    s.distinct = [...(Array.isArray(s.distinct) ? s.distinct : []), m.key];
+    saveCupState();
+    cupRerender();
+    return;
+  }
+  const [from, to] = how === 'short' ? [m.long, m.short] : [m.short, m.long];
+  cupMergeInto(s, from, to);
+  saveCupState();
+  showToast(`Zusammengeführt: ${to}`);
+  await cupSync(true);
 }
 
 function cupOpenNames() {
@@ -850,7 +943,7 @@ function cupManualFormHtml(err, busy) {
   const s = loadCupState();
   const m = cupUi.manual;
   const chosen = new Set(m.players.map(p => cupNameKey(p.n)));
-  const names = cupNamesFromEntries(s.entries);
+  const names = cupNamesFromEntries(cupApplyAlias(s.entries, s.alias));
   if (!names.some(n => cupNameKey(n) === cupNameKey(s.me))) names.unshift(s.me);
   m.players.forEach(p => { if (!names.some(n => cupNameKey(n) === cupNameKey(p.n))) names.push(p.n); });
   const courses = typeof COURSE_PRESETS !== 'undefined' ? COURSE_PRESETS.map(c => c.name) : [];
@@ -911,7 +1004,7 @@ function cupToggleLog(what) {
 }
 
 function cupGameLogHtml(s) {
-  const log = cupGameLog(s.entries, s.season);
+  const log = cupGameLog(cupApplyAlias(s.entries, s.alias), s.season);
   if (!log.length) return '';
   const meKey = cupNameKey(s.me);
   const nm = n => (cupNameKey(n) === meKey ? `<b>${escRound(n)}</b>` : escRound(n));
@@ -977,7 +1070,9 @@ function cupCardHtml() {
   if (cupUi.form === 'manual' && cupUi.manual) return cupManualFormHtml(err, busy);
   const others = (s.entries || []).some(e => !e.mine);
   const openNames = others ? cupNameMatches(playedRounds(), s.season, s.me, s.entries, s.alias).filter(m => m.open) : [];
-  const y = cupStandings(s.entries, s.me, s.season);
+  const view = cupApplyAlias(s.entries, s.alias);
+  const y = cupStandings(view, s.me, s.season);
+  const merges = cupMergeSuggestions(view, s.distinct);
   const medal = ['🥇', '🥈', '🥉'];
   const rec = d => `${d.w}–${d.h}–${d.l}`;
   const synced = s.syncedAt ? new Date(s.syncedAt).toLocaleString('de-AT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -990,6 +1085,14 @@ function cupCardHtml() {
     ${cupSwitcherHtml(st, s)}
     <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">groups</span>${escRound(s.name)}${String(s.name).includes(String(s.season)) ? '' : ` · ${s.season}`}</div>
     <div class="md-today-label">Code <b style="letter-spacing: 0.1em;">${escRound(s.code)}</b> · du spielst als <b>${escRound(s.me)}</b> <button type="button" class="cup-link" onclick="cupOpenForm('rename')">ändern</button> · ${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}</div>
+    ${merges.map((m, i) => `<div class="cup-merge" role="group" aria-label="Doppelte Namen">
+      <p class="cup-text" style="margin: 0;"><b>${escRound(m.short)}</b> und <b>${escRound(m.long)}</b> – dieselbe Person?</p>
+      <div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
+        <button type="button" class="sc-chip on" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupMergeNames(${i}, 'long')">Ja, als „${escRound(m.long)}“</button>
+        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupMergeNames(${i}, 'short')">Ja, als „${escRound(m.short)}“</button>
+        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="cupMergeNames(${i}, 'no')">Nein, zwei Spieler</button>
+      </div>
+    </div>`).join('')}
     ${y.rows.length ? `<div class="sc-table-wrap"><table class="sc-table sc-lb">
       <tr><th>#</th><th style="text-align: left;">Spieler</th><th>Spiele</th><th title="Siege – geteilt – Niederlagen">S–U–N</th><th>Punkte</th></tr>
       ${y.rows.map(x => `<tr${x.me ? ' class="me"' : ''}>
@@ -1024,5 +1127,5 @@ function cupCardHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
+  module.exports = { cupAliasName, cupApplyAlias, cupMergeSuggestions, cupMergeInto, cupMigrateStore, cupEntriesForCup, CUP_MAX, cupNameKey, cupCleanCode, cupNamesFromEntries, cupGuessName, cupNameMatches, cupGameLog, cupStandingsText, cupManualPayload, cupFixManualTeam, CUP_TEAM_LABELS, cupFreeKey, cupManualEntries, cupEntriesFromRounds, cupStandings, cupSyncPlan };
 }
