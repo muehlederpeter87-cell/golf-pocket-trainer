@@ -123,3 +123,28 @@ Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt, �
 - **Runden sehen:** Mit „Runden mit Freunden teilen“ liegt eine kompakte Liste der letzten 50 Runden im Profil
   (Datum, Platz, Par und Schläge je Loch, Ergebnis). Ein Freund sieht sie nur, wenn ihr **beide** teilt.
   Ausschalten löscht die Liste wieder.
+
+---
+
+# Feedback aus der App empfangen (ab v4.204.0)
+
+Voraussetzung: Das Supabase-Projekt ist in `data/cup-config.js` eingetragen (wie für Cup und Konten).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/feedback.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Fertig. In der App steht unter **Menü ⋮ → Einstellungen → Hilfe → Feedback senden** das Formular.
+
+## Feedback lesen
+
+- Im Dashboard links **Table Editor** → Tabelle **feedback**. Neueste Meldungen: nach `created_at` absteigend sortieren.
+- Spalten: `kind` (bug = Fehler, idea = Idee, praise = Lob), `message`, `contact` (freiwillig), `app_version`,
+  `device_info`, `page` (von wo aus geschrieben wurde).
+- Erledigtes kannst du mit der Spalte `done` abhaken (Haken setzen), dann filterst du nach `done = false`.
+
+## So funktioniert es
+
+- Senden geht auch ohne Konto. Lesen kann über die App niemand – nur du im Dashboard.
+- Höchstens 3 Meldungen je Gerät und Stunde in der App, 5 auf dem Server. Text bis 2000 Zeichen.
+- Ohne Internet bleibt die Meldung auf dem Gerät und wird beim nächsten Online-Sein gesendet.
+- Ist `feedback.sql` noch nicht ausgeführt, bleiben die Meldungen auf den Geräten in der Warteschlange und
+  kommen an, sobald das Skript läuft.

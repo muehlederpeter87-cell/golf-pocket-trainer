@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.203.0',
+    version: 'v4.204.0',
     date: 'Aktuell',
-    title: 'Kalender passt zum aktuellen Stand',
+    title: 'Feedback senden',
     latest: true,
+    notes: [
+      'Neu unter Menü ⋮ → Einstellungen → Hilfe: „Feedback senden“. Wähle Fehler, Idee oder Lob, schreib ein paar Worte – die Nachricht geht direkt an den Entwickler, auch ohne Konto.',
+      'Einen Kontakt kannst du freiwillig angeben, falls du eine Antwort möchtest. Mitgeschickt werden nur App-Version, Gerät und Browser.',
+      'Ohne Internet bleibt deine Nachricht gespeichert und wird automatisch gesendet, sobald du wieder online bist. Deine letzten Meldungen siehst du unter dem Formular.'
+    ]
+  },
+  {
+    version: 'v4.203.0',
+    date: 'Vorherige Version',
+    title: 'Kalender passt zum aktuellen Stand',
+    latest: false,
     notes: [
       'Der Trainingsvorschlag im Kalender folgt jetzt deinem Coach-Fokus: Sagt der Coach „Putten“, schlägt der Kalender auch Putten vor – nicht mehr etwas anderes. Der zweitschwächste Bereich kommt als Ergänzung dazu.',
       'Team-Runden (Vierer, Scramble) mit nur einem Teamscore erscheinen jetzt im Kalender und haken den geplanten Termin als gespielt ab.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.202.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Plätze aufgeräumt',
     latest: false,
     notes: [
