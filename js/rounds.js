@@ -94,6 +94,8 @@ function sanitizeScoredRounds(raw) {
       // v4.219.0: eigene Rundenart und Titel (js/round-kind.js) – ohne eigene Wahl bestimmt die App die Art selbst
       ...(typeof sanitizeRoundKind === 'function' && sanitizeRoundKind(r.kind) ? { kind: r.kind } : {}),
       ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(r.title) ? { title: sanitizeRoundTitle(r.title) } : {}),
+      // v4.220.0: Trainingsplan (js/course-training.js)
+      ...(typeof sanitizeTrainingPlan === 'function' && sanitizeTrainingPlan(r.plan, r.holes) ? { plan: sanitizeTrainingPlan(r.plan, r.holes) } : {}),
       // v4.127.0: fertige Runde, die gerade nachbearbeitet wird
       ...(r.status === 'active' && r.edit === true ? { edit: true } : {})
     });
@@ -619,7 +621,8 @@ function startScoredRound() {
     ...(f.k && f.k !== 'stroke' ? { games: sanitizeRoundGames({ games: [{ id: 'g1', k: f.k, t: formTeams(f), gross: !!f.gross, nc: !!f.nc, from: 0, end: null, ts: isTeamBallMode(f.k) ? [[], []] : undefined }] }, 1 + plNames.length, f.holes) } : {}),
     h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null })),
     ...(typeof sanitizeRoundKind === 'function' && sanitizeRoundKind(f.kind) ? { kind: f.kind } : {}),
-    ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(f.title) ? { title: sanitizeRoundTitle(f.title) } : {})
+    ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(f.title) ? { title: sanitizeRoundTitle(f.title) } : {}),
+    ...(typeof ctPlanForStart === 'function' && ctPlanForStart(f, f.holes) ? { plan: ctPlanForStart(f, f.holes) } : {})
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
   const newFriends = rememberPartnersAsFriends(scoredRounds[0].pl);
@@ -700,6 +703,7 @@ function editHole(field, value) {
   const r = activeScoredRound();
   if (!r) return;
   const x = r.h[r.cur];
+  const ctBefore = typeof ctStatesOf === 'function' ? ctStatesOf(r) : null;
   if (field === 'par') {
     if (roundParsLocked(r)) return;
     x.par = value;
@@ -735,6 +739,7 @@ function editHole(field, value) {
   if ((field === 's' || field === 'sStep') && typeof gpsNoteScored === 'function') gpsNoteScored(r);
   savePersistedState();
   renderRoundsView();
+  if (typeof ctAfterEdit === 'function') ctAfterEdit(r, ctBefore);
 }
 
 function goToHole(i) {
@@ -1887,6 +1892,7 @@ function renderRoundPlayHtml(r) {
     </div>
     ${editing ? '<div class="sc-edit-note"><span class="material-symbols-rounded" aria-hidden="true">edit_note</span><span><b>Runde nachbearbeiten</b>Änderungen werden sofort gespeichert. GPS und Coach sind dabei aus.</span></div>' : ''}
     ${!editing && typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
+    ${!editing && typeof ctPlayCardHtml === 'function' ? ctPlayCardHtml(r) : ''}
     ${gameLineHtml(r)}
     ${editing ? '' : gpsBoxHtml(r)}
     ${parsLocked ? '' : `

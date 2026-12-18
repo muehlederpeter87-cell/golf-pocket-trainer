@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.221.0',
+    version: 'v4.222.0',
     date: 'Aktuell',
-    title: 'Einstellungen der Runde aufgeräumt',
+    title: 'Trainingsrunde mit Aufgaben',
     latest: true,
+    notes: [
+      'Eine Trainingsrunde kann jetzt einen Trainingsplan haben: je 3 Löcher eine Aufgabe – 6 bei 18 Loch, 3 bei 9 Loch.',
+      'Ziele wie „Gegen dein Handicap“, „Bogey-Bremse“, „Par-Jagd“, „Kein 3-Putt“, „Fairway-Serie“ und „Grün-Treffer“ wertet die App selbst aus deinen Eingaben aus.',
+      'Regeln wie „Nur Eisen“, „Ein Schläger plus Putter“, „Immer Grünmitte“, „Bump & Run“, „Sicher vom Abschlag“ und „Volle Routine“ spielst du – am Ende des Blocks tippst du, ob du sie eingehalten hast.',
+      'Beim Start mischt die App einen Plan, abwechselnd Ziel und Regel. Du kannst jede Aufgabe ändern, neu mischen oder ohne Aufgaben spielen.',
+      'Während der Runde steht die aktuelle Aufgabe über der Loch-Eingabe, mit Stand und Ergebnis. In der Runde siehst du danach, wie viele Aufgaben du geschafft hast.'
+    ]
+  },
+  {
+    version: 'v4.221.0',
+    date: 'Vorherige Version',
+    title: 'Einstellungen der Runde aufgeräumt',
+    latest: false,
     notes: [
       'Unter „Einstellungen“ in der laufenden Runde stehen Art der Runde, Spielform und Cup jetzt in einem Feld mit drei Abschnitten statt in einzelnen Karten mit großen Überschriften.',
       'Jede Spielform ist eine Zeile mit Symbol, Löchern und Stand – darunter Ändern, Beenden, Fortsetzen oder Löschen.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.220.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neue Runde aufgeräumt',
     latest: false,
     notes: [
