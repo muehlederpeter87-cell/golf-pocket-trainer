@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.230.0',
+    version: 'v4.231.0',
     date: 'Aktuell',
-    title: '12 neue Drills für bisher dünne Bereiche',
+    title: 'Auf einen Blick: wann die Einheit dran ist',
     latest: true,
+    notes: [
+      'Über jeder Challenge-Einheit steht jetzt groß, wann sie dran ist: „Heute“, „Morgen“, „Übermorgen“ oder „In 5 Tagen“, darunter Wochentag und Datum.',
+      'Verpasste Einheiten zeigen „Seit 3 Tagen offen“, erledigte „Gestern erledigt“.'
+    ]
+  },
+  {
+    version: 'v4.230.0',
+    date: 'Vorherige Version',
+    title: '12 neue Drills für bisher dünne Bereiche',
+    latest: false,
     notes: [
       'Platz & Kopf: Atem-Reset vor dem Schlag und Spielplan für deinen Heimatplatz (zuhause), Ansage-Spiel ums Grün (Übungsgrün).',
       'Annäherung: Hybrid vom Boden, Fairwayholz-Tee-Leiter und Hanglagen mit Ball über und unter den Füßen.',
@@ -19,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.229.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neuer Putt-Rhythmus-Test mit Metronom',
     latest: false,
     notes: [
