@@ -51,3 +51,29 @@ test('Fitnessstudio (v4.121.0): Laufband-Drills mit Material, nicht im Plan für
   const checkin = fs.readFileSync(path.join(root, 'js/checkin.js'), 'utf8');
   assert.match(checkin, /d\.topic === 'fitness' && \(placeKey === 'gym' \|\| drillPlaces\(d\)\.some\(p => p !== 'gym'\)\)/);
 });
+
+test('v4.230.0: 12 neue Drills für dünne Bereiche – eindeutig, mit Video und Material', () => {
+  const { DRILL_GEAR, GOLF_GEAR } = vm.runInNewContext(`${code}\n;({ DRILL_GEAR, GOLF_GEAR })`);
+  const ids = ['drill-indoor-breath', 'drill-indoor-gameplan', 'drill-mental-callout', 'drill-hybrid-sweep', 'drill-wood-teeladder', 'drill-iron-slopes',
+    'drill-wedge-rough', 'drill-putt-break', 'drill-putt-downhill', 'drill-wedge-lob', 'drill-bunker-long', 'drill-indoor-driver-setup'];
+  const all = TRAINING_DRILLS.map(d => d.id);
+  assert.equal(new Set(all).size, all.length, 'Drill-IDs doppelt');
+  for (const id of ids) {
+    const d = TRAINING_DRILLS.find(x => x.id === id);
+    assert.ok(d, `${id} fehlt`);
+    assert.ok(d.videoId && d.videoTitle && d.videoChannel, `${id}: Video`);
+    assert.equal(d.steps.length, 3, `${id}: Schritte`);
+    assert.match(d.durationBalls, /\d+\s*Min/, `${id}: Dauer`);
+    assert.ok((DRILL_GEAR[id] || []).length, `${id}: Material`);
+    for (const g of DRILL_GEAR[id]) assert.ok(GOLF_GEAR[g], `${id}: Material ${g}`);
+  }
+  // Platz & Kopf hat jetzt Drills zuhause und auf dem Übungsgrün
+  const courseHome = TRAINING_DRILLS.filter(d => d.topic === 'course' && d.discipline === 'indoor');
+  assert.ok(courseHome.length >= 3);
+  assert.ok(TRAINING_DRILLS.some(d => d.topic === 'course' && (d.places || []).includes('green')));
+});
+
+test('Abschluss-Drucktest im Tagestraining passt zum Ort', () => {
+  const checkin = fs.readFileSync(path.join(root, 'js/checkin.js'), 'utf8');
+  assert.match(checkin, /d\.discipline === 'warmup' && fits\(d\)/);
+});

@@ -1647,6 +1647,240 @@ const TRAINING_DRILLS = [
     videoTitle: 'Golf&Fitness: Übung 2.4 Resisted-Rotation (Spezial-Kraft-Training)',
     videoChannel: 'Deutscher Golf Verband',
     videoDuration: ''
+  },
+  // v4.230.0: 12 neue Drills für bisher dünne Bereiche (Platz & Kopf, Fairwayholz/Hybrid, Hanglagen,
+  // Rough, Break lesen, Bergab-Putts, Lob, langer Bunkerschlag, Driver-Setup zuhause)
+  {
+    id: 'drill-indoor-breath',
+    discipline: 'indoor',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
+    title: 'Atem-Reset vor dem Schlag',
+    durationBalls: '10 Durchgänge · ca. 6 Min.',
+    setupMaterial: 'Ein beliebiger Schläger – geht überall, auch auf dem Platz',
+    steps: [
+      'Stell dich hinter einen gedachten Ball und atme 4 Sekunden durch die Nase ein, halte 4 Sekunden, atme 6 Sekunden lang aus. Die Schultern sinken dabei.',
+      'Mit dem letzten Ausatmen gehst du in deine Routine: Ziel anschauen, Setup, ein Blick zum Ziel – und schwingen.',
+      'Wiederhole das 10-mal. Spüre, wie ruhig die Hände am Griff sind. Auf dem Platz machst du genau das vor schweren Schlägen.'
+    ],
+    successGoal: '10 Durchgänge, bei denen du das lange Ausatmen schaffst und direkt danach ohne Zögern schwingst.',
+    videoId: 'hNmrgFp7ZbY',
+    videoTitle: 'Golf – richtig atmen lernen (Pre-Shot-Routine)',
+    videoChannel: 'EINFACH BESSER GOLFEN',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-indoor-gameplan',
+    discipline: 'indoor',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
+    title: 'Spielplan für deinen Heimatplatz',
+    durationBalls: '9 Löcher · ca. 15 Min.',
+    setupMaterial: 'Lochplan deines Heimatplatzes (Scorekarte, Platz-App oder Webseite des Clubs) und ein Stift',
+    steps: [
+      'Nimm dir 9 Löcher vor. Notiere für jedes Loch: Wo liegt die gefährliche Seite (Aus, Wasser, Bunker) – und wo darf der Ball hin?',
+      'Lege für jedes Loch Schläger und Ziel vom Abschlag fest. Bei engen Löchern lieber Holz oder Hybrid auf die sichere Seite als Driver.',
+      'Plane den Schlag aufs Grün: Wo ist die große, sichere Seite, wo der kurze Weg ins Hindernis? Schreib dein realistisches Ziel daneben, z. B. Bogey auf schweren Löchern.'
+    ],
+    successGoal: 'Ein schriftlicher Plan für 9 Löcher mit Ziel, Schläger und sicherer Seite – und auf der nächsten Runde hältst du dich daran.',
+    videoId: 'uJAKprMXcU4',
+    videoTitle: 'Course-Management – Spielplan & Spieltaktik',
+    videoChannel: 'Golfakademie Jakobsberg (PGA Patrick Limbecker)',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-mental-callout',
+    discipline: 'warmup',
+    topic: 'course',
+    disciplineLabel: 'Platz & Kopf',
+    places: ['green'],
+    title: 'Ansage-Spiel ums Grün: entscheiden, ansagen, ausführen',
+    durationBalls: '9 Bälle · ca. 12 Min.',
+    setupMaterial: 'Wedges, kurzes Eisen, Putter, 9 Bälle, 1 Tee als Landepunkt-Marke',
+    steps: [
+      'Lege 9 Bälle an verschiedene Stellen ums Grün. Vor jedem Ball sagst du laut an: Schläger, Art des Schlags (Chip, Pitch, Bump & Run) und Landepunkt – und steckst dort ein Tee.',
+      'Dann gibt es kein Zurück: Routine, schlagen, nicht nachkorrigieren. Danach lochst du den Ball ein.',
+      'Wertung: 1 Punkt, wenn der Ball höchstens 1 Schritt vom angesagten Landepunkt aufkommt, 1 Punkt für ein Up and Down.'
+    ],
+    successGoal: '10 von 18 Punkten – und bei jedem Ball eine klare Ansage, bevor du dich hinstellst.',
+    videoId: 'nc2g9_4ipP4',
+    videoTitle: 'Kurzspiel-Test: die häufigsten Schläger ums Grün',
+    videoChannel: 'Einstellig Golf',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-hybrid-sweep',
+    discipline: 'irons',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
+    title: 'Hybrid vom Boden: kehren statt schaufeln',
+    durationBalls: '15 Bälle · ca. 10 Min.',
+    setupMaterial: 'Hybrid, Range-Bälle, 2 Tees als flaches Tor',
+    steps: [
+      'Ball eine Handbreit innen vom linken Fuß, Gewicht leicht links, Hände über oder knapp vor dem Ball. Stecke 2 Tees tief in den Boden, je eine Schlägerkopflänge vor und hinter den Ball.',
+      'Schwinge flach und breit durch, als ob du den Ball vom Rasen kehrst: Der Schläger streift das hintere Tee nicht, das vordere schon – ganz flach, ohne Divot.',
+      'Kein Löffeln: Die Hände bleiben im Treffmoment vor dem Schlägerkopf, das Finish ist vollständig auf dem linken Bein.'
+    ],
+    successGoal: '10 von 15 Bällen sauber getroffen (kein Toppen, kein Fett), mit hohem, geradem Ballflug.',
+    videoId: 'zuJWweqCM6E',
+    videoTitle: 'Nie wieder Bälle mit dem Hybrid „toppen“ oder „fett“ schlagen',
+    videoChannel: 'Alexander Marx',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-wood-teeladder',
+    discipline: 'irons',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
+    title: 'Fairwayholz-Tee-Leiter: vom Tee auf den Boden',
+    durationBalls: '15 Bälle · ca. 10 Min.',
+    setupMaterial: 'Holz 3 oder 5, Range-Bälle, Tees',
+    steps: [
+      '5 Bälle von einem Tee, auf dem der Ball eine Fingerbreite über dem Boden liegt. Ball etwas innen vom linken Fuß, breiter Stand.',
+      '5 Bälle von einem Tee, das fast ganz im Boden steckt. Gleicher Schwung – flach durch den Ball, das Tee fliegt mit weg.',
+      '5 Bälle direkt vom Boden. Denk an das tiefe Tee: Der Schläger trifft Ball und Rasen gleichzeitig, kein Hochhelfen.'
+    ],
+    successGoal: '3 von 5 Bällen vom Boden mit derselben Flughöhe und Länge wie vom tiefen Tee.',
+    videoId: '_hyThATVJNM',
+    videoTitle: 'Fairwayholz vom Boden (mit Marcus Bruns)',
+    videoChannel: 'GOLFSTUN.DE',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-iron-slopes',
+    discipline: 'irons',
+    topic: 'approach',
+    disciplineLabel: 'Annäherung',
+    title: 'Hanglagen: Ball über und unter den Füßen',
+    durationBalls: '12 Bälle · ca. 10 Min.',
+    setupMaterial: 'Eisen 7, Bälle, ein leichter Hang am Rand der Range oder neben dem Übungsgrün',
+    steps: [
+      'Ball über den Füßen: Griff 2–3 cm kürzer fassen, aufrechter stehen, etwas rechts vom Ziel zielen – der Ball fliegt nach links. 6 Bälle mit 3/4-Schwung.',
+      'Ball unter den Füßen: tiefer in die Knie, Gewicht auf die Fußballen, etwas links vom Ziel zielen – der Ball fliegt nach rechts. 6 Bälle mit 3/4-Schwung.',
+      'In beiden Lagen gilt: Gleichgewicht vor Kraft. Bleib bis ins Finish ruhig stehen, ohne einen Schritt zu machen.'
+    ],
+    successGoal: '8 von 12 Bällen mit sauberem Kontakt und stabilem Finish, die mit der erwarteten Kurve Richtung Ziel fliegen.',
+    videoId: 'QZSOxcyZT-0',
+    videoTitle: 'Golf Training Technik: Annäherung am Hang',
+    videoChannel: 'Golf.de',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-wedge-rough',
+    discipline: 'wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
+    places: ['green'],
+    title: 'Pitch aus dem Rough: steil rein, Rollen einplanen',
+    durationBalls: '12 Bälle · ca. 10 Min.',
+    setupMaterial: 'Sand oder Lob Wedge, Bälle, Rough am Rand des Übungsgrüns',
+    steps: [
+      'Lege 4 Bälle in leichtes, 4 in mittleres und 4 in dichtes Rough, 10–20 m vom Grün entfernt.',
+      'Ball in Standmitte, Schlagfläche leicht offen, Griff etwas fester. Hole früh mit den Handgelenken aus und schwinge steil nach unten, damit wenig Gras zwischen Schläger und Ball kommt.',
+      'Plane mehr Rollen ein als vom Fairway: Der Ball hat kaum Spin. Lande ihn früher und lass ihn zur Fahne laufen.'
+    ],
+    successGoal: '8 von 12 Bällen kommen beim ersten Versuch aufs Grün, davon 4 innerhalb von 3 m an der Fahne.',
+    videoId: '4N35FO-Pmy4',
+    videoTitle: 'Golf Training Pitch: Der Pitch aus schwieriger Lage',
+    videoChannel: 'Golf.de',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-putt-break',
+    discipline: 'putting',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
+    title: 'Break lesen: die Falllinie finden',
+    durationBalls: '16 Putts · ca. 12 Min.',
+    setupMaterial: 'Putter, 4 Bälle, 4 Tees, ein Loch mit deutlichem Gefälle',
+    steps: [
+      'Finde die Falllinie: Stell dich unter das Loch und such die Linie, auf der ein Putt gerade bergauf läuft. Lass zur Probe einen Ball langsam von oben ans Loch rollen.',
+      'Stecke 4 Tees im Abstand von 3 m rund ums Loch: unten (gerade bergauf), oben (gerade bergab) und auf beiden Seiten (seitlich am Hang).',
+      'Putte von jedem Tee 4 Bälle. Lies vorher, wie viel der Ball bricht, und such dir einen Punkt neben dem Loch als Ziel. Bei seitlichen Putts gilt: lieber zu viel Break spielen – der Ball fällt von oben ins Loch.'
+    ],
+    successGoal: '8 von 16 Putts gelocht, kein Putt bleibt unterhalb des Lochs (auf der „Amateur-Seite“).',
+    videoId: 'Wjega5_5pPM',
+    videoTitle: 'Grün lesen – immer auf der richtigen Seite der Fall-Linie',
+    videoChannel: 'Golfakademie Jakobsberg (PGA Patrick Limbecker)',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-putt-downhill',
+    discipline: 'putting',
+    topic: 'putting',
+    disciplineLabel: 'Putten',
+    title: 'Bergab-Putts: Tempo auf schnellem Grün',
+    durationBalls: '15 Putts · ca. 10 Min.',
+    setupMaterial: 'Putter, 5 Bälle, 3 Tees, ein Loch mit Gefälle',
+    steps: [
+      'Stecke ein Tee 50 cm hinter das Loch – dahin soll jeder Ball, der nicht fällt, höchstens rollen. Stecke Abschlags-Tees bergauf auf 2, 4 und 6 m.',
+      'Putte je 5 Bälle bergab. Kürzerer Rückschwung, gleiches Tempo im Schwung – nicht abbremsen. Gedanklich puttest du auf einen Punkt vor dem Loch.',
+      'Bei sehr schnellen Putts triffst du den Ball etwas zur Spitze des Putters: Er rollt weicher los.'
+    ],
+    successGoal: '12 von 15 Putts fallen oder bleiben zwischen Loch und dem Tee 50 cm dahinter liegen.',
+    videoId: 'dDgoduUHncA',
+    videoTitle: 'Schnelle Grüns kontrollieren (… und langsame auch)',
+    videoChannel: 'GOLFSTUN.DE',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-wedge-lob',
+    discipline: 'wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
+    places: ['green'],
+    title: 'Lob über ein Hindernis: hoch und weich landen',
+    durationBalls: '15 Bälle · ca. 10 Min.',
+    setupMaterial: 'Lob oder Sand Wedge, Bälle, Golfbag oder Handtuch als Hindernis, gute Lage am Grünrand',
+    steps: [
+      'Stelle dein Golfbag 3–4 m vor dich als Hindernis, die Fahne steht 5–10 m dahinter. Nur aus guter Lage üben, nie von hartem Boden.',
+      'Schlagfläche weit öffnen, dann greifen. Breiter Stand, Ball etwas vor der Mitte, Körper leicht links vom Ziel ausgerichtet.',
+      'Langer, lockerer Schwung mit viel Handgelenk – unter dem Ball durch, die Schlagfläche zeigt im Finish zum Himmel. Nicht abbremsen: Ein zu kurzer Lob ist der häufigste Fehler.'
+    ],
+    successGoal: '10 von 15 Bällen fliegen über das Hindernis und bleiben innerhalb von 3 m an der Fahne liegen.',
+    videoId: 'l99qmiSvjbc',
+    videoTitle: 'Golf Training Technik: Der Flop-Shot',
+    videoChannel: 'Golf.de',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-bunker-long',
+    discipline: 'wedges',
+    topic: 'short',
+    disciplineLabel: 'Kurzspiel',
+    places: ['green'],
+    title: 'Langer Bunkerschlag: 20 bis 30 Meter',
+    durationBalls: '12 Bälle · ca. 10 Min.',
+    setupMaterial: 'Sand Wedge und Pitching Wedge (oder Gap Wedge), Bälle, Übungsbunker mit Platz nach vorne',
+    steps: [
+      'Ziel in 20–30 m. Nimm mehr Loft weg als beim kurzen Bunkerschlag: Pitching oder Gap Wedge, Schlagfläche nur leicht offen.',
+      'Ball in Standmitte, Füße gut eingegraben. Triff den Sand nur 2–3 cm hinter dem Ball – weniger Sand, mehr Ball.',
+      'Voller, rhythmischer Schwung bis ins Finish. 6 Bälle mit dem Pitching Wedge, 6 mit dem Sand Wedge, und vergleiche die Längen.'
+    ],
+    successGoal: '8 von 12 Bällen kommen beim ersten Versuch heraus und landen innerhalb von 5 m am Ziel.',
+    videoId: 'kvBdqzYslvY',
+    videoTitle: 'Spieltipp: 30–50 Meter aus dem Bunker',
+    videoChannel: 'Martina Eberl Coaching',
+    videoDuration: ''
+  },
+  {
+    id: 'drill-indoor-driver-setup',
+    discipline: 'indoor',
+    topic: 'tee',
+    disciplineLabel: 'Abschlag',
+    title: 'Driver-Setup vor dem Spiegel',
+    durationBalls: '10 Setups · ca. 8 Min.',
+    setupMaterial: 'Driver, Tee, Spiegel – ohne Schwung, nur das Setup',
+    steps: [
+      'Stell dich seitlich zum Spiegel. Ball (oder Tee) innen am linken Fuß, Stand etwas breiter als die Schultern.',
+      'Rechte Schulter tiefer als die linke, der Oberkörper neigt sich leicht vom Ziel weg. Der Kopf ist hinter dem Ball, die Hände auf Höhe des Balls – nicht davor wie beim Eisen.',
+      'Prüfe im Spiegel, dann Augen zu, Setup neu aufbauen und erneut prüfen. 10-mal, bis die Position ohne Nachdenken stimmt.'
+    ],
+    successGoal: '8 von 10 Setups mit Ball innen am linken Fuß, tieferer rechter Schulter und Kopf hinter dem Ball – ohne Korrektur.',
+    videoId: '8AeaYXxCciE',
+    videoTitle: 'Die richtige Ballposition beim Driver',
+    videoChannel: 'Vaughan spielt den Platz',
+    videoDuration: ''
   }
 ];
 
@@ -1759,6 +1993,19 @@ const DRILL_GEAR = {
   'drill-shaping-height': ['iron7', 'rangeballs'],
   'drill-warmup-random': ['driver', 'hybrid', 'iron7', 'wedge', 'rangeballs', 'tees'],
   'drill-warmup-routine': ['anyclub', 'rangeballs', 'phone'],
+  // v4.230.0
+  'drill-indoor-breath': ['anyclub'],
+  'drill-indoor-gameplan': ['notes'],
+  'drill-mental-callout': ['wedges', 'iron9', 'putter', 'balls', 'tees', 'green'],
+  'drill-hybrid-sweep': ['hybrid', 'rangeballs', 'tees', 'range'],
+  'drill-wood-teeladder': ['wood3', 'rangeballs', 'tees', 'range'],
+  'drill-iron-slopes': ['iron7', 'balls'],
+  'drill-wedge-rough': ['wedge', 'balls', 'green'],
+  'drill-putt-break': ['putter', 'balls', 'tees', 'green'],
+  'drill-putt-downhill': ['putter', 'balls', 'tees', 'green'],
+  'drill-wedge-lob': ['sw', 'balls', 'green'],
+  'drill-bunker-long': ['sw', 'pw', 'balls', 'bunker'],
+  'drill-indoor-driver-setup': ['driver', 'tees', 'mirror'],
   'drill-mental-boxes': ['anyclub', 'rangeballs', 'sticks'],
   'drill-mental-reset': ['driver', 'iron7', 'wedge', 'rangeballs', 'tees'],
   'drill-indoor-towelarms': ['iron9', 'towel'],

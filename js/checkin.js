@@ -54,7 +54,11 @@ const INDOOR_FOCUS = {
   'drill-indoor-grip': ['basics', 'irons', 'driver', 'mix'],
   'drill-indoor-halfswing': ['irons', 'driver', 'basics', 'mix'],
   'drill-indoor-lowpoint': ['irons', 'shortgame', 'basics', 'mix'],
-  'drill-indoor-alignment': ['basics', 'driver', 'irons', 'shaping', 'course']
+  'drill-indoor-alignment': ['basics', 'driver', 'irons', 'shaping', 'course'],
+  // v4.230.0
+  'drill-indoor-breath': ['course', 'mix'],
+  'drill-indoor-gameplan': ['course'],
+  'drill-indoor-driver-setup': ['driver', 'basics']
 };
 
 /* Verwandte Bereiche, falls der Fokus allein die Zeit nicht füllt */
@@ -155,7 +159,7 @@ function buildTrainingPlan(focusKeys, placeKey, minutes, reshuffle) {
     const shortOnly = focusKeys.every(k => k === 'shortgame' || k === 'putting');
     const candidates = (placeKey === 'green' || (shortOnly && placeKey === 'both'))
       ? TRAINING_DRILLS.filter(d => d.id === 'drill-putt-pressure')
-      : byScore(TRAINING_DRILLS.filter(d => d.discipline === 'warmup' && drillMinutes(d) <= (minutes >= 60 ? 12 : 9)));
+      : byScore(TRAINING_DRILLS.filter(d => d.discipline === 'warmup' && fits(d) && drillMinutes(d) <= (minutes >= 60 ? 12 : 9)));
     if (candidates.length) finisher = candidates[0];
   }
 

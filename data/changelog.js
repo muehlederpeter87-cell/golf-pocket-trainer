@@ -3,10 +3,25 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.229.0',
+    version: 'v4.230.0',
     date: 'Aktuell',
-    title: 'Neuer Putt-Rhythmus-Test mit Metronom',
+    title: '12 neue Drills für bisher dünne Bereiche',
     latest: true,
+    notes: [
+      'Platz & Kopf: Atem-Reset vor dem Schlag und Spielplan für deinen Heimatplatz (zuhause), Ansage-Spiel ums Grün (Übungsgrün).',
+      'Annäherung: Hybrid vom Boden, Fairwayholz-Tee-Leiter und Hanglagen mit Ball über und unter den Füßen.',
+      'Kurzspiel: Pitch aus dem Rough, Lob über ein Hindernis und der lange Bunkerschlag über 20 bis 30 Meter.',
+      'Putten: Break lesen mit der Falllinie und Bergab-Putts auf schnellem Grün.',
+      'Abschlag zuhause: Driver-Setup vor dem Spiegel.',
+      'Jeder neue Drill hat ein deutschsprachiges Video. Die Drills kommen auch im spontanen Training und in passenden Challenges vor.',
+      'Der Abschluss-Drucktest im spontanen Training passt jetzt immer zum gewählten Ort.'
+    ]
+  },
+  {
+    version: 'v4.229.0',
+    date: 'Vorherige Version',
+    title: 'Neuer Putt-Rhythmus-Test mit Metronom',
+    latest: false,
     notes: [
       'Neu: Putt-Rhythmus-Test – 10 Putts aus 2 m im Takt des eingebauten Metronoms, Rückschwung auf den Klick, Treffen auf den hohen Ton.',
       'Er kommt in Challenges mit Putten zuhause als zweiter Eingangs- und Abschlusstest dazu, wenn die Einheit mindestens 30 Minuten dauert.',
@@ -15,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.228.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Metronom auch beim Rhythmus-Test',
     latest: false,
     notes: [
