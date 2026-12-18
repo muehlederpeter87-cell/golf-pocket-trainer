@@ -5594,3 +5594,19 @@ button.sc-more-row { cursor: pointer; }
 .ct-list-hint .material-symbols-rounded { font-size: 16px; }
 .ct-card .ct-status { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
 .ct-card .ct-status span { font-size: 0.74rem; opacity: 0.8; }
+
+/* Challenge-Einheit im Trainingsmodus (v4.225.0): nur das Nötige, die aktuelle Übung steht oben */
+#challengeLibraryHost:empty, #challengeSetupHost:empty { display: none; }
+#tabChallenge.chal-running #challengeHeaderCard,
+#tabChallenge.chal-running #challengeMainLayout > article:not(#challengeSessionDetailCard) { display: none !important; }
+#tabChallenge.chal-running .md-challenge-layout { grid-template-columns: minmax(0, 1fr); }
+#tabChallenge.chal-running #challengeSessionDetailCard { gap: 0.7rem; }
+.chal-run-head { display: flex; flex-direction: column; gap: 0.15rem; }
+.chal-run-kicker { font-size: 0.72rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.chal-run-title { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+.chal-run-summary { padding: 0.55rem 0.8rem; }
+.chal-run-progress { display: flex; align-items: center; gap: 0.6rem; }
+.chal-run-progress .ck-progress { flex: 1; }
+.chal-run-progress .ck-progress-label { white-space: nowrap; }
+/* Beim Weiterspringen nicht unter der festen Kopfzeile verschwinden */
+#challengeSessionDetailCard .ck-step.cur { scroll-margin-top: 5.5rem; }
