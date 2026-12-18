@@ -68,6 +68,7 @@ const SHELL_FILES = [
   './js/celebrate.js',
   './js/session-timer.js',
   './js/start-sheet.js',
+  './js/metronome.js',
   './js/data-manage.js',
   './js/whats-new.js',
   './js/feedback.js',

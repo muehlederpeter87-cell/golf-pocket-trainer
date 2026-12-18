@@ -5,9 +5,12 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.227.0',
     date: 'Aktuell',
-    title: 'Alle Übungen im Training gut lesbar',
+    title: 'Eingebautes Metronom, alle Übungen gut lesbar',
     latest: true,
     notes: [
+      'Neu: eingebautes Metronom bei „Schwungrhythmus 3:1“ und „Putt-Rhythmus im Takt“ – direkt in der Übung starten, keine eigene App mehr nötig.',
+      'Beim 3:1-Schwung klickt es dreimal für den Rückschwung, der hohe Ton ist der Treffmoment, danach bleibt es 4 Schläge still, damit du das Finish hältst. Die Anzeige zeigt mit, wo du im Takt bist.',
+      'Das Tempo stellst du mit − und + ein, die App merkt es sich je Übung. Das Metronom hört auf, wenn du die Übung abhakst oder schließt.',
       'Auch die Übungen unter „Danach“ und die erledigten stehen in größerer Schrift: Titel, Zeit und Details.',
       'Tippst du eine spätere Übung an, ist die Beschreibung so groß wie bei der aktuellen.',
       'Größere Abhak-Kreise und ein größerer Knopf für die erledigten Übungen.'
