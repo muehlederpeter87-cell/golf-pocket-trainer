@@ -194,7 +194,7 @@ const GOLF_WARMUPS = {
 };
 
 /* Setup-Check vor dem ersten vollen Schlag (v4.150.0): der Kern der früheren Range-Checkliste.
-   Steht im Aufwärm-Block von Trainings auf der Range und auf der Warm-up-Seite.
+   Steht im Aufwärm-Block von Trainings auf der Range und im Aufwärm-Fenster.
    {lead} = vordere Seite (Rechtshänder: links), {trail} = hintere Seite. */
 const SETUP_CHECK_ITEMS = [
   { id: 'setup-grip', icon: 'back_hand', label: 'Griff', text: 'Neutraler Griff: 2 Knöchel der {lead}en Hand sichtbar, Griffdruck locker – etwa 4 von 10.' },

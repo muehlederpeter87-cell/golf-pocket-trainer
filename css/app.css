@@ -1404,124 +1404,6 @@ button {
   }
 }
 
-.md-timer-surface {
-  background-color: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  padding: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.1rem;
-}
-
-.md-timer-dial {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-on-surface);
-  border-radius: 1.35rem;
-  padding: 1.15rem;
-  position: relative;
-  box-shadow: var(--md-sys-elevation-1);
-}
-
-.md-phases-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 768px) {
-  .md-phases-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.md-phase-card {
-  background-color: var(--md-sys-color-surface-container);
-  border: 1px solid transparent;
-  border-radius: 1.25rem;
-  padding: 1.1rem;
-  cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.md-phase-card:hover {
-  border-color: var(--md-sys-color-primary);
-  background-color: var(--md-sys-color-surface-container-high);
-}
-
-.md-phase-card.done-phase {
-  opacity: 0.68;
-}
-
-.md-phase-card.active-phase {
-  border-color: var(--md-sys-color-primary);
-}
-
-.md-warmup-current {
-  background-color: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-on-surface);
-  border-radius: 1.1rem;
-  padding: 0.9rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.md-warmup-current .md-warmup-current-title {
-  font-size: 0.98rem;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.md-warmup-current .md-warmup-current-details {
-  font-size: 0.85rem;
-  line-height: 1.48;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.md-warmup-current.flash {
-  animation: warmupFlash 1.2s ease-out;
-}
-
-@keyframes warmupFlash {
-  0% { box-shadow: 0 0 0 0 var(--md-sys-color-primary); }
-  40% { box-shadow: 0 0 0 6px var(--md-sys-color-primary); }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-
-.md-warmup-next {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-align: center;
-  min-height: 1.1em;
-}
-
-.md-warmup-next.soon {
-  font-weight: 800;
-}
-
-.md-warmup-signal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: none;
-  cursor: pointer;
-  background-color: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-on-surface);
-}
-
-.md-warmup-signal-btn[aria-pressed="false"] {
-  opacity: 0.6;
-}
-
 .md-drills-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2918,7 +2800,6 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .md-checkin-card,
 .md-achievement-tile.earned,
 .md-cal-day.training-day.selected-day,
-.md-timer-dial { box-shadow: none; }
 .md-svg-editorial img.golfer-hd-render { box-shadow: none; }
 
 /* Tipps, Erfolgs-Ziele & Korrekturen: ruhiges Salbeigrün statt grellem Mint */
@@ -2937,8 +2818,7 @@ input[type="range"].md-slider::-webkit-slider-thumb {
   color: var(--md-sys-color-on-secondary-container);
 }
 
-/* Kopfbereiche (Warm-up-Timer, Level) wie die Golf-Form auf der Startseite */
-.md-timer-surface,
+/* Kopfbereiche (Level) wie die Golf-Form auf der Startseite */
 .md-gamification-hero {
   background: linear-gradient(165deg, var(--md-sys-color-primary-container), var(--md-sys-color-surface-container-low) 62%);
   color: var(--md-sys-color-on-surface);
@@ -3021,7 +2901,6 @@ input[type="range"].md-slider::-webkit-slider-thumb {
    damit alle Inhalte automatisch hell auf dunkel erscheinen. */
 .md-form-hero,
 .td-focus:not(.free),
-.md-timer-surface,
 .md-gamification-hero,
 .coach-bubble,
 .coach-cue,
@@ -3053,8 +2932,7 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 }
 [data-theme="dark"] .md-form-hero,
 [data-theme="dark"] .td-focus:not(.free),
-[data-theme="dark"] .md-timer-surface,
-[data-theme="dark"] .md-gamification-hero { box-shadow: none; }
+[data-theme="dark"] [data-theme="dark"] .md-gamification-hero { box-shadow: none; }
 .md-form-ring .track { stroke: rgba(255, 255, 255, 0.18); }
 .md-form-ring-num { color: #FFFFFF; }
 .md-form-hero .md-form-share { background-color: var(--gpt-accent); color: var(--gpt-on-accent); }
@@ -3078,8 +2956,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
 /* Große Zahlen im Anzeigetafel-Stil */
 .md-form-ring-num, .md-game-score, .md-best strong, .md-form-kpi strong, .md-game-kpis b,
-.sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
-.md-timer-display, #timerDisplay {
+.sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value {
   font-family: var(--gpt-font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -3199,7 +3076,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .md-segmented-btn.selected { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 
 /* Kopfbereiche: Clubhaus-Grün mit Mähstreifen, Fahnen-Gelb als Akzent */
-.md-form-hero, .md-timer-surface, .md-gamification-hero {
+.md-form-hero, .md-gamification-hero {
   --md-sys-color-primary-container: rgba(243, 200, 67, 0.18);
   background-color: var(--gpt-hero);
   background-image: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.035) 0 46px, transparent 46px 92px);
@@ -3207,7 +3084,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
   box-shadow: none;
   border-radius: var(--gpt-radius-card);
 }
-[data-theme="dark"] .md-form-hero, [data-theme="dark"] .md-timer-surface, [data-theme="dark"] .md-gamification-hero {
+[data-theme="dark"] .md-form-hero, [data-theme="dark"] .md-gamification-hero {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .md-form-ring .value { stroke: var(--gpt-accent); }
@@ -3275,7 +3152,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 }
 .md-form-ring-num, .md-game-score, .md-best strong, .md-form-kpi strong, .md-game-kpis b,
 .sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
-.md-timer-display, #timerDisplay, .md-comp-tele-val {
+.md-comp-tele-val {
   font-family: var(--gpt-font-display);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -3310,7 +3187,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 .md-segmented-group { border-radius: var(--gpt-radius-btn); }
 
 /* Kopfbereiche: Grün-Skizze mit Höhenlinien, Bunkersand als Akzent */
-.md-form-hero, .md-timer-surface, .md-gamification-hero {
+.md-form-hero, .md-gamification-hero {
   --md-sys-color-primary-container: rgba(233, 212, 156, 0.16);
   --md-sys-color-surface-container: rgba(255, 255, 255, 0.07);
   --md-sys-color-surface-container-high: rgba(255, 255, 255, 0.1);
@@ -3714,7 +3591,7 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 }
 .md-form-ring-num, .md-game-score, .md-best strong, .md-form-kpi strong, .md-game-kpis b,
 .sc-kpi b, .sc-hole-num, .sc-step-val, .sc-total strong, .sc-round-score, .md-kpi-value,
-.md-timer-display, #timerDisplay, .md-comp-tele-val {
+.md-comp-tele-val {
   letter-spacing: -0.01em;
 }
 
@@ -3979,33 +3856,6 @@ body.on-course .sc-board-stats b { font-size: 1.8rem; }
 .act-empty-btns { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 20rem; margin-top: 0.5rem; }
 .act-empty-btns button { width: 100%; height: 3rem; justify-content: center; }
 
-/* ========================================================================
-   WARM-UP: ABLAUF & INTENSITÄT (v4.103.0)
-   ======================================================================== */
-.wu-timeline { display: flex; flex-direction: column; gap: 0.55rem; }
-.wu-seg { position: relative; display: flex; gap: 2px; height: 1.6rem; }
-.wu-seg-part { border: 0; padding: 0; min-width: 0; cursor: pointer; border-radius: 3px; }
-.wu-seg-part:first-child { border-radius: 8px 3px 3px 8px; }
-.wu-seg-part:nth-last-child(2) { border-radius: 3px 8px 8px 3px; }
-.wu-now { position: absolute; top: -4px; bottom: -4px; left: 0; width: 3px; border-radius: 2px;
-  background: var(--md-sys-color-on-surface); box-shadow: 0 0 0 2px var(--md-sys-color-surface); pointer-events: none; transition: left 0.6s linear; }
-.wu-axis { position: relative; height: 1rem; font-size: 0.68rem; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
-.wu-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.wu-axis span:first-child { transform: none; }
-.wu-axis span:last-child { transform: translateX(-100%); }
-.wu-list { display: flex; flex-direction: column; gap: 2px; }
-.wu-row { display: grid; grid-template-columns: 2.9rem 1fr auto; align-items: center; gap: 0.4rem; width: 100%;
-  min-height: 2.5rem; padding: 0.35rem 0.6rem; border: 0; border-radius: 0.75rem; background: transparent;
-  color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
-.wu-row:hover { background: var(--md-sys-color-surface-container-high); }
-.wu-row.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 700; }
-.wu-row-t { font-size: 0.75rem; color: inherit; opacity: 0.75; font-variant-numeric: tabular-nums; }
-.wu-row-n { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wu-dot { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 3px; }
-.wu-row-v { font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-.wu-legend { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant); }
-.wu-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.wu-legend-now { width: 3px; height: 0.8rem; border-radius: 2px; background: var(--md-sys-color-on-surface); }
 
 /* ========================================================================
    HEUTE TRAINIEREN: TAGESTRAINING MIT PLAN-VORSCHAU (v4.105.0)

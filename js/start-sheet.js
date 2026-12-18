@@ -330,6 +330,7 @@ function startSheetWarmupView(key) {
       <div class="ck-prev-sub"><span>${escStart(r.totalBallsLabel)}</span>${running ? `<span class="ss-count">${Math.min(st.idx, r.phases.length)}/${r.phases.length}</span>` : signal}</div>
       ${running ? '' : `<div class="ss-info">${r.mentalMotto}</div>`}
       ${list}
+      ${typeof setupCheckHtml === 'function' ? setupCheckHtml(true) : ''}
       ${actions}`
   };
 }

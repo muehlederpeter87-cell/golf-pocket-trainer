@@ -1,6 +1,6 @@
 /* Golf Pocket Trainer – Setup-Check vor dem ersten Ball (v4.150.0).
    Vier kurze Punkte (Griff, Ausrichtung, Ballposition, Routine), abhakbar im Aufwärm-Block des
-   Trainingsplans auf der Range und auf der Warm-up-Seite. Ersetzt die frühere Range-Checkliste im Menü.
+   Trainingsplans auf der Range und im Aufwärm-Fenster (v4.239.0). Ersetzt die frühere Range-Checkliste im Menü.
    Gilt nur für heute und bringt keine eigenen XP: er ist Teil des Trainings.
    Klassisches Skript (global), geladen vor js/app.js. Die reinen Funktionen oben sind getestet. */
 
@@ -47,7 +47,7 @@ function toggleSetupCheck(id, ev) {
   if (typeof accountNoteChange === 'function') accountNoteChange();
   if (done.size === setupItems.length) showToast('Setup-Check erledigt – jetzt den ersten vollen Schlag. ⛳', 2600);
   if (typeof renderDailyCheckinCard === 'function') renderDailyCheckinCard();
-  renderWarmupSetupCheck();
+  if (typeof isStartSheetOpen === 'function' && isStartSheetOpen()) renderStartSheet();
 }
 
 // compact: im Trainingsplan (ohne Kartenrahmen)
@@ -73,7 +73,3 @@ function setupCheckHtml(compact) {
     </div>`;
 }
 
-function renderWarmupSetupCheck() {
-  const el = document.getElementById('warmupSetupCheck');
-  if (el) el.innerHTML = setupCheckHtml(false);
-}
