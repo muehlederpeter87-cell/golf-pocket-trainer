@@ -2920,9 +2920,14 @@ function renderRoundLogHtml() {
       ${emptySignin ? '<button type="button" class="md-outlined-btn" style="width: 100%; justify-content: center;" onclick="accountOpenFromHint(\'signin\')"><span class="material-symbols-rounded" style="font-size: 18px;">login</span><span>Anmelden</span></button>' : ''}
     </article>`;
   return `${empty}${list}
-    <div><button type="button" class="md-outlined-btn" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" style="font-size: 18px;">upload_file</span><span>Runden importieren</span></button></div>
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">watch</span> Runden von deiner Garmin-Uhr holt ein kleines Programm am Computer in eine Datei, die du hier importierst: <a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">So geht’s</a></p>
-    <p class="sc-hint"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">lock</span> ${typeof accountSignedIn === 'function' && accountSignedIn() ? 'In deinem Konto und im Backup enthalten.' : 'Nur auf diesem Gerät, im Backup enthalten.'}</p>`;
+    <div class="md-home-card hub-list">
+      <button type="button" class="hub-row" onclick="triggerRoundsImport()">
+        <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">upload_file</span>
+        <span class="hub-row-text">Runden importieren</span><span class="md-menu-badge">z. B. Garmin</span>
+        <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
+    <p class="sc-hint rl-foot">${typeof accountSignedIn === 'function' && accountSignedIn() ? 'In deinem Konto und im Backup enthalten.' : 'Nur auf diesem Gerät, im Backup enthalten.'} · <a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">Garmin-Runden: so geht’s</a></p>`;
 }
 
 /* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */

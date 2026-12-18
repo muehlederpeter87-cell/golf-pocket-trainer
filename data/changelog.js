@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.209.0',
+    version: 'v4.210.0',
     date: 'Aktuell',
-    title: 'Statistik aufgeräumt',
+    title: 'Verlauf aufgeräumt',
     latest: true,
+    notes: [
+      '„Was du gemacht hast“ ist jetzt nach Tagen gruppiert – Heute, Gestern, dann das Datum – mit einer kompakten Zeile je Eintrag und nur der Uhrzeit. Der Zeitraum (7 Tage, 30 Tage, Alle) steht klein daneben.',
+      'Die zwei langen Balkenlisten „Fortschritt nach App-Bereichen“ und „Drills nach Rubrik“ sind eine zugeklappte Karte „Fortschritt nach Bereichen“. Darin stehen nur Themen, die du schon trainiert hast, und die Challenge nur, wenn eine läuft.',
+      'Unter den Runden ist „Runden importieren“ eine Zeile, die Hinweise zu Speicherort und Garmin stehen zusammen in einer Zeile darunter.'
+    ]
+  },
+  {
+    version: 'v4.209.0',
+    date: 'Vorherige Version',
+    title: 'Statistik aufgeräumt',
+    latest: false,
     notes: [
       'Oben auf der Statistik stehen jetzt zwei Kacheln nebeneinander: dein Handicap mit kleinem Verlauf und deine letzte Runde. Ein Tipp öffnet jeweils die Details.',
       'Direkt darunter „Deine Zahlen“. Schwächen haben einen einheitlichen Ton – „Baustelle“ ist nicht mehr kräftig rot. Im Vergleich mit Freunden ist der Rang ein kleines Schild statt eines großen Knopfs (Tipp öffnet weiter die Rangliste), der Hinweis darunter ist kürzer.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.208.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Video-Schwunganalyse aufgeräumt',
     latest: false,
     notes: [

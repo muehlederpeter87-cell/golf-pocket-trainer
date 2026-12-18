@@ -946,9 +946,13 @@ function renderStatsView() {
     { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
   ];
 
+  // v4.210.0: Challenge nur, wenn eine läuft; Warm-up erst, wenn schon eine Phase erledigt ist
+  const shownModules = moduleRows.filter(m => (m.tab !== 'challenge' || challengeStatus !== 'none') && (m.tab !== 'warmup' || m.done > 0));
+  const progSum = document.getElementById('statsProgressSummary');
+  if (progSum) progSum.textContent = completedDrills.size ? `${completedDrills.size} von ${TRAINING_DRILLS.length} Drills trainiert` : 'Noch kein Drill trainiert';
   const modEl = document.getElementById('statsModuleBreakdown');
   if (modEl) {
-    modEl.innerHTML = moduleRows.map(m => {
+    modEl.innerHTML = shownModules.map(m => {
       const pct = Math.min(100, Math.round((m.done / m.total) * 100));
       return `
         <div style="display: flex; flex-direction: column; gap: 0.3rem;">
@@ -970,7 +974,9 @@ function renderStatsView() {
 
   const discEl = document.getElementById('statsDisciplineBreakdown');
   if (discEl) {
-    discEl.innerHTML = discGroups.map(g => {
+    const trainedGroups = discGroups.filter(g => TRAINING_DRILLS.some(d => d.topic === g.key && completedDrills.has(d.id)));
+    discEl.innerHTML = trainedGroups.length ? '' : '<p class="sc-hint" style="margin: 0;">Sobald du einen Drill trainierst, siehst du hier, welche Themen du schon abdeckst.</p>';
+    discEl.innerHTML += trainedGroups.map(g => {
       const allInCat = TRAINING_DRILLS.filter(d => d.topic === g.key);
       const doneInCat = allInCat.filter(d => completedDrills.has(d.id)).length;
       const repsInCat = allInCat.reduce((sum, d) => sum + repDates('drill', d.id).length, 0);
@@ -1018,23 +1024,38 @@ function renderStatsView() {
         round: { icon: 'golf_course', label: 'Golfrunde' }
       };
 
-      listEl.innerHTML = filteredLog.map(raw => {
+      // v4.210.0: nach Tagen gruppiert (Heute, Gestern, Datum), eine Zeile je Eintrag
+      catMeta.checkin.label = 'Training';
+      catMeta.drill.label = 'Drill';
+      const todayKey = localDateKey();
+      const yKey = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return localDateKey(d); })();
+      const WD = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+      const groups = [];
+      filteredLog.forEach(raw => {
         const item = timelineItemNow(raw);
-        const meta = catMeta[item.category] || { icon: 'check_circle', label: 'Aktivität' };
-        return `
-          <div class="md-timeline-item cat-${item.category}">
-            <span class="material-symbols-rounded filled" style="font-size: 20px; color: var(--md-sys-color-primary); flex-shrink: 0; margin-top: 2px;">${meta.icon}</span>
-            <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;">
-                <span style="font-size: 0.7rem; font-weight: 700; color: var(--md-sys-color-primary);">${meta.label}</span>
-                <span class="font-mono" style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant);">${formatTimelineTimestamp(item.timestamp)}</span>
-              </div>
-              <div style="font-weight: 700; font-size: 0.86rem; margin-top: 0.1rem;">${item.title}</div>
-              <div style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.1rem;">${item.detail}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+        const t = new Date(item.timestamp);
+        const key = Number.isNaN(t.getTime()) ? '' : localDateKey(t);
+        if (!groups.length || groups[groups.length - 1].key !== key) groups.push({ key, items: [] });
+        groups[groups.length - 1].items.push(item);
+      });
+      const dayLabel = key => {
+        if (!key) return 'Früher';
+        if (key === todayKey) return 'Heute';
+        if (key === yKey) return 'Gestern';
+        const d = new Date(`${key}T12:00:00`);
+        return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : ''}`;
+      };
+      listEl.innerHTML = groups.map(g => `<div class="act-tl-day">${dayLabel(g.key)}</div>
+        <div class="act-tl-group">${g.items.map(item => {
+          const meta = catMeta[item.category] || { icon: 'check_circle', label: '' };
+          const t = new Date(item.timestamp);
+          const time = Number.isNaN(t.getTime()) ? '' : `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+          return `<div class="act-tl-row cat-${item.category}">
+            <span class="act-tl-icon" aria-hidden="true"><span class="material-symbols-rounded filled">${meta.icon}</span></span>
+            <span class="act-tl-text"><strong>${item.title}</strong><span>${[meta.label, item.detail].filter(Boolean).join(' · ')}</span></span>
+            <span class="act-tl-time">${time}</span>
+          </div>`;
+        }).join('')}</div>`).join('');
     }
   }
 }
