@@ -101,18 +101,27 @@ function roundTitleFieldHtml(value, onchange) {
     </label>`;
 }
 
-// Startformular – der Titel bleibt hinter „Titel hinzufügen“, bis man ihn braucht (v4.220.0)
+/* Titel hinter „Titel hinzufügen“, bis man ihn braucht (v4.220.0); open: Feld schon aufgeklappt,
+   id: Feld-ID für den Fokus, onopen: onclick des Knopfs */
+function roundTitleSlotHtml(value, onchange, open, id, onopen) {
+  if (open || sanitizeRoundTitle(value)) return roundTitleFieldHtml(value, onchange).replace('<input ', `<input id="${id}" `);
+  return `<div><button type="button" class="md-text-btn nr-add" onclick="${onopen}"><span class="material-symbols-rounded" aria-hidden="true">edit</span><span>Titel hinzufügen</span></button></div>`;
+}
+
+function focusRoundTitle(id) {
+  const inp = document.getElementById(id);
+  if (inp) inp.focus();
+}
+
+// Startformular
 function newRoundKindHtml() {
   const f = typeof roundsUi !== 'undefined' ? roundsUi.form : null;
   if (!f) return '';
   const auto = roundKindAuto(roundKindFormContext(f));
-  const title = f.titleOpen || sanitizeRoundTitle(f.title)
-    ? roundTitleFieldHtml(f.title, "setFormRoundTitle(this.value)").replace('<input ', '<input id="scRoundTitle" ')
-    : `<div><button type="button" class="md-text-btn nr-add" onclick="openFormRoundTitle()"><span class="material-symbols-rounded" aria-hidden="true">edit</span><span>Titel hinzufügen</span></button></div>`;
   return `<div class="sc-field rk-field"><span>Art der Runde</span>
       ${roundKindPickerHtml(sanitizeRoundKind(f.kind), auto, k => `setFormRoundKind('${k}')`, 'setFormRoundKind(null)')}
     </div>
-    ${title}`;
+    ${roundTitleSlotHtml(f.title, "setFormRoundTitle(this.value)", f.titleOpen, 'scRoundTitle', 'openFormRoundTitle()')}`;
 }
 
 function openFormRoundTitle() {
@@ -120,8 +129,7 @@ function openFormRoundTitle() {
   if (!f) return;
   f.titleOpen = true;
   renderRoundsView();
-  const inp = document.getElementById('scRoundTitle');
-  if (inp) inp.focus();
+  focusRoundTitle('scRoundTitle');
 }
 
 function setFormRoundKind(k) {
@@ -143,11 +151,19 @@ function roundKindSectionHtml(r, bare) {
   if (!r) return '';
   const id = typeof escRound === 'function' ? escRound(r.id) : r.id;
   const auto = roundKindAuto(roundKindContext(r));
+  const open = typeof roundsUi !== 'undefined' && roundsUi.titleOpen === r.id;
   const body = `${roundKindPickerHtml(sanitizeRoundKind(r.kind), auto, k => `setRoundKind('${id}', '${k}')`, `setRoundKind('${id}', null)`)}
-    ${roundTitleFieldHtml(r.title, `setRoundTitle('${id}', this.value)`)}`;
+    ${roundTitleSlotHtml(r.title, `setRoundTitle('${id}', this.value)`, open, 'rkTitle', `openRoundTitle('${id}')`)}`;
   if (bare) return body;
   return `<div class="md-home-section">Art der Runde</div>
   <article class="md-home-card">${body}</article>`;
+}
+
+function openRoundTitle(id) {
+  if (typeof roundsUi === 'undefined') return;
+  roundsUi.titleOpen = id;
+  if (typeof renderRoundsView === 'function') renderRoundsView();
+  focusRoundTitle('rkTitle');
 }
 
 function roundById(id) {

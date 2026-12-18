@@ -376,6 +376,8 @@ function setRoundsMode(mode, id) {
   if (tab && tab !== currentMainTab) switchMainTab(tab);
   roundsUi.form = form;
   roundsUi.plAdd = false;
+  roundsUi.setOpen = null;
+  roundsUi.titleOpen = null;
   roundsUi.gameEdit = null;
   roundsUi.gameNew = null;
   roundsUi.mode = mode;
@@ -1704,32 +1706,46 @@ function roundSettingsHtml(r) {
   const res = withPl ? roundGameResults(r) : [];
   const editing = roundsUi.gameEdit && roundsUi.gameEdit.rid === r.id;
   const newOpen = roundsUi.gameNew && roundsUi.gameNew.rid === r.id;
-  const btn = (icon, label, fn) => `<button type="button" class="md-text-btn" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
+  const btn = (icon, label, fn, cls = '') => `<button type="button" class="md-text-btn rs-act ${cls}" onclick="${fn}"><span class="material-symbols-rounded" aria-hidden="true">${icon}</span><span>${label}</span></button>`;
+  /* v4.221.0: ein ruhiges Feld mit drei Abschnitten statt Überschriften und Karten in der Klappe.
+     Jede Spielform als Zeile: Name, Löcher und Stand links, Aktionen darunter. */
   const rows = res.map(g => {
     const raw = roundGameList(r).find(x => x.id === g.id);
     const running = g.issue || isGameRunning(g);
     const state = g.issue ? 'Problem' : g.ended ? `beendet nach Loch ${g.last + 1}` : running ? 'läuft' : 'entschieden';
-    return `<div class="sc-set-game">
-      <div class="md-today-label">${escRound(g.label)} · ${gameRangeLabel(g, r.holes)} · ${state}${raw && raw.nc ? ' · nur zum Spaß' : ''}</div>
-      <div class="md-home-btns" style="margin-top: 0; flex-wrap: wrap;">
+    const info = gameModeInfo(raw ? raw.k : g.k);
+    return `<div class="rs-game">
+      <div class="rs-game-head">
+        <span class="material-symbols-rounded rs-game-icon" aria-hidden="true">${info && info.icon ? info.icon : 'sports_score'}</span>
+        <span class="rs-game-text"><b>${escRound(g.label)}</b><span>${[gameRangeLabel(g, r.holes), running && !g.issue ? '' : state, raw && raw.nc ? 'nur zum Spaß' : ''].filter(Boolean).join(' · ')}</span></span>
+        ${running && !g.issue ? '<span class="rs-live">läuft</span>' : ''}
+      </div>
+      <div class="rs-game-acts">
         ${btn('edit', 'Ändern', `openGameEdit('${r.id}', '${g.id}')`)}
-        ${running && !g.issue ? btn('flag', 'Spielform beenden', `endGame('${r.id}', '${g.id}')`) : ''}
+        ${running && !g.issue ? btn('flag', 'Beenden', `endGame('${r.id}', '${g.id}')`) : ''}
         ${g.ended && canResumeGame(r, g.id) ? btn('replay', 'Fortsetzen', `resumeGame('${r.id}', '${g.id}')`) : ''}
-        ${!running || g.issue ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`) : ''}
+        ${!running || g.issue ? btn('delete', 'Löschen', `deleteGame('${r.id}', '${g.id}')`, 'rs-danger') : ''}
       </div>
     </div>`;
   }).join('');
   const anyRunning = res.some(g => g.issue || isGameRunning(g));
   const editor = editing || newOpen ? roundGameEditorHtml(r) : '';
   const start = withPl && !newOpen && !anyRunning
-    ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
+    ? btn('add', res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen', `openNewGame('${r.id}')`)
     : '';
   const cup = withPl && typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r, true) : '';
-  const kind = typeof roundKindSectionHtml === 'function' ? roundKindSectionHtml(r) : '';
-  const body = `${kind}${rows ? `<article class="md-home-card">${rows}</article>` : ''}${editor}${start}${cup ? `<div class="md-home-section">Zählt im Cup</div><article class="md-home-card">${cup}</article>` : ''}`;
+  const kind = typeof roundKindSectionHtml === 'function' ? roundKindSectionHtml(r, true) : '';
+  const sec = (title, body, aside = '') => `<section class="rs-sec"><div class="rs-sec-head"><span>${title}</span>${aside}</div>${body}</section>`;
+  const games = withPl && (rows || start)
+    ? sec(res.length > 1 ? `Spielformen (${res.length})` : 'Spielform', `${rows}${start ? `<div>${start}</div>` : ''}`)
+    : '';
+  const panel = `<div class="rs-panel">${kind ? sec('Art der Runde', kind) : ''}${games}${cup ? sec('Zählt im Cup', cup) : ''}</div>`;
+  const body = `${panel}${editor}`;
   const sum = [typeof roundKindOf === 'function' ? ROUND_KINDS[roundKindOf(r)].label : '', res.length ? `${res.length} ${res.length === 1 ? 'Spielform' : 'Spielformen'}` : '', cup ? 'Cup' : ''].filter(Boolean).join(' · ');
-  // nicht gemerkt: beim nächsten Öffnen der Runde wieder zu, außer ein Spiel wird gerade bearbeitet
-  return `<details class="sc-extra sc-card-fold" ${editing || newOpen ? 'open' : ''}>
+  // nicht dauerhaft gemerkt: beim nächsten Öffnen der Runde wieder zu
+  // offen bleibt sie, solange die Runde angezeigt wird – sonst klappte jeder Tipp darin sie wieder zu
+  const open = editing || newOpen || roundsUi.titleOpen === r.id || roundsUi.setOpen === r.id;
+  return `<details class="sc-extra sc-card-fold rs-fold" ${open ? 'open' : ''} ontoggle="roundsUi.setOpen = this.open ? '${r.id}' : null">
     <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Einstellungen</span>${sum ? `<span class="sc-extra-sum">${sum}</span>` : ''}</summary>
     <div class="sc-card-fold-body"><div class="sc-fold-stack">${body}</div></div>
   </details>`;
