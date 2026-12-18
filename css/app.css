@@ -5403,3 +5403,25 @@ button.sc-more-row { cursor: pointer; }
 .act-tl-text span { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act-tl-time { flex-shrink: 0; font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
 .rl-foot { margin: -0.4rem 0.25rem 0; }
+/* Spielen aufgeräumt (v4.211.0) */
+.rs-start { gap: 0.75rem; }
+.rs-warm { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; gap: 0.4rem; }
+.rs-warm-label { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.2rem; font-size: 0.8rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.rs-warm-label .material-symbols-rounded { font-size: 17px; }
+.rs-warm .md-tonal-btn { height: 2.3rem; padding: 0 0.4rem; justify-content: center; font-size: 0.82rem; }
+.cup-privacy summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--md-sys-color-primary); }
+/* Tour aufgeräumt (v4.211.0) */
+.tour-acc-link { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 1rem; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.tour-acc-link > span:nth-child(2) { flex: 1; min-width: 0; }
+.tour-acc-link .material-symbols-rounded { font-size: 20px; color: var(--md-sys-color-primary); }
+.tour-acc-link:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.tour-hcp-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.tour-hcp-fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tour-nav { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+.tour-nav li { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.5rem 0.1rem; border-radius: 0.9rem; font-size: 0.72rem; text-align: center; color: var(--md-sys-color-on-surface-variant); }
+.tour-nav li .material-symbols-rounded { font-size: 22px; }
+.tour-nav li strong { font-weight: 700; }
+.tour-nav li em { font-style: normal; font-size: 0.6rem; font-weight: 800; color: var(--md-sys-color-primary); }
+.tour-nav li.mine { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.tour-nav li.mine .material-symbols-rounded { color: var(--md-sys-color-primary); }
+#tourActions .md-filled-btn { min-width: 0; flex-shrink: 1; white-space: normal; text-align: left; }

@@ -2453,8 +2453,14 @@ function renderRoundsStartHtml(active) {
           <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
         </div>
       </article>`
-    : `<article class="md-home-card">
+    : `<article class="md-home-card rs-start">
         <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
+        ${typeof isTimerRunning !== 'undefined' && isTimerRunning ? '' : `<div class="rs-warm" role="group" aria-label="Warm-up vor der Runde">
+          <span class="rs-warm-label"><span class="material-symbols-rounded" aria-hidden="true">timer</span>Aufwärmen</span>
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
+          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
+        </div>`}
         ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
       </article>`;
   const last = finishedRounds()[0];
@@ -2475,16 +2481,8 @@ function renderRoundsStartHtml(active) {
           </span>
           <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
         </div>
-      </article>` : `
-    <div class="md-home-section">Warm-up</div>
-      <article class="md-home-card">
-        <span class="md-today-label"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">timer</span> Zeit bis zum Abschlag</span>
-        <div class="md-home-btns">
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
-          <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
-        </div>
-      </article>`;
+      </article>` : '';
+  // v4.211.0: Warm-up-Knöpfe stehen in der Startkarte
   return `${top}${warmup}${lastHtml}`;
 }
 
