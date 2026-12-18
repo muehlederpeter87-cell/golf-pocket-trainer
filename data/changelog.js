@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.238.0',
+    version: 'v4.239.0',
     date: 'Aktuell',
-    title: 'Aufwärmen wie ein Training',
+    title: 'Alte Warm-up-Seite entfernt',
     latest: true,
+    notes: [
+      'Die frühere Warm-up-Seite mit eigenem Countdown, Zeitstrahl und Phasen-Checkliste ist weg – Aufwärmen läuft nur noch als Training im Start-Fenster.',
+      'Der Setup-Check vor dem ersten Ball (Griff, Ausrichtung, Ballposition, Routine) steht jetzt im Aufwärm-Fenster.',
+      'Die Knöpfe „Runde gespielt? 9 / 18 Loch eintragen“, die es nur auf der alten Seite gab, entfallen. Runden trägst du über die Scorekarte ein.'
+    ]
+  },
+  {
+    version: 'v4.238.0',
+    date: 'Vorherige Version',
+    title: 'Aufwärmen wie ein Training',
+    latest: false,
     notes: [
       'Aufwärmen öffnet jetzt dasselbe Start-Fenster wie ein Drill: Ablauf mit allen Phasen und Minuten, Dauer 5, 15 oder 45 Min. wählbar, grüner Start-Knopf mit XP.',
       'Nach dem Start läuft der Trainings-Timer unten mit – mit Pause und Stopp, der Bildschirm bleibt an. Die aktuelle Phase ist hervorgehoben, beim Phasenwechsel gibt es Ton und Vibration.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.237.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Farb-Themes statt Hauptfarbe',
     latest: false,
     notes: [

@@ -1,63 +1,6 @@
 /* Golf Pocket Trainer – Startseite „Heute“ (was ansteht, Spontanes Training, Als Nächstes), Spruch, Verlauf.
    Klassisches Skript (global), geladen vor js/app.js. */
 
-/* --- Golfrunden eintragen (zählen als Training) --- */
-function roundLoggedToday() {
-  if (hasRepOn('round', '18')) return 18;
-  if (hasRepOn('round', '9')) return 9;
-  return null;
-}
-
-function warmupDoneToday() {
-  const today = localDateKey();
-  return Object.keys(repLog).some(k => k.startsWith('warmup:') && repLog[k].includes(today));
-}
-
-function logRound(holes) {
-  const today = localDateKey();
-  const current = roundLoggedToday();
-  if (scoredRounds.some(r => r.status === 'done' && r.date === today && roundCreditHoles(r))) {
-    showToast('Deine heutige Runde ist mit der Scorekarte erfasst – ändern kannst du sie unter „Meine Runden“.', 4200);
-    return;
-  }
-  [9, 18].forEach(h => { removeRep('round', String(h), today); removeActivityEvent(`round-${h}@${today}`); });
-  if (current === holes) {
-    savePersistedState();
-    showToast('Runde wieder ausgetragen.', 2400);
-  } else {
-    withXpFeedback(() => {
-      addRep('round', String(holes), today);
-      recordActivityEvent(`round-${holes}@${today}`, 'round', `Golfrunde gespielt: ${holes} Loch`, 'Zählt als Training für deine Golf-Form', holes === 18 ? 240 : 120);
-    }, () => `${holes} Loch eingetragen ⛳`);
-    savePersistedState();
-    celebrate('Runde geschafft!', `${holes} Loch gespielt – zählt für deine Golf-Form.`, { icon: 'flag' });
-  }
-  renderTodayShortcuts();
-  if (currentMainTab === 'warmup') renderWarmupRoundPrompt();
-}
-
-function roundButtonsHtml(current) {
-  return [9, 18].map(h => `<button type="button" class="${current === h ? 'md-filled-btn' : 'md-tonal-btn'}" onclick="event.stopPropagation(); logRound(${h})">
-    ${current === h ? '<span class="material-symbols-rounded" style="font-size: 18px;">check</span>' : ''}<span>${h} Loch</span></button>`).join('');
-}
-
-function renderWarmupRoundPrompt() {
-  const el = document.getElementById('warmupRoundPrompt');
-  if (!el) return;
-  const current = roundLoggedToday();
-  if (!warmupDoneToday() && !current) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="md-home-card" style="margin-top: 0.2rem;">
-    <div class="md-home-row">
-      <span class="md-today-icon"><span class="material-symbols-rounded filled">golf_course</span></span>
-      <span class="md-today-text">
-        <span class="md-today-label">Nach der Runde</span>
-        <span class="md-today-title">${current ? `${current} Loch eingetragen – zählt für deine Golf-Form` : 'Runde gespielt? Trag sie ein – sie zählt als Training.'}</span>
-      </span>
-    </div>
-    <div class="md-home-btns">${roundButtonsHtml(current)}</div>
-  </div>`;
-}
-
 // v4.238.0: Aufwärmen öffnet das Start-Fenster wie ein Training (Ablauf ansehen, dann starten)
 function startWarmupFromHome(key) {
   openWarmupSheet(key);
@@ -943,7 +886,7 @@ function renderStatsView() {
     { label: challengeStatus === 'none' ? 'Challenge (keine aktiv)' : challengeDisplayName(), done: completedChallengeDays.size, total: challengeTotal(), color: 'var(--cal-chal)', tab: 'challenge' },
     { label: 'Trainings-Drills (mind. 1× trainiert)', done: completedDrills.size, total: TRAINING_DRILLS.length, color: 'var(--cal-training)', tab: 'drills' },
     { label: 'Drills auf 🥉 Bronze oder höher', done: TRAINING_DRILLS.filter(d => drillMastery(d.id).tier).length, total: TRAINING_DRILLS.length, color: '#B7791F', tab: 'drills' },
-    { label: 'Warm-up Routinen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
+    { label: 'Aufwärmen (Phasen)', done: completedPhases.size, total: WARMUP_PHASE_TOTAL, color: '#138A8A', tab: 'warmup' }
   ];
 
   // v4.210.0: Challenge nur, wenn eine läuft; Warm-up erst, wenn schon eine Phase erledigt ist

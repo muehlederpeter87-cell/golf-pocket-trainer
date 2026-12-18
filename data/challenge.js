@@ -392,7 +392,7 @@ const CHALLENGE_40_SESSIONS = [
         title: 'Tag 37: Deine persönliche Runden-Vorbereitung',
         goal: 'Ohne Hektik und mit klarem Plan zu Tee 1 gehen.',
         exercises: [
-          '<strong>15 Min. Komplette 15-Min-Warm-up-Routine (Warm-up-Timer):</strong> Mobilisation, 5 Wedges, 8 Eisen/Tee-1-Schläger, Wechsel zum Grün, 7 Putts.',
+          '<strong>15 Min. Komplette 15-Min-Warm-up-Routine (Aufwärmen, 15 Min.):</strong> Mobilisation, 5 Wedges, 8 Eisen/Tee-1-Schläger, Wechsel zum Grün, 7 Putts.',
           '<strong>25 Min. 9-Loch-Platz- oder Range-Test:</strong> Fokus auf ruhige Routine und keine Doppelbogeys.'
         ]
       },
@@ -400,7 +400,7 @@ const CHALLENGE_40_SESSIONS = [
         title: 'Tag 37: DECADE Course Management Generalprobe',
         goal: 'Kluge Zielwahl und Disziplin auf allen 18 Löchern.',
         exercises: [
-          '<strong>15 Min. Pre-Round Warm-up:</strong> 15-Min-Ablauf aus dem Warm-up-Timer inklusive Tee-1-Simulation mit dem Schläger, den du an Loch 1 spielst.',
+          '<strong>15 Min. Pre-Round Warm-up:</strong> 15-Min-Ablauf vom Aufwärmen inklusive Tee-1-Simulation mit dem Schläger, den du an Loch 1 spielst.',
           '<strong>25 Min. Grünmitte-Disziplin-Test:</strong> 18 Annäherungen auf Grünmitte-Korridore + 18 Putts.'
         ]
       },

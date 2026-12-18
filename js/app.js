@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.238.0';
+const APP_VERSION = 'v4.239.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -27,11 +27,6 @@ let currentScratchFilter = 'all';
 let currentScratchPwMax = 115;
 let compGhostIdx = -1;
 
-let activeWarmupKey = 'round15';
-let totalSeconds = 900;
-let remainingSeconds = 900;
-let isTimerRunning = false;
-let timerInterval = null;
 
 let mentalQuoteIdx = 0;
 let isMentalAutoPlaying = false; // seit v4.29.0 kein automatischer Wechsel mehr
@@ -832,7 +827,6 @@ Object.entries(NAV_GROUPS).forEach(([g, items]) => items.forEach(([key]) => { SE
 // Unterseiten ohne eigenen Reiter (v4.151.0): gehören zum Bereich der Elternseite. „Zurück“ führt dorthin,
 // woher man kam (v4.152.0), sonst zur Elternseite.
 const CHILD_PAGES = {
-  warmup: { parent: 'rounds', title: 'Warm-up' },
   challenge: { parent: 'calendar', title: 'Challenge' },
   // v4.158.0: Handicap, Score oder ein Bereich der Performance; der Titel hängt davon ab
   roundstats: { parent: 'performance', title: () => perfDetailTitle() }
@@ -934,7 +928,7 @@ function openTodayChallenge() {
 
 function switchMainTab(tabKey) {
   // v4.238.0: Aufwärmen ist keine eigene Seite mehr, sondern ein Training im Start-Fenster
-  if (tabKey === 'warmup' && typeof openWarmupSheet === 'function') { openWarmupSheet(activeWarmupKey); return; }
+  if (tabKey === 'warmup' && typeof openWarmupSheet === 'function') { openWarmupSheet('round15'); return; }
   if (currentMainTab === 'video' && tabKey !== 'video') {
     stopSwingCamera(false);
   }
@@ -959,7 +953,6 @@ function switchMainTab(tabKey) {
 
   const sections = {
     technique: 'tabTechnique',
-    warmup: 'tabWarmup',
     drills: 'tabDrills',
     comparator: 'tabComparator',
     rules: 'tabRules',
@@ -993,7 +986,6 @@ function switchMainTab(tabKey) {
   });
 
   if (tabKey === 'technique') renderClubView();
-  if (tabKey === 'warmup') renderWarmupView();
   if (tabKey === 'drills') renderDrillsView();
   if (tabKey === 'comparator') setComparator(parseInt(document.getElementById('compSlider')?.value || '2', 10));
   if (tabKey === 'rules') renderRulesView();

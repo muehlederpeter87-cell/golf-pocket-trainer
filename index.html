@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.238.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.238.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.239.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.239.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -230,94 +230,6 @@
         <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 0.83rem; font-style: italic; color: var(--md-sys-color-on-surface-variant);">
           <span id="discQuoteText"></span> <strong id="discQuoteAuthor" style="font-style: normal;"></strong>
         </div>
-      </article>
-    </section>
-
-    <!-- ======================================================================
-         TAB 2: WARM-UP ROUTINEN & TIMER
-         ====================================================================== -->
-    <section id="tabWarmup" class="hidden" style="display: flex; flex-direction: column; gap: 1.15rem;">
-      <article class="md-card-elevated md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-          <div>
-            <span id="warmupBallsBadge" class="md-assist-badge">20 Bälle (13 Range + 7 Putting)</span>
-            <h2 id="warmupHeading" class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;">15-Minuten Warm-up vor der normalen Runde</h2>
-          </div>
-          <div class="md-segmented-group" role="group" aria-label="Warm-up-Dauer wählen">
-            <button type="button" data-warmup-key="quick5" class="md-segmented-btn" onclick="selectWarmupRoutine('quick5')">5 Min. Notfall</button>
-            <button type="button" data-warmup-key="round15" class="md-segmented-btn selected" onclick="selectWarmupRoutine('round15')">15 Min. Runde</button>
-            <button type="button" data-warmup-key="tournament45" class="md-segmented-btn" onclick="selectWarmupRoutine('tournament45')">45 Min. Turnier</button>
-          </div>
-        </div>
-        <p id="warmupMottoText" style="font-size: 0.85rem; font-style: italic; color: var(--md-sys-color-on-surface-variant);"></p>
-      </article>
-
-      <div class="md-warmup-grid">
-        <article class="md-card-elevated md-timer-surface">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <span style="font-weight: 800; font-size: 0.92rem;">Live Warm-up Timer</span>
-            <div style="display: flex; align-items: center; gap: 0.4rem;">
-              <button type="button" id="warmupSignalBtn" class="md-warmup-signal-btn" onclick="toggleWarmupSignal()" aria-pressed="true" title="Ton &amp; Vibration beim Phasenwechsel">
-                <span class="material-symbols-rounded" style="font-size: 18px;">notifications_active</span>
-              </button>
-              <span id="timerStatusBadge" class="md-assist-badge" style="background-color: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);">Bereit</span>
-            </div>
-          </div>
-
-          <div class="md-timer-dial">
-            <svg width="144" height="144" viewBox="0 0 144 144" style="transform: rotate(-90deg);">
-              <circle cx="72" cy="72" r="64" fill="none" stroke="var(--md-sys-color-surface-container-highest)" stroke-width="8" />
-              <circle id="timerProgressCircle" cx="72" cy="72" r="64" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="402.1" stroke-dashoffset="0" />
-            </svg>
-            <div style="position: absolute; text-align: center;">
-              <div id="timerReadout" class="font-mono" style="font-size: 1.75rem; font-weight: 800;">15:00</div>
-              <div style="font-size: 0.7rem; color: var(--md-sys-color-on-surface-variant);">Restzeit</div>
-            </div>
-          </div>
-
-          <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-            <button type="button" onclick="startWarmupTimer()" class="md-filled-btn">
-              <span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span>
-              <span>Start</span>
-            </button>
-            <button type="button" onclick="pauseWarmupTimer()" class="md-tonal-btn">
-              <span class="material-symbols-rounded" style="font-size: 18px;">pause</span>
-              <span>Pause</span>
-            </button>
-            <button type="button" onclick="resetWarmupTimer()" class="md-outlined-btn" style="background-color: var(--md-sys-color-surface-container-lowest);">
-              <span class="material-symbols-rounded" style="font-size: 18px;">replay</span>
-            </button>
-          </div>
-
-          <div id="warmupCurrentPhaseCard" class="md-warmup-current" aria-live="polite"></div>
-          <div id="warmupNextPhaseText" class="md-warmup-next"></div>
-
-          <div id="tee1ReadyBanner" class="hidden" style="background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 0.9rem; padding: 0.65rem; text-align: center; font-weight: 700; font-size: 0.85rem;">
-            Warm-up abgeschlossen – Viel Erfolg an Tee 1!
-          </div>
-          <div id="warmupRoundPrompt"></div>
-        </article>
-
-        <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <div>
-            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Ablauf &amp; Intensität</h3>
-            <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Tipp auf eine Phase springt dorthin.</p>
-          </div>
-          <div id="warmupTimelineSvg" class="wu-timeline"></div>
-          <button type="button" onclick="jumpToDrillsFromWarmup()" class="md-text-btn" style="align-self: flex-start;">
-            <span>Platz-Simulations-Drills</span>
-            <span class="material-symbols-rounded" style="font-size: 17px;">arrow_forward</span>
-          </button>
-        </article>
-      </div>
-
-      <!-- Setup-Check vor dem ersten Ball (v4.150.0, ersetzt die Range-Checkliste) -->
-      <article id="warmupSetupCheck" class="md-card-outlined md-card-pad"></article>
-
-      <article class="md-card-outlined md-card-pad">
-        <h3 class="font-display" style="font-size: 1.05rem; font-weight: 800;">Phasen-Checkliste</h3>
-        <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.2rem;">Phasen haken sich mit dem Timer selbst ab · +10 XP je Phase.</p>
-        <div id="warmupPhasesGrid" class="md-phases-grid"></div>
       </article>
     </section>
 
@@ -977,7 +889,7 @@
         </button>
         <button type="button" class="hub-row" onclick="openChangelogModal()">
           <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">history</span>
-          <span class="hub-row-text">Versionsverlauf</span><span id="settingsVersionBadge" class="md-menu-badge">v4.238.0</span>
+          <span class="hub-row-text">Versionsverlauf</span><span id="settingsVersionBadge" class="md-menu-badge">v4.239.0</span>
           <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
         </button>
         <button type="button" class="hub-row" onclick="openFeedback()">
@@ -1127,7 +1039,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.238.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.239.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
