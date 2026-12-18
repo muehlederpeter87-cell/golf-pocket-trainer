@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.235.0',
+    version: 'v4.236.0',
     date: 'Aktuell',
-    title: '20 neue Golfer-Avatare',
+    title: 'Golfer mit schwarzer Kappe ist zurück',
     latest: true,
+    notes: [
+      'Der Golfer mit schwarzer Kappe und blauem Polo ist wieder da, jetzt ohne Markenlogo. Wer ihn gewählt hatte, sieht wieder sein eigenes Bild.',
+      'Damit stehen 44 gezeichnete Golfer zur Auswahl.'
+    ]
+  },
+  {
+    version: 'v4.235.0',
+    date: 'Vorherige Version',
+    title: '20 neue Golfer-Avatare',
+    latest: false,
     notes: [
       'Beim Profilbild, beim Coach und bei Golffreunden stehen jetzt 43 gezeichnete Golfer zur Auswahl, 20 davon neu: mit Visor, Sonnenbrille, Brille, Bart und in vielen Farben.',
       'Ein Golfer mit Markenlogo auf der Kappe ist raus. Wer ihn gewählt hatte, sieht jetzt automatisch einen ähnlichen Golfer.',
@@ -15,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.234.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Farben korrigiert und aufgeräumt',
     latest: false,
     notes: [

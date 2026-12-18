@@ -2,7 +2,7 @@
    Gezeichnete Golfer-Porträts als kleine WebP-Bilder (img/avatars, 192 px, im Service Worker
    vorgeladen und damit offline da). Jedes Bild bringt seinen Hintergrund mit; die Profilfarbe
    (PROFILE_COLORS) gilt nur für Initialen.
-   v4.235.0: golfer8 entfernt (Markenlogo auf der Kappe), golfer12 ohne Logos neu gezeichnet, 20 neue dazu.
+   v4.235.0: golfer12 ohne Logos neu gezeichnet, 20 neue dazu. v4.236.0: golfer8 ohne Logo zurück.
    Schlüssel bleiben fest; entfernte Schlüssel zeigen einen ähnlichen Ersatz (GOLFER_AVATAR_REPLACED).
    Klassisches Skript (global), geladen vor js/friends.js und js/profile.js; in Node per require (Tests). */
 
@@ -15,6 +15,7 @@ const GOLFER_AVATARS = [
   { key: 'golfer5', label: 'Hellgraue Kappe mit Schläger' },
   { key: 'golfer6', label: 'Senfgelbe Kappe und Bart' },
   { key: 'golfer7', label: 'Graue Kappe mit Schläger' },
+  { key: 'golfer8', label: 'Schwarze Kappe und blaues Polo' },
   { key: 'golfer9', label: 'Weiße Kappe und schwarze Jacke' },
   { key: 'golfer10', label: 'Ockerfarbene Kappe und Vollbart' },
   { key: 'golfer11', label: 'Navy-Kappe und blaue Weste' },
@@ -54,8 +55,8 @@ const GOLFER_AVATARS = [
 ].map(a => ({ ...a, src: `img/avatars/golfer-${a.key.slice(6)}.webp` }));
 const GOLFER_AVATAR_KEYS = GOLFER_AVATARS.map(a => a.key);
 
-// Entfernte Avatare (Markenlogos) → ähnlicher Ersatz, damit niemand sein Bild verliert
-const GOLFER_AVATAR_REPLACED = { golfer8: 'golfer2' };
+// Entfernte Avatare → ähnlicher Ersatz, damit niemand sein Bild verliert (z. B. { golfer8: 'golfer2' })
+const GOLFER_AVATAR_REPLACED = {};
 
 // Gespeicherten Schlüssel auf einen gültigen bringen ('' = keiner)
 function golferAvatarKey(key) {
