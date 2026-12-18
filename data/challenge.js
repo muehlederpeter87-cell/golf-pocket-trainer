@@ -676,6 +676,8 @@ const CHALLENGE_PROGRAMS = [
 const CHALLENGE_TESTS = {
   putting: {
     home: { title: 'Putt-Test: 10 Putts aus 1,5 m', how: '10 Putts aus 1,5 m auf ein Ziel auf dem Teppich (liegendes Glas oder Putt-Becher). Jeder Putt mit kurzer Routine. Zähle die Treffer.', max: 10, gear: ['putter', 'balls', 'cup'] },
+    // v4.229.0: zweiter Test zuhause (ab 30 Min.) – Rhythmus mit eingebautem Metronom, festes Tempo
+    homeExtra: { title: 'Putt-Rhythmus-Test: 10 Putts im Takt', how: 'Starte das Metronom unten (75 Schläge pro Minute, fest für Eingangs- und Abschlusstest). Putte 10 Bälle aus 2 m auf ein Ziel: Rückschwung auf den Klick, Treffen genau auf den hohen Ton. Zähle die Putts, die genau im Takt sind – ohne Beschleunigen oder Abbremsen.', max: 10, gear: ['putter', 'balls', 'cup'], metronome: { pattern: 'putt', bpm: 75, fixed: true } },
     out: { title: 'Putt-Test: 10 Putts aus 1,5 m', how: '10 Putts aus 1,5 m auf dem Übungsgrün, rund ums Loch verteilt. Zähle die gelochten Putts.', max: 10, gear: ['putter', 'balls', 'tees', 'green'] }
   },
   longgame: {
