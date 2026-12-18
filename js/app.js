@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.236.0';
+const APP_VERSION = 'v4.237.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -299,8 +299,14 @@ function loadPersistedState() {
 
   const savedTheme = readStoredString('gpg_theme', v => v === 'dark' || v === 'light');
   if (savedTheme) applyTheme(savedTheme, false);
-  const savedAccent = readStoredString('gpg_accent', v => typeof ACCENT_KEYS !== 'undefined' && ACCENT_KEYS.includes(v));
-  if (typeof applyAccent === 'function') applyAccent(savedAccent || 'green', false);
+  // Farb-Theme (gpg_accent; frühere Hauptfarben werden beim Lesen auf ein Theme umgestellt)
+  const savedColorTheme = readStoredString('gpg_accent');
+  if (typeof applyColorTheme === 'function') {
+    applyColorTheme(savedColorTheme, false);
+    if (savedColorTheme !== null && typeof currentThemeKey === 'function' && savedColorTheme !== currentThemeKey()) {
+      try { localStorage.setItem('gpg_accent', currentThemeKey()); } catch (e) {}
+    }
+  }
 
   // Jeder Key wird einzeln gelesen: ein beschädigter Eintrag blockiert die anderen nicht mehr.
   applyStateSnapshot({
@@ -454,7 +460,7 @@ function exportBackup() {
       appVersion: APP_VERSION,
       exportedAt: new Date().toISOString(),
       theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-      accent: typeof currentAccent === 'function' ? currentAccent() : 'green',
+      accent: typeof currentThemeKey === 'function' ? currentThemeKey() : 'fairway',
       data: buildStateSnapshot()
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -527,7 +533,7 @@ function handleBackupFile(event) {
 
     applyStateSnapshot(payload.data);
     if (payload.theme === 'dark' || payload.theme === 'light') applyTheme(payload.theme, true);
-    if (typeof payload.accent === 'string' && typeof applyAccent === 'function') applyAccent(payload.accent, true);
+    if (typeof payload.accent === 'string' && typeof applyColorTheme === 'function') applyColorTheme(payload.accent, true);
     if (!savePersistedState()) {
       showToast('Wiederherstellen fehlgeschlagen: Speicher nicht verfügbar.', 6000);
       return;

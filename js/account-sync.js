@@ -342,7 +342,7 @@ function accountBuildPayload() {
     appVersion: APP_VERSION,
     exportedAt: new Date().toISOString(),
     theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-    accent: typeof currentAccent === 'function' ? currentAccent() : 'green',
+    accent: typeof currentThemeKey === 'function' ? currentThemeKey() : 'fairway',
     data: buildStateSnapshot(),
     extra: accountReadExtras()
   };
@@ -391,7 +391,7 @@ async function accountPull() {
   try {
     applyStateSnapshot(payload.data);
     if (payload.theme === 'dark' || payload.theme === 'light') applyTheme(payload.theme, true);
-    if (typeof payload.accent === 'string' && typeof applyAccent === 'function') applyAccent(payload.accent, true);
+    if (typeof payload.accent === 'string' && typeof applyColorTheme === 'function') applyColorTheme(payload.accent, true);
     if (payload.extra && typeof payload.extra === 'object') {
       ACCOUNT_EXTRA_KEYS.forEach(k => {
         try {
