@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.226.0',
+    version: 'v4.227.0',
     date: 'Aktuell',
-    title: 'Aktuelle Übung gut lesbar am Platz',
+    title: 'Alle Übungen im Training gut lesbar',
     latest: true,
+    notes: [
+      'Auch die Übungen unter „Danach“ und die erledigten stehen in größerer Schrift: Titel, Zeit und Details.',
+      'Tippst du eine spätere Übung an, ist die Beschreibung so groß wie bei der aktuellen.',
+      'Größere Abhak-Kreise und ein größerer Knopf für die erledigten Übungen.'
+    ]
+  },
+  {
+    version: 'v4.226.0',
+    date: 'Vorherige Version',
+    title: 'Aktuelle Übung gut lesbar am Platz',
+    latest: false,
     notes: [
       'Die Übung, die gerade dran ist, steht in deutlich größerer Schrift: Titel, Schritte, Material und Ziel.',
       'Sie nutzt die ganze Breite: Die Zeitspalte links fällt bei der aktuellen Übung weg, der Abhak-Kreis sitzt in der Ecke.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.225.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Challenge-Einheit: weniger scrollen beim Training',
     latest: false,
     notes: [
