@@ -716,7 +716,7 @@ const CHALLENGE_TESTS = {
     out: { title: 'Wedge-Test: 9 Bälle auf 30, 45 und 60 m', how: 'Spiele je 3 Bälle auf Ziele in 30, 45 und 60 m – jeden mit voller Routine und der passenden Schwunglänge. Zähle die Bälle, die höchstens 5 m vom Ziel entfernt landen.', max: 9, gear: ['wedges', 'rangeballs', 'range'] }
   },
   driving: {
-    home: { title: 'Rhythmus-Test: 10 Schwünge im 3:1-Takt', how: 'Stelle ein Metronom (App) auf 76 Schläge pro Minute. Mache 10 Schwünge ohne Ball: Rückschwung über 3 Schläge, Abschwung auf den 4. Zähle die Schwünge im Takt, nach denen du das Finish 3 Sekunden ruhig hältst.', max: 10, gear: ['driver', 'metronome'] },
+    home: { title: 'Rhythmus-Test: 10 Schwünge im 3:1-Takt', how: 'Starte das Metronom unten (76 Schläge pro Minute, fest für Eingangs- und Abschlusstest). Mache 10 Schwünge ohne Ball: Rückschwung über 3 Klicks, Abschwung auf den hohen Ton. Danach bleibt es 4 Schläge still – halte so lange dein Finish. Zähle die Schwünge im Takt mit ruhigem Finish.', max: 10, gear: ['driver'], metronome: { pattern: 'swing31', bpm: 76, fixed: true } },
     out: { title: 'Fairway-Test: 10 Drives im Korridor', how: 'Lege zwei Ziele auf der Range fest, ca. 30 m auseinander – das ist dein Fairway. Spiele 10 Drives mit voller Routine und ca. 80 % Tempo. Zähle die Bälle, die im Korridor landen.', max: 10, gear: ['driver', 'rangeballs', 'tees', 'range'] }
   },
   mobility: {

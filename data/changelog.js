@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.227.0',
+    version: 'v4.228.0',
     date: 'Aktuell',
-    title: 'Eingebautes Metronom, alle Übungen gut lesbar',
+    title: 'Metronom auch beim Rhythmus-Test',
     latest: true,
+    notes: [
+      'Der Rhythmus-Test (Eingangs- und Abschlusstest bei „Fairway treffen“ zuhause) hat jetzt das eingebaute Metronom im 3:1-Takt.',
+      'Das Tempo ist fest auf 76 Schläge pro Minute, damit Eingangs- und Abschlusstest vergleichbar sind.',
+      'Die Metronom-App steht beim Test nicht mehr im Material.'
+    ]
+  },
+  {
+    version: 'v4.227.0',
+    date: 'Vorherige Version',
+    title: 'Eingebautes Metronom, alle Übungen gut lesbar',
+    latest: false,
     notes: [
       'Neu: eingebautes Metronom bei „Schwungrhythmus 3:1“ und „Putt-Rhythmus im Takt“ – direkt in der Übung starten, keine eigene App mehr nötig.',
       'Beim 3:1-Schwung klickt es dreimal für den Rückschwung, der hohe Ton ist der Treffmoment, danach bleibt es 4 Schläge still, damit du das Finish hältst. Die Anzeige zeigt mit, wo du im Takt bist.',
@@ -18,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.226.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aktuelle Übung gut lesbar am Platz',
     latest: false,
     notes: [

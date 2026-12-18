@@ -33,3 +33,12 @@ test('Drills mit Metronom haben ein gültiges Muster', () => {
     assert.equal(M.clampMetronomeBpm(bpm), Number(bpm));
   }
 });
+
+test('Festes Tempo (Rhythmus-Test) ignoriert gemerkte Werte', () => {
+  assert.equal(M.metronomeBpmFor('test-driving-home', { pattern: 'swing31', bpm: 76, fixed: true }), 76);
+});
+
+test('Rhythmus-Test der Challenge hat ein festes 3:1-Metronom', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'data', 'challenge.js'), 'utf8');
+  assert.match(src, /Rhythmus-Test[^\n]*metronome: \{ pattern: 'swing31', bpm: 76, fixed: true \}/);
+});

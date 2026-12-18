@@ -5656,3 +5656,4 @@ button.sc-more-row { cursor: pointer; }
 .metro-bpm small { font-size: 0.72rem; opacity: 0.8; }
 .metro-toggle { margin-left: auto; min-height: 2.9rem; min-width: 6.5rem; justify-content: center; font-size: 1.02rem; }
 .metro-toggle.on { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+.metro-bpm.fixed { align-items: flex-start; }

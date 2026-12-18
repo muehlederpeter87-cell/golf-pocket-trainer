@@ -1,4 +1,4 @@
-/* Eingebautes Metronom für Rhythmus-Drills (v4.227.0).
+/* Eingebautes Metronom für Rhythmus-Drills (v4.227.0) und den Rhythmus-Test der Challenge (v4.228.0, festes Tempo).
    Ein Drill mit `metronome: { pattern, bpm }` bekommt in der Übung einen Start-Knopf.
    Muster:
    - swing31: 3:1-Schwung – Klick 1 (Rückschwung startet), 2, 3 (Top), hoher Ton auf 4 (Treffmoment),
@@ -48,6 +48,9 @@ function writeMetronomeBpm(drillId, bpm) {
   } catch (e) { /* nur Komfort */ }
 }
 
+// Metronom-Quellen außer Drills (z. B. Challenge-Tests), gemerkt beim Zeichnen der Anzeige
+const metronomeSources = {};
+
 const metronomeState = { drillId: '', bpm: 0, pattern: '', step: 0, nextTime: 0, timer: null, ctx: null };
 
 function isMetronomeRunning(drillId) {
@@ -55,16 +58,25 @@ function isMetronomeRunning(drillId) {
 }
 
 function drillMetronomeOf(drillId) {
+  const own = metronomeSources[drillId];
+  if (own && METRONOME_PATTERNS[own.pattern]) return own;
   const d = typeof TRAINING_DRILLS !== 'undefined' ? TRAINING_DRILLS.find(x => x.id === drillId) : null;
   return d && d.metronome && METRONOME_PATTERNS[d.metronome.pattern] ? d.metronome : null;
 }
 
-// Anzeige mit Start/Stopp und Tempo; '' für Drills ohne Metronom
+// Tempo: fest (Tests, damit Eingangs- und Abschlusstest vergleichbar sind) oder je Drill gemerkt
+function metronomeBpmFor(drillId, m) {
+  return m.fixed ? clampMetronomeBpm(m.bpm) || 76 : readMetronomeBpm(drillId, m.bpm);
+}
+
+// Anzeige mit Start/Stopp und Tempo; '' ohne Metronom. d: Drill oder { id, metronome }
 function drillMetronomeHtml(d) {
   if (!d || !d.metronome || !METRONOME_PATTERNS[d.metronome.pattern]) return '';
+  if (typeof TRAINING_DRILLS === 'undefined' || !TRAINING_DRILLS.some(x => x.id === d.id)) metronomeSources[d.id] = d.metronome;
+  const fixed = !!d.metronome.fixed;
   const p = METRONOME_PATTERNS[d.metronome.pattern];
   const running = isMetronomeRunning(d.id);
-  const bpm = running ? metronomeState.bpm : readMetronomeBpm(d.id, d.metronome.bpm);
+  const bpm = running ? metronomeState.bpm : metronomeBpmFor(d.id, d.metronome);
   return `<div class="metro" data-metro="${d.id}" onclick="event.stopPropagation()">
     <div class="metro-head">
       <span class="material-symbols-rounded" aria-hidden="true">music_note</span>
@@ -72,9 +84,9 @@ function drillMetronomeHtml(d) {
       <span class="metro-dots" aria-hidden="true">${p.labels.map((l, i) => `<span class="metro-dot" data-metro-dot="${i}">${l}</span>`).join('')}</span>
     </div>
     <div class="metro-row">
-      <button type="button" class="metro-step" onclick="changeMetronomeBpm('${d.id}', -2)" aria-label="Langsamer">−</button>
-      <span class="metro-bpm"><span class="font-mono" data-metro-bpm>${bpm}</span><small>Schläge/Min.</small></span>
-      <button type="button" class="metro-step" onclick="changeMetronomeBpm('${d.id}', 2)" aria-label="Schneller">+</button>
+      ${fixed ? '' : `<button type="button" class="metro-step" onclick="changeMetronomeBpm('${d.id}', -2)" aria-label="Langsamer">−</button>`}
+      <span class="metro-bpm ${fixed ? 'fixed' : ''}"><span class="font-mono" data-metro-bpm>${bpm}</span><small>${fixed ? 'Schläge/Min. · fest' : 'Schläge/Min.'}</small></span>
+      ${fixed ? '' : `<button type="button" class="metro-step" onclick="changeMetronomeBpm('${d.id}', 2)" aria-label="Schneller">+</button>`}
       <button type="button" class="md-filled-btn metro-toggle ${running ? 'on' : ''}" onclick="toggleMetronome('${d.id}')" aria-pressed="${running}">
         <span class="material-symbols-rounded filled" aria-hidden="true">${running ? 'stop' : 'play_arrow'}</span><span>${running ? 'Stopp' : 'Start'}</span>
       </button>
@@ -99,7 +111,7 @@ function startMetronome(drillId) {
   } catch (e) { return; }
   metronomeState.drillId = drillId;
   metronomeState.pattern = m.pattern;
-  metronomeState.bpm = readMetronomeBpm(drillId, m.bpm);
+  metronomeState.bpm = metronomeBpmFor(drillId, m);
   metronomeState.step = 0;
   metronomeState.nextTime = metronomeState.ctx.currentTime + 0.1;
   metronomeState.timer = setInterval(metronomeSchedule, 25);
@@ -118,7 +130,7 @@ function stopMetronome() {
 
 function changeMetronomeBpm(drillId, delta) {
   const m = drillMetronomeOf(drillId);
-  if (!m) return;
+  if (!m || m.fixed) return;
   const cur = isMetronomeRunning(drillId) ? metronomeState.bpm : readMetronomeBpm(drillId, m.bpm);
   const bpm = clampMetronomeBpm(cur + delta);
   writeMetronomeBpm(drillId, bpm);
@@ -129,10 +141,11 @@ function changeMetronomeBpm(drillId, delta) {
 // Knopf und Tempo in allen sichtbaren Anzeigen auf den Stand bringen (ohne die Seite neu zu zeichnen)
 function refreshMetronomeWidgets() {
   document.querySelectorAll('[data-metro]').forEach(el => {
-    const d = typeof TRAINING_DRILLS !== 'undefined' ? TRAINING_DRILLS.find(x => x.id === el.dataset.metro) : null;
-    if (!d) return;
+    const id = el.dataset.metro;
+    const m = drillMetronomeOf(id);
+    if (!m) return;
     const tmp = document.createElement('div');
-    tmp.innerHTML = drillMetronomeHtml(d);
+    tmp.innerHTML = drillMetronomeHtml({ id, metronome: m });
     if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild);
   });
 }
@@ -181,4 +194,4 @@ function flashMetronomeDot(idx, when) {
   }, delay);
 }
 
-if (typeof module !== 'undefined') module.exports = { METRONOME_PATTERNS, metronomeTone, clampMetronomeBpm, readMetronomeBpm };
+if (typeof module !== 'undefined') module.exports = { METRONOME_PATTERNS, metronomeTone, clampMetronomeBpm, readMetronomeBpm, metronomeBpmFor };
