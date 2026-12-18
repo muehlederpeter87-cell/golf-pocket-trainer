@@ -26,6 +26,31 @@ function getChallengeIsoForDay(startIso, dayNumber) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+// Wann ist die Einheit? Groß und in Worten statt nur „(20.12.)“ (v4.231.0)
+function challengeWhenInfo(startIso, dayNumber, done, todayKey) {
+  const iso = getChallengeIsoForDay(startIso, dayNumber);
+  if (!iso) return null;
+  const today = todayKey || localDateKey();
+  const n = daysBetweenKeys(today, iso);
+  let rel;
+  if (n === 0) rel = done ? 'Heute erledigt' : 'Heute';
+  else if (n === 1) rel = 'Morgen';
+  else if (n === 2) rel = 'Übermorgen';
+  else if (n > 2) rel = `In ${n} Tagen`;
+  else if (done) rel = n === -1 ? 'Gestern erledigt' : `Vor ${-n} Tagen erledigt`;
+  else rel = n === -1 ? 'Seit gestern offen' : `Seit ${-n} Tagen offen`;
+  const tone = done ? 'done' : n === 0 ? 'today' : n < 0 ? 'late' : 'future';
+  return { iso, days: n, rel, tone };
+}
+
+function challengeWhenHtml(dayNumber, done) {
+  const w = challengeWhenInfo(challengeStartDate, dayNumber, done);
+  if (!w) return '';
+  const icon = w.tone === 'done' ? 'check_circle' : w.tone === 'late' ? 'history' : w.tone === 'today' ? 'today' : 'event';
+  const date = typeof calDayLong === 'function' ? calDayLong(w.iso) : formatChallengeDateLabel(challengeStartDate, dayNumber);
+  return `<div class="chal-when chal-when-${w.tone}"><span class="material-symbols-rounded" aria-hidden="true">${icon}</span><span><strong>${w.rel}</strong><span>${date}</span></span></div>`;
+}
+
 const CHALLENGE_MAX_FOCUS = 3;
 
 /* ========================================================================
@@ -1145,7 +1170,6 @@ function customChallengeSteps(s) {
 function renderCustomSessionDetail(s) {
   const sessions = getChallengeSessions();
   const isDone = completedChallengeDays.has(s.day);
-  const dateLabel = formatChallengeDateLabel(challengeStartDate, s.day);
   const next = sessions.find(x => x.day > s.day);
   const place = challengePlaceOf(s.place);
   const steps = customChallengeSteps(s);
@@ -1161,9 +1185,10 @@ function renderCustomSessionDetail(s) {
 
   return `
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-      <span class="md-assist-badge font-mono">Einheit ${s.sessionNum}/${sessions.length} &bull; Tag ${s.day} (${dateLabel})</span>
+      <span class="md-assist-badge font-mono">Einheit ${s.sessionNum}/${sessions.length} &bull; Tag ${s.day}</span>
       <span class="font-mono" style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-primary);">${s.duration}</span>
     </div>
+    ${challengeWhenHtml(s.day, isDone)}
     <div>
       <div style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-tertiary);">${place.icon} ${place.label} · Phase ${s.phaseLabel}</div>
       <h2 class="font-display" style="font-size: 1.15rem; font-weight: 800; margin-top: 0.2rem;">${s.focus}</h2>
@@ -1632,7 +1657,6 @@ function renderChallenge40View() {
     const plan = activeSession.levels[challengeLevel] || activeSession.levels.beginner;
     const extras = CLASSIC_PLAN_EXTRAS[`${activeSession.origDay}-${activeSession.levels[challengeLevel] ? challengeLevel : 'beginner'}`] || {};
     const isDone = completedChallengeDays.has(activeSession.day);
-    const dateLabel = formatChallengeDateLabel(challengeStartDate, activeSession.day);
     const nextClassic = sessions.find(x => x.day > activeSession.day);
     const nextDayNum = nextClassic ? nextClassic.day : null;
     const nextDayLabel = nextDayNum ? `Tag ${nextDayNum} (${formatChallengeDateLabel(challengeStartDate, nextDayNum)})` : 'Challenge-Abschluss!';
@@ -1647,9 +1671,10 @@ function renderChallenge40View() {
 
     detailCard.innerHTML = `
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-        <span class="md-assist-badge font-mono">Einheit ${activeSession.sessionNum}/${total} &bull; Tag ${activeSession.day} (${dateLabel})</span>
+        <span class="md-assist-badge font-mono">Einheit ${activeSession.sessionNum}/${total} &bull; Tag ${activeSession.day}</span>
         <span class="font-mono" style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-primary);">${activeSession.duration}</span>
       </div>
+      ${challengeWhenHtml(activeSession.day, isDone)}
 
       <div>
         <div style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-tertiary);">${activeSession.focus}</div>

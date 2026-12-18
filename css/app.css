@@ -738,6 +738,14 @@ button {
 .md-chal-slot { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.7rem; border-radius: 1rem; background-color: var(--md-sys-color-surface-container); }
 .md-chal-slot-label { font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
 .md-chal-preview { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.85rem 0.95rem; border-radius: 1.1rem; border: 1px solid var(--md-sys-color-outline-variant); font-size: 0.82rem; line-height: 1.45; }
+.chal-when { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 14px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.chal-when > .material-symbols-rounded { font-size: 26px; }
+.chal-when > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.chal-when strong { font-size: 1.1rem; font-weight: 800; }
+.chal-when strong + span { font-size: 0.82rem; opacity: 0.85; }
+.chal-when-today { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.chal-when-late { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.chal-when-done { background: var(--md-sys-color-surface-container-high, var(--md-sys-color-secondary-container)); }
 .md-chal-note { display: flex; gap: 0.4rem; align-items: flex-start; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
 .md-chal-note .material-symbols-rounded { font-size: 17px; color: var(--md-sys-color-primary); flex-shrink: 0; }
 .md-chal-sample { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.2rem; }
