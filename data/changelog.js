@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.210.0',
+    version: 'v4.211.0',
     date: 'Aktuell',
-    title: 'Verlauf aufgeräumt',
+    title: 'Spielen und App-Tour aufgeräumt',
     latest: true,
+    notes: [
+      'Spielen: Aufwärmen (5, 15 oder 45 Min.) steht jetzt direkt in der Karte „Neue Runde starten“ statt als eigener Bereich darunter. Läuft das Warm-up, siehst du weiter die Karte „Warm-up läuft“.',
+      'Beim gemeinsamen Cup ist der lange Datenschutz-Text eingeklappt: „Was wird gespeichert?“ öffnet ihn bei Bedarf.',
+      'Die App-Tour hat sechs statt acht Schritte. Die Willkommensseite zeigt den Kreislauf aus Spielen, Auswerten, Coach und Training, dazu „Schon ein Konto? Anmelden“. Dein Handicap trägst du direkt bei „Wo stehst du gerade?“ ein.',
+      'Der letzte Schritt der Tour erklärt die Leiste unten kompakt in einer Zeile mit Symbolen und markiert die Bereiche, die zu dir passen.'
+    ]
+  },
+  {
+    version: 'v4.210.0',
+    date: 'Vorherige Version',
+    title: 'Verlauf aufgeräumt',
+    latest: false,
     notes: [
       '„Was du gemacht hast“ ist jetzt nach Tagen gruppiert – Heute, Gestern, dann das Datum – mit einer kompakten Zeile je Eintrag und nur der Uhrzeit. Der Zeitraum (7 Tage, 30 Tage, Alle) steht klein daneben.',
       'Die zwei langen Balkenlisten „Fortschritt nach App-Bereichen“ und „Drills nach Rubrik“ sind eine zugeklappte Karte „Fortschritt nach Bereichen“. Darin stehen nur Themen, die du schon trainiert hast, und die Challenge nur, wenn eine läuft.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.209.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Statistik aufgeräumt',
     latest: false,
     notes: [

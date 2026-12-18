@@ -1347,7 +1347,7 @@ function cupCardHtml() {
       ${adding ? `<div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">add_circle</span>Weiterer Cup</div>
       <p class="cup-text" style="margin: 0;">Du kannst in bis zu ${CUP_MAX} Cups gleichzeitig sein, z. B. einer mit der Freitagsrunde und einer mit dem Club. Eine Runde kommt in jeden Cup, in dem einer deiner Mitspieler vorkommt.</p>`
         : `<p class="cup-text" style="margin: 0;">Spielt mit Freunden einen Cup, bei dem alle denselben Stand sehen. Jeder trägt seine Runden ein, doppelt gezählte Runden werden erkannt.</p>
-      <p class="sc-hint" style="margin: 0;">Dafür werden Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison online gespeichert – keine Schläge, kein Handicap, kein Standort. Ohne Cup sehen die anderen nichts davon.</p>`}
+      <details class="cup-privacy"><summary>Was wird gespeichert?</summary><p class="sc-hint" style="margin: 0.35rem 0 0;">Datum, Platzname, Spielernamen und Platzierungen deiner Spiele dieser Saison – online, für alle im Cup. Keine Schläge, kein Handicap, kein Standort. Ohne Cup sehen die anderen nichts davon.</p></details>`}
       ${st.cups.length >= CUP_MAX ? `<p class="sc-hint" style="margin: 0;">Du bist schon in ${CUP_MAX} Cups – verlass zuerst einen.</p>` : ''}
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 1 1 auto;" onclick="cupOpenForm('join')"${st.cups.length >= CUP_MAX ? ' disabled' : ''}><span class="material-symbols-rounded" style="font-size: 18px;">group_add</span><span>Beitreten</span></button>

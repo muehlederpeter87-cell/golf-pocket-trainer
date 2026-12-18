@@ -65,9 +65,10 @@ function tourAreasFor(goals) {
   return TOUR_AREAS.map(a => ({ ...a, mine: a.goals.some(k => g.includes(k)) }));
 }
 
-// Ablauf (v4.148.0): Willkommen, die Idee (v4.149.0), fünf Fragen, erster Schritt
-const TOUR_STEP_KEYS = ['welcome', 'idea', 'goals', 'level', 'hcp', 'you', 'coach', 'done'];
-const TOUR_QUESTIONS = TOUR_STEP_KEYS.filter(k => !['welcome', 'idea', 'done'].includes(k));
+// Ablauf (v4.148.0): Willkommen, Fragen, erster Schritt.
+// v4.211.0: die Idee steht in der Begrüßung, das Handicap bei „Wo stehst du?“ – 6 statt 8 Schritte
+const TOUR_STEP_KEYS = ['welcome', 'goals', 'level', 'you', 'coach', 'done'];
+const TOUR_QUESTIONS = TOUR_STEP_KEYS.filter(k => !['welcome', 'done'].includes(k));
 
 // Der Kreislauf der App, im Uhrzeigersinn
 const TOUR_LOOP = [
@@ -147,7 +148,7 @@ function tourCanGoOn() {
 
 function tourNext() {
   if (!tourCanGoOn()) return;
-  if (tourKey() === 'hcp' && (!tourHcpOk(tourUi.goal) || (tourUi.level === 'hcp' && !tourHcpOk(tourUi.hcp)))) {
+  if (tourKey() === 'level' && (!tourHcpOk(tourUi.goal) || (tourUi.level === 'hcp' && !tourHcpOk(tourUi.hcp)))) {
     showToast('Bitte ein Handicap zwischen +10 und 54 eingeben – oder leer lassen.', 2800);
     return;
   }
@@ -317,7 +318,7 @@ function renderTour() {
   if (dots) dots.innerHTML = TOUR_STEP_KEYS.map((_, i) => `<span class="${i === s ? 'cur' : i < s ? 'done' : ''}"></span>`).join('');
   const kicker = document.getElementById('tourKicker');
   const q = TOUR_QUESTIONS.indexOf(k);
-  if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'idea' ? 'Die Idee' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
+  if (kicker) kicker.textContent = k === 'welcome' ? 'Willkommen' : k === 'done' ? 'Los geht’s' : `Frage ${q + 1} von ${TOUR_QUESTIONS.length}`;
 
   // Auch kurz nach der Anmeldung (Abgleich läuft) das Formular zeigen; tourAfterAccount schaltet weiter
   if (tourUi.acct && typeof accountConfigured === 'function' && accountConfigured()) {
@@ -332,57 +333,36 @@ function renderTour() {
 
   if (k === 'welcome') {
     const acc = tourAccountOffered();
-    body.innerHTML = `
-      <h2 id="tourTitle" class="tour-title font-display">Dein Golf-Trainer für die Hosentasche</h2>
-      <p class="tour-lead">Der Golf Pocket Trainer hilft dir, gezielter zu üben und besser zu spielen – mit Plan statt wahllos Bälle zu schlagen.</p>
-      ${acc ? `<div class="tour-acc-offer">
-        <span class="material-symbols-rounded" aria-hidden="true">cloud_sync</span>
-        <span class="tour-acc-offer-text"><strong>Schon ein Konto?</strong><small>Du nutzt die App auf einem anderen Gerät – dann hol dir deinen Stand.</small></span>
-        <button type="button" class="md-tonal-btn" onclick="tourOpenAccount('signin')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">login</span><span>Anmelden</span></button>
-      </div>` : ''}
-      <ul class="tour-points">
-        <li><span class="material-symbols-rounded" aria-hidden="true">fitness_center</span><span><strong>Trainieren</strong> – Trainingsplan in Sekunden, Drills mit Video und Challenges über mehrere Wochen.</span></li>
-        <li><span class="material-symbols-rounded" aria-hidden="true">golf_course</span><span><strong>Spielen</strong> – Runden Loch für Loch scoren, mit GPS-Entfernungen und Mitspielern.</span></li>
-        <li><span class="material-symbols-rounded" aria-hidden="true">insights</span><span><strong>Auswerten</strong> – Statistik und Handicap zeigen, wo du die meisten Schläge verlierst.</span></li>
-        <li><span class="material-symbols-rounded" aria-hidden="true">sports</span><span><strong>Dein Coach</strong> – sagt dir, was als Nächstes am meisten bringt.</span></li>
-      </ul>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>${acc
-        ? 'Ohne Konto bleibt alles auf deinem Handy und die App funktioniert genauso. Ein Konto ist freiwillig – für mehrere Geräte und Golffreunde.'
-        : 'Alles bleibt auf deinem Handy – außer du machst freiwillig bei einem gemeinsamen Cup mit. Kein Konto, keine Anmeldung.'}</p>
-      <p class="tour-lead">${acc ? 'Neu hier? ' : ''}Gleich zeige ich dir die Idee dahinter, dann stellen ein paar kurze Fragen die App auf dich ein.</p>`;
-  } else if (k === 'idea') {
     const node = (i, pos) => `<div class="tour-loop-node ${pos}"><span class="material-symbols-rounded" aria-hidden="true">${TOUR_LOOP[i].icon}</span><strong>${TOUR_LOOP[i].label}</strong></div>`;
     const arrow = (dir) => `<span class="tour-loop-arrow material-symbols-rounded" aria-hidden="true">${dir}</span>`;
     body.innerHTML = `
-      <h2 id="tourTitle" class="tour-title font-display">So wirst du besser</h2>
-      <p class="tour-lead">Die App ist kein Sammelsurium aus Werkzeugen, sondern ein Kreislauf: Jede Runde zeigt dir, was du als Nächstes üben solltest.</p>
-      <div class="tour-loop" aria-hidden="true">
+      <h2 id="tourTitle" class="tour-title font-display">Dein Golf-Trainer für die Hosentasche</h2>
+      <p class="tour-lead">Kein Sammelsurium aus Werkzeugen, sondern ein Kreislauf: Jede Runde zeigt dir, was du als Nächstes üben solltest – und beim nächsten Mal siehst du, ob es gewirkt hat.</p>
+      <div class="tour-loop" role="img" aria-label="Spielen, Auswerten, Coach plant, Trainieren – und wieder von vorn">
         ${node(0, 'tl')}${arrow('arrow_forward')}${node(1, 'tr')}
         ${arrow('arrow_upward')}<span class="tour-loop-center material-symbols-rounded">autorenew</span>${arrow('arrow_downward')}
         ${node(3, 'bl')}${arrow('arrow_back')}${node(2, 'br')}
       </div>
-      <ol class="tour-loop-list">${TOUR_LOOP.map(x => `<li><strong>${x.label}:</strong> ${x.text}</li>`).join('')}</ol>
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Noch keine Runde gespielt? Kein Problem – dann startest du beim Training, und der Kreislauf beginnt mit deiner ersten Runde.</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span>${acc
+        ? 'Ohne Konto bleibt alles auf deinem Handy. Ein Konto ist freiwillig – für mehrere Geräte und Golffreunde.'
+        : 'Alles bleibt auf deinem Handy – außer du machst freiwillig bei einem gemeinsamen Cup mit.'}</p>
+      ${acc ? `<button type="button" class="tour-acc-link" onclick="tourOpenAccount('signin')"><span class="material-symbols-rounded" aria-hidden="true">login</span><span><strong>Schon ein Konto?</strong> Anmelden und deinen Stand holen</span><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>` : ''}`;
   } else if (k === 'goals') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Was willst du mit der App machen?</h2>
       <p class="tour-lead">Wähle alles, was passt. Das, was dir am wichtigsten ist, zuerst.</p>
       <div class="tour-opts" role="group" aria-labelledby="tourTitle">${TOUR_GOALS.map(g => tourOptionHtml(tourUi.goals.includes(g.key), `tourToggleGoal('${g.key}')`, g.icon, g.label, g.sub, true)).join('')}</div>`;
   } else if (k === 'level') {
+    const has = tourUi.level === 'hcp';
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Wo stehst du gerade?</h2>
       <p class="tour-lead">Damit Trainingspläne, Challenges und Coach zu dir passen.</p>
-      <div class="tour-opts" role="radiogroup" aria-labelledby="tourTitle">${TOUR_LEVELS.map(l => tourOptionHtml(tourUi.level === l.key, `tourSetLevel('${l.key}')`, l.icon, l.label, l.sub, false)).join('')}</div>`;
-  } else if (k === 'hcp') {
-    const has = tourUi.level === 'hcp';
-    body.innerHTML = `
-      <h2 id="tourTitle" class="tour-title font-display">${has ? 'Dein Handicap' : 'Dein Ziel'}</h2>
-      <p class="tour-lead">${has
-        ? 'Mit deinem Handicap-Index passen Spielvorgabe, Challenge-Vorschläge und Coach. Das Ziel zeigt dir, wie weit du noch hast.'
-        : 'Noch kein Handicap – kein Problem. Wenn du schon ein Ziel hast, trag es ein: Fortschritt und Vorschläge richten sich danach.'}</p>
-      ${has ? tourHcpField('tourHcpInput', 'hcp', 'Aktueller Handicap-Index', 'z. B. 24,3') : ''}
-      ${tourHcpField('tourGoalInput', 'goal', 'Ziel-Handicap (freiwillig)', has ? 'z. B. 18' : 'z. B. 54')}
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">info</span>Plus-Handicap mit „+“, z. B. +1,2. Später kannst du beides im Profil ändern; nach Runden mit Handicap schlägt die App den neuen Wert vor.</p>`;
+      <div class="tour-opts" role="radiogroup" aria-labelledby="tourTitle">${TOUR_LEVELS.map(l => tourOptionHtml(tourUi.level === l.key, `tourSetLevel('${l.key}')`, l.icon, l.label, l.sub, false)).join('')}</div>
+      ${tourUi.level ? `<div class="tour-hcp-fields${has ? ' two' : ''}">
+        ${has ? tourHcpField('tourHcpInput', 'hcp', 'Handicap-Index', 'z. B. 24,3') : ''}
+        ${tourHcpField('tourGoalInput', 'goal', 'Ziel (freiwillig)', has ? 'z. B. 18' : 'z. B. 54')}
+      </div>
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">info</span>Plus-Handicap mit „+“, z. B. +1,2. Beides kannst du später im Profil ändern.</p>` : ''}`;
   } else if (k === 'you') {
     body.innerHTML = `
       <h2 id="tourTitle" class="tour-title font-display">Über dich</h2>
@@ -414,17 +394,16 @@ function renderTour() {
         <div class="tour-first-head"><span class="material-symbols-rounded filled" aria-hidden="true">${first.icon}</span><strong class="font-display">${first.title}</strong></div>
         <p>${first.text}</p>
       </div>
-      <h3 class="tour-sub">So findest du dich zurecht</h3>
-      <p class="tour-lead">Die Leiste unten hat fünf Bereiche. Für dich wichtig sind die markierten – den Rest kannst du entdecken, wenn du so weit bist.</p>
-      <ul class="tour-areas">${tourAreasFor(tourUi.goals).map(a => `
-        <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><span><strong>${a.label}</strong>${a.mine ? '<em>Für dich</em>' : ''}<small>${a.text}</small></span></li>`).join('')}
+      <h3 class="tour-sub">Die Leiste unten</h3>
+      <ul class="tour-nav">${tourAreasFor(tourUi.goals).map(a => `
+        <li class="${a.mine ? 'mine' : ''}"><span class="material-symbols-rounded" aria-hidden="true">${a.icon}</span><strong>${a.label}</strong>${a.mine ? '<em>für dich</em>' : ''}</li>`).join('')}
       </ul>
       ${tourAccountOffered() ? `<div class="tour-acc-offer">
         <span class="material-symbols-rounded" aria-hidden="true">devices</span>
         <span class="tour-acc-offer-text"><strong>Mehrere Geräte oder Golffreunde?</strong><small>Mit einem Konto ist dein Stand überall gleich. Geht auch später in deinem Profil unter „Konto“.</small></span>
         <button type="button" class="md-tonal-btn" onclick="tourOpenAccount('signup')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">person_add</span><span>Konto</span></button>
       </div>` : typeof accountSignedIn === 'function' && accountSignedIn() ? `<p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">cloud_done</span>Du bist angemeldet – deine Daten werden auf deinen Geräten abgeglichen.</p>` : ''}
-      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Dein Profil öffnest du über dein Bild oben rechts. Im Menü ⋮ daneben: Profil (mit Bag und Golffreunden), Plätze, Wissen (Schlagtechnik, Regeln, Strategie) und Einstellungen (Design, Coach, Daten &amp; Backup, diese Tour).</p>`;
+      <p class="tour-note"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span>Oben rechts: dein Profil und das Menü ⋮ mit Plätzen, Wissen und Einstellungen.</p>`;
   }
 
   if (k === 'welcome') {
@@ -439,7 +418,7 @@ function renderTour() {
   } else {
     const first = tourFirstStep(tourUi.goals, tourUi.level);
     actions.innerHTML = `
-      <button type="button" class="md-text-btn" onclick="closeTour()">Erst umschauen</button>
+      <button type="button" class="md-text-btn" onclick="closeTour()">Umschauen</button>
       <button type="button" class="md-filled-btn" onclick="tourStartFirstStep()"><span>${first.btn}</span><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">arrow_forward</span></button>`;
   }
 }
