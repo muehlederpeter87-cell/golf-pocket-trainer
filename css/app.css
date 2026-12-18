@@ -5610,3 +5610,19 @@ button.sc-more-row { cursor: pointer; }
 .chal-run-progress .ck-progress-label { white-space: nowrap; }
 /* Beim Weiterspringen nicht unter der festen Kopfzeile verschwinden */
 #challengeSessionDetailCard .ck-step.cur { scroll-margin-top: 5.5rem; }
+
+/* v4.226.0: Aktuelle Übung gut lesbar am Platz – größere Schrift, volle Breite (alle Trainings-Abläufe) */
+.ck-step.cur { padding: 1rem 1rem 1.05rem; gap: 0.5rem; }
+.ck-step.cur .ck-time { display: none; }
+.ck-step.cur .ck-cur-kicker { font-size: 0.8rem; padding: 0.15rem 0.65rem; margin-bottom: 0.35rem; }
+.ck-step.cur .ck-title { font-size: 1.35rem; line-height: 1.25; }
+.ck-step.cur .ck-meta { font-size: 0.92rem; }
+.ck-step.cur .ck-detail { font-size: 1.12rem; line-height: 1.5; gap: 0.55rem; margin: 0.6rem 0 0.3rem 1.35rem; }
+.ck-step.cur .ck-info { font-size: 1.02rem; line-height: 1.45; color: var(--md-sys-color-on-surface); }
+.ck-step.cur { position: relative; }
+.ck-step.cur .ck-cur-head { min-height: 2.25rem; display: flex; align-items: flex-start; padding-right: 3rem; }
+.ck-step.cur .ck-check { position: absolute; top: 0.55rem; right: 0.55rem; width: 2.75rem; height: 2.75rem; }
+.ck-step.cur .ck-check .material-symbols-rounded { font-size: 30px; }
+.ck-step.cur .ck-cur-done { min-height: 3.5rem; font-size: 1.05rem; margin-top: 0.5rem; }
+/* Während einer Challenge-Einheit: Karte ohne eigenen Innenabstand, die Übung nutzt die Breite */
+#tabChallenge.chal-running #challengeSessionDetailCard { padding: 0.6rem; }

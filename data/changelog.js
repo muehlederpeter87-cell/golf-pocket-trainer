@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.225.0',
+    version: 'v4.226.0',
     date: 'Aktuell',
-    title: 'Challenge-Einheit: weniger scrollen beim Training',
+    title: 'Aktuelle Übung gut lesbar am Platz',
     latest: true,
+    notes: [
+      'Die Übung, die gerade dran ist, steht in deutlich größerer Schrift: Titel, Schritte, Material und Ziel.',
+      'Sie nutzt die ganze Breite: Die Zeitspalte links fällt bei der aktuellen Übung weg, der Abhak-Kreis sitzt in der Ecke.',
+      'Größerer „Erledigt“-Knopf. Gilt für Challenge-Einheiten und das spontane Training.'
+    ]
+  },
+  {
+    version: 'v4.225.0',
+    date: 'Vorherige Version',
+    title: 'Challenge-Einheit: weniger scrollen beim Training',
+    latest: false,
     notes: [
       'Läuft eine Einheit, steht die aktuelle Übung gleich oben: Challenge-Kopf und Kalender treten zurück, bis die Einheit fertig oder gestoppt ist.',
       'Der Kopf der Einheit ist kurz – nur Einheit, Tag und Titel. Prinzipien und „Das brauchst du heute“ stehen weiter unten.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.224.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Platz-Drills aufgeräumt',
     latest: false,
     notes: [
