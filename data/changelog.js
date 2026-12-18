@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.231.0',
+    version: 'v4.232.0',
     date: 'Aktuell',
-    title: 'Auf einen Blick: wann die Einheit dran ist',
+    title: 'Neue Runde aufgeräumt',
     latest: true,
+    notes: [
+      'Mitspieler stehen als kompakte Zeile mit Bild, HCP, Abschlag und Vorgabe – nicht mehr doppelt als Chip und Eingabefelder. Antippen des Namens öffnet die Felder zum Ändern.',
+      'Netto/Brutto und „Zählt im Cup“ stehen in einer Zeile, ohne zusätzliche Erklärtexte.',
+      'Art der Runde und Titel sind zugeklappt – die App wählt die Art meist selbst. Die Zeile zeigt, was gerade gilt.'
+    ]
+  },
+  {
+    version: 'v4.231.0',
+    date: 'Vorherige Version',
+    title: 'Auf einen Blick: wann die Einheit dran ist',
+    latest: false,
     notes: [
       'Über jeder Challenge-Einheit steht jetzt groß, wann sie dran ist: „Heute“, „Morgen“, „Übermorgen“ oder „In 5 Tagen“, darunter Wochentag und Datum.',
       'Verpasste Einheiten zeigen „Seit 3 Tagen offen“, erledigte „Gestern erledigt“.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.230.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '12 neue Drills für bisher dünne Bereiche',
     latest: false,
     notes: [
