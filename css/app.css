@@ -5460,3 +5460,8 @@ button.sc-more-row { cursor: pointer; }
 /* Challenge-Vorschlag im Kalender ohne Bild und Themen-Zeile */
 #tabCalendar .md-chal-promo .md-chal-art-box,
 #tabCalendar .md-chal-promo .md-promo-focus { display: none; }
+
+/* v4.215.0: Profil aufgeräumt */
+.pf-pick { display: flex; flex-direction: column; gap: inherit; padding-top: 0.75rem; border-top: 1px solid var(--md-sys-color-outline-variant); scroll-margin-top: 5rem; }
+.pf-hero-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0; border: 0; background: none; color: var(--md-sys-color-primary); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+.pf-hero-add .material-symbols-rounded { font-size: 18px; }

@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.214.0',
+    version: 'v4.215.0',
     date: 'Aktuell',
-    title: 'Kalender aufgeräumt',
+    title: 'Profil und Cups aufgeräumt',
     latest: true,
+    notes: [
+      'Profil: „Angaben bearbeiten“ steht direkt unter deiner Profilkarte und ist zugeklappt. Das Profilbild wählst du jetzt dort mit – ein Tipp aufs Bild oben springt hin. Ohne Namen zeigt die Karte „Name eintragen“ statt eines Hinweistexts.',
+      'Der Hinweis zum Speicherort und „Profil löschen“ stehen jetzt in den Angaben, die Konto-Zeile kommt ohne „An/Aus“-Schild aus.',
+      'Cups: Die Tabelle der Jahreswertung ist zu Beginn zugeklappt, weil Platz und Podest schon oben stehen. Die Duelle stehen nur noch in der Bilanz mit deinen Golffreunden, die Einladung zum gemeinsamen Cup ganz unten.',
+      'Bei Punktgleichheit hinter Platz 1 steht jetzt „Punktgleich mit Platz 1“ statt „Noch 0 Punkte bis Platz 1“.'
+    ]
+  },
+  {
+    version: 'v4.214.0',
+    date: 'Vorherige Version',
+    title: 'Kalender aufgeräumt',
+    latest: false,
     notes: [
       'Die Legende unter dem Monat zeigt nur noch die Arten, die in diesem Monat vorkommen – ohne Termine gar keine.',
       'An einem Termin stehen nur die wichtigsten Knöpfe (z. B. Tagestraining, Vorbereiten, Erledigt). Ändern, In Handy-Kalender und Löschen findest du hinter „…“.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.213.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neu: Was die App kann',
     latest: false,
     notes: [

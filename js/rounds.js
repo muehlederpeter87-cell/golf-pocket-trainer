@@ -2754,7 +2754,8 @@ function yearFoldOpen() {
   let v = null;
   try { v = localStorage.getItem(YEAR_FOLD_KEY); } catch (e) { v = null; }
   if (v === '1' || v === '0') return v === '1';
-  return !(typeof inSharedCup === 'function' && inSharedCup());
+  // v4.215.0: zu Beginn zu – oben stehen schon Platz und Podest bzw. der gemeinsame Cup
+  return false;
 }
 
 function setYearFoldOpen(on) {
@@ -2772,9 +2773,10 @@ function yearStandingsHtml(done, withAll) {
   const medal = ['🥇', '🥈', '🥉'];
   // v4.183.0: aufklappbar; zu, wenn du in einem gemeinsamen Cup bist (bis du es selbst öffnest oder schließt)
   const me = y.rows.find(x => x.me);
-  const sum = me ? `Platz ${me.rank} · ${formatHalf(me.pts) || '0'} ${me.pts === 1 ? 'Punkt' : 'Punkte'}` : `${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'}`;
+  // v4.215.0: Platz nur im gemeinsamen Cup – sonst steht er schon groß darüber
+  const sum = me && typeof inSharedCup === 'function' && inSharedCup() ? `Platz ${me.rank} · ${formatHalf(me.pts) || '0'} ${me.pts === 1 ? 'Punkt' : 'Punkte'}` : `${y.rounds} ${y.rounds === 1 ? 'Spiel' : 'Spiele'} · teilen`;
   return `<details class="md-home-card sc-year-fold" ${yearFoldOpen() ? 'open' : ''} ontoggle="setYearFoldOpen(this.open)">
-      <summary><span class="sc-year-fold-title">Jahreswertung${year === 'all' ? '' : ` ${year}`}</span><span class="sc-year-fold-sum">${sum}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+      <summary><span class="sc-year-fold-title">Tabelle${year === 'all' ? ' gesamt' : ` ${year}`}</span><span class="sc-year-fold-sum">${sum}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
       ${opts.length > 1 ? `<div class="sc-chips" role="group" aria-label="Jahr wählen" style="justify-content: flex-start; flex-wrap: wrap;">${opts.map(v => `<button type="button" class="sc-chip ${v === year ? 'on' : ''}" aria-pressed="${v === year}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="setStandingsYear('${v}')">${v === 'all' ? 'Gesamt' : v}</button>`).join('')}</div>` : ''}
       <div class="md-today-label">${year === 'all' ? `Gesamt ${y.span}` : year} · ${y.rounds} ${y.rounds === 1 ? 'gewertetes Spiel' : 'gewertete Spiele'}</div>
       <div class="sc-table-wrap"><table class="sc-table sc-lb">
@@ -2787,9 +2789,7 @@ function yearStandingsHtml(done, withAll) {
           <td><b>${formatHalf(x.pts) || '0'}</b></td>
         </tr>`).join('')}
       </table></div>
-      ${y.duels.length ? `<div class="md-today-label" style="margin-top: 0.3rem;">Deine Duelle (S–U–N)</div>
-      <div class="sc-chips" style="justify-content: flex-start;">${y.duels.map(d => `<span class="sc-chip sc-duel ${d.w > d.l ? 'up' : d.l > d.w ? 'down' : ''}" style="flex: 0 1 auto; padding: 0 0.75rem; pointer-events: none;">${escRound(d.name)} <b>${rec(d)}</b></span>`).join('')}</div>` : ''}
-      <p class="sc-hint" style="margin: 0;">Sieg = 1 Punkt, geteilt = ½. Zu dritt bekommt der Zweite ½. Jedes Spiel zählt einzeln, Runden ohne Spiel nach Stableford bzw. Brutto.</p>
+      <p class="sc-hint" style="margin: 0;">Sieg 1 Punkt · geteilt ½ · zu dritt Zweiter ½. Runden ohne Spielform zählen nach Stableford bzw. Brutto.</p>
       <div class="md-home-btns" style="flex-wrap: wrap;">
         <button type="button" class="md-filled-btn" style="flex: 2 1 auto;" onclick="shareYearImage('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">image</span><span>Als Bild teilen</span></button>
         <button type="button" class="md-tonal-btn" style="flex: 1 1 auto;" onclick="shareYearText('${year}')"><span class="material-symbols-rounded" style="font-size: 18px;">share</span><span>Als Text</span></button>
@@ -2820,6 +2820,8 @@ function seasonCupHeroHtml(done) {
   const line = !st ? 'Du bist in dieser Saison noch nicht gewertet.'
     : st.leading ? (st.lead ? `Du führst mit ${pts(st.lead)} Vorsprung.` : 'Du führst – punktgleich nur nach Schnitt.')
     : st.shared ? 'Du teilst dir Platz 1.'
+    // v4.215.0: punktgleich, aber hinten – vorher stand hier „Noch 0 Punkte bis Platz 1“
+    : st.gap <= 0 ? 'Punktgleich mit Platz 1 – nur der Schnitt trennt euch.'
     : `Noch ${pts(st.gap)} bis Platz 1.`;
   return `<article class="md-home-card cup-hero">
     <div class="cup-kicker"><span class="material-symbols-rounded filled" aria-hidden="true">emoji_events</span>Jahreswertung ${year}</div>
@@ -2878,7 +2880,8 @@ function renderStandingsPageHtml() {
   if (cup) cupMaybeAutoSync();
   // Im gemeinsamen Cup: kein großer Jahreswertungs-Kasten oben – die Tabelle unter dem Cup zeigt dasselbe
   if (shared) return `${cup}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
-  return `${seasonCupHeroHtml(done)}${cup}${table}${seasonCupChampionsHtml(done)}${friendsHtml}`;
+  // v4.215.0: die Einladung zum gemeinsamen Cup steht unten, die eigene Saison bleibt zusammen
+  return `${seasonCupHeroHtml(done)}${table}${seasonCupChampionsHtml(done)}${friendsHtml}${cup}`;
 }
 
 function openFriendRecord(id) {
