@@ -19,7 +19,8 @@ const ACCOUNT_EXTRA_KEYS = [
   'gpg_coach', 'gpg_cup', 'gpg_chal_gear', 'gpg_chal_steps', 'gpg_setup_check',
   'gpg_session_minutes', 'gpg_whatsnew_seen', 'gpt-success-sound', 'gpt-warmup-signal',
   'gpg_fo',   // Freunde (v4.177.0): gesehene Anfragen, geschickte und übernommene Runden
-  'gpg_entry_quick'   // Loch-Eingabe: „Für Coach & Statistik“ offen/zu (v4.188.0, v4.194.0)
+  'gpg_entry_quick',   // Loch-Eingabe: „Für Coach & Statistik“ offen/zu (v4.188.0, v4.194.0)
+  'gpg_tee_best'   // Abschlag aufs Logo: weitester Drive (v4.232.0)
 ];
 const ACCOUNT_PUSH_DELAY_MS = 3000;
 const ACCOUNT_PULL_GAP_MS = 60 * 1000;

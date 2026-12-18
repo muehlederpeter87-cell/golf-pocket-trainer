@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.231.0',
+    version: 'v4.232.0',
     date: 'Aktuell',
-    title: 'Auf einen Blick: wann die Einheit dran ist',
+    title: 'Abschlag aufs Logo',
     latest: true,
+    notes: [
+      'Tipp oben links auf das Logo mit Tee und Ball: Der Ball fliegt vom Tee, dazu kommt eine zufällige Drive-Weite. Dein weitester Drive wird als Rekord gespeichert.',
+      'Ab und zu geht einer daneben, getoppt oder als Slice. Ganz selten gelingt ein Monster-Drive.',
+      'Kleines Geheimnis: Wer das Logo fünfmal schnell hintereinander antippt, wird überrascht.'
+    ]
+  },
+  {
+    version: 'v4.231.0',
+    date: 'Vorherige Version',
+    title: 'Auf einen Blick: wann die Einheit dran ist',
+    latest: false,
     notes: [
       'Über jeder Challenge-Einheit steht jetzt groß, wann sie dran ist: „Heute“, „Morgen“, „Übermorgen“ oder „In 5 Tagen“, darunter Wochentag und Datum.',
       'Verpasste Einheiten zeigen „Seit 3 Tagen offen“, erledigte „Gestern erledigt“.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.230.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '12 neue Drills für bisher dünne Bereiche',
     latest: false,
     notes: [
