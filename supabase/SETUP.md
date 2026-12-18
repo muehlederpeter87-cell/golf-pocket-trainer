@@ -151,7 +151,7 @@ Voraussetzung: Das Supabase-Projekt ist in `data/cup-config.js` eingetragen (wie
 
 ---
 
-# Garmin-Runden direkt ins Konto (ab v4.214.0)
+# Garmin-Runden direkt ins Konto (ab v4.215.0)
 
 Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt).
 

@@ -1,4 +1,4 @@
--- Golf Pocket Trainer · Runden-Eingang fürs Konto (v4.214.0)
+-- Golf Pocket Trainer · Runden-Eingang fürs Konto (v4.215.0)
 --
 -- Einmal im Supabase-Projekt ausführen: Dashboard → SQL Editor → New query → diesen Text einfügen → Run.
 -- Voraussetzung: account.sql ist ausgeführt. Das Skript kann gefahrlos noch einmal ausgeführt werden.

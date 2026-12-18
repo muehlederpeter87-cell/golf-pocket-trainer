@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.214.0',
+    version: 'v4.215.0',
     date: 'Aktuell',
     title: 'Garmin-Runden direkt ins Konto',
     latest: true,
@@ -14,8 +14,21 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.213.0',
+    version: 'v4.214.0',
     date: 'Vorherige Version',
+    title: 'Kalender aufgeräumt',
+    latest: false,
+    notes: [
+      'Die Legende unter dem Monat zeigt nur noch die Arten, die in diesem Monat vorkommen – ohne Termine gar keine.',
+      'An einem Termin stehen nur die wichtigsten Knöpfe (z. B. Tagestraining, Vorbereiten, Erledigt). Ändern, In Handy-Kalender und Löschen findest du hinter „…“.',
+      'Runden und Turniere ohne Vorbereitung stehen nicht mehr doppelt unter „Pläne“ und „Demnächst“: „Demnächst“ zeigt jetzt „Noch nicht vorbereitet“ am Termin.',
+      '„Demnächst“ lässt den gewählten Tag weg, weil er schon darüber steht, und verschwindet, wenn nichts ansteht.',
+      'Der Challenge-Vorschlag im Kalender ist kompakter, ohne Bild und Themen-Zeile.'
+    ]
+  },
+  {
+    version: 'v4.213.0',
+    date: 'Ältere Version',
     title: 'Neu: Was die App kann',
     latest: false,
     notes: [

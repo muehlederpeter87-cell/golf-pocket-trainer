@@ -90,7 +90,7 @@ function accountErrorText(err) {
   return 'Das hat nicht geklappt. Bitte später nochmal versuchen.';
 }
 
-/* Runden-Eingang (v4.214.0): Das Garmin-Skript legt Runden im Konto ab (supabase/import.sql), die App übernimmt
+/* Runden-Eingang (v4.215.0): Das Garmin-Skript legt Runden im Konto ab (supabase/import.sql), die App übernimmt
    sie beim Abgleich wie eine Runden-Datei. → { payload: Runden-Datei | null, ids: alle erledigten Einträge } */
 function accountInboxPayload(rows) {
   const ids = [];

@@ -353,7 +353,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 let plannedEvents = [];   // { id, date, time, type, title, place, note, done, series }
 let ownPlan = null;       // eigener Trainingsplan (calSanitizeOwnPlan)
-let calendarUi = { month: '', sel: '', form: null, prep: null, own: null };
+let calendarUi = { month: '', sel: '', form: null, prep: null, own: null, more: '' };
 
 function calNewId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -458,6 +458,12 @@ function calDotClass(it) {
 }
 
 /* ---------- Navigation ---------- */
+
+// v4.214.0: Ändern, Handy-Kalender und Löschen stehen hinter „Mehr“ am Termin
+function calendarToggleMore(id) {
+  calendarUi.more = calendarUi.more === id ? '' : id;
+  renderCalendarView();
+}
 
 function openCalendarAt(date) {
   const d = isValidIsoDate(date) ? date : localDateKey();
@@ -927,13 +933,12 @@ function calPrepFormHtml() {
   </article>`;
 }
 
-// Karte „Vorbereitung“: aktive Pläne mit Fortschritt, darunter Termine ohne Plan
+// Karte „Vorbereitung“: aktive Pläne mit Fortschritt (Termine ohne Plan zeigt „Demnächst“)
 function calPrepSectionHtml() {
   const today = localDateKey();
-  const cands = calPrepCandidates();
   const withPlan = plannedEvents.filter(e => (e.type === 'round' || e.type === 'tournament') && e.date >= today && !calEventIsDone(e) && calPrepSessions(e.id).length);
-  const without = cands.filter(e => !calPrepSessions(e.id).length);
-  if (!withPlan.length && !without.length) {
+  // v4.214.0: Termine ohne Vorbereitung stehen unter „Demnächst“ (mit Hinweis) statt doppelt hier
+  if (!withPlan.length) {
     return '';
   }
   const plans = withPlan.map(ev => {
@@ -965,18 +970,7 @@ function calPrepSectionHtml() {
       </div>
     </article>`;
   }).join('');
-  const rows = without.length ? `<article class="md-home-card cal-upcoming">
-    ${without.map(ev => {
-      const left = calDaysUntil(ev.date);
-      return `<button type="button" class="cal-up-row" onclick="openPrepForm('${ev.id}')">
-        <span class="cal-up-date"><small>${CAL_WEEKDAYS[calWeekdayIdx(ev.date)]}</small>${Number(ev.date.slice(8))}.${Number(ev.date.slice(5, 7))}.</span>
-        <i class="cal-dot ${ev.type}"></i>
-        <span class="cal-up-text"><strong>${escRound(ev.title)}</strong><span>${CAL_TYPES[ev.type].label} in ${left} ${left === 1 ? 'Tag' : 'Tagen'} · noch kein Plan</span></span>
-        <span class="cal-up-rel cal-prep-go">Vorbereiten</span>
-      </button>`;
-    }).join('')}
-  </article>` : '';
-  return plans + rows;
+  return plans;
 }
 
 /* ---------- Eigener Trainingsplan (v4.121.0) ---------- */
@@ -1519,10 +1513,13 @@ function calItemHtml(it, date) {
         ${(ev.type === 'round' || ev.type === 'tournament') && ev.date > today && !done ? `<button type="button" class="cal-act ${calPrepSessions(ev.id).length ? '' : 'primary'}" onclick="openPrepForm('${ev.id}')"><span class="material-symbols-rounded">model_training</span>${calPrepSessions(ev.id).length ? `Vorbereitung ${calPrepSessions(ev.id).filter(e => e.done).length}/${calPrepSessions(ev.id).length}` : 'Vorbereiten'}</button>` : ''}
         ${ev.type === 'training' && ev.date === today && !ev.done ? `<button type="button" class="cal-act primary" onclick="startPlannedTraining('${ev.id}')"><span class="material-symbols-rounded">play_arrow</span>${ev.plan ? 'Plan starten' : 'Tagestraining'}</button>` : ''}
         ${!played && ev.date <= today ? `<button type="button" class="cal-act" aria-pressed="${ev.done}" onclick="toggleCalendarEventDone('${ev.id}')"><span class="material-symbols-rounded">${ev.done ? 'undo' : 'check'}</span>${ev.done ? 'Offen' : 'Erledigt'}</button>` : ''}
-        <button type="button" class="cal-act" onclick="editCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">edit</span>Ändern</button>
-        ${ev.date >= today ? `<button type="button" class="cal-act" onclick="exportCalendarEvent('${ev.id}')" title="In den Handy-Kalender übernehmen"><span class="material-symbols-rounded">event_upcoming</span>Handy</button>` : ''}
-        <button type="button" class="cal-act icon" aria-label="Termin löschen" onclick="deleteCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">delete</span></button>
+        <button type="button" class="cal-act icon" aria-label="Mehr Aktionen" aria-expanded="${calendarUi.more === ev.id}" onclick="calendarToggleMore('${ev.id}')"><span class="material-symbols-rounded">${calendarUi.more === ev.id ? 'expand_less' : 'more_horiz'}</span></button>
       </span>
+      ${calendarUi.more === ev.id ? `<span class="cal-item-actions cal-item-more">
+        <button type="button" class="cal-act" onclick="editCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">edit</span>Ändern</button>
+        ${ev.date >= today ? `<button type="button" class="cal-act" onclick="exportCalendarEvent('${ev.id}')" title="In den Handy-Kalender übernehmen"><span class="material-symbols-rounded">event_upcoming</span>In Handy-Kalender</button>` : ''}
+        <button type="button" class="cal-act danger" onclick="deleteCalendarEvent('${ev.id}')"><span class="material-symbols-rounded">delete</span>Löschen</button>
+      </span>` : ''}
     </span>
   </div>`;
 }
@@ -1595,12 +1592,21 @@ function renderCalendarView() {
     return `<button type="button" class="${cls}" aria-label="${label}" aria-pressed="${c.iso === calendarUi.sel}" onclick="calendarSelectDay('${c.iso}')"><span class="cal-num">${c.day}</span><span class="cal-dots">${dots}</span></button>`;
   }).join('');
 
+  // v4.214.0: Legende nur mit den Arten, die in diesem Monat vorkommen
+  const monthCells = cells.filter(c => c.inMonth);
+  const present = new Set();
+  monthCells.forEach(c => (items.get(c.iso) || []).forEach(it => present.add(calDotClass(it).split(' ')[0])));
+  const legendHtml = [['chal', 'Challenge'], ['training', 'Training'], ['round', 'Runde'], ['tournament', 'Turnier'], ['played', 'Gespielt']]
+    .filter(([k]) => present.has(k)).map(([k, l]) => `<span><i class="cal-dot ${k}"></i>${l}</span>`).join('')
+    + (monthCells.some(c => active.has(c.iso)) ? '<span><i class="cal-act-mark"></i>Aktiv</span>' : '');
+
   const sel = calendarUi.sel;
   const selItems = items.get(sel) || [];
   const selActive = active.has(sel) ? activityLog.filter(a => localDateKey(a.timestamp) === sel && a.category !== 'challenge' && a.category !== 'round') : [];
 
   const upcoming = [];
   for (let d = today; d <= upcomingEnd && upcoming.length < 6; d = calIsoAddDays(d, 1)) {
+    if (d === calendarUi.sel) continue; // steht schon oben beim gewählten Tag
     (items.get(d) || []).forEach(it => {
       if (upcoming.length >= 6) return;
       if (it.kind === 'event' && !calEventIsDone(it.ev)) upcoming.push({ d, it });
@@ -1612,6 +1618,7 @@ function renderCalendarView() {
   // wenn ein Plan läuft oder ein Termin auf seine Vorbereitung wartet
   const ownPlanRunning = !!(ownPlan && calOwnSessions().some(e => !e.done && e.date >= today));
   const plansHtml = calOwnSectionHtml() + calPrepSectionHtml();
+  const prepIds = new Set(calPrepCandidates().filter(e => !calPrepSessions(e.id).length).map(e => e.id));
 
   root.innerHTML = `
   <article class="md-home-card cal-card">
@@ -1624,14 +1631,7 @@ function renderCalendarView() {
       ${CAL_WEEKDAYS.map(w => `<span class="cal-wd" aria-hidden="true">${w}</span>`).join('')}
       ${grid}
     </div>
-    <div class="cal-legend" aria-hidden="true">
-      <span><i class="cal-dot chal"></i>Challenge</span>
-      <span><i class="cal-dot training"></i>Training</span>
-      <span><i class="cal-dot round"></i>Runde</span>
-      <span><i class="cal-dot tournament"></i>Turnier</span>
-      <span><i class="cal-dot played"></i>Gespielt</span>
-      <span><i class="cal-act-mark"></i>Aktiv</span>
-    </div>
+    ${legendHtml ? `<div class="cal-legend" aria-hidden="true">${legendHtml}</div>` : ''}
   </article>
 
   ${calendarUi.own ? calOwnFormHtml() : calendarUi.prep ? calPrepFormHtml() : calendarUi.form ? calFormHtml() : `
@@ -1656,20 +1656,21 @@ function renderCalendarView() {
   ${plansHtml ? `<div class="md-home-section">Pläne</div>
   ${plansHtml}` : ''}
 
-  <div class="md-home-section">Demnächst</div>
+  ${upcoming.length ? `<div class="md-home-section">Demnächst</div>
   <article class="md-home-card cal-upcoming">
-    ${upcoming.length ? upcoming.map(({ d, it }) => {
+    ${upcoming.map(({ d, it }) => {
       const isEv = it.kind === 'event';
       const type = isEv ? it.ev.type : 'chal';
       const title = isEv ? it.ev.title : `${challengeDisplayName()} · Einheit ${it.num}`;
       const sub = isEv ? [it.ev.time ? `${it.ev.time} Uhr` : '', it.ev.place].filter(Boolean).join(' · ') : it.title;
+      const needsPrep = isEv && prepIds.has(it.ev.id);
       return `<button type="button" class="cal-up-row" onclick="calendarSelectDay('${d}')">
         <span class="cal-up-date ${d === today ? 'today' : ''}"><small>${CAL_WEEKDAYS[calWeekdayIdx(d)]}</small>${Number(d.slice(8))}.${Number(d.slice(5, 7))}.</span>
         <i class="cal-dot ${type}"></i>
-        <span class="cal-up-text"><strong>${escRound(title)}</strong>${sub ? `<span>${escRound(sub)}</span>` : ''}</span>
+        <span class="cal-up-text"><strong>${escRound(title)}</strong>${sub ? `<span>${escRound(sub)}</span>` : ''}${needsPrep ? '<span class="cal-up-prep"><span class="material-symbols-rounded" aria-hidden="true">model_training</span>Noch nicht vorbereitet</span>' : ''}</span>
         <span class="cal-up-rel">${calRelLabel(d)}</span>
       </button>`;
-    }).join('') : '<p class="sc-hint" style="margin: 0;">In den nächsten Wochen steht nichts an.</p>'}
-    ${upcoming.length ? `<button type="button" class="md-text-btn cal-export" onclick="exportUpcomingCalendar()"><span class="material-symbols-rounded">ios_share</span>Alle kommenden in den Handy-Kalender</button>` : ''}
-  </article>`;
+    }).join('')}
+    <button type="button" class="md-text-btn cal-export" onclick="exportUpcomingCalendar()"><span class="material-symbols-rounded">ios_share</span>Alle kommenden in den Handy-Kalender</button>
+  </article>` : ''}`;
 }

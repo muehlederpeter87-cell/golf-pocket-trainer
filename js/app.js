@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.214.0';
+const APP_VERSION = 'v4.215.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -814,7 +814,7 @@ const MENU_PAGES = {
   settings: 'Einstellungen',
   // v4.204.0: Einstellungen → Hilfe → Feedback senden
   feedback: 'Feedback senden',
-  // v4.214.0: Einstellungen → Hilfe → Was die App kann
+  // v4.213.0: Einstellungen → Hilfe → Was die App kann
   features: 'Was die App kann'
 };
 // Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
