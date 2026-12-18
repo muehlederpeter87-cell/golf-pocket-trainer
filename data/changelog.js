@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.223.0',
+    version: 'v4.224.0',
     date: 'Aktuell',
-    title: 'Platz-Drills: Coach, Verlauf und XP',
+    title: 'Platz-Drills aufgeräumt',
     latest: true,
+    notes: [
+      'Die Platz-Aufgaben unter Training → Drills stehen jetzt in zwei kompakten Listen statt in 12 großen Karten. Ein Tipp auf eine Aufgabe klappt die Beschreibung auf, das Lesezeichen merkt sie vor.',
+      'Die Aufgaben-Karte in der Runde ist kürzer: Die Beschreibung steht nur am ersten Loch des Blocks, darunter Stand und Ziel in zwei Zeilen.',
+      'Im Trainingsplan fallen die Zähler neben den Aufgaben weg, und die Hinweistexte sind kürzer.'
+    ]
+  },
+  {
+    version: 'v4.223.0',
+    date: 'Vorherige Version',
+    title: 'Platz-Drills: Coach, Verlauf und XP',
+    latest: false,
     notes: [
       'Unter Training → Drills gibt es den Ort „Platz“: alle 12 Aufgaben für die Trainingsrunde, mit Beschreibung und deinem Verlauf pro Aufgabe.',
       'Aufgaben kannst du vormerken – sie kommen in deiner nächsten Trainingsrunde zuerst dran.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.222.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Trainingsrunde mit Aufgaben',
     latest: false,
     notes: [
