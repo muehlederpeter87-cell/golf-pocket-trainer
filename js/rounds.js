@@ -2526,35 +2526,20 @@ function renderRoundsStartHtml(active) {
       </article>`
     : `<article class="md-home-card rs-start">
         <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openNewRoundForm()"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>Neue Runde starten</span></button>
-        ${typeof isTimerRunning !== 'undefined' && isTimerRunning ? '' : `<div class="rs-warm" role="group" aria-label="Warm-up vor der Runde">
+        <div class="rs-warm" role="group" aria-label="Warm-up vor der Runde">
           <span class="rs-warm-label"><span class="material-symbols-rounded" aria-hidden="true">timer</span>Aufwärmen</span>
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('quick5')">5 Min.</button>
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('round15')">15 Min.</button>
           <button type="button" class="md-tonal-btn" onclick="startWarmupFromHome('tournament45')">45 Min.</button>
-        </div>`}
+        </div>
         ${hcpEditorOpen ? hcpEditorHtml() : hcpRowHtml()}
       </article>`;
   const last = finishedRounds()[0];
   const lastHtml = last ? `
     <div class="md-home-section">Zuletzt gespielt</div>
     <div class="md-home-stack">${roundListItemHtml(last)}</div>` : '';
-  // Warm-up vor der Runde (v4.73.0, bisher auf der Startseite)
-  // v4.151.0: Warm-up hat keinen eigenen Reiter mehr – ein laufendes Warm-up hier wieder öffnen
-  const warmRunning = typeof isTimerRunning !== 'undefined' && isTimerRunning;
-  const warmup = active ? '' : warmRunning ? `
-    <div class="md-home-section">Warm-up</div>
-      <article class="md-home-card md-chal-promo" role="button" tabindex="0" onclick="switchMainTab('warmup')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('warmup');}">
-        <div class="md-home-row">
-          <span class="md-today-icon"><span class="material-symbols-rounded filled">timer</span></span>
-          <span class="md-today-text">
-            <span class="md-today-label">Warm-up läuft</span>
-            <span class="md-today-title">Zurück zum Warm-up</span>
-          </span>
-          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
-        </div>
-      </article>` : '';
-  // v4.211.0: Warm-up-Knöpfe stehen in der Startkarte
-  return `${top}${warmup}${lastHtml}`;
+  // v4.238.0: ein laufendes Aufwärmen zeigt die Trainings-Leiste unten – keine eigene Karte mehr
+  return `${top}${lastHtml}`;
 }
 
 /* Performance → Unterseite eines Bereichs (v4.158.0; vorher Reiter „Statistik“ seit v4.120.0).

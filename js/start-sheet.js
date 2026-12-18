@@ -28,8 +28,28 @@ function startSheetPrimaryLabel(kind, { running = false, started = false, doneTo
   return 'Einheit starten';
 }
 
+// Aufwärmen (v4.238.0): Timer-Bezug je Ablauf und Tag, z. B. „warmup-round15@2026-12-18“
+function startSheetWarmupRef(key, dateKey) {
+  return `warmup-${key}@${dateKey}`;
+}
+
+function startSheetWarmupKeyFromRef(ref) {
+  const m = /^warmup-([a-z0-9]+)@\d{4}-\d{2}-\d{2}$/.exec(String(ref || ''));
+  return m ? m[1] : null;
+}
+
+// Stand im Ablauf nach elapsedMs: aktuelle Phase, Sekunden bis zur nächsten, fertig?
+function startSheetWarmupState(phases, totalMinutes, elapsedMs) {
+  const sec = Math.max(0, Math.floor((Number(elapsedMs) || 0) / 1000));
+  const done = sec >= totalMinutes * 60;
+  let idx = 0;
+  phases.forEach((p, i) => { if (sec >= p.startMin * 60) idx = i; });
+  const end = phases[idx] ? phases[idx].endMin * 60 : totalMinutes * 60;
+  return { idx: done ? phases.length : idx, untilNext: Math.max(0, end - sec), done };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { startSheetDurationMin, startSheetDrillRef, startSheetDrillIdFromRef, startSheetPrimaryLabel };
+  module.exports = { startSheetDurationMin, startSheetDrillRef, startSheetDrillIdFromRef, startSheetPrimaryLabel, startSheetWarmupRef, startSheetWarmupKeyFromRef, startSheetWarmupState };
 }
 
 /* ---------- App-Teil ---------- */
@@ -58,7 +78,9 @@ function isStartSheetOpen() {
 // Zeichnet das offene Fenster neu. false, wenn es nichts zu zeigen gibt.
 function renderStartSheet() {
   if (!startSheet) return false;
-  const view = startSheet.kind === 'drill' ? startSheetDrillView(startSheet.id) : startSheetChallengeView(startSheet.id);
+  const view = startSheet.kind === 'drill' ? startSheetDrillView(startSheet.id)
+    : startSheet.kind === 'warmup' ? startSheetWarmupView(startSheet.id)
+      : startSheetChallengeView(startSheet.id);
   if (!view) return false;
   const kicker = document.getElementById('startSheetKicker');
   const title = document.getElementById('startSheetTitle');
@@ -226,4 +248,164 @@ function startSheetUndoDrill(drillId) {
 function startSheetRefreshViews() {
   if (typeof renderDrillsView === 'function' && currentMainTab === 'drills') renderDrillsView();
   if (typeof renderStatsView === 'function' && currentMainTab === 'stats') renderStatsView();
+}
+
+/* --- Aufwärmen (v4.238.0) ---
+   Verhält sich wie ein Training: Fenster mit Ablauf und Start-Knopf, der gemeinsame Trainings-Timer läuft
+   unten mit (Pause, Stopp, Bildschirm bleibt an), Phasen haken sich mit der Zeit ab, Ton beim Wechsel.
+   Abschluss über „Erledigt“ oder von selbst, wenn die Zeit um ist. */
+
+let warmupSheetIdx = -1;     // zuletzt gesehene Phase des laufenden Aufwärmens
+let warmupSheetWarned = -1;  // Phase, für die das „gleich vorbei“-Signal schon kam
+
+function warmupRunningKey() {
+  return typeof sessionTimer !== 'undefined' && sessionTimer && sessionTimer.kind === 'warmup'
+    ? startSheetWarmupKeyFromRef(sessionTimer.ref) : null;
+}
+
+function warmupElapsedMs() {
+  return sessionTimer ? sessionTimerResolve(sessionTimer, Date.now()).elapsedMs : 0;
+}
+
+function warmupPhasesDoneToday(key) {
+  const r = WARMUP_ROUTINES[key];
+  return r ? r.phases.filter(p => hasRepOn('warmup', `${key}-${p.id}`)).length : 0;
+}
+
+function warmupSheetGain(key) {
+  const r = WARMUP_ROUTINES[key];
+  return r ? (r.phases.length - warmupPhasesDoneToday(key)) * XP_RULES.warmupPhase : 0;
+}
+
+function openWarmupSheet(key) {
+  const run = warmupRunningKey();
+  openStartSheet('warmup', run || (WARMUP_ROUTINES[key] ? key : 'round15'));
+}
+
+function startSheetWarmupView(key) {
+  const r = WARMUP_ROUTINES[key];
+  if (!r) return null;
+  const ref = startSheetWarmupRef(key, localDateKey());
+  const running = isSessionTimerRunning('warmup', ref);
+  const other = !running && warmupRunningKey();
+  const st = running ? startSheetWarmupState(r.phases, r.totalMinutes, warmupElapsedMs()) : null;
+  const doneCount = warmupPhasesDoneToday(key);
+  const allDone = doneCount === r.phases.length;
+  const gain = warmupSheetGain(key);
+  const list = `<ol class="ck-prev-list wu-sheet-list" aria-label="Ablauf">
+      ${r.phases.map((p, n) => {
+        const ok = running ? n < st.idx : hasRepOn('warmup', `${key}-${p.id}`);
+        const cur = running && n === st.idx;
+        return `<li class="${ok ? 'ss-done' : ''} ${cur ? 'wu-cur' : ''}"><span class="ck-prev-n" aria-hidden="true">${ok ? '✓' : n + 1}</span>
+          <span><b>${p.title}</b><em>${p.club}</em>${cur ? `<span class="wu-sheet-details">${p.details}</span>` : ''}</span>
+          <small>${p.endMin - p.startMin} Min.</small></li>`;
+      }).join('')}
+    </ol>`;
+  const next = running ? r.phases[st.idx + 1] : null;
+  const nextLine = running ? `<div class="wu-sheet-next">${next ? `Als Nächstes in ${formatSecondsMMSS(st.untilNext)}: ${next.title}` : `Danach: ab zu Tee 1 (noch ${formatSecondsMMSS(st.untilNext)})`}</div>` : '';
+  const picks = running ? '' : `<div class="md-segmented-group wu-sheet-pick" role="group" aria-label="Dauer wählen">
+      ${Object.keys(WARMUP_ROUTINES).map(k => `<button type="button" class="md-segmented-btn ${k === key ? 'selected' : ''}" aria-pressed="${k === key}" onclick="openStartSheet('warmup', '${k}')">${WARMUP_ROUTINES[k].totalMinutes} Min.</button>`).join('')}
+    </div>`;
+  const signal = `<button type="button" class="ck-prev-edit" onclick="toggleWarmupSignal(); renderStartSheet()" aria-pressed="${warmupSignalOn}"><span class="material-symbols-rounded" aria-hidden="true">${warmupSignalOn ? 'notifications_active' : 'notifications_off'}</span>Ton ${warmupSignalOn ? 'an' : 'aus'}</button>`;
+  let actions;
+  if (running) {
+    actions = `${sessionTimerRowHtml('warmup', ref, '', false)}
+      ${nextLine}
+      ${startSheetBtn(`startSheetFinishWarmup('${key}')`, 'check', 'Aufwärmen abschließen', gain)}`;
+  } else {
+    actions = `${allDone ? '<div class="ss-state"><span class="material-symbols-rounded filled" aria-hidden="true">task_alt</span>Heute aufgewärmt</div>' : ''}
+      ${other ? '<p class="sc-hint" style="margin: 0; text-align: center;">Ein anderes Training läuft – Start beendet es und speichert seine Zeit.</p>' : ''}
+      ${startSheetBtn(`startSheetStartWarmup('${key}')`, 'play_arrow', allDone ? 'Nochmal aufwärmen' : 'Aufwärmen starten', gain)}
+      ${allDone ? '' : `<button type="button" class="md-text-btn ss-secondary" onclick="startSheetLogWarmup('${key}')">Schon aufgewärmt? Nur eintragen</button>`}`;
+  }
+  return {
+    kicker: 'Aufwärmen · vor der Runde',
+    title: r.activityLabel,
+    html: `
+      ${picks}
+      <div class="ck-prev-top">
+        <h3 class="ck-prev-title font-display">Dein Warm-up</h3>
+        <span class="ck-prev-min">${r.totalMinutes} Min.</span>
+      </div>
+      <div class="ck-prev-sub"><span>${escStart(r.totalBallsLabel)}</span>${running ? `<span class="ss-count">${Math.min(st.idx, r.phases.length)}/${r.phases.length}</span>` : signal}</div>
+      ${running ? '' : `<div class="ss-info">${r.mentalMotto}</div>`}
+      ${list}
+      ${actions}`
+  };
+}
+
+function startSheetStartWarmup(key) {
+  const r = WARMUP_ROUTINES[key];
+  if (!r) return;
+  if (typeof unlockWarmupAudio === 'function') unlockWarmupAudio();
+  warmupSheetIdx = 0;
+  warmupSheetWarned = -1;
+  startSessionTimer({ kind: 'warmup', ref: startSheetWarmupRef(key, localDateKey()), label: `Aufwärmen · ${r.totalMinutes} Min.`, plannedMin: r.totalMinutes });
+  renderStartSheet();
+}
+
+// Phase abhaken (XP je Phase, einmal am Tag) – ohne eigenen Verlaufseintrag je Phase
+function warmupMarkPhase(key, phase) {
+  if (!phase || hasRepOn('warmup', `${key}-${phase.id}`)) return;
+  addRep('warmup', `${key}-${phase.id}`);
+}
+
+// Ein Eintrag im Verlauf wie bei einem Drill; der Timer schreibt beim Stopp die gemessene Zeit hinein
+function warmupLogAll(key) {
+  const r = WARMUP_ROUTINES[key];
+  if (!r) return;
+  withXpFeedback(() => {
+    r.phases.forEach(p => warmupMarkPhase(key, p));
+    recordActivityEvent(startSheetWarmupRef(key, localDateKey()), 'warmup', r.activityLabel, `${r.phases.length} Phasen`, r.totalMinutes);
+  });
+  savePersistedState();
+}
+
+function startSheetFinishWarmup(key, auto) {
+  const r = WARMUP_ROUTINES[key];
+  if (!r) return;
+  const ref = startSheetWarmupRef(key, localDateKey());
+  warmupLogAll(key);
+  const min = isSessionTimerRunning('warmup', ref) ? stopSessionTimer({ reason: 'done' }) : 0;
+  warmupSheetIdx = -1;
+  if (auto && typeof playWarmupSignal === 'function') playWarmupSignal('done');
+  closeStartSheet();
+  startSheetRefreshViews();
+  if (typeof renderRoundsView === 'function' && typeof ROUND_TABS !== 'undefined' && ROUND_TABS.includes(currentMainTab)) renderRoundsView();
+  celebrate('Warm-up geschafft!', `Du bist bereit für Tee 1.${min >= 1 ? ` · ${min} Min.` : ''}`, { icon: 'sports_golf', sound: !auto });
+}
+
+function startSheetLogWarmup(key) {
+  warmupLogAll(key);
+  startSheetRefreshViews();
+  renderStartSheet();
+}
+
+// Vom Trainings-Timer jede Sekunde: Phasenwechsel abhaken und melden, am Ende abschließen
+function warmupSheetTick(elapsedMs) {
+  const key = warmupRunningKey();
+  const r = key && WARMUP_ROUTINES[key];
+  if (!r) return;
+  const st = startSheetWarmupState(r.phases, r.totalMinutes, elapsedMs);
+  if (st.done) { startSheetFinishWarmup(key, true); return; }
+  if (warmupSheetIdx < 0) warmupSheetIdx = st.idx; // nach Neuladen: ohne Signal weiter
+  if (st.idx > warmupSheetIdx) {
+    for (let i = warmupSheetIdx; i < st.idx; i++) warmupMarkPhase(key, r.phases[i]);
+    savePersistedState();
+    warmupSheetIdx = st.idx;
+    if (typeof playWarmupSignal === 'function') playWarmupSignal('phase');
+    if (isStartSheetOpen()) renderStartSheet();
+    return;
+  }
+  const p = r.phases[st.idx];
+  if (p && st.untilNext <= 30 && warmupSheetWarned !== st.idx && p.endMin - p.startMin >= 2) {
+    warmupSheetWarned = st.idx;
+    if (typeof playWarmupSignal === 'function') playWarmupSignal('soon');
+  }
+  const nextEl = document.querySelector('#startSheetCard .wu-sheet-next');
+  if (nextEl && startSheet && startSheet.kind === 'warmup') {
+    const next = r.phases[st.idx + 1];
+    nextEl.textContent = next ? `Als Nächstes in ${formatSecondsMMSS(st.untilNext)}: ${next.title}` : `Danach: ab zu Tee 1 (noch ${formatSecondsMMSS(st.untilNext)})`;
+    nextEl.classList.toggle('soon', st.untilNext <= 30);
+  }
 }
