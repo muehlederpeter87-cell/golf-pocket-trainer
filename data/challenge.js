@@ -468,13 +468,13 @@ const CHALLENGE_FOCUS = [
   { key: 'bunker', icon: '🏖️', label: 'Bunker', checkin: ['shortgame'],
     drills: {
       home: ['drill-indoor-bunker-setup', 'drill-indoor-chip-towels'],
-      out: ['drill-bunker-setup', 'drill-bunker-line', 'drill-bunker-distance', 'drill-bunker-lies']
+      out: ['drill-bunker-setup', 'drill-bunker-line', 'drill-bunker-distance', 'drill-bunker-lies', 'drill-bunker-long']
     } },
   // v4.96.0: weitere Bereiche mit fester Drill-Auswahl (für die neuen Themen-Challenges)
   { key: 'irons', icon: '🎯', label: 'Eisen & Treffmoment', checkin: ['irons'],
     drills: {
       home: ['drill-indoor-lowpoint', 'drill-indoor-halfswing', 'drill-indoor-impact', 'drill-indoor-towelarms'],
-      out: ['drill-iron-towel', 'drill-iron-line', 'drill-iron-compression', 'drill-iron-gate', 'drill-iron-carryladder']
+      out: ['drill-iron-towel', 'drill-iron-line', 'drill-iron-compression', 'drill-iron-gate', 'drill-iron-carryladder', 'drill-hybrid-sweep', 'drill-iron-slopes']
     } },
   { key: 'wedges', icon: '📐', label: 'Wedge-Distanzen', checkin: ['shortgame'],
     drills: {
@@ -483,7 +483,7 @@ const CHALLENGE_FOCUS = [
     } },
   { key: 'driving', icon: '🛣️', label: 'Fairway treffen', checkin: ['driver'],
     drills: {
-      home: ['drill-indoor-pump', 'drill-indoor-towelarms', 'drill-indoor-slowmo', 'drill-indoor-metronome'],
+      home: ['drill-indoor-pump', 'drill-indoor-towelarms', 'drill-indoor-slowmo', 'drill-indoor-metronome', 'drill-indoor-driver-setup'],
       out: ['drill-driver-headcover', 'drill-driver-fairway', 'drill-driver-tempo', 'drill-driver-teeheight', 'drill-driver-step']
     } },
   { key: 'mobility', icon: '🤸', label: 'Beweglichkeit', checkin: [],
