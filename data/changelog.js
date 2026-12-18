@@ -5,12 +5,13 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'v4.217.0',
     date: 'Aktuell',
-    title: 'GPS auf der Runde ist jetzt ein Schalter',
+    title: 'GPS als Schalter, Fremddaten einbinden',
     latest: true,
     notes: [
       'GPS auf der Runde ist ab jetzt aus: Ohne hinterlegte Platzdaten musst du jedes Grün erst selbst einmessen, bevor die Entfernungen etwas bringen.',
       'Wer es trotzdem nutzen will, schaltet es unter Menü ⋮ → Einstellungen → Runde → „GPS auf der Runde“ ein. Dann sind Entfernung zum Grün, Einmessen, Schläge tracken und der automatische Lochwechsel wie bisher in der Loch-Eingabe.',
-      'Bereits eingemessene Grüns, Hindernisse und getrackte Schläge bleiben gespeichert.'
+      'Bereits eingemessene Grüns, Hindernisse und getrackte Schläge bleiben gespeichert.',
+      'Daten & Backup: „Runden importieren“ heißt jetzt „Fremddaten einbinden“ → „Runden aus anderen Apps“. Dort steht, welche Apps gehen – aktuell Garmin und Hole19.'
     ]
   },
   {

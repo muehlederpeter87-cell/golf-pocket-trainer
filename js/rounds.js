@@ -6,6 +6,13 @@
 
 // Herkunft importierter Runden (Garmin seit v4.163.0) und Anleitung für den Garmin-Import
 const ROUND_SOURCES = ['hole19', 'garmin'];
+// v4.217.0: Apps, deren Runden „Fremddaten einbinden“ (Daten & Backup) übernimmt – neue App hier eintragen
+const ROUND_IMPORT_APPS = ['Garmin', 'Hole19'];
+
+// „Garmin und Hole19“ bzw. „A, B und C“
+function roundImportAppsText(apps = ROUND_IMPORT_APPS) {
+  return apps.length < 2 ? apps.join('') : `${apps.slice(0, -1).join(', ')} und ${apps[apps.length - 1]}`;
+}
 const GARMIN_GUIDE_URL = 'https://github.com/muehlederpeter87-cell/golf-pocket-trainer/blob/main/tools/garmin/ANLEITUNG.md';
 let scoredRounds = [];   // { id, date, course, holes, status: 'active'|'done', cur, h: [{ par, s, p, fw, pen }] }
 let savedCourses = [];   // { name, holes, pars: [] } – Pars werden für die nächste Runde übernommen
@@ -2917,7 +2924,7 @@ function renderRoundLogHtml() {
         </span>
       </div>
       ${emptySignin ? '<p class="sc-hint" style="margin: 0;">Neues Gerät? Melde dich an – dann kommen deine Runden aus deinem Konto.</p>' : ''}
-      <button type="button" class="rl-import-link" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span><span>Runden von Garmin? Importieren</span></button>
+      <button type="button" class="rl-import-link" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span><span>Runden aus ${roundImportAppsText().replace(' und ', ' oder ')}? Einbinden</span></button>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
       ${emptySignin ? '<button type="button" class="md-outlined-btn" style="width: 100%; justify-content: center;" onclick="accountOpenFromHint(\'signin\')"><span class="material-symbols-rounded" style="font-size: 18px;">login</span><span>Anmelden</span></button>' : ''}
     </article>`;
