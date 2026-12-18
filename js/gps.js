@@ -365,6 +365,28 @@ function gpsSupported() {
   return typeof navigator !== 'undefined' && !!navigator.geolocation;
 }
 
+// v4.217.0: GPS auf der Runde ist ein Schalter in den Einstellungen und anfangs aus –
+// ohne hinterlegte Platzdaten (Grüns, Hindernisse) bringt er noch wenig. Eingemessene Punkte bleiben erhalten.
+function gpsFeatureOn() {
+  try { return localStorage.getItem('gpg_gps_feature') === '1'; } catch (e) { return false; }
+}
+
+function toggleGpsFeature() {
+  const on = !gpsFeatureOn();
+  try { localStorage.setItem('gpg_gps_feature', on ? '1' : '0'); } catch (e) {}
+  if (!on) { stopGpsWatch(); gpsUi.pos = null; gpsUi.error = null; gpsUi.scored = null; }
+  updateGpsFeatureMenu();
+}
+
+function updateGpsFeatureMenu() {
+  if (typeof document === 'undefined') return;
+  const on = gpsFeatureOn();
+  const icon = document.getElementById('gpsFeatureIcon');
+  const badge = document.getElementById('gpsFeatureBadge');
+  if (icon) icon.textContent = on ? 'my_location' : 'location_disabled';
+  if (badge) badge.textContent = on ? 'An' : 'Aus';
+}
+
 function gpsWanted() {
   try { return localStorage.getItem('gpg_gps_on') === '1'; } catch (e) { return false; }
 }
@@ -791,6 +813,7 @@ function gpsMarksCount(presetId, courseName) {
 }
 
 function gpsCourseLineHtml(presetId, courseName, holes) {
+  if (!gpsFeatureOn()) return '';
   const n = gpsGreensCount(presetId, courseName);
   const m = gpsMarksCount(presetId, courseName);
   if (!n && !m) return '';
@@ -873,6 +896,7 @@ function gpsBoxInnerHtml(r) {
 }
 
 function gpsBoxHtml(r) {
+  if (!gpsFeatureOn()) return '';
   return `<div id="gpsBox" class="gps-box">${gpsBoxInnerHtml(r)}</div>`;
 }
 

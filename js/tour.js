@@ -5,7 +5,7 @@
 
 const TOUR_GOALS = [
   { key: 'train', icon: 'fitness_center', label: 'Gezielt trainieren', sub: 'Ein Plan für Range, Übungsgrün oder Zuhause' },
-  { key: 'play', icon: 'golf_course', label: 'Runden mitschreiben', sub: 'Loch für Loch scoren, mit GPS-Entfernungen' },
+  { key: 'play', icon: 'golf_course', label: 'Runden mitschreiben', sub: 'Loch für Loch scoren, schnell genug für den Platz' },
   { key: 'tech', icon: 'videocam', label: 'Technik verbessern', sub: 'Drills, Schwung-Video und Schlagtechnik' },
   { key: 'hcp', icon: 'trending_down', label: 'Handicap senken', sub: 'Sehen, wo du Schläge verlierst' },
   { key: 'pr', icon: 'school', label: 'Platzreife schaffen', sub: 'Schritt für Schritt aufs Spiel vorbereitet' }
