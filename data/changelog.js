@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.232.0',
+    version: 'v4.233.0',
     date: 'Aktuell',
-    title: 'Neue Runde aufgeräumt',
+    title: 'Abschlag aufs Logo',
     latest: true,
+    notes: [
+      'Tipp oben links auf das Logo mit Tee und Ball: Der Ball fliegt vom Tee, dazu kommt eine zufällige Drive-Weite. Dein weitester Drive wird als Rekord gespeichert.',
+      'Ab und zu geht einer daneben, getoppt oder als Slice. Ganz selten gelingt ein Monster-Drive.',
+      'Kleines Geheimnis: Wer das Logo fünfmal schnell hintereinander antippt, wird überrascht.'
+    ]
+  },
+  {
+    version: 'v4.232.0',
+    date: 'Vorherige Version',
+    title: 'Neue Runde aufgeräumt',
+    latest: false,
     notes: [
       'Mitspieler stehen als kompakte Zeile mit Bild, HCP, Abschlag und Vorgabe – nicht mehr doppelt als Chip und Eingabefelder. Antippen des Namens öffnet die Felder zum Ändern.',
       'Netto/Brutto und „Zählt im Cup“ stehen in einer Zeile, ohne zusätzliche Erklärtexte.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.231.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Auf einen Blick: wann die Einheit dran ist',
     latest: false,
     notes: [
