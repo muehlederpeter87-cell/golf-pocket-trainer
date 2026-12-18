@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.216.0';
+const APP_VERSION = 'v4.217.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -1080,6 +1080,7 @@ window.addEventListener('DOMContentLoaded', () => {
   challengeAutoResume();
   initSessionTimer();
   updateSuccessSoundMenu();
+  updateGpsFeatureMenu();
   updateChallengeMenuBadge();
   updateStatsMenuBadge();
   renderProfileHeader();

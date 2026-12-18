@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.216.0',
+    version: 'v4.217.0',
     date: 'Aktuell',
-    title: 'Profil und Cups aufgeräumt',
+    title: 'GPS als Schalter, Fremddaten einbinden',
     latest: true,
+    notes: [
+      'GPS auf der Runde ist ab jetzt aus: Ohne hinterlegte Platzdaten musst du jedes Grün erst selbst einmessen, bevor die Entfernungen etwas bringen.',
+      'Wer es trotzdem nutzen will, schaltet es unter Menü ⋮ → Einstellungen → Runde → „GPS auf der Runde“ ein. Dann sind Entfernung zum Grün, Einmessen, Schläge tracken und der automatische Lochwechsel wie bisher in der Loch-Eingabe.',
+      'Bereits eingemessene Grüns, Hindernisse und getrackte Schläge bleiben gespeichert.',
+      'Daten & Backup: „Runden importieren“ heißt jetzt „Fremddaten einbinden“ → „Runden aus anderen Apps“. Dort steht, welche Apps gehen – aktuell Garmin und Hole19.'
+    ]
+  },
+  {
+    version: 'v4.216.0',
+    date: 'Vorherige Version',
+    title: 'Profil und Cups aufgeräumt',
+    latest: false,
     notes: [
       'Profil: „Angaben bearbeiten“ steht direkt unter deiner Profilkarte und ist zugeklappt. Das Profilbild wählst du jetzt dort mit – ein Tipp aufs Bild oben springt hin. Ohne Namen zeigt die Karte „Name eintragen“ statt eines Hinweistexts.',
       'Der Hinweis zum Speicherort und „Profil löschen“ stehen jetzt in den Angaben, die Konto-Zeile kommt ohne „An/Aus“-Schild aus.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.215.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Garmin-Runden direkt ins Konto',
     latest: false,
     notes: [

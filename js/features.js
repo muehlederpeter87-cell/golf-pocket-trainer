@@ -7,7 +7,7 @@ const FEATURE_SECTIONS = [
     key: 'play', icon: 'golf_course', label: 'Spielen',
     title: 'Jede Runde zählt',
     text: 'Schreib deine Runde Loch für Loch mit – schnell genug für den Platz.',
-    points: ['Scorekarte mit Putts, Fairway und Grün', 'Aufwärmen in 5, 15 oder 45 Minuten', 'Runden von Garmin übernehmen'],
+    points: ['Scorekarte mit Putts, Fairway und Grün', 'Aufwärmen in 5, 15 oder 45 Minuten', 'Runden von Garmin und Hole19 übernehmen'],
     cta: 'Runde starten', go: 'rounds'
   },
   {

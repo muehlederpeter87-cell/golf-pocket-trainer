@@ -23,6 +23,7 @@ function sgCardHtml(done) {
   const agg = computeRoundsAggregate(rounds);
   const head = `<div class="md-home-section">Strokes Gained · getrackte Schläge</div>`;
   if (!agg.trackedHoles) {
+    if (typeof gpsFeatureOn === 'function' && !gpsFeatureOn()) return '';
     return `${head}
     <article class="md-home-card">
       <p class="sc-hint" style="margin: 0;">Tracke deine Schläge per GPS in der Loch-Eingabe. Ab 9 getrackten Löchern siehst du hier Strokes Gained.</p>
