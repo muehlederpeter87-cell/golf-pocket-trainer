@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.215.0',
+    version: 'v4.216.0',
     date: 'Aktuell',
     title: 'Profil und Cups aufgeräumt',
     latest: true,
@@ -15,8 +15,19 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.214.0',
+    version: 'v4.215.0',
     date: 'Vorherige Version',
+    title: 'Garmin-Runden direkt ins Konto',
+    latest: false,
+    notes: [
+      'Das Garmin-Programm am Computer kann deine Runden jetzt direkt in dein Konto laden – ohne Datei, die du aufs Handy schicken musst.',
+      'Die App übernimmt sie beim nächsten Öffnen von selbst, wie beim Import: keine doppelten Runden, deine eigenen Einträge bleiben.',
+      'Das klappt für jeden mit Konto, auch für Golffreunde: Jeder lässt das Programm mit der eigenen Garmin-Anmeldung und dem eigenen Konto laufen.'
+    ]
+  },
+  {
+    version: 'v4.214.0',
+    date: 'Ältere Version',
     title: 'Kalender aufgeräumt',
     latest: false,
     notes: [

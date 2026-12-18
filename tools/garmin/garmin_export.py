@@ -16,6 +16,11 @@ Zwei Schritte, auch einzeln aufrufbar:
   python3 garmin_export.py sync --email du@example.com     # beides nacheinander
   python3 garmin_export.py pruefen    # Prüfbericht: was gelesen wurde, was fehlt
   python3 garmin_export.py teilen     # anonymisierte ZIP zum Verschicken (garmin-pruefen.zip)
+  python3 garmin_export.py sync --hochladen --konto du@example.com   # direkt ins App-Konto
+
+Mit --hochladen landen die Runden direkt im Konto des Golf Pocket Trainers (Eingang, supabase/import.sql);
+die App übernimmt sie beim nächsten Öffnen. Das App-Passwort wird ebenfalls nie gespeichert, nur eine
+Anmeldung in ~/.golf-pocket-trainer-konto.json (anpassbar mit --konto-datei).
 
 Die Runden-Datei lädst du in der App unter „Runden importieren“. Runden, die es dort
 schon gibt (gleiches Datum, gleich viele Löcher, gleiche Schlagzahl), werden nicht
@@ -34,12 +39,19 @@ import json
 import os
 import re
 import sys
+import hashlib
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 APP_ID = 'golf-pocket-trainer'
 DEFAULT_PARS_18 = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5]
 FAIRWAY = {'HIT': 'hit', 'LEFT': 'left', 'RIGHT': 'right'}
+# Dasselbe Supabase-Projekt wie die App (data/cup-config.js). Der Schlüssel ist absichtlich öffentlich.
+APP_URL = os.getenv('GPT_SUPABASE_URL', 'https://svsivhfbhtoccouwatvu.supabase.co')
+APP_KEY = os.getenv('GPT_SUPABASE_KEY', 'sb_publishable_br3ZNROUPr1-_w4hB-dYmQ_vOswtArQ')
+UPLOAD_BATCH = 50
 
 
 # ---------------------------------------------------------------- Hilfen
@@ -403,12 +415,123 @@ def fetch(api, raw_dir: Path, shots=False, refresh=False, pause=1.0):
     print(f'{len(summaries)} Scorecards bei Garmin, {new} neu geladen → {raw_dir}/')
 
 
+# ---------------------------------------------------------------- Ins App-Konto hochladen
+
+class KontoError(Exception):
+    pass
+
+
+def _konto_request(path, body, token=None):
+    headers = {'Content-Type': 'application/json', 'apikey': APP_KEY}
+    if token:
+        headers['Authorization'] = f'Bearer {token}'
+    req = urllib.request.Request(APP_URL.rstrip('/') + path, data=json.dumps(body).encode('utf-8'),
+                                 headers=headers, method='POST')
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            text = res.read().decode('utf-8')
+    except urllib.error.HTTPError as e:
+        try:
+            info = json.loads(e.read().decode('utf-8'))
+        except ValueError:
+            info = {}
+        msg = str(info.get('msg') or info.get('message') or info.get('error_description') or '')
+        code = str(info.get('error_code') or info.get('code') or info.get('error') or '')
+        raise KontoError(konto_error_text(e.code, code, msg)) from None
+    except urllib.error.URLError as e:
+        raise KontoError(f'Keine Verbindung zum App-Konto ({e.reason}). Internet prüfen.') from None
+    return json.loads(text) if text.strip() else None
+
+
+def konto_error_text(status, code, msg):
+    m = msg.lower()
+    if code == 'invalid_credentials' or 'invalid login credentials' in m:
+        return 'Anmeldung beim App-Konto fehlgeschlagen: E-Mail oder Passwort stimmt nicht.'
+    if code == 'PGRST202' or 'could not find the function' in m:
+        return 'Der Runden-Eingang ist im Supabase-Projekt noch nicht eingerichtet (supabase/import.sql ausführen).'
+    if 'inbox full' in m:
+        return 'Im Eingang warten schon zu viele Runden. Öffne zuerst die App, damit sie sie übernimmt.'
+    if status == 429:
+        return 'Zu viele Versuche beim App-Konto. Bitte in ein paar Minuten nochmal.'
+    if status in (400, 401, 403) and ('refresh' in m or 'jwt' in m or code in ('refresh_token_not_found', 'session_not_found')):
+        return 'Die Anmeldung beim App-Konto ist abgelaufen. Bitte einmal mit --konto neu anmelden.'
+    return f'App-Konto: {msg or code or status}'
+
+
+def _save_session(path: Path, s: dict):
+    data = {'email': (s.get('user') or {}).get('email', ''), 'refresh_token': s['refresh_token']}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data), encoding='utf-8')
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
+def konto_login(email, session_file):
+    """Gibt ein Zugangs-Token fürs App-Konto zurück. Nutzt die gespeicherte Anmeldung, sonst E-Mail + Passwort."""
+    path = Path(session_file).expanduser()
+    stored = {}
+    if path.exists():
+        try:
+            stored = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            stored = {}
+    same = not email or str(stored.get('email', '')).lower() == email.strip().lower()
+    if stored.get('refresh_token') and same:
+        try:
+            s = _konto_request('/auth/v1/token?grant_type=refresh_token', {'refresh_token': stored['refresh_token']})
+            _save_session(path, s)  # Supabase gibt jedes Mal ein neues Erneuerungs-Token aus
+            return s['access_token']
+        except KontoError:
+            if not email:
+                raise KontoError('Die Anmeldung beim App-Konto ist abgelaufen. Bitte einmal mit --konto neu anmelden.')
+    if not email:
+        raise KontoError('Noch nicht beim App-Konto angemeldet: bitte einmal --konto du@example.com angeben '
+                         '(E-Mail deines Kontos im Golf Pocket Trainer).')
+    password = os.getenv('GPT_KONTO_PASSWORD') or getpass.getpass('Passwort deines App-Kontos (Golf Pocket Trainer): ')
+    s = _konto_request('/auth/v1/token?grant_type=password', {'email': email.strip().lower(), 'password': password})
+    _save_session(path, s)
+    return s['access_token']
+
+
+def round_hash(rnd: dict) -> str:
+    return hashlib.sha256(json.dumps(rnd, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()[:16]
+
+
+def pending_uploads(rounds, sent: dict):
+    """Nur neue oder geänderte Runden hochladen (sent: Runden-ID → Hash)."""
+    return [r for r in rounds if sent.get(r['id']) != round_hash(r)]
+
+
+def upload_items(rounds):
+    return [{'key': r['id'], 'payload': build_payload([r])} for r in rounds]
+
+
+def upload(rounds, token, sent_file: Path, post=None):
+    """Legt neue Runden im Eingang des App-Kontos ab. Gibt die Zahl der hochgeladenen Runden zurück."""
+    post = post or (lambda items: _konto_request('/rest/v1/rpc/import_add', {'p_source': 'garmin', 'p_items': items}, token))
+    try:
+        sent = json.loads(sent_file.read_text(encoding='utf-8')) if sent_file.exists() else {}
+    except (OSError, ValueError):
+        sent = {}
+    todo = pending_uploads(rounds, sent)
+    for i in range(0, len(todo), UPLOAD_BATCH):
+        batch = todo[i:i + UPLOAD_BATCH]
+        post(upload_items(batch))
+        for r in batch:
+            sent[r['id']] = round_hash(r)
+        sent_file.write_text(json.dumps(sent, indent=1), encoding='utf-8')  # nach jedem Teil merken
+    return len(todo)
+
+
 # ---------------------------------------------------------------- Aufruf
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Garmin-Golf-Scorecards → Runden-Datei des Golf Pocket Trainers')
-    ap.add_argument('cmd', choices=['fetch', 'convert', 'sync', 'pruefen', 'teilen'],
-                    help='sync = holen und umwandeln; pruefen = Prüfbericht; teilen = anonymisierte ZIP zum Verschicken')
+    ap.add_argument('cmd', choices=['fetch', 'convert', 'sync', 'hochladen', 'pruefen', 'teilen'],
+                    help='sync = holen und umwandeln; hochladen = Rohdaten umwandeln und ins App-Konto laden; '
+                         'pruefen = Prüfbericht; teilen = anonymisierte ZIP zum Verschicken')
     ap.add_argument('--email', default=os.getenv('GARMIN_EMAIL'))
     ap.add_argument('--tokens', default=os.getenv('GARMINTOKENS', '~/.garminconnect'))
     ap.add_argument('--raw', default='garmin-raw', help='Ordner für die Rohdaten (Standard: garmin-raw)')
@@ -417,12 +540,29 @@ def main(argv=None):
     ap.add_argument('--shots', action='store_true', help='Schlagdaten pro Loch mitspeichern (noch nicht umgewandelt)')
     ap.add_argument('--refresh', action='store_true', help='schon geladene Scorecards neu holen')
     ap.add_argument('--zip', default='garmin-pruefen.zip', help='Datei für „teilen“ (Standard: garmin-pruefen.zip)')
+    ap.add_argument('--hochladen', action='store_true', help='Runden direkt ins App-Konto laden statt nur in die Datei')
+    ap.add_argument('--konto', default=os.getenv('GPT_KONTO_EMAIL'),
+                    help='E-Mail deines App-Kontos (nur beim ersten Mal nötig)')
+    ap.add_argument('--konto-datei', default='~/.golf-pocket-trainer-konto.json', help='gespeicherte Anmeldung fürs App-Konto')
+    ap.add_argument('--gesendet', default='garmin-hochgeladen.json', help='merkt sich, welche Runden schon hochgeladen sind')
     a = ap.parse_args(argv)
     raw_dir = Path(a.raw)
+    if a.cmd == 'hochladen':
+        a.hochladen = True
+    if a.hochladen and a.cmd not in ('convert', 'sync', 'hochladen'):
+        sys.exit('--hochladen geht nur mit sync, convert oder hochladen.')
+    token = None
+    if a.hochladen:  # zuerst anmelden: ein Tippfehler fällt auf, bevor Garmin abgefragt wird
+        try:
+            token = konto_login(a.konto, a.konto_datei)
+        except KontoError as e:
+            sys.exit(str(e))
+        except KeyboardInterrupt:
+            sys.exit('\nAbgebrochen.')
 
     if a.cmd in ('fetch', 'sync'):
         fetch(login(a.email, a.tokens), raw_dir, shots=a.shots, refresh=a.refresh)
-    if a.cmd in ('convert', 'sync'):
+    if a.cmd in ('convert', 'sync', 'hochladen'):
         rounds, skipped = convert_dir(raw_dir)
         if a.since:
             rounds = [r for r in rounds if r['date'] >= a.since]
@@ -431,7 +571,16 @@ def main(argv=None):
             print('  ' + round_line(r))
         for name, why in skipped:
             print(f'  übersprungen: {name} ({why})')
-        print(f'{len(rounds)} Runden → {a.out}  (in der App: Verlauf → Runden → Runden importieren)')
+        if not a.hochladen:
+            print(f'{len(rounds)} Runden → {a.out}  (in der App: Einstellungen → Daten & Backup → Runden importieren)')
+        else:
+            try:
+                n = upload(rounds, token, Path(a.gesendet))
+            except KontoError as e:
+                sys.exit(str(e))
+            print(f'{len(rounds)} Runden gelesen, {n} neu ins App-Konto geladen. '
+                  'Die App übernimmt sie beim nächsten Öffnen (angemeldet mit diesem Konto).' if n else
+                  f'{len(rounds)} Runden gelesen, alle schon im App-Konto.')
     if a.cmd == 'pruefen':
         print(check_report(raw_dir))
     if a.cmd == 'teilen':

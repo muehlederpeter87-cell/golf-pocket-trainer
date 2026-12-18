@@ -90,6 +90,21 @@ function accountErrorText(err) {
   return 'Das hat nicht geklappt. Bitte später nochmal versuchen.';
 }
 
+/* Runden-Eingang (v4.215.0): Das Garmin-Skript legt Runden im Konto ab (supabase/import.sql), die App übernimmt
+   sie beim Abgleich wie eine Runden-Datei. → { payload: Runden-Datei | null, ids: alle erledigten Einträge } */
+function accountInboxPayload(rows) {
+  const ids = [];
+  const rounds = [];
+  (Array.isArray(rows) ? rows : []).forEach(row => {
+    if (!row || typeof row !== 'object' || typeof row.id !== 'string') return;
+    ids.push(row.id);
+    const p = row.payload;
+    if (!p || typeof p !== 'object' || p.app !== 'golf-pocket-trainer' || !Array.isArray(p.rounds)) return;
+    p.rounds.forEach(r => { if (r && typeof r === 'object') rounds.push(r); });
+  });
+  return { payload: rounds.length ? { app: 'golf-pocket-trainer', kind: 'rounds', rounds } : null, ids };
+}
+
 // Grobe Gerätebezeichnung für „zuletzt gespeichert auf …“
 function accountDeviceLabel(ua) {
   const s = String(ua || '');
@@ -446,6 +461,7 @@ async function accountSyncRun(opts) {
     accountUi.offline = false;
     if (!opts.quiet) showToast('Alles abgeglichen.');
     if (typeof foAfterSync === 'function') foAfterSync();
+    accountImportInbox();
   } catch (e) {
     accountUi.offline = !!e.offline;
     if (!e.offline && accountSignedIn()) {
@@ -456,6 +472,30 @@ async function accountSyncRun(opts) {
     }
   } finally {
     accountUi.busy = false;
+  }
+}
+
+// Nach einem Abgleich: wartende Runden aus dem Eingang übernehmen und dort löschen
+let accountInboxRunning = false;
+async function accountImportInbox() {
+  if (accountInboxRunning || accountReloading || typeof importScoredRounds !== 'function') return;
+  accountInboxRunning = true;
+  try {
+    const { payload, ids } = accountInboxPayload(await accountRpc('import_inbox', {}));
+    if (!ids.length) return;
+    if (payload) {
+      const res = importScoredRounds(payload);
+      if (!res.error && (res.added || res.enriched)) {
+        if (typeof updateMenuBadges === 'function') updateMenuBadges();
+        if (typeof renderTodayShortcuts === 'function') renderTodayShortcuts();
+        if (typeof ROUND_TABS !== 'undefined' && ROUND_TABS.includes(currentMainTab) && roundsUi.mode === 'list') renderRoundsView();
+      }
+    }
+    await accountRpc('import_done', { p_ids: ids });
+  } catch (e) {
+    // import.sql noch nicht ausgeführt oder offline: beim nächsten Abgleich wieder versuchen
+  } finally {
+    accountInboxRunning = false;
   }
 }
 
@@ -814,5 +854,5 @@ function accountInit() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ACCOUNT_ALL_DEVICES_NOTE, accountAllDevicesNote, ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
+  module.exports = { accountInboxPayload, ACCOUNT_ALL_DEVICES_NOTE, accountAllDevicesNote, ACCOUNT_HINTS, ACCOUNT_HINT_SNOOZE_DAYS, accountAddDays, accountHintDue, accountHintSnooze, accountHintPick, ACCOUNT_EXTRA_KEYS, ACCOUNT_MIN_PASSWORD, accountStripCupStore, accountHash, accountContentHash, accountCleanEmail, accountValidEmail, accountCredentialProblem, accountErrorText, accountDeviceLabel, accountSnapshotHasData, accountSyncDecision, accountSanitizeMeta };
 }

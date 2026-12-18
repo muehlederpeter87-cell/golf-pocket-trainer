@@ -26,6 +26,22 @@ pip install garminconnect
 python3 tools/garmin/garmin_export.py sync --email du@example.com
 ```
 
+Direkt ins Konto der App statt in eine Datei (braucht `supabase/import.sql` im Supabase-Projekt):
+
+```bash
+# Beim ersten Mal mit der E-Mail des App-Kontos; das App-Passwort wird abgefragt, gemerkt wird nur
+# eine Anmeldung in ~/.golf-pocket-trainer-konto.json
+python3 tools/garmin/garmin_export.py sync --hochladen --konto du@example.com
+# danach, z. B. als regelmäßiger Job
+python3 tools/garmin/garmin_export.py sync --hochladen
+```
+
+Die Runden landen im Eingang des Kontos (eine Zeile pro Runde, Schlüssel = Runden-ID). Die App holt sie beim
+nächsten Abgleich, übernimmt sie mit demselben Import wie eine Runden-Datei und leert den Eingang. Das Skript
+schreibt also nie in den gespeicherten App-Stand und erzeugt keine Abgleich-Konflikte. Welche Runden schon
+oben sind, steht in `garmin-hochgeladen.json`; geänderte Scorecards (z. B. nach `--refresh`) werden erneut
+geschickt und ergänzen in der App nur leere Felder. Jeder Nutzer lädt nur in sein eigenes Konto.
+
 Das ergibt:
 
 - `garmin-raw/` mit den Rohdaten von Garmin (`summary.json`, `scorecard-<id>.json`). Schon geladene Scorecards werden nicht neu geholt.
@@ -38,14 +54,16 @@ Einzelne Schritte und Optionen:
 | `fetch` | nur von Garmin holen |
 | `convert` | nur die Rohdaten in `garmin-runden.json` umwandeln (ohne Netz) |
 | `pruefen` | Prüfbericht: je Runde, was gelesen wurde, welche Felder Garmin liefert und was fehlt (ohne Netz) |
+| `hochladen` | nur die Rohdaten umwandeln und ins App-Konto laden (ohne Garmin) |
+| `--hochladen`, `--konto`, `--konto-datei`, `--gesendet` | ins App-Konto laden; E-Mail des App-Kontos (nur beim ersten Mal); Datei für die Anmeldung; Datei mit schon geladenen Runden |
 | `teilen` | `garmin-pruefen.zip` zum Verschicken: Rohdaten ohne Namen, Orte, GPS und Personen-IDs, dazu der Prüfbericht |
 | `--since 2026-01-01` | nur Runden ab diesem Tag in die Datei |
 | `--shots` | Schlagdaten pro Loch mitspeichern (werden noch nicht umgewandelt) |
 | `--refresh` | alle Scorecards neu holen |
 | `--raw`, `--out`, `--tokens` | andere Ordner und Dateien |
 
-Statt `--email` gehen auch die Umgebungsvariablen `GARMIN_EMAIL` und `GARMIN_PASSWORD`, etwa für einen
-regelmäßigen Job. Das Passwort schreibt das Skript nirgends hin.
+Statt `--email` gehen auch die Umgebungsvariablen `GARMIN_EMAIL` und `GARMIN_PASSWORD`, statt `--konto`
+`GPT_KONTO_EMAIL` und `GPT_KONTO_PASSWORD`, etwa für einen regelmäßigen Job. Das Passwort schreibt das Skript nirgends hin.
 
 ## Was übernommen wird
 
