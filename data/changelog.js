@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.207.0',
+    version: 'v4.208.0',
     date: 'Aktuell',
-    title: 'Training aufgeräumt',
+    title: 'Video-Schwunganalyse aufgeräumt',
     latest: true,
+    notes: [
+      'Ohne Video zeigt der Video-Reiter nur noch das Videofeld mit „Video laden“ und „Kamera starten“ und darunter kurz, was du mit einem Clip machen kannst – plus einen Tipp zum Filmen. Die Seite ist ohne Video nur noch halb so lang.',
+      'Zeitlupe, automatische Analyse, Flugkurve, Referenzlinien und Key-Frames erscheinen, sobald ein Clip geladen oder aufgenommen ist. Bei der Live-Kamera stehen die Referenzlinien bereit.',
+      'Titel und Status stehen jetzt direkt in der Videokarte statt in einer eigenen Karte darüber.'
+    ]
+  },
+  {
+    version: 'v4.207.0',
+    date: 'Vorherige Version',
+    title: 'Training aufgeräumt',
+    latest: false,
     notes: [
       '„Für dich empfohlen“ steht jetzt ganz oben auf der Drills-Seite, darunter „Alle Drills“ mit den Filtern Thema und Ort direkt über der Liste.',
       'Jeder Drill ist eine kompakte Zeile: Bild, Thema und Dauer, Titel, Stufe. Tipp auf die Zeile öffnet Details, Video und Start. Der Fortschrittsbalken erscheint erst ab dem ersten Trainingstag.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.206.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Heute aufgeräumt',
     latest: false,
     notes: [

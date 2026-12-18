@@ -598,7 +598,19 @@ function setComparator(idx, playAnimation = false) {
 /* ========================================================================
    TAB 7: TOOL – VIDEO-SCHWUNGANALYSE (UPLOAD, KAMERA, ZEITLUPE & LINIEN)
    ======================================================================== */
+// v4.208.0: Werkzeuge erst zeigen, wenn ein Clip geladen ist (Linien auch bei der Live-Kamera)
+function swingUpdateVideoState() {
+  const sec = document.getElementById('tabVideo');
+  const video = document.getElementById('swingVideoPlayer');
+  if (!sec || !video) return;
+  const live = !!swingCameraStream;
+  const clip = !live && !!video.getAttribute('src');
+  sec.classList.toggle('vid-live', live);
+  sec.classList.toggle('vid-empty', !live && !clip);
+}
+
 function renderVideoSwingTool() {
+  swingUpdateVideoState();
   renderSwingKeyframesGrid();
   renderSwingAutoPanel();
   renderSwingTracerPanel();
@@ -627,6 +639,7 @@ function handleSwingVideoUpload(event) {
   }
   if (placeholder) placeholder.classList.add('hidden');
   if (statusText) statusText.textContent = `Clip geladen: ${file.name}`;
+  swingUpdateVideoState();
   swingKeyframes = { setup: null, top: null, impact: null, finish: null };
   renderSwingKeyframesGrid();
   resetSwingPose();
@@ -639,6 +652,7 @@ function onSwingVideoLoaded() {
   const dur = Number.isFinite(video.duration) ? video.duration : 0;
   document.getElementById('swingDurationReadout').textContent = `${dur.toFixed(2).replace('.', ',')} s`;
   fitSwingViewportToVideo();
+  swingUpdateVideoState();
   updateSwingScrubberUI();
   drawSwingOverlayCanvas();
 }
@@ -775,6 +789,7 @@ async function toggleSwingCamera() {
     if (recBtn) recBtn.classList.remove('hidden');
     if (camLabel) camLabel.textContent = 'Kamera stoppen';
     if (statusText) statusText.textContent = 'Live-Kamera aktiv (Bereit für Aufnahme)';
+    swingUpdateVideoState();
     drawSwingOverlayCanvas();
   } catch (err) {
     if (statusText) statusText.textContent = 'Kamerazugriff verweigert oder nicht verfügbar.';
@@ -806,6 +821,7 @@ function stopSwingCamera(showPlaceholder = true) {
     document.getElementById('swingViewportPlaceholder')?.classList.remove('hidden');
     if (statusText) statusText.textContent = 'Kamera beendet';
   }
+  swingUpdateVideoState();
   drawSwingOverlayCanvas();
 }
 
@@ -840,6 +856,7 @@ function toggleSwingRecording() {
           video.src = swingObjectUrl;
           video.load();
         }
+        swingUpdateVideoState();
         setSwingSaveButtonVisible(true);
         swingKeyframes = { setup: null, top: null, impact: null, finish: null };
         renderSwingKeyframesGrid();
