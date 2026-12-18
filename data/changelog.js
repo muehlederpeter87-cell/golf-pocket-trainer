@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.205.0',
+    version: 'v4.206.0',
     date: 'Aktuell',
-    title: 'Kalender: Plan oben bei den Terminen',
+    title: 'Heute aufgeräumt',
     latest: true,
+    notes: [
+      'Oben auf Heute steht jetzt direkt, was heute ansteht – der Hinweis zum Profil rutscht nach unten.',
+      '„Spontan trainieren“ und „Runde spielen“ sind zwei kompakte Kacheln nebeneinander statt zwei langer Karten.',
+      'Profil-Hinweis, Backup-Erinnerung und die Reports vom Coach stehen gesammelt unter „Für dich“ am Ende – der Abschnitt erscheint nur, wenn es etwas gibt.'
+    ]
+  },
+  {
+    version: 'v4.205.0',
+    date: 'Vorherige Version',
+    title: 'Kalender: Plan oben bei den Terminen',
+    latest: false,
     notes: [
       'Im Kalender steht „Plan“ jetzt oben neben Training, Runde und Turnier. Ein Tipp öffnet den eigenen Trainingsplan über mehrere Wochen – läuft schon einer, kannst du ihn dort anpassen.',
       'Der Abschnitt „Pläne“ weiter unten erscheint nur noch, wenn ein Plan läuft oder ein Termin auf seine Vorbereitung wartet. Leere Hinweiskarten sind weg.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.204.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Feedback senden',
     latest: false,
     notes: [

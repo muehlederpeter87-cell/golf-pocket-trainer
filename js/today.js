@@ -79,19 +79,19 @@ function renderTodayHeader() {
   const now = new Date();
   const form = todayGolfForm();
   const status = golfFormStatus(form.value, form.lastDay !== null);
-  const since = form.daysSince === null ? 'neu' : form.daysSince === 0 ? 'heute trainiert' : form.daysSince === 1 ? 'vor 1 Tag' : `vor ${form.daysSince} Tagen`;
+  const since = form.daysSince === null ? '' : form.daysSince === 0 ? 'heute trainiert' : form.daysSince === 1 ? 'vor 1 Tag' : `vor ${form.daysSince} Tagen`;
   const r = 14, c = 2 * Math.PI * r;
   el.innerHTML = `
     <div class="td-date">
       <span class="td-date-sub">${TD_WEEKDAYS[now.getDay()]}, ${now.getDate()}. ${TD_MONTHS[now.getMonth()]}</span>
       <h2 class="td-date-title font-display">Heute</h2>
     </div>
-    <button type="button" class="td-form-pill" onclick="switchMainTab('progress')" aria-label="Golf-Form ${form.value} von 100, ${status}, ${since}. Details unter Level und Erfolge.">
+    <button type="button" class="td-form-pill" onclick="switchMainTab('progress')" aria-label="Golf-Form ${form.value} von 100, ${status}${since ? `, ${since}` : ''}. Details unter Level und Erfolge.">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
         <circle class="track" cx="17" cy="17" r="${r}" stroke-width="4" fill="none"/>
         <circle class="value" cx="17" cy="17" r="${r}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - form.value / 100)).toFixed(1)}" transform="rotate(-90 17 17)"/>
       </svg>
-      <span class="td-form-text"><span><strong>${form.value}</strong> ${status}</span><small>Golf-Form · ${since}</small></span>
+      <span class="td-form-text"><span><strong>${form.value}</strong> ${status}</span><small>Golf-Form${since ? ` · ${since}` : ''}</small></span>
     </button>`;
 }
 
@@ -288,13 +288,13 @@ function renderTodaySpontanCard() {
   const card = document.getElementById('todaySpontanCard');
   if (!card) return;
   const ck = todayCheckinState();
-  const sub = !ck ? 'Fokus, Ort und Dauer wählen – dein Plan steht sofort'
-    : ck.complete ? `Heute erledigt: ${escRound(ck.label)} · ${ck.minutes} Min. – noch eine Einheit?`
-    : `${escRound(ck.label)} · ${ck.minutes} Min. · ${ck.done} von ${ck.total} erledigt`;
+  // v4.206.0: kompakte Kachel neben „Runde spielen“
+  const sub = !ck ? 'Fokus & Dauer wählen'
+    : ck.complete ? 'Noch eine Einheit?'
+    : `${ck.done} von ${ck.total} erledigt`;
   card.innerHTML = `
     <span class="md-today-icon" aria-hidden="true"><span class="material-symbols-rounded filled">bolt</span></span>
-    <span class="md-today-text"><span class="td-spontan-title font-display">Spontanes Training</span><span class="md-today-label">${sub}</span></span>
-    <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>`;
+    <span class="td-quick-text"><strong class="font-display">Spontan trainieren</strong><small>${sub}</small></span>`;
 }
 
 // Runde spielen (v4.123.0): versteckt, wenn eine Runde läuft oder heute schon eine Runde/ein Turnier geplant ist
@@ -307,11 +307,10 @@ function renderTodayRoundCard() {
   card.classList.toggle('hidden', hide);
   if (hide) return;
   const last = typeof finishedRounds === 'function' ? finishedRounds()[0] : null;
-  const sub = last && last.course ? `Platz wählen und scoren · zuletzt ${escRound(last.course)}` : 'Platz wählen, Loch für Loch scoren, der Coach ist dabei';
+  const sub = last && last.course ? `zuletzt ${escRound(last.course)}` : 'Loch für Loch scoren';
   card.innerHTML = `
     <span class="md-today-icon" aria-hidden="true"><span class="material-symbols-rounded filled">sports_golf</span></span>
-    <span class="md-today-text"><span class="td-spontan-title font-display">Runde spielen</span><span class="md-today-label">${sub}</span></span>
-    <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>`;
+    <span class="td-quick-text"><strong class="font-display">Runde spielen</strong><small>${sub}</small></span>`;
 }
 
 function startTodayRound() {
