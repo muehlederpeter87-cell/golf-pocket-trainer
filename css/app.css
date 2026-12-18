@@ -2330,8 +2330,16 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .sc-chip .material-symbols-rounded { font-size: 18px; }
 .sc-dots { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.3rem; }
 .sc-dot { min-height: 34px; border-radius: 0.6rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: 0.75rem; font-weight: 700; padding: 0; }
-.sc-dot.done { color: var(--md-sys-color-on-surface); background-color: var(--md-sys-color-surface-container-high); }
+/* v4.218.0: gespielte Löcher gefüllt, mit Lochnummer und Score wie in der Scorekarte (Kreis = Birdie, Quadrat = Bogey);
+   offene Löcher blass mit gestricheltem Rand */
+.sc-dot.open { min-height: 48px; background-color: transparent; border-style: dashed; color: var(--md-sys-color-outline); font-weight: 600; }
+.sc-dot.done { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--md-sys-color-on-surface); background-color: var(--md-sys-color-surface-container-highest); border-color: var(--md-sys-color-outline); }
+.sc-dot-no { font-size: 0.58rem; font-weight: 600; line-height: 1; color: var(--md-sys-color-on-surface-variant); }
+.sc-dot .sc-score { min-width: 1.3rem; height: 1.3rem; font-size: 0.8rem; font-weight: 800; }
+.sc-dot .sc-score.eagle { box-shadow: 0 0 0 1.5px var(--sc-good), 0 0 0 3px var(--md-sys-color-surface-container-highest), 0 0 0 4px var(--sc-good); }
+.sc-dot .sc-score.double { box-shadow: 0 0 0 1.5px var(--sc-bad), 0 0 0 3px var(--md-sys-color-surface-container-highest), 0 0 0 4px var(--sc-bad); }
 .sc-dot.cur { border: 2px solid var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+.sc-dot.open.cur { border-style: solid; font-weight: 800; }
 .sc-nav { display: flex; gap: 0.5rem; }
 .sc-nav > button { flex: 1; min-width: 0; height: 3rem; }
 .sc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 0.9rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: var(--md-sys-color-surface); }

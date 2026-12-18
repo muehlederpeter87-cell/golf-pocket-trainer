@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.217.0',
+    version: 'v4.218.0',
     date: 'Aktuell',
-    title: 'GPS als Schalter, Fremddaten einbinden',
+    title: 'Gespielte Löcher auf einen Blick',
     latest: true,
+    notes: [
+      'In der Loch-Auswahl unter der Eingabe sind gespielte Löcher jetzt gefüllt und zeigen Lochnummer und Score – markiert wie in der Scorekarte: Kreis für Birdie, Doppelkreis für Eagle, Quadrat für Bogey, rotes Doppelquadrat für Doppelbogey und mehr.',
+      'Noch offene Löcher sind blass mit gestricheltem Rand, so siehst du sofort, was noch fehlt.'
+    ]
+  },
+  {
+    version: 'v4.217.0',
+    date: 'Vorherige Version',
+    title: 'GPS als Schalter, Fremddaten einbinden',
+    latest: false,
     notes: [
       'GPS auf der Runde ist ab jetzt aus: Ohne hinterlegte Platzdaten musst du jedes Grün erst selbst einmessen, bevor die Entfernungen etwas bringen.',
       'Wer es trotzdem nutzen will, schaltet es unter Menü ⋮ → Einstellungen → Runde → „GPS auf der Runde“ ein. Dann sind Entfernung zum Grün, Einmessen, Schläge tracken und der automatische Lochwechsel wie bisher in der Loch-Eingabe.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.216.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Profil und Cups aufgeräumt',
     latest: false,
     notes: [

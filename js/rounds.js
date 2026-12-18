@@ -1949,7 +1949,7 @@ function renderRoundPlayHtml(r) {
 `}
 
     <div class="sc-dots" aria-label="Loch wählen">
-      ${r.h.map((h, i) => { const tg = teamBallGameAt(r, i); const v = h.s !== null ? h.s : tg && tg.ts && tg.ts[0] && tg.ts[0][i] != null ? tg.ts[0][i] : null; return `<button type="button" class="sc-dot ${v !== null ? 'done' : ''} ${tg ? 'team' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${v !== null ? `, ${v} Schläge${tg ? ' (Team)' : ''}` : ''}" onclick="goToHole(${i})">${v !== null ? v : i + 1}</button>`; }).join('')}
+      ${r.h.map((h, i) => { const tg = teamBallGameAt(r, i); const v = h.s !== null ? h.s : tg && tg.ts && tg.ts[0] && tg.ts[0][i] != null ? tg.ts[0][i] : null; const name = v !== null && h.par ? scoreName(v, h.par) : ''; return `<button type="button" class="sc-dot ${v !== null ? 'done' : 'open'} ${tg ? 'team' : ''} ${i === r.cur ? 'cur' : ''}" aria-label="Loch ${i + 1}${v !== null ? `, ${v} Schläge${name ? `, ${name}` : ''}${tg ? ' (Team)' : ''}` : ', noch offen'}" onclick="goToHole(${i})">${v !== null ? `<span class="sc-dot-no">${i + 1}</span><span class="sc-score ${h.par ? scoreClass(v, h.par) : ''}">${v}</span>` : i + 1}</button>`; }).join('')}
     </div>
   </article>
 
