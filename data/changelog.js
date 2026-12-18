@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.213.0',
+    version: 'v4.214.0',
     date: 'Aktuell',
-    title: 'Neu: Was die App kann',
+    title: 'Kalender aufgeräumt',
     latest: true,
+    notes: [
+      'Die Legende unter dem Monat zeigt nur noch die Arten, die in diesem Monat vorkommen – ohne Termine gar keine.',
+      'An einem Termin stehen nur die wichtigsten Knöpfe (z. B. Tagestraining, Vorbereiten, Erledigt). Ändern, In Handy-Kalender und Löschen findest du hinter „…“.',
+      'Runden und Turniere ohne Vorbereitung stehen nicht mehr doppelt unter „Pläne“ und „Demnächst“: „Demnächst“ zeigt jetzt „Noch nicht vorbereitet“ am Termin.',
+      '„Demnächst“ lässt den gewählten Tag weg, weil er schon darüber steht, und verschwindet, wenn nichts ansteht.',
+      'Der Challenge-Vorschlag im Kalender ist kompakter, ohne Bild und Themen-Zeile.'
+    ]
+  },
+  {
+    version: 'v4.213.0',
+    date: 'Vorherige Version',
+    title: 'Neu: Was die App kann',
+    latest: false,
     notes: [
       'Unter Menü → Einstellungen → Hilfe gibt es „Was die App kann“: eine kurze Vorstellung für alle, die neu dabei sind.',
       'Oben steht der Kreislauf aus Spielen, Auswerten, Coach und Training, darunter je Bereich der Nutzen in einem Satz, drei Stichpunkte und ein Knopf, der dich direkt dorthin bringt.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.212.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Runden importieren unter Daten & Backup',
     latest: false,
     notes: [
