@@ -5332,3 +5332,44 @@ button.sc-more-row { cursor: pointer; }
 .vid-intro-list strong { font-size: 0.88rem; color: var(--md-sys-color-on-surface); }
 .vid-intro-tip { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0; padding: 0.6rem 0.7rem; border-radius: 0.8rem; background-color: var(--md-sys-color-surface-container); font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
 .vid-intro-tip .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+/* Statistik aufgeräumt (v4.209.0) */
+.pc-top { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; }
+.pc-tile2 { flex-direction: column; align-items: flex-start; gap: 0.15rem; width: 100%; padding: 0.85rem 0.95rem; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; }
+.pc-tile2:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.pc-tile2-row { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; width: 100%; }
+.pc-tile2-row .pc-spark { width: 64px; height: 28px; flex-shrink: 0; }
+.pc-tile2-val { font-family: var(--gpt-font-display); font-size: 1.75rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pc-tile2-val small { font-size: 0.95rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.pc-tile2-sub { width: 100%; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-tile2-delta { font-weight: 700; }
+.pc-tile2-delta.good { color: #0B6B3A; }
+.pc-tile2-delta.bad { color: #8A3B00; }
+[data-theme="dark"] .pc-tile2-delta.good { color: #A7E9C0; }
+[data-theme="dark"] .pc-tile2-delta.bad { color: #FFC59B; }
+/* Ein Ton für Schwächen: Baustelle wie „schwächer“, nur kräftiger beschriftet */
+.pc-badge.focus { color: #8A3B00; background: #FCEBDC; }
+[data-theme="dark"] .pc-badge.focus { color: #FFC59B; background: rgba(255, 150, 80, 0.16); }
+/* Rang unter Freunden: kleines Schild statt großem Knopf */
+.pc-rank-slot { width: 2.8rem; }
+.pc-rank { height: 1.75rem; width: 2.8rem; border-radius: 0.55rem; font-size: 0.8rem; font-weight: 800; }
+.pc-rank.first { background-color: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent); border-color: transparent; color: var(--md-sys-color-primary); }
+/* Coach als helle Karte unter den Zahlen */
+.pc-coachbox { gap: 0.6rem; padding: 0.95rem 1rem; }
+.pc-coachbox-head { display: flex; align-items: center; gap: 0.7rem; }
+.pc-coachbox-text { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.pc-coachbox .pc-avatar { width: 2.4rem; height: 2.4rem; }
+.pc-coachbox .pc-kicker { color: var(--md-sys-color-primary); }
+.pc-coachbox .pc-headline { font-size: 1.02rem; line-height: 1.3; }
+.pc-coachbox .pc-reason { font-size: 0.84rem; }
+.pc-coachbox .pc-hero-link { color: var(--md-sys-color-primary); }
+.pc-coachbox .pc-reco-icon { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); }
+.pc-coachbox .pc-reco-kicker { color: var(--md-sys-color-primary); }
+.pc-coachbox .pc-reco-bar { background: var(--md-sys-color-surface-container-highest); }
+.pc-coachbox .pc-reco-bar b { background: var(--md-sys-color-primary); }
+.pc-coachbox .pc-plan li { border-top-color: var(--md-sys-color-outline-variant); }
+/* Ohne Runde: eine Karte */
+.pc-empty { align-items: flex-start; gap: 0.6rem; padding: 1.1rem; }
+.pc-empty-icon { width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; display: inline-flex; align-items: center; justify-content: center; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); }
+.pc-empty-title { font-size: 1.2rem; font-weight: 800; }
+.pc-empty-links { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-left: -0.5rem; }
+.pc-empty .md-hcp-editor, .pc-empty form { width: 100%; }

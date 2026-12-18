@@ -251,12 +251,15 @@ function perfCoachHeroHtml(ctx, reco) {
     ${line ? `<p class="pc-reason">${escRound(line)}</p>` : ''}
     ${extra.length ? `<div class="pc-btns pc-hero-btns">${extra.join('')}</div>` : ''}`;
   }
-  return `<article class="pc-hero">
-    <div class="pc-hero-head">
+  // v4.209.0: helle Karte unter „Deine Zahlen“ statt der großen dunklen Karte über allem
+  return `<article class="md-home-card pc-coachbox">
+    <div class="pc-coachbox-head">
       <button type="button" class="pc-avatar${coachAvatarCls()}" onclick="openCoachSettings()" aria-label="Coach anpassen: Bild und Name">${coachAvatarInner()}</button>
-      <div class="pc-kicker">${escRound(coachLabel())}</div>
+      <div class="pc-coachbox-text">
+        <div class="pc-kicker">${escRound(coachLabel())}</div>
+        <h2 class="pc-headline">${escRound(ctx.headline)}</h2>
+      </div>
     </div>
-    <h2 class="pc-headline">${escRound(ctx.headline)}</h2>
     ${ctx.reason ? `<p class="pc-reason">${escRound(ctx.reason)}</p>` : ''}
     ${body}
   </article>`;
@@ -387,7 +390,7 @@ function perfNumbersHtml(rows, planTopic, hi) {
   const right = flight
     ? fsCmpToggleHtml(hi, mode)
     : `<span>${n ? `letzte ${n} ${n === 1 ? 'Runde' : 'Runden'}` : ''}${hi !== null ? ` · vs. HCP ${formatHcp(hi)}` : ''}</span>`;
-  const basis = mode === 'flight' ? `<p class="sc-hint pc-flight-note">Letzte ${FS_ROUNDS} Runden der letzten ${FS_MONTHS} Monate, je 18 Loch · Trend zu den ${FS_ROUNDS} Runden davor · Tipp auf den Platz zeigt die Rangliste.</p>` : '';
+  const basis = mode === 'flight' ? `<p class="sc-hint pc-flight-note">Letzte ${FS_ROUNDS} Runden · Trend zu den ${FS_ROUNDS} davor</p>` : '';
   return `<div class="pc-section"><span>Deine Zahlen</span>${right}</div>
     <div class="md-home-card pc-nums">
       ${line('score', 'Score', score.text, scoreBadge ? scoreBadge[0] : '', scoreBadge ? scoreBadge[1] : '', false, score.value === null || score.value === undefined)}
@@ -396,32 +399,86 @@ function perfNumbersHtml(rows, planTopic, hi) {
     </div>`;
 }
 
-function perfLastRoundHtml() {
+/* ---------- Übersicht aufgeräumt (v4.209.0) ---------- */
+
+// Kachel „Letzte Runde“ (oder die laufende Runde)
+function perfLastTileHtml() {
   const active = activeScoredRound();
   if (active) {
     const st = computeRoundStats(active);
-    return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="openRoundsPage('play')">
-      <span class="pc-num-text"><span class="pc-hcp-label">Runde läuft · ${escRound(active.course)}</span><strong>Weiter mit Loch ${active.cur + 1} von ${active.holes}${st.played ? ` · ${st.strokes} (${formatToPar(st.toPar)})` : ''}</strong></span>
-      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+    return `<button type="button" class="md-home-card pc-tile2" onclick="openRoundsPage('play')">
+      <span class="pc-hcp-label">Runde läuft</span>
+      <b class="pc-tile2-val">Loch ${active.cur + 1}</b>
+      <span class="pc-tile2-sub">${st.played ? `${st.strokes} (${formatToPar(st.toPar)}) · ` : ''}${escRound(active.course)}</span>
     </button>`;
   }
   const last = finishedRounds()[0];
-  if (!last) {
-    return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="openRoundsPage('auto'); openNewRoundForm();">
-      <span class="pc-num-text"><span class="pc-hcp-label">Noch keine Runde gescort</span><strong>Erste Runde scoren</strong></span>
-      <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
-    </button>`;
-  }
+  if (!last) return '';
   const st = computeRoundStats(last);
-  const base = coachProfile(coachHistory().filter(r => r.id !== last.id && r.date <= last.date));
-  const d = coachDebrief(last, base);
-  const first = d && d.lines.length ? d.lines[0] : null;
   const ago = daysBetweenKeys(last.date, localDateKey());
   const when = ago === 0 ? 'heute' : ago === 1 ? 'gestern' : `vor ${ago} Tagen`;
-  return `<button type="button" class="md-home-card pc-num-row pc-last-row" onclick="setRoundsMode('detail', '${last.id}')">
-    <span class="pc-num-text"><span class="pc-hcp-label">Letzte Runde · ${when}</span><strong>${st.strokes} (${formatToPar(st.toPar)}) · ${escRound(last.course)}</strong>${first ? `<span class="pc-last-coach">${escRound(coachLabel())}: ${escRound(first.title)}.</span>` : ''}</span>
-    <span class="material-symbols-rounded pc-go" aria-hidden="true">chevron_right</span>
+  return `<button type="button" class="md-home-card pc-tile2" onclick="setRoundsMode('detail', '${last.id}')" aria-label="Letzte Runde ${when}: ${st.strokes} Schläge, ${formatToPar(st.toPar)}, ${escRound(last.course)}">
+    <span class="pc-hcp-label">Letzte Runde</span>
+    <b class="pc-tile2-val">${st.strokes} <small>(${formatToPar(st.toPar)})</small></b>
+    <span class="pc-tile2-sub">${when} · ${escRound(last.course)}</span>
   </button>`;
+}
+
+// Kopf: Handicap und letzte Runde nebeneinander. Ohne Handicap bleibt die Karte mit dem Eintragen.
+function perfTopHtml(f, ctx) {
+  const cur = typeof f.current === 'number' ? f.current : null;
+  const lastTile = perfLastTileHtml();
+  if (cur === null) return `${perfHcpCardHtml(f, ctx)}${lastTile ? `<div class="pc-top">${lastTile}</div>` : ''}`;
+  let sub;
+  if (typeof f.goal === 'number') {
+    const rest = Math.max(0, Math.round((cur - f.goal) * 10) / 10);
+    sub = f.status === 'reached' || !rest ? `Ziel ${formatHcp(f.goal)} erreicht` : `Ziel ${formatHcp(f.goal)} · noch ${formatDec(rest)}`;
+  } else if (typeof ctx.hcpDelta === 'number' && Math.abs(ctx.hcpDelta) >= 0.1) {
+    sub = `<span class="pc-tile2-delta ${ctx.hcpDelta < 0 ? 'good' : 'bad'}">${ctx.hcpDelta < 0 ? '−' : '+'}${formatDec(Math.abs(ctx.hcpDelta))}</span> seit ${ctx.since}`;
+  } else {
+    sub = 'Ziel & Prognose';
+  }
+  return `<div class="pc-top">
+    <button type="button" class="md-home-card pc-tile2" onclick="openPerfDetail('hcp')" aria-label="Handicap ${formatHcp(cur)} – Prognose und Verlauf">
+      <span class="pc-hcp-label">Handicap</span>
+      <span class="pc-tile2-row"><b class="pc-tile2-val">${formatHcp(cur)}</b>${perfHcpSparkSvg(f.index)}</span>
+      <span class="pc-tile2-sub">${sub}</span>
+    </button>
+    ${lastTile}
+  </div>`;
+}
+
+// „Mehr“: alle Runden und die Reports als kurze Liste
+function perfMoreHtml() {
+  const row = (icon, label, action) => `<button type="button" class="hub-row" onclick="${action}">
+      <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">${icon}</span>
+      <span class="hub-row-text">${label}</span>
+      <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+    </button>`;
+  return `<div class="md-home-section">Mehr</div>
+    <div class="md-home-card hub-list pc-more">
+      ${row('format_list_bulleted', 'Alle Runden', "switchMainTab('roundlog')")}
+      ${statRounds().length ? row('calendar_view_month', 'Monatsreport', 'openCoachMonthReport()') : ''}
+      ${statRounds().length ? row('auto_awesome', 'Jahresreport', 'openCoachYearReport()') : ''}
+    </div>`;
+}
+
+// Ohne Runde: eine Karte statt Handicap-Hinweis, Coach und „Erste Runde scoren“ untereinander
+function perfEmptyHtml(f, reco) {
+  const cur = typeof f.current === 'number' ? f.current : null;
+  const links = [];
+  if (cur !== null) links.push(`<button type="button" class="md-text-btn" onclick="openPerfDetail('hcp')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">trending_down</span><span>Handicap ${formatHcp(cur)}</span></button>`);
+  else if (!hcpEditorOpen) links.push(`<button type="button" class="md-text-btn" onclick="openHcpEditor(event)"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">tune</span><span>Handicap eintragen</span></button>`);
+  if (reco.chal) links.push(`<button type="button" class="md-text-btn" onclick="switchMainTab('challenge')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">flag</span><span>${escRound(reco.chal.name)}</span></button>`);
+  else if (reco.prog) links.push(`<button type="button" class="md-text-btn" onclick="openCoachChallenge('${reco.chalKey}')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">flag</span><span>${escRound(reco.prog.title)}</span></button>`);
+  return `<article class="md-home-card pc-empty">
+    <span class="pc-empty-icon" aria-hidden="true"><span class="material-symbols-rounded filled">insights</span></span>
+    <h2 class="font-display pc-empty-title">Noch keine Runde gescort</h2>
+    <p class="pc-reason">Score deine erste Runde – dann siehst du hier dein Handicap, deine Zahlen je Bereich und wo du die meisten Schläge liegen lässt.</p>
+    <button type="button" class="md-filled-btn" onclick="openRoundsPage('auto'); openNewRoundForm();"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">sports_golf</span><span>Erste Runde scoren</span></button>
+    ${cur === null && hcpEditorOpen ? hcpEditorHtml() : ''}
+    ${links.length ? `<div class="pc-empty-links">${links.join('')}</div>` : ''}
+  </article>`;
 }
 
 function perfOverviewContext(f) {
@@ -455,15 +512,16 @@ function renderPerformanceOverview() {
   const ctx = perfOverviewContext(f);
   // Coach-Verlauf: neue Empfehlung festhalten
   if (typeof coachLogNoteRec === 'function') coachLogNoteRec(plan);
+  if (!statRounds().length && !finishedRounds().length && !activeScoredRound()) {
+    root.innerHTML = perfEmptyHtml(f, plan);
+    return;
+  }
+  // v4.209.0: oben Handicap und letzte Runde, dann deine Zahlen, der Coach und „Mehr“
   root.innerHTML = `
-    ${perfHcpCardHtml(f, ctx)}
-    ${perfCoachHeroHtml(ctx, plan)}
+    ${perfTopHtml(f, ctx)}
     ${perfNumbersHtml(perfAreaRows(), plan.topic, perfRefHcp())}
-    ${perfLastRoundHtml()}
-    ${statRounds().length ? `<div class="pc-links">
-      <button type="button" class="md-text-btn" onclick="openCoachMonthReport()">Monatsreport ›</button>
-      <button type="button" class="md-text-btn" onclick="openCoachYearReport()">Jahresreport ›</button>
-    </div>` : ''}`;
+    ${perfCoachHeroHtml(ctx, plan)}
+    ${perfMoreHtml()}`;
 }
 
 /* ---------- Seiten eines Bereichs (v4.158.0) ----------

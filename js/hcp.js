@@ -65,6 +65,7 @@ function refreshHcpViews() {
   if (currentMainTab === 'challenge') renderChallenge40View();
   renderTodayShortcuts();
   if (currentMainTab === 'rounds') renderRoundsView();
+  if (currentMainTab === 'performance' && typeof renderPerformanceOverview === 'function') renderPerformanceOverview();
 }
 
 function hcpRowHtml() {

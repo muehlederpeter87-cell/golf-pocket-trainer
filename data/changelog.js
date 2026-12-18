@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.208.0',
+    version: 'v4.209.0',
     date: 'Aktuell',
-    title: 'Video-Schwunganalyse aufgeräumt',
+    title: 'Statistik aufgeräumt',
     latest: true,
+    notes: [
+      'Oben auf der Statistik stehen jetzt zwei Kacheln nebeneinander: dein Handicap mit kleinem Verlauf und deine letzte Runde. Ein Tipp öffnet jeweils die Details.',
+      'Direkt darunter „Deine Zahlen“. Schwächen haben einen einheitlichen Ton – „Baustelle“ ist nicht mehr kräftig rot. Im Vergleich mit Freunden ist der Rang ein kleines Schild statt eines großen Knopfs (Tipp öffnet weiter die Rangliste), der Hinweis darunter ist kürzer.',
+      'Der Coach steht als helle Karte unter deinen Zahlen statt als große dunkle Karte ganz oben. Alle Runden, Monats- und Jahresreport findest du unter „Mehr“.',
+      'Ohne Runde zeigt die Seite nur noch eine Karte mit „Erste Runde scoren“, darunter Handicap eintragen und das passende Programm vom Coach.'
+    ]
+  },
+  {
+    version: 'v4.208.0',
+    date: 'Vorherige Version',
+    title: 'Video-Schwunganalyse aufgeräumt',
+    latest: false,
     notes: [
       'Ohne Video zeigt der Video-Reiter nur noch das Videofeld mit „Video laden“ und „Kamera starten“ und darunter kurz, was du mit einem Clip machen kannst – plus einen Tipp zum Filmen. Die Seite ist ohne Video nur noch halb so lang.',
       'Zeitlupe, automatische Analyse, Flugkurve, Referenzlinien und Key-Frames erscheinen, sobald ein Clip geladen oder aufgenommen ist. Bei der Live-Kamera stehen die Referenzlinien bereit.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.207.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Training aufgeräumt',
     latest: false,
     notes: [
