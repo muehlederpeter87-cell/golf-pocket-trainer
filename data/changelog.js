@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.212.0',
+    version: 'v4.213.0',
     date: 'Aktuell',
-    title: 'Runden importieren unter Daten & Backup',
+    title: 'Neu: Was die App kann',
     latest: true,
+    notes: [
+      'Unter Menü → Einstellungen → Hilfe gibt es „Was die App kann“: eine kurze Vorstellung für alle, die neu dabei sind.',
+      'Oben steht der Kreislauf aus Spielen, Auswerten, Coach und Training, darunter je Bereich der Nutzen in einem Satz, drei Stichpunkte und ein Knopf, der dich direkt dorthin bringt.',
+      'Am Ende: was mit deinen Daten passiert, und die App-Tour zum nochmal Ansehen.'
+    ]
+  },
+  {
+    version: 'v4.212.0',
+    date: 'Vorherige Version',
+    title: 'Runden importieren unter Daten & Backup',
+    latest: false,
     notes: [
       '„Runden importieren“ (z. B. von Garmin) steht jetzt unter Menü → Einstellungen → Daten & Backup, direkt beim Backup – samt Anleitung für Garmin-Runden.',
       'Unter deinen gespielten Runden steht nur noch, wo sie gespeichert sind. Solange du noch keine Runde hast, findest du dort den Hinweis „Runden von Garmin? Importieren“.'
@@ -14,7 +25,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.211.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Spielen und App-Tour aufgeräumt',
     latest: false,
     notes: [

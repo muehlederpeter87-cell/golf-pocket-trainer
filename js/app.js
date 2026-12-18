@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.212.0';
+const APP_VERSION = 'v4.213.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -813,7 +813,9 @@ const MENU_PAGES = {
   knowledge: 'Wissen',
   settings: 'Einstellungen',
   // v4.204.0: Einstellungen → Hilfe → Feedback senden
-  feedback: 'Feedback senden'
+  feedback: 'Feedback senden',
+  // v4.213.0: Einstellungen → Hilfe → Was die App kann
+  features: 'Was die App kann'
 };
 // Menü-Seite, von der aus eine andere Menü-Seite geöffnet wurde (z. B. Profil → Level): Zurück führt dorthin
 const menuParent = {};
@@ -972,7 +974,8 @@ function switchMainTab(tabKey) {
     data: 'tabData',
     knowledge: 'tabKnowledge',
     settings: 'tabSettings',
-    feedback: 'tabFeedback'
+    feedback: 'tabFeedback',
+    features: 'tabFeatures'
   };
 
   const shownId = sections[tabKey];
@@ -1003,6 +1006,7 @@ function switchMainTab(tabKey) {
   if (tabKey === 'profile') renderProfileView();
   if (tabKey === 'data') renderDataManageView();
   if (tabKey === 'feedback') renderFeedbackView();
+  if (tabKey === 'features') renderFeaturesView();
 }
 
 /* ========================================================================
