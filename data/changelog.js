@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.215.0',
+    version: 'v4.216.0',
     date: 'Aktuell',
-    title: 'Garmin-Runden direkt ins Konto',
+    title: 'Profil und Cups aufgeräumt',
     latest: true,
+    notes: [
+      'Profil: „Angaben bearbeiten“ steht direkt unter deiner Profilkarte und ist zugeklappt. Das Profilbild wählst du jetzt dort mit – ein Tipp aufs Bild oben springt hin. Ohne Namen zeigt die Karte „Name eintragen“ statt eines Hinweistexts.',
+      'Der Hinweis zum Speicherort und „Profil löschen“ stehen jetzt in den Angaben, die Konto-Zeile kommt ohne „An/Aus“-Schild aus.',
+      'Cups: Die Tabelle der Jahreswertung ist zu Beginn zugeklappt, weil Platz und Podest schon oben stehen. Die Duelle stehen nur noch in der Bilanz mit deinen Golffreunden, die Einladung zum gemeinsamen Cup ganz unten.',
+      'Bei Punktgleichheit hinter Platz 1 steht jetzt „Punktgleich mit Platz 1“ statt „Noch 0 Punkte bis Platz 1“.'
+    ]
+  },
+  {
+    version: 'v4.215.0',
+    date: 'Vorherige Version',
+    title: 'Garmin-Runden direkt ins Konto',
+    latest: false,
     notes: [
       'Das Garmin-Programm am Computer kann deine Runden jetzt direkt in dein Konto laden – ohne Datei, die du aufs Handy schicken musst.',
       'Die App übernimmt sie beim nächsten Öffnen von selbst, wie beim Import: keine doppelten Runden, deine eigenen Einträge bleiben.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.214.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kalender aufgeräumt',
     latest: false,
     notes: [

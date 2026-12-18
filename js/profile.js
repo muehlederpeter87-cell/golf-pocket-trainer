@@ -284,7 +284,12 @@ function renderProfileHero() {
       <button type="button" class="pf-hero-av" onclick="profileOpenPart('pick')" aria-label="Profilbild ändern" title="Profilbild ändern">${profileAvatarHtml('lg')}<span class="material-symbols-rounded pf-hero-av-edit" aria-hidden="true">edit</span></button>
       <div class="pf-hero-text">
         <strong>${hasProfile() ? escRound(userProfile.n) : 'Dein Profil'}</strong>
-        <span>${[userProfile.club, userProfile.home && userProfile.home !== userProfile.club ? `⛳ ${userProfile.home}` : ''].filter(Boolean).map(escRound).join(' · ') || (hasProfile() ? 'Heimatclub noch nicht eingetragen' : 'Trag unter „Angaben bearbeiten“ deinen Namen ein')}</span>
+        ${(() => {
+          const club = [userProfile.club, userProfile.home && userProfile.home !== userProfile.club ? `⛳ ${userProfile.home}` : ''].filter(Boolean).map(escRound).join(' · ');
+          if (club) return `<span>${club}</span>`;
+          // v4.215.0: statt Hinweistext ein Knopf, der die Angaben öffnet
+          return `<button type="button" class="pf-hero-add" onclick="profileOpenPart('edit')"><span class="material-symbols-rounded" aria-hidden="true">add</span>${hasProfile() ? 'Heimatclub eintragen' : 'Name eintragen'}</button>`;
+        })()}
         <span class="pf-tags">
           <span class="pf-tag">HCP ${typeof userHcp === 'number' ? formatHcp(userHcp) : userHcp === 'none' ? '–' : '?'}</span>
           <span class="pf-tag"><i style="background: ${tee[2]};"></i>${tee[1]}</span>
@@ -326,21 +331,26 @@ function profileGolfHtml() {
   </div>`;
 }
 
-// Aufklappbare Teile: Angaben und Profilbild. Ohne Profil sind die Angaben offen.
-const pfUi = { edit: null, pick: false };
+// Aufklappbar: Angaben samt Profilbild (v4.215.0: ein Teil statt zwei, zu Beginn zugeklappt –
+// Name eintragen und Tipp aufs Bild öffnen ihn gezielt)
+const pfUi = { edit: false };
 
-function profilePartOpen(part) {
-  return part === 'edit' ? (pfUi.edit === null ? !hasProfile() : pfUi.edit) : pfUi.pick;
+function profilePartOpen() {
+  return pfUi.edit;
 }
 
 function profileTogglePart(part, open) {
-  pfUi[part] = !!open;
+  pfUi.edit = !!open;
 }
 
 function profileOpenPart(part) {
-  pfUi[part] = true;
-  const el = document.getElementById(part === 'pick' ? 'pfPick' : 'pfEdit');
-  if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  pfUi.edit = true;
+  const box = document.getElementById('pfEdit');
+  if (!box) return;
+  box.open = true;
+  const target = part === 'pick' ? document.getElementById('pfPick') : box;
+  (target || box).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (part !== 'pick') setTimeout(() => box.querySelector('input')?.focus({ preventScroll: true }), 300);
 }
 
 function renderProfileView() {
@@ -350,11 +360,8 @@ function renderProfileView() {
   const chip = (field, val, label, on, extra = '') => `<button type="button" role="radio" class="sc-chip ${on ? 'on' : ''}" aria-checked="${on}" onclick="setProfileField('${field}', '${val}')">${extra}${label}</button>`;
   root.innerHTML = `
   <article id="profileHero" class="md-home-card pf-hero"></article>
-  ${profileGolfHtml()}
-
-  <div class="md-home-section">Profil</div>
-  <details id="pfEdit" class="md-home-card pf-part"${profilePartOpen('edit') ? ' open' : ''} ontoggle="profileTogglePart('edit', this.open)">
-    <summary><span class="material-symbols-rounded hub-row-icon" aria-hidden="true">edit</span><span class="hub-row-text">Angaben bearbeiten<small>Name, Club, Heimatplatz, Handicap, Abschlag</small></span><span class="material-symbols-rounded hub-go pf-part-chev" aria-hidden="true">expand_more</span></summary>
+  <details id="pfEdit" class="md-home-card pf-part"${profilePartOpen() ? ' open' : ''} ontoggle="profileTogglePart('edit', this.open)">
+    <summary><span class="material-symbols-rounded hub-row-icon" aria-hidden="true">edit</span><span class="hub-row-text">Angaben bearbeiten<small>Name, Club, Handicap, Abschlag, Profilbild</small></span><span class="material-symbols-rounded hub-go pf-part-chev" aria-hidden="true">expand_more</span></summary>
     <div class="pf-form">
     <label class="cal-field"><span>Name</span><input class="sc-input" type="text" maxlength="24" autocomplete="name" placeholder="Vor- und Nachname" value="${escRound(p.n)}" onchange="setProfileField('n', this.value)" /></label>
     <label class="cal-field"><span>Heimatclub</span><input class="sc-input" type="text" maxlength="60" placeholder="z. B. Golfclub am See" value="${escRound(p.club)}" onchange="setProfileField('club', this.value)" /></label>
@@ -373,12 +380,8 @@ function renderProfileView() {
       <div class="sc-chips" role="radiogroup" aria-label="Spielhand">${chip('hand', 'r', 'Rechtshänder', p.hand === 'r')}${chip('hand', 'l', 'Linkshänder', p.hand === 'l')}</div>
     </div>
       <p class="sc-hint" style="margin: 0;">Abschlag, Wertung und Spielhand werden bei neuen Runden vorausgefüllt.</p>
-    </div>
-  </details>
-  <details id="pfPick" class="md-home-card pf-part"${profilePartOpen('pick') ? ' open' : ''} ontoggle="profileTogglePart('pick', this.open)">
-    <summary><span class="material-symbols-rounded hub-row-icon" aria-hidden="true">account_circle</span><span class="hub-row-text">Profilbild ändern<small>${p.av ? 'Golfer-Bild' : 'Initialen in Farbe'}</small></span><span class="material-symbols-rounded hub-go pf-part-chev" aria-hidden="true">expand_more</span></summary>
-    <div class="pf-form">
-    <div class="cal-field"><span>Bild</span>
+    <div id="pfPick" class="pf-pick">
+    <div class="cal-field"><span>Profilbild</span>
       <div class="pf-avatars" role="radiogroup" aria-label="Profilbild">
         <button type="button" role="radio" class="pf-avatar-pick ${!p.av ? 'on' : ''}" aria-checked="${!p.av}" aria-label="Initialen" title="Initialen" onclick="setProfileField('av', '')">
           <span class="pf-avatar" style="--pf-col: ${PROFILE_COLORS[p.col]};">${profileAvatarInner('', p.n)}</span>
@@ -394,10 +397,11 @@ function renderProfileView() {
       </div>
     </div>`}
     </div>
+    <p id="profileStoreHint" class="sc-hint" style="margin: 0;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>
+    ${hasProfile() ? '<button type="button" class="md-text-btn md-text-btn-quiet" style="align-self: flex-start;" onclick="resetProfile()"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Profil löschen</span></button>' : ''}
+    </div>
   </details>
-
-  <p id="profileStoreHint" class="sc-hint" style="margin: 0 0.2rem;">Bleibt auf diesem Gerät. Beim Teilen steht dein Vorname statt „Ich“.</p>
-  ${hasProfile() ? '<button type="button" class="md-text-btn md-text-btn-quiet" style="align-self: center;" onclick="resetProfile()">Profil löschen</button>' : ''}`;
+  ${profileGolfHtml()}`;
   renderProfileHero();
   renderProfileAccount();
 }
@@ -425,5 +429,5 @@ function renderProfileAccount() {
   if (!a) { el.innerHTML = ''; return; }
   // Eine Zeile in „Mein Golf“: angemeldet → Daten & Backup (Konto verwalten), sonst Konto anlegen
   const sub = a.on ? [a.title].concat(a.lines.filter(l => l.startsWith('Spielername'))).join(' · ') : 'Gleicher Stand auf allen Geräten, Golffreunde finden';
-  el.innerHTML = profileRowHtml(a.on ? "openMenuPage('data')" : 'accountOpenFromHint()', a.on ? 'cloud_done' : 'cloud_off', a.on ? 'Konto &amp; Geräte' : 'Konto anlegen', escRound(sub), a.on ? 'An' : 'Aus', false);
+  el.innerHTML = profileRowHtml(a.on ? "openMenuPage('data')" : 'accountOpenFromHint()', a.on ? 'cloud_done' : 'cloud_off', a.on ? 'Konto &amp; Geräte' : 'Konto anlegen', escRound(sub), '', false);
 }
