@@ -260,7 +260,7 @@ function loadCoachState() {
       coachState.r = raw.r && typeof raw.r === 'object' ? raw.r : {};
       if (Array.isArray(raw.yr)) coachState.yr = raw.yr.filter(y => Number.isInteger(y)).slice(-10);
       if (Array.isArray(raw.mr)) coachState.mr = raw.mr.filter(m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)).slice(-24);
-      coachState.av = typeof raw.av === 'string' && typeof GOLFER_AVATAR_KEYS !== 'undefined' && GOLFER_AVATAR_KEYS.includes(raw.av) ? raw.av : '';
+      coachState.av = typeof golferAvatarKey === 'function' ? golferAvatarKey(raw.av) : '';
       coachState.name = coachCleanName(raw.name);
       coachState.wx = raw.wx !== false;
       coachState.snz = typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz) ? raw.snz : '';

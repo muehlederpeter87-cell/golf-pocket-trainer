@@ -8,7 +8,7 @@
    - Bewegungserkennung der Schwunganalyse (jsdelivr + Google-Modell, feste Version): cache-first.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.234.0';
+const VERSION = 'v4.235.0';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -92,7 +92,6 @@ const SHELL_FILES = [
   './img/avatars/golfer-5.webp',
   './img/avatars/golfer-6.webp',
   './img/avatars/golfer-7.webp',
-  './img/avatars/golfer-8.webp',
   './img/avatars/golfer-9.webp',
   './img/avatars/golfer-10.webp',
   './img/avatars/golfer-11.webp',
@@ -108,7 +107,27 @@ const SHELL_FILES = [
   './img/avatars/golfer-21.webp',
   './img/avatars/golfer-22.webp',
   './img/avatars/golfer-23.webp',
-  './img/avatars/golfer-24.webp'
+  './img/avatars/golfer-24.webp',
+  './img/avatars/golfer-25.webp',
+  './img/avatars/golfer-26.webp',
+  './img/avatars/golfer-27.webp',
+  './img/avatars/golfer-28.webp',
+  './img/avatars/golfer-29.webp',
+  './img/avatars/golfer-30.webp',
+  './img/avatars/golfer-31.webp',
+  './img/avatars/golfer-32.webp',
+  './img/avatars/golfer-33.webp',
+  './img/avatars/golfer-34.webp',
+  './img/avatars/golfer-35.webp',
+  './img/avatars/golfer-36.webp',
+  './img/avatars/golfer-37.webp',
+  './img/avatars/golfer-38.webp',
+  './img/avatars/golfer-39.webp',
+  './img/avatars/golfer-40.webp',
+  './img/avatars/golfer-41.webp',
+  './img/avatars/golfer-42.webp',
+  './img/avatars/golfer-43.webp',
+  './img/avatars/golfer-44.webp'
 ];
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.ytimg.com'];

@@ -55,6 +55,20 @@ test('Profilbild: nur bekannte Avatare', () => {
   assert.equal(A.golferAvatarHtml('gibtsnicht'), '');
 });
 
+test('Avatar mit Markenlogo ist raus, gespeicherte bekommen Ersatz', () => {
+  const A = require('../js/avatars.js');
+  for (const old of ['golfer8']) {
+    assert.ok(!A.GOLFER_AVATAR_KEYS.includes(old), `${old} steht noch in der Auswahl`);
+    assert.ok(A.GOLFER_AVATAR_KEYS.includes(A.GOLFER_AVATAR_REPLACED[old]), `${old}: Ersatz fehlt`);
+    assert.equal(P.sanitizeProfile({ av: old }).av, A.GOLFER_AVATAR_REPLACED[old]);
+    assert.match(A.golferAvatarHtml(old), /golfer-(2|13)\.webp/);
+  }
+  assert.equal(A.GOLFER_AVATARS.length, 43);
+  assert.ok(A.GOLFER_AVATAR_KEYS.includes('golfer12'), 'golfer12 ist ohne Logos zurück');
+  assert.equal(A.golferAvatarKey('golfer44'), 'golfer44');
+  assert.equal(A.golferAvatarKey('toString'), '');
+});
+
 test('Erinnerung an Profil und Coach kommt nach ein paar Tagen wieder', () => {
   assert.equal(P.SETUP_SNOOZE_DAYS, 3);
   assert.equal(P.setupSnoozeUntil('2026-12-12'), '2026-12-15');
