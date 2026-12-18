@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Abschlag aufs Logo (v4.232.0)
+/* Golf Pocket Trainer – Abschlag aufs Logo (v4.233.0)
    Ein Tippen auf das Logo oben links schlägt den Ball vom Tee: Er fliegt in einem Bogen
    davon, dazu eine zufällige Drive-Weite und der eigene Rekord.
    Easter Egg: 5× schnell hintereinander tippen ergibt ein Hole in One mit Konfetti. */

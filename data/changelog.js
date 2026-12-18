@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.232.0',
+    version: 'v4.233.0',
     date: 'Aktuell',
     title: 'Abschlag aufs Logo',
     latest: true,
@@ -14,8 +14,19 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.231.0',
+    version: 'v4.232.0',
     date: 'Vorherige Version',
+    title: 'Neue Runde aufgeräumt',
+    latest: false,
+    notes: [
+      'Mitspieler stehen als kompakte Zeile mit Bild, HCP, Abschlag und Vorgabe – nicht mehr doppelt als Chip und Eingabefelder. Antippen des Namens öffnet die Felder zum Ändern.',
+      'Netto/Brutto und „Zählt im Cup“ stehen in einer Zeile, ohne zusätzliche Erklärtexte.',
+      'Art der Runde und Titel sind zugeklappt – die App wählt die Art meist selbst. Die Zeile zeigt, was gerade gilt.'
+    ]
+  },
+  {
+    version: 'v4.231.0',
+    date: 'Ältere Version',
     title: 'Auf einen Blick: wann die Einheit dran ist',
     latest: false,
     notes: [

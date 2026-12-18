@@ -1,4 +1,4 @@
-// Tests für den Abschlag aufs Logo (v4.232.0). Ausführen: node --test
+// Tests für den Abschlag aufs Logo (v4.233.0). Ausführen: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const T = require('../js/tee-shot.js');
