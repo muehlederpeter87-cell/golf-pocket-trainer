@@ -812,7 +812,8 @@ function renderStatsView() {
       [`Challenge-Einheit (einmalig) +${XP_RULES.challenge}`, breakdown.challenge],
       // Spielstrategie wird seit v4.155.0 nicht mehr abgehakt: nur zeigen, wenn früher XP gesammelt wurden
       ...(breakdown.scratch ? [[`Spielstrategie abgehakt (früher) +${XP_RULES.scratch}`, breakdown.scratch]] : []),
-      [`Golfrunde gespielt (9 / 18 Loch) +${XP_RULES.round9}/+${XP_RULES.round18}`, breakdown.round]
+      [`Golfrunde gespielt (9 / 18 Loch) +${XP_RULES.round9}/+${XP_RULES.round18}`, breakdown.round],
+      [`Platz-Aufgabe geschafft (Trainingsrunde) +${XP_RULES.courseDrill}`, breakdown.courseDrill]
     ];
     rulesEl.innerHTML = rows.map(([label, xp]) => `<div><span>${label}</span><strong class="font-mono">${xp} XP</strong></div>`).join('');
   }

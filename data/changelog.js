@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.222.0',
+    version: 'v4.223.0',
     date: 'Aktuell',
-    title: 'Trainingsrunde mit Aufgaben',
+    title: 'Platz-Drills: Coach, Verlauf und XP',
     latest: true,
+    notes: [
+      'Unter Training → Drills gibt es den Ort „Platz“: alle 12 Aufgaben für die Trainingsrunde, mit Beschreibung und deinem Verlauf pro Aufgabe.',
+      'Aufgaben kannst du vormerken – sie kommen in deiner nächsten Trainingsrunde zuerst dran.',
+      'Coach-Vorschlag: Der Trainingsplan nimmt Aufgaben zu deinen Schwächen, zum Beispiel „Kein 3-Putt“, wenn du beim Putten am meisten verlierst.',
+      'Im Plan und während der Runde siehst du, wie oft du eine Aufgabe schon geschafft hast.',
+      'Jede geschaffte Aufgabe bringt 15 XP.'
+    ]
+  },
+  {
+    version: 'v4.222.0',
+    date: 'Vorherige Version',
+    title: 'Trainingsrunde mit Aufgaben',
+    latest: false,
     notes: [
       'Eine Trainingsrunde kann jetzt einen Trainingsplan haben: je 3 Löcher eine Aufgabe – 6 bei 18 Loch, 3 bei 9 Loch.',
       'Ziele wie „Gegen dein Handicap“, „Bogey-Bremse“, „Par-Jagd“, „Kein 3-Putt“, „Fairway-Serie“ und „Grün-Treffer“ wertet die App selbst aus deinen Eingaben aus.',
@@ -17,7 +30,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.221.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Einstellungen der Runde aufgeräumt',
     latest: false,
     notes: [

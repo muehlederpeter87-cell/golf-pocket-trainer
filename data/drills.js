@@ -22,7 +22,9 @@ const DRILL_PLACES = [
   { key: 'range', label: 'Range', icon: 'sports_golf' },
   { key: 'green', label: 'Übungsgrün', icon: 'flag' },
   { key: 'home', label: 'Zuhause', icon: 'home' },
-  { key: 'gym', label: 'Fitnessstudio', icon: 'fitness_center' }
+  { key: 'gym', label: 'Fitnessstudio', icon: 'fitness_center' },
+  // v4.223.0: Platz-Drills für die Trainingsrunde (data/course-drills.js) – eigene Ansicht auf der Drills-Seite
+  { key: 'course', label: 'Platz', icon: 'golf_course' }
 ];
 
 const TRAINING_DRILLS = [

@@ -86,3 +86,34 @@ test('Ganzer Plan und Zusammenfassung', () => {
   assert.deepEqual(blocks.map(b => b.state), ['ok', 'ok', 'pending']);
   assert.deepEqual(C.ctSummary(blocks), { total: 3, ok: 2, finished: 2 });
 });
+
+test('Stufe 2: Coach-Baustellen führen zu passenden Aufgaben', () => {
+  assert.deepEqual(C.ctLeakDrills(['putting', 'doubles']), ['no3putt', 'routine', 'nodouble', 'center']);
+  assert.deepEqual(C.ctLeakDrills([]), []);
+  Object.values(C.CT_LEAK_DRILLS).flat().forEach(id => assert.ok(COURSE_DRILLS.some(d => d.id === id), id));
+});
+
+test('Stufe 2: bevorzugte Aufgaben kommen zuerst, abwechselnd bleibt', () => {
+  const pars = Array(18).fill(4);
+  const plan = C.ctBuildPlan(pars, ['no3putt', 'routine', 'nodouble', 'irons'], () => 0.3);
+  assert.equal(plan[0], 'no3putt');      // beginnt mit der Art der ersten bevorzugten
+  assert.equal(plan[1], 'routine');
+  assert.equal(plan[2], 'nodouble');
+  assert.equal(plan[3], 'irons');
+  assert.equal(new Set(plan).size, 6);
+  // Fairway-Serie passt nicht auf reine Par-3-Blöcke, auch wenn bevorzugt
+  const p3 = C.ctBuildPlan([3, 3, 3, 3, 3, 3, 3, 3, 3], ['fairway'], () => 0.1);
+  assert.ok(!p3.includes('fairway'));
+});
+
+test('Stufe 2: Verlauf je Aufgabe zählt nur entschiedene Blöcke', () => {
+  const h = C.ctAggregate([
+    { date: '2026-12-01', t: 'no3putt', state: 'miss' },
+    { date: '2026-12-10', t: 'no3putt', state: 'ok' },
+    { date: '2026-12-05', t: 'no3putt', state: 'na' },
+    { date: '2026-12-12', t: 'irons', state: 'confirm' },
+    { date: '2026-12-12', t: 'irons', state: 'ok' }
+  ]);
+  assert.deepEqual(h.no3putt, { tries: 2, ok: 1, recent: [true, false] });
+  assert.deepEqual(h.irons, { tries: 1, ok: 1, recent: [true] });
+});
