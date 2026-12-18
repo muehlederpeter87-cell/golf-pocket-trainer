@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.224.0',
+    version: 'v4.225.0',
     date: 'Aktuell',
-    title: 'Platz-Drills aufgeräumt',
+    title: 'Challenge-Einheit: weniger scrollen beim Training',
     latest: true,
+    notes: [
+      'Läuft eine Einheit, steht die aktuelle Übung gleich oben: Challenge-Kopf und Kalender treten zurück, bis die Einheit fertig oder gestoppt ist.',
+      'Der Kopf der Einheit ist kurz – nur Einheit, Tag und Titel. Prinzipien und „Das brauchst du heute“ stehen weiter unten.',
+      'Fortschritt in einer Zeile. Die Zeit siehst du in der Leiste unten, sie steht nicht mehr doppelt in der Karte.',
+      'Nach „Erledigt – nächste Übung“ rutscht die nächste Übung nicht mehr unter die Kopfzeile.'
+    ]
+  },
+  {
+    version: 'v4.224.0',
+    date: 'Vorherige Version',
+    title: 'Platz-Drills aufgeräumt',
+    latest: false,
     notes: [
       'Die Platz-Aufgaben unter Training → Drills stehen jetzt in zwei kompakten Listen statt in 12 großen Karten. Ein Tipp auf eine Aufgabe klappt die Beschreibung auf, das Lesezeichen merkt sie vor.',
       'Die Aufgaben-Karte in der Runde ist kürzer: Die Beschreibung steht nur am ersten Loch des Blocks, darunter Stand und Ziel in zwei Zeilen.',
@@ -15,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.223.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Platz-Drills: Coach, Verlauf und XP',
     latest: false,
     notes: [

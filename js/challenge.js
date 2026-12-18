@@ -1142,6 +1142,15 @@ function renderCustomSessionDetail(s) {
   const place = challengePlaceOf(s.place);
   const steps = customChallengeSteps(s);
 
+  // Trainingsmodus (v4.225.0): kurzer Kopf, gleich die Übungen; Prinzip und Material darunter
+  if (challengeUnitRunning(s.day)) {
+    return `
+    ${challengeRunHeadHtml(`Einheit ${s.sessionNum}/${sessions.length} · Tag ${s.day}`, s.focus)}
+    ${challengeRunnerHtml(s.day, steps, isDone)}
+    ${renderPillarOfSession(s)}
+    ${renderGearChecklist(s.day, s.gear || [])}`;
+  }
+
   return `
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
       <span class="md-assist-badge font-mono">Einheit ${s.sessionNum}/${sessions.length} &bull; Tag ${s.day} (${dateLabel})</span>
@@ -1272,6 +1281,21 @@ function reopenChallengeUnit(dayNum) {
   }
 }
 
+/* Läuft die Einheit gerade (Timer an oder schon Übungen abgehakt, noch nicht abgeschlossen)?
+   Dann zeigt die Challenge nur das Nötige fürs Training (v4.225.0). */
+function challengeUnitRunning(dayNum) {
+  if (challengeStatus === 'none' || completedChallengeDays.has(dayNum)) return false;
+  const ref = challengeActivityRef(dayNum);
+  return isSessionTimerRunning('challenge', ref) || challengeStepsDone(ref).size > 0;
+}
+
+function challengeRunHeadHtml(kicker, title) {
+  return `<div class="chal-run-head">
+    <span class="chal-run-kicker font-mono">${kicker}</span>
+    <h2 class="font-display chal-run-title">${title}</h2>
+  </div>`;
+}
+
 function challengeRunnerHtml(dayNum, steps, isDone) {
   const ref = challengeActivityRef(dayNum);
   const active = challengeStatus !== 'none';
@@ -1329,10 +1353,12 @@ function challengeRunnerHtml(dayNum, steps, isDone) {
   const doneIdx = steps.map((_, i) => i).filter(i => done.has(i));
   const upcoming = steps.map((_, i) => i).filter(i => !done.has(i) && i !== curIdx);
   return `<div class="md-chal-run" ${count}>
-    <div class="ck-summary">
-      <div class="ck-progress"><div class="ck-progress-fill" style="width: ${pct}%;"></div></div>
-      <div class="ck-progress-label">${doneCount} von ${steps.length} Übungen erledigt</div>
-      ${sessionTimerRowHtml('challenge', ref, `startChallengeSessionTimer(${dayNum})`, true)}
+    <div class="ck-summary chal-run-summary">
+      <div class="chal-run-progress">
+        <div class="ck-progress"><div class="ck-progress-fill" style="width: ${pct}%;"></div></div>
+        <div class="ck-progress-label font-mono">${doneCount}/${steps.length} erledigt</div>
+      </div>
+      ${running ? '' : sessionTimerRowHtml('challenge', ref, `startChallengeSessionTimer(${dayNum})`, true)}
     </div>
     <div class="ck-steps">
       ${doneIdx.length ? `<button type="button" class="ck-done-toggle" onclick="challengeRunUi.showDone = !challengeRunUi.showDone; renderChallenge40View()" aria-expanded="${challengeRunUi.showDone}">
@@ -1589,8 +1615,11 @@ function renderChallenge40View() {
   }
 
   const detailCard = document.getElementById('challengeSessionDetailCard');
+  // Trainingsmodus: Kopf und Kalender treten zurück, die Einheit steht oben (v4.225.0)
+  const shownSession = sessions.find(s => s.day === selectedChallengeDay) || sessions[0];
+  document.getElementById('tabChallenge')?.classList.toggle('chal-running', !!shownSession && challengeUnitRunning(shownSession.day));
   if (detailCard) {
-    const activeSession = sessions.find(s => s.day === selectedChallengeDay) || sessions[0];
+    const activeSession = shownSession;
     if (activeSession.custom) { detailCard.innerHTML = renderCustomSessionDetail(activeSession); return; }
     const plan = activeSession.levels[challengeLevel] || activeSession.levels.beginner;
     const extras = CLASSIC_PLAN_EXTRAS[`${activeSession.origDay}-${activeSession.levels[challengeLevel] ? challengeLevel : 'beginner'}`] || {};
@@ -1599,6 +1628,14 @@ function renderChallenge40View() {
     const nextClassic = sessions.find(x => x.day > activeSession.day);
     const nextDayNum = nextClassic ? nextClassic.day : null;
     const nextDayLabel = nextDayNum ? `Tag ${nextDayNum} (${formatChallengeDateLabel(challengeStartDate, nextDayNum)})` : 'Challenge-Abschluss!';
+
+    if (challengeUnitRunning(activeSession.day)) {
+      detailCard.innerHTML = `
+        ${challengeRunHeadHtml(`Einheit ${activeSession.sessionNum}/${total} · Tag ${activeSession.day}`, plan.title)}
+        ${challengeRunnerHtml(activeSession.day, classicChallengeSteps(activeSession), isDone)}
+        ${renderGearChecklist(activeSession.day, extras.gear || [])}`;
+      return;
+    }
 
     detailCard.innerHTML = `
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
