@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Trainingsplan für die Trainingsrunde (v4.221.0).
+/* Golf Pocket Trainer – Trainingsplan für die Trainingsrunde (v4.222.0).
    Eine Trainingsrunde kann einen Plan haben: Blöcke zu je 3 Löchern, jeder mit einer Aufgabe aus
    COURSE_DRILLS (data/course-drills.js). Score-Aufgaben wertet die App aus den normalen Eingaben aus,
    Regel-Aufgaben bestätigst du am Ende des Blocks. Gespeichert als r.plan = [{ t, ok? }] – ein Eintrag je Block.

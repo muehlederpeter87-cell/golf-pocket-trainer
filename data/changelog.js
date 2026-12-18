@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.221.0',
+    version: 'v4.222.0',
     date: 'Aktuell',
     title: 'Trainingsrunde mit Aufgaben',
     latest: true,
@@ -16,8 +16,20 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.220.0',
+    version: 'v4.221.0',
     date: 'Vorherige Version',
+    title: 'Einstellungen der Runde aufgeräumt',
+    latest: false,
+    notes: [
+      'Unter „Einstellungen“ in der laufenden Runde stehen Art der Runde, Spielform und Cup jetzt in einem Feld mit drei Abschnitten statt in einzelnen Karten mit großen Überschriften.',
+      'Jede Spielform ist eine Zeile mit Symbol, Löchern und Stand – darunter Ändern, Beenden, Fortsetzen oder Löschen.',
+      'Der Titel ist eingeklappt, bis du „Titel hinzufügen“ antippst – auch bei beendeten Runden.',
+      'Die Einstellungen bleiben offen, wenn du darin etwas antippst – vorher klappten sie nach jeder Wahl wieder zu.'
+    ]
+  },
+  {
+    version: 'v4.220.0',
+    date: 'Ältere Version',
     title: 'Neue Runde aufgeräumt',
     latest: false,
     notes: [
