@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.206.0',
+    version: 'v4.207.0',
     date: 'Aktuell',
-    title: 'Heute aufgeräumt',
+    title: 'Training aufgeräumt',
     latest: true,
+    notes: [
+      '„Für dich empfohlen“ steht jetzt ganz oben auf der Drills-Seite, darunter „Alle Drills“ mit den Filtern Thema und Ort direkt über der Liste.',
+      'Jeder Drill ist eine kompakte Zeile: Bild, Thema und Dauer, Titel, Stufe. Tipp auf die Zeile öffnet Details, Video und Start. Der Fortschrittsbalken erscheint erst ab dem ersten Trainingstag.',
+      'Der Balken „Heute trainiert 0 / 83“ ist weg – trainierte Drills stehen kurz unter der Überschrift. Der Coach-Hinweis zum größten Hebel erscheint nur noch beim Filtern, ungefiltert sagt „Für dich empfohlen“ dasselbe.'
+    ]
+  },
+  {
+    version: 'v4.206.0',
+    date: 'Vorherige Version',
+    title: 'Heute aufgeräumt',
+    latest: false,
     notes: [
       'Oben auf Heute steht jetzt direkt, was heute ansteht – der Hinweis zum Profil rutscht nach unten.',
       '„Spontan trainieren“ und „Runde spielen“ sind zwei kompakte Kacheln nebeneinander statt zwei langer Karten.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.205.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Kalender: Plan oben bei den Terminen',
     latest: false,
     notes: [
