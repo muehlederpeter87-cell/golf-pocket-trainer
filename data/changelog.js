@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.219.0',
+    version: 'v4.220.0',
     date: 'Aktuell',
-    title: 'Art der Runde und eigener Titel',
+    title: 'Neue Runde aufgeräumt',
     latest: true,
+    notes: [
+      'Das Formular für eine neue Runde ist in drei klare Blöcke geteilt: Platz und Abschlag, Mitspieler, Art der Runde.',
+      'Unter Abschlag und Handicap stehen nur noch die Kennzahlen (Par, Länge, CR, Slope) – die Spielvorgabe als kleines Schild daneben.',
+      'Die Art der Runde wählst du in einer Zeile mit fünf Kacheln. Den Titel blendest du mit „Titel hinzufügen“ ein, wenn du einen brauchst.'
+    ]
+  },
+  {
+    version: 'v4.219.0',
+    date: 'Vorherige Version',
+    title: 'Art der Runde und eigener Titel',
+    latest: false,
     notes: [
       'Jede Runde hat jetzt eine Art: Freie Runde, Turnierrunde, Cup-Runde, Spaßrunde oder Trainingsrunde – dazu auf Wunsch einen eigenen Titel wie „Clubmeisterschaft Tag 2“.',
       'Die App wählt die Art selbst: Steht im Kalender an dem Tag ein Turnier, ist es eine Turnierrunde, zählt die Runde in einem Cup, eine Cup-Runde, sonst eine Freie Runde. Du kannst sie beim Start, während der Runde (Einstellungen) und danach in der Runde ändern.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.218.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Gespielte Löcher auf einen Blick',
     latest: false,
     notes: [

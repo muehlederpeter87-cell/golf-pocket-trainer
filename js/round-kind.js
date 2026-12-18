@@ -5,11 +5,11 @@
    Gespeichert wird nur eine eigene Wahl (r.kind) und ein freiwilliger Titel (r.title). */
 
 const ROUND_KINDS = {
-  free: { label: 'Freie Runde', icon: 'golf_course' },
-  tournament: { label: 'Turnierrunde', icon: 'emoji_events' },
-  cup: { label: 'Cup-Runde', icon: 'military_tech' },
-  fun: { label: 'Spaßrunde', icon: 'sentiment_very_satisfied' },
-  training: { label: 'Trainingsrunde', icon: 'fitness_center', noStats: true }
+  free: { label: 'Freie Runde', short: 'Frei', icon: 'golf_course' },
+  tournament: { label: 'Turnierrunde', short: 'Turnier', icon: 'emoji_events' },
+  cup: { label: 'Cup-Runde', short: 'Cup', icon: 'military_tech' },
+  fun: { label: 'Spaßrunde', short: 'Spaß', icon: 'sentiment_very_satisfied' },
+  training: { label: 'Trainingsrunde', short: 'Training', icon: 'fitness_center', noStats: true }
 };
 const ROUND_KIND_ORDER = ['free', 'tournament', 'cup', 'fun', 'training'];
 const ROUND_TITLE_MAX = 40;
@@ -74,22 +74,24 @@ function roundKindFormContext(f) {
 function roundKindAutoReason(auto) {
   if (auto === 'tournament') return 'Automatisch: Im Kalender steht an diesem Tag ein Turnier.';
   if (auto === 'cup') return 'Automatisch: Die Runde zählt in einem Cup.';
-  return 'Automatisch gewählt.';
+  return '';
 }
 
-// chosen: eigene Wahl oder null (automatisch); act(key) liefert den onclick-Text, reset den für „Automatisch“
+/* chosen: eigene Wahl oder null (automatisch); act(key) liefert den onclick-Text, reset den für „Automatisch“.
+   v4.220.0: fünf gleich breite Kacheln in einer Zeile (Symbol über Kurzname) statt umbrechender Chips;
+   ein Hinweis nur, wenn er etwas sagt (Grund der Automatik, Rücksprung, Trainingsrunde). */
 function roundKindPickerHtml(chosen, auto, act, reset) {
   const cur = chosen || auto;
   const esc = typeof escRound === 'function' ? escRound : String;
   const chips = ROUND_KIND_ORDER.map(k => {
     const on = k === cur;
-    return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="${act(k)}"><span class="material-symbols-rounded" aria-hidden="true">${ROUND_KINDS[k].icon}</span>${esc(ROUND_KINDS[k].label)}</button>`;
+    return `<button type="button" class="rk-tile ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${esc(ROUND_KINDS[k].label)}" title="${esc(ROUND_KINDS[k].label)}" onclick="${act(k)}"><span class="material-symbols-rounded" aria-hidden="true">${ROUND_KINDS[k].icon}</span><span>${esc(ROUND_KINDS[k].short)}</span></button>`;
   }).join('');
   const hint = cur === 'training' ? ROUND_KIND_NO_STATS_TEXT
-    : chosen && chosen !== auto ? `Deine Wahl. <button type="button" class="cup-link" onclick="${reset}">Automatisch</button>`
+    : chosen && chosen !== auto ? `<button type="button" class="cup-link" onclick="${reset}">Wieder automatisch</button> (${esc(ROUND_KINDS[auto].label)})`
       : roundKindAutoReason(auto);
-  return `<div class="sc-chips rk-chips" role="group" aria-label="Art der Runde">${chips}</div>
-    <p class="sc-hint${cur === 'training' ? ' rk-warn' : ''}" style="margin: 0;">${cur === 'training' ? '<span class="material-symbols-rounded" aria-hidden="true">bar_chart_off</span>' : ''}${hint}</p>`;
+  return `<div class="rk-tiles" role="group" aria-label="Art der Runde">${chips}</div>
+    ${hint ? `<p class="sc-hint${cur === 'training' ? ' rk-warn' : ''}" style="margin: 0;">${cur === 'training' ? '<span class="material-symbols-rounded" aria-hidden="true">bar_chart_off</span>' : ''}${hint}</p>` : ''}`;
 }
 
 function roundTitleFieldHtml(value, onchange) {
@@ -99,15 +101,27 @@ function roundTitleFieldHtml(value, onchange) {
     </label>`;
 }
 
-// Startformular
+// Startformular – der Titel bleibt hinter „Titel hinzufügen“, bis man ihn braucht (v4.220.0)
 function newRoundKindHtml() {
   const f = typeof roundsUi !== 'undefined' ? roundsUi.form : null;
   if (!f) return '';
   const auto = roundKindAuto(roundKindFormContext(f));
+  const title = f.titleOpen || sanitizeRoundTitle(f.title)
+    ? roundTitleFieldHtml(f.title, "setFormRoundTitle(this.value)").replace('<input ', '<input id="scRoundTitle" ')
+    : `<div><button type="button" class="md-text-btn nr-add" onclick="openFormRoundTitle()"><span class="material-symbols-rounded" aria-hidden="true">edit</span><span>Titel hinzufügen</span></button></div>`;
   return `<div class="sc-field rk-field"><span>Art der Runde</span>
       ${roundKindPickerHtml(sanitizeRoundKind(f.kind), auto, k => `setFormRoundKind('${k}')`, 'setFormRoundKind(null)')}
     </div>
-    ${roundTitleFieldHtml(f.title, "setFormRoundTitle(this.value)")}`;
+    ${title}`;
+}
+
+function openFormRoundTitle() {
+  const f = typeof roundsUi !== 'undefined' ? roundsUi.form : null;
+  if (!f) return;
+  f.titleOpen = true;
+  renderRoundsView();
+  const inp = document.getElementById('scRoundTitle');
+  if (inp) inp.focus();
 }
 
 function setFormRoundKind(k) {

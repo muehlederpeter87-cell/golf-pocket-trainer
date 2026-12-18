@@ -5475,8 +5475,11 @@ button.sc-more-row { cursor: pointer; }
 .pf-hero-add .material-symbols-rounded { font-size: 18px; }
 
 /* v4.219.0: Rundenart (js/round-kind.js) */
-.rk-chips .sc-chip { flex: 0 1 auto; padding: 0 0.7rem; }
-.rk-chips .sc-chip .material-symbols-rounded { font-size: 17px; }
+.rk-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+.rk-tile { min-width: 0; min-height: 3.6rem; padding: 0.4rem 0.2rem; border-radius: 0.8rem; border: 1px solid var(--md-sys-color-outline-variant); background-color: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.74rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; cursor: pointer; }
+.rk-tile > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-tile .material-symbols-rounded { font-size: 21px; }
+.rk-tile.on { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; }
 .rk-field > span:first-child { font-weight: 600; }
 .rk-field { display: flex; flex-direction: column; gap: 0.4rem; }
 .sc-hint.rk-warn { display: flex; align-items: flex-start; gap: 0.35rem; color: var(--md-sys-color-on-tertiary-container); background-color: var(--md-sys-color-tertiary-container); padding: 0.45rem 0.6rem; border-radius: 0.6rem; }
@@ -5490,3 +5493,16 @@ button.sc-more-row { cursor: pointer; }
 .sc-round-main .rk-line .rk-badge, .sc-round-main .rk-line .rk-badge span { font-size: 0.7rem; }
 .sc-round-main .rk-line .rk-badge .material-symbols-rounded { font-size: 14px; }
 .rk-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Neue Runde aufgeräumt (v4.220.0): drei Blöcke mit Trennlinie, Platzdaten als kleine Infozeile */
+.nr-card { gap: 0.85rem; }
+.nr-sep { height: 1px; margin: 0.15rem -1rem; background-color: var(--md-sys-color-outline-variant); opacity: 0.6; }
+.nr-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin-top: -0.25rem; font-size: 0.78rem; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
+.nr-info:empty { display: none; }
+.nr-facts { flex: 1 1 auto; min-width: 0; }
+.nr-sub { flex: 1 1 100%; }
+.nr-ch { flex: 0 0 auto; padding: 0.15rem 0.6rem; border-radius: 999px; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 600; white-space: nowrap; }
+.nr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.nr-opt { font-weight: 400; font-size: 0.74rem; }
+.nr-add { padding-left: 0.2rem; min-height: 0; }
+.nr-actions { margin-top: 0.2rem; }

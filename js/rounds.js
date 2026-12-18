@@ -557,19 +557,20 @@ function newRoundCourseHint() {
     const { tee, rating } = presetTeeOf(preset, f);
     const lay = presetLayout(preset, f.holes, tee);
     const par = lay.pars.reduce((a, b) => a + b, 0);
-    if (f.holes !== 18) return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name}: ${preset.loop9 ? '9 Loch' : 'Loch 1–9'}, Par ${par}, mit Hcp und Längen je Loch. Stableford gibt es bei 18 Loch.`;
+    // v4.220.0: nur die Kennzahlen – Platz und Abschlag stehen schon in den Feldern darüber
+    if (f.holes !== 18) return `<span class="nr-facts">${preset.loop9 ? '9 Loch' : 'Loch 1–9'} · Par ${par} · Hcp und Längen je Loch</span><span class="nr-sub">Stableford und Spielvorgabe gibt es bei 18 Loch.</span>`;
     const hi = parseHcpInput(f.hi);
     const total = lay.len.reduce((a, b) => a + b, 0);
     const ch = typeof hi === 'number' ? Math.round(hi * (rating.slope / 113) + (rating.cr - par)) : null;
-    return `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">verified</span> ${preset.name} · ${tee.label}${preset.loop9 ? ' · 2 Runden' : ''}: Par ${par}, ${total.toLocaleString('de-DE')} m, CR ${formatDec(rating.cr)} / Slope ${rating.slope}.`
-      + (ch !== null ? ` <strong>Spielvorgabe ${ch < 0 ? `+${-ch}` : ch}</strong>` : '');
+    return `<span class="nr-facts">${preset.loop9 ? '2 Runden · ' : ''}Par ${par} · ${total.toLocaleString('de-DE')} m · CR ${formatDec(rating.cr)} · Slope ${rating.slope}</span>`
+      + (ch !== null ? `<span class="nr-ch">Spielvorgabe <b>${ch < 0 ? `+${-ch}` : ch}</b></span>` : '');
   }
   const c = courseFor(f.course, f.holes);
   const pars = c ? c.pars : DEFAULT_PARS_18.slice(0, f.holes);
   const total = pars.reduce((a, b) => a + b, 0);
   return c
-    ? `<span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">check_circle</span> Bekannter Platz – Pars vom letzten Mal (Par ${total}).`
-    : `Standard-Pars (Par ${total}). Du kannst das Par an jedem Loch mit einem Tipp ändern – beim nächsten Mal merkt sich die App den Platz.`;
+    ? `<span class="nr-facts">Bekannter Platz · Par ${total}</span><span class="nr-sub">Pars vom letzten Mal.</span>`
+    : `<span class="nr-facts">Standard-Pars · Par ${total}</span><span class="nr-sub">Das Par änderst du an jedem Loch mit einem Tipp – beim nächsten Mal merkt sich die App den Platz.</span>`;
 }
 
 function startScoredRound() {
@@ -1140,7 +1141,7 @@ function newRoundPartnersHtml() {
   const taken = new Set(f.pl.map(p => p.n.trim().toLowerCase()));
   const friends = sortedFriends();
   const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
-  return `<div class="sc-field">Mitspieler <span style="font-weight: 400; color: var(--md-sys-color-on-surface-variant);">(optional, bis zu ${PARTNERS_MAX})</span>
+  return `<div class="sc-field"><span class="nr-head"><span>Mitspieler</span><span class="nr-opt">optional · bis zu ${PARTNERS_MAX}</span></span>
       ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
         ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')">${on ? '<span class="material-symbols-rounded">check</span>' : friendAvatarHtml(fr, 'xs')}${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
       </div>` : ''}
@@ -1762,7 +1763,7 @@ function gameSectionHtml(r, live) {
 function renderNewRoundHtml() {
   const f = roundsUi.form;
   return `
-  <article class="md-home-card">
+  <article class="md-home-card nr-card">
     <div class="md-home-row">
       <span class="md-today-icon"><span class="material-symbols-rounded filled">scoreboard</span></span>
       <span class="md-today-text">
@@ -1785,11 +1786,13 @@ function renderNewRoundHtml() {
       </label>
     </div>
     ${newRoundPresetFieldsHtml()}
-    <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
+    <div id="scCourseHint" class="nr-info">${newRoundCourseHint()}</div>
+    <div class="nr-sep" role="presentation"></div>
     ${newRoundPartnersHtml()}
     <div id="newRoundGame" style="display: contents;">${newRoundGameHtml()}</div>
+    <div class="nr-sep" role="presentation"></div>
     ${typeof newRoundKindHtml === 'function' ? newRoundKindHtml() : ''}
-    <div class="md-home-btns">
+    <div class="md-home-btns nr-actions">
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
     </div>
