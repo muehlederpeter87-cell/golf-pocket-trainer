@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.231.1',
+    version: 'v4.232.0',
     date: 'Aktuell',
-    title: 'Farben korrigiert',
+    title: 'Farben aufgeräumt',
     latest: true,
+    notes: [
+      'Gut, schwach und Fokus haben jetzt überall dieselben Farben: in der Statistik, beim Coach und auf der Scorekarte.',
+      'Im Dunkelmodus sind Warnhinweise beim Coach kein heller Fleck mehr.',
+      'Zwischenstand-Tafel, Schläger-Balken und Challenge-Farbe im Kalender folgen jetzt der gewählten Hauptfarbe, auch im Dunkelmodus.',
+      'Hinter den Kulissen: Die Farben der App stehen an einer Stelle – die Grundlage für fertige Farb-Themes.'
+    ]
+  },
+  {
+    version: 'v4.231.1',
+    date: 'Vorherige Version',
+    title: 'Farben korrigiert',
+    latest: false,
     notes: [
       'Der laufende Metronom-Knopf zeigt wieder weiße Schrift auf Rot statt dunkler Schrift.',
       'Fehlermeldungen bei Konto und Saison-Cup sind im Dunkelmodus besser lesbar.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.231.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Auf einen Blick: wann die Einheit dran ist',
     latest: false,
     notes: [
