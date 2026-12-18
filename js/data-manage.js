@@ -91,6 +91,16 @@ function renderDataManageView() {
     </div>
   </article>
 
+  <div class="md-home-section">Runden importieren</div>
+  <article class="md-home-card hub-list">
+    <button type="button" class="hub-row" onclick="triggerRoundsImport()">
+      <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">upload_file</span>
+      <span class="hub-row-text">Runden-Datei wählen</span><span class="md-menu-badge">z. B. Garmin</span>
+      <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
+    </button>
+  </article>
+  <p class="sc-hint" style="margin: -0.4rem 0.25rem 0;">Fügt Runden hinzu, ersetzt nichts. ${typeof GARMIN_GUIDE_URL !== 'undefined' ? `<a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">Garmin-Runden: so geht’s</a>` : ''}</p>
+
   <div class="md-home-section">Zurücksetzen</div>
   <p class="sc-hint" style="margin: -0.4rem 0.25rem 0;">Lässt sich nicht rückgängig machen – sichere vorher ein Backup.${typeof accountSignedIn === 'function' && accountSignedIn() ? ' Mit deinem Konto gilt das auch auf deinen anderen Geräten.' : ''}</p>
   <article class="md-home-card dm-list">

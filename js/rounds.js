@@ -2914,18 +2914,12 @@ function renderRoundLogHtml() {
         </span>
       </div>
       ${emptySignin ? '<p class="sc-hint" style="margin: 0;">Neues Gerät? Melde dich an – dann kommen deine Runden aus deinem Konto.</p>' : ''}
+      <button type="button" class="rl-import-link" onclick="triggerRoundsImport()"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span><span>Runden von Garmin? Importieren</span></button>
       <button type="button" class="md-filled-btn" style="width: 100%; height: 3rem;" onclick="openRoundsPage('auto')"><span class="material-symbols-rounded" style="font-size: 18px;">golf_course</span><span>Runde starten</span></button>
       ${emptySignin ? '<button type="button" class="md-outlined-btn" style="width: 100%; justify-content: center;" onclick="accountOpenFromHint(\'signin\')"><span class="material-symbols-rounded" style="font-size: 18px;">login</span><span>Anmelden</span></button>' : ''}
     </article>`;
   return `${empty}${list}
-    <div class="md-home-card hub-list">
-      <button type="button" class="hub-row" onclick="triggerRoundsImport()">
-        <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">upload_file</span>
-        <span class="hub-row-text">Runden importieren</span><span class="md-menu-badge">z. B. Garmin</span>
-        <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
-      </button>
-    </div>
-    <p class="sc-hint rl-foot">${typeof accountSignedIn === 'function' && accountSignedIn() ? 'In deinem Konto und im Backup enthalten.' : 'Nur auf diesem Gerät, im Backup enthalten.'} · <a href="${GARMIN_GUIDE_URL}" target="_blank" rel="noopener">Garmin-Runden: so geht’s</a></p>`;
+    <p class="sc-hint rl-foot">${typeof accountSignedIn === 'function' && accountSignedIn() ? 'In deinem Konto und im Backup enthalten.' : 'Nur auf diesem Gerät, im Backup enthalten.'}</p>`;
 }
 
 /* --- Runden importieren (v4.49.0): fügt Runden hinzu, ersetzt nichts --- */
@@ -3046,7 +3040,9 @@ function handleRoundsImportFile(event) {
     else if (res.skipped) setTimeout(() => showToast(`${res.skipped} Runden waren schon vorhanden und wurden übersprungen.`, 4000), 4300);
     updateMenuBadges();
     renderTodayShortcuts();
-    setRoundsMode('list');
+    // v4.212.0: Import liegt unter „Daten & Backup“ – ohne neue Runden bleibt man dort
+    if (currentMainTab === 'data' && !res.added && !res.enriched) renderDataManageView();
+    else setRoundsMode('list');
   };
   reader.readAsText(file);
 }

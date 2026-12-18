@@ -3,10 +3,20 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.211.0',
+    version: 'v4.212.0',
     date: 'Aktuell',
-    title: 'Spielen und App-Tour aufgeräumt',
+    title: 'Runden importieren unter Daten & Backup',
     latest: true,
+    notes: [
+      '„Runden importieren“ (z. B. von Garmin) steht jetzt unter Menü → Einstellungen → Daten & Backup, direkt beim Backup – samt Anleitung für Garmin-Runden.',
+      'Unter deinen gespielten Runden steht nur noch, wo sie gespeichert sind. Solange du noch keine Runde hast, findest du dort den Hinweis „Runden von Garmin? Importieren“.'
+    ]
+  },
+  {
+    version: 'v4.211.0',
+    date: 'Vorherige Version',
+    title: 'Spielen und App-Tour aufgeräumt',
+    latest: false,
     notes: [
       'Spielen: Aufwärmen (5, 15 oder 45 Min.) steht jetzt direkt in der Karte „Neue Runde starten“ statt als eigener Bereich darunter. Läuft das Warm-up, siehst du weiter die Karte „Warm-up läuft“.',
       'Beim gemeinsamen Cup ist der lange Datenschutz-Text eingeklappt: „Was wird gespeichert?“ öffnet ihn bei Bedarf.',
@@ -16,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.210.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Verlauf aufgeräumt',
     latest: false,
     notes: [

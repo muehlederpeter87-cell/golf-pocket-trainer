@@ -5425,3 +5425,7 @@ button.sc-more-row { cursor: pointer; }
 .tour-nav li.mine { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .tour-nav li.mine .material-symbols-rounded { color: var(--md-sys-color-primary); }
 #tourActions .md-filled-btn { min-width: 0; flex-shrink: 1; white-space: normal; text-align: left; }
+
+/* v4.212.0: Import-Hinweis im leeren Rundenverlauf */
+.rl-import-link { display: inline-flex; align-items: center; gap: 0.4rem; align-self: flex-start; background: none; border: 0; padding: 0.25rem 0; color: var(--md-sys-color-primary); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.rl-import-link .material-symbols-rounded { font-size: 18px; }
