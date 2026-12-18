@@ -273,16 +273,14 @@ function ctPlayCardHtml(r) {
       <span class="ct-head-text"><small>Aufgabe ${cur.i + 1} von ${blocks.length} · ${ctRangeLabel(cur)}</small><strong>${ctEsc(cur.drill.title)}</strong></span>
       <span class="ct-state" title="${st.label}"><span class="material-symbols-rounded" aria-hidden="true">${st.icon}</span></span>
     </div>
-    <p class="ct-how">${ctEsc(cur.drill.how)}</p>
-    ${(() => { const h = ctHistory(r.id)[cur.drill.id]; return h && h.tries ? `<div class="ct-hist-line">Bisher ${h.ok} von ${h.tries} geschafft ${ctRecentHtml(h.recent)}</div>` : ''; })()}
-    <div class="ct-status">${cur.goal ? `<span>${ctEsc(cur.goal)}</span>` : cur.drill.type === 'rule' ? '<span>Am Ende des Blocks fragt die App, ob du die Regel eingehalten hast.</span>' : ''}<b>${ctEsc(cur.text)}</b></div>
+    ${r.cur === cur.from && cur.state === 'pending' ? `<p class="ct-how">${ctEsc(cur.drill.how)}</p>` : ''}
+    <div class="ct-status"><b>${ctEsc(cur.text)}</b>${cur.goal ? `<span>${ctEsc(cur.goal)}</span>` : cur.drill.type === 'rule' && cur.state === 'pending' ? `<span>Bestätigen nach Loch ${cur.to + 1}</span>` : ''}</div>
     ${cur.state === 'confirm' ? ctConfirmHtml(r, cur) : ''}
   </div>`;
 }
 
 // Plan-Auswahl: eine Zeile je Block (Startformular, Einstellungen, Rundendetail)
 function ctPlanRowsHtml(plan, holes, blocks, act) {
-  const histAll = ctHistory();
   return ctBlocks(holes).map((b, i) => {
     const res = blocks && blocks[i];
     const locked = res && (res.state === 'ok' || res.state === 'miss' || res.state === 'na' || res.state === 'confirm');
@@ -293,9 +291,7 @@ function ctPlanRowsHtml(plan, holes, blocks, act) {
       : `<select class="sc-input ct-select" aria-label="Aufgabe für ${ctRangeLabel(b)}" onchange="${act(i)}">
           ${['score', 'rule'].map(type => `<optgroup label="${type === 'score' ? 'Ziel – die App wertet aus' : 'Regel – du bestätigst'}">${ctDrills().filter(d => d.type === type).map(d => `<option value="${d.id}"${d.id === t ? ' selected' : ''}>${ctEsc(d.title)}</option>`).join('')}</optgroup>`).join('')}
         </select>`;
-    const h = !locked && t ? histAll[t] : null;
-    const hist = h && h.tries ? `<span class="ct-hist" title="Bisher ${h.ok} von ${h.tries} geschafft">${h.ok}/${h.tries}</span>` : '';
-    return `<div class="ct-row"><span class="ct-row-range">${ctRangeLabel(b)}</span>${field}${hist}${badge}</div>`;
+    return `<div class="ct-row"><span class="ct-row-range">${ctRangeLabel(b)}</span>${field}${badge}</div>`;
   }).join('');
 }
 
@@ -328,7 +324,7 @@ function newRoundPlanHtml(f) {
       <button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="setFormPlanOn(true)"><span class="material-symbols-rounded" aria-hidden="true">checklist</span>Mit Aufgaben</button>
       <button type="button" class="sc-chip ${on ? '' : 'on'}" aria-pressed="${!on}" onclick="setFormPlanOn(false)">Ohne Aufgaben</button>
     </div>
-    ${on ? `<p class="sc-hint" style="margin: 0;">${f.planSrc === 'coach' ? ctPreferReason() : 'Je 3 Löcher eine Aufgabe. Ziele wertet die App aus deinen Eingaben aus, Regeln bestätigst du am Ende des Blocks.'}</p>
+    ${on ? `<p class="sc-hint" style="margin: 0;">${f.planSrc === 'coach' ? ctPreferReason() : 'Je 3 Löcher eine Aufgabe. Ziele wertet die App aus, Regeln bestätigst du.'}</p>
     <div class="ct-rows">${ctPlanRowsHtml(plan, f.holes, null, i => `setFormPlanTask(${i}, this.value)`)}</div>
     <div class="md-home-btns" style="margin-top: 0;">
       <button type="button" class="md-text-btn" onclick="shuffleFormPlan()"><span class="material-symbols-rounded" style="font-size: 18px;">shuffle</span><span>Neu mischen</span></button>
@@ -480,10 +476,6 @@ function ctHistory(skipId) {
   return ctAggregate(ctAllEntries(skipId));
 }
 
-function ctRecentHtml(recent) {
-  return `<span class="ct-recent" aria-label="Letzte Versuche">${recent.map(ok => `<span class="material-symbols-rounded ${ok ? 'ok' : 'miss'}" aria-hidden="true">${ok ? 'check' : 'close'}</span>`).join('')}</span>`;
-}
-
 // Geschaffte Aufgaben für die XP (js/progress.js)
 function ctOkCount() {
   return ctAllEntries(null).filter(e => e.state === 'ok').length;
@@ -539,7 +531,7 @@ function ctPreferReason() {
   const parts = [];
   if (marked.length) parts.push(`${marked.length === 1 ? 'deine vorgemerkte Aufgabe' : `deine ${marked.length} vorgemerkten Aufgaben`}`);
   if (leaks.length) parts.push(`Aufgaben zu ${leaks.map(l => l.title.replace(/^Größtes Leck: |^Muster: /, '')).join(' und ')}`);
-  return `Coach-Vorschlag: ${parts.join(', dazu ')}. Ziele wertet die App aus, Regeln bestätigst du am Ende des Blocks.`;
+  return `Coach-Vorschlag: ${parts.join(' und ')}.`;
 }
 
 // Drills-Seite, Ort „Platz“: alle Platz-Aufgaben mit Verlauf und Vormerken
@@ -559,38 +551,41 @@ function ctDrillsPageHtml() {
   const hist = ctHistory(null);
   const marked = ctMarked();
   const leaks = ctLeakDrills(ctCoachLeaks().map(l => l.key));
-  const card = d => {
+  const row = d => {
     const h = hist[d.id];
     const on = marked.includes(d.id);
-    const coach = leaks.includes(d.id);
-    return `<article class="md-home-card ct-dcard">
-      <div class="ct-head">
-        <span class="ct-icon"><span class="material-symbols-rounded filled" aria-hidden="true">${d.icon}</span></span>
-        <span class="ct-head-text"><small>${ctEsc(d.area)} · ${d.type === 'rule' ? 'Regel' : 'Ziel'}${coach ? ' · passt zu deiner Baustelle' : ''}</small><strong>${ctEsc(d.title)}</strong></span>
-      </div>
-      <p class="ct-how">${ctEsc(d.how)}</p>
-      <div class="ct-dcard-foot">
-        <span class="ct-hist-line">${h && h.tries ? `${h.ok} von ${h.tries} geschafft ${ctRecentHtml(h.recent)}` : 'Noch nicht gespielt'}</span>
-        <button type="button" class="${on ? 'md-tonal-btn' : 'md-text-btn'}" aria-pressed="${on}" onclick="ctToggleMark('${d.id}')"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">${on ? 'bookmark_added' : 'bookmark_add'}</span><span>${on ? 'Vorgemerkt' : 'Vormerken'}</span></button>
-      </div>
-    </article>`;
+    const meta = [ctEsc(d.area), h && h.tries ? `${h.ok}/${h.tries} geschafft` : ''].filter(Boolean).join(' · ');
+    return `<div class="ct-li">
+      <details>
+        <summary>
+          <span class="ct-icon"><span class="material-symbols-rounded filled" aria-hidden="true">${d.icon}</span></span>
+          <span class="ct-head-text"><strong>${ctEsc(d.title)}</strong><small>${meta}${leaks.includes(d.id) ? ' · <b class="ct-tag">Coach</b>' : ''}</small></span>
+          <span class="material-symbols-rounded ct-chev" aria-hidden="true">expand_more</span>
+        </summary>
+        <p class="ct-how">${ctEsc(d.how)}</p>
+      </details>
+      <button type="button" class="ct-mark${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${ctEsc(d.title)} ${on ? 'nicht mehr vormerken' : 'vormerken'}" title="${on ? 'Vorgemerkt' : 'Vormerken'}" onclick="ctToggleMark('${d.id}')"><span class="material-symbols-rounded${on ? ' filled' : ''}" aria-hidden="true">${on ? 'bookmark_added' : 'bookmark_add'}</span></button>
+    </div>`;
   };
   const okAll = Object.values(hist).reduce((a, h) => a + h.ok, 0);
   const triesAll = Object.values(hist).reduce((a, h) => a + h.tries, 0);
-  const xp = typeof XP_RULES !== 'undefined' && XP_RULES.courseDrill ? ` Jede geschaffte Aufgabe bringt ${XP_RULES.courseDrill} XP.` : '';
+  const xp = typeof XP_RULES !== 'undefined' && XP_RULES.courseDrill ? XP_RULES.courseDrill : 0;
+  const facts = [triesAll ? `${okAll} von ${triesAll} geschafft` : '', marked.length ? `${marked.length} vorgemerkt` : ''].filter(Boolean).join(' · ');
+  const list = (type, label) => `<article class="md-home-card ct-list"><div class="ct-list-head">${label}</div>${ctDrills().filter(d => d.type === type).map(row).join('')}</article>`;
   return `<article class="md-home-card ct-intro">
       <div class="ct-head">
         <span class="ct-icon"><span class="material-symbols-rounded filled" aria-hidden="true">golf_course</span></span>
         <span class="ct-head-text"><small>Platz-Drills</small><strong>Üben auf der Runde</strong></span>
       </div>
-      <p class="ct-how">Spiel eine Trainingsrunde mit Aufgaben: je 3 Löcher ein Ziel oder eine Regel. Sie zählt nicht in deiner Statistik.${xp}${triesAll ? ` Bisher ${okAll} von ${triesAll} Aufgaben geschafft.` : ''}</p>
-      ${marked.length ? `<p class="sc-hint" style="margin: 0;">${marked.length} vorgemerkt – sie kommen in deiner nächsten Trainingsrunde zuerst dran.</p>` : ''}
-      <button type="button" class="md-filled-btn" onclick="ctStartTrainingRound()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">play_arrow</span><span>Trainingsrunde starten</span></button>
+      <p class="ct-how">Trainingsrunde mit Aufgaben: je 3 Löcher ein Ziel oder eine Regel. Zählt nicht in der Statistik${xp ? `, jede geschaffte Aufgabe bringt ${xp} XP` : ''}.</p>
+      <div class="ct-intro-foot">
+        <button type="button" class="md-filled-btn" onclick="ctStartTrainingRound()"><span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">play_arrow</span><span>Trainingsrunde starten</span></button>
+        ${facts ? `<span class="ct-facts">${facts}</span>` : ''}
+      </div>
     </article>
-    <div class="md-home-section">Ziele – die App wertet aus</div>
-    ${ctDrills().filter(d => d.type === 'score').map(card).join('')}
-    <div class="md-home-section">Regeln – du bestätigst</div>
-    ${ctDrills().filter(d => d.type === 'rule').map(card).join('')}`;
+    ${list('score', 'Ziele – die App wertet aus')}
+    ${list('rule', 'Regeln – du bestätigst')}
+    <p class="sc-hint ct-list-hint"><span class="material-symbols-rounded" aria-hidden="true">bookmark_add</span>Vorgemerkte Aufgaben kommen in deiner nächsten Trainingsrunde zuerst dran.</p>`;
 }
 
 // Kleiner Hinweis in der ungefilterten Drills-Liste

@@ -5561,19 +5561,36 @@ button.sc-more-row { cursor: pointer; }
 .rs-act.rs-danger { color: var(--md-sys-color-error); }
 .rs-sec > div > .rs-act { margin-left: -0.6rem; }
 .rs-sec .nr-add { margin-left: -0.2rem; }
-/* v4.223.0: Platz-Drills Stufe 2 – Verlauf, Drills-Seite „Platz“ */
-.ct-hist { flex: 0 0 auto; min-width: 2.2rem; text-align: center; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 999px; background-color: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
-.ct-hist-line { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; font-size: 0.78rem; font-weight: 600; }
-.ct-recent { display: inline-flex; gap: 0.1rem; }
-.ct-recent .material-symbols-rounded { font-size: 16px; font-weight: 700; }
-.ct-recent .ok { color: var(--sc-good); }
-.ct-recent .miss { color: var(--sc-bad); }
-.ct-dcard, .ct-intro { display: flex; flex-direction: column; gap: 0.55rem; }
-.ct-dcard .ct-icon, .ct-intro .ct-icon, .ct-teaser .ct-icon { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-.ct-dcard .ct-head-text small { color: var(--md-sys-color-on-surface-variant); }
-.ct-dcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-.ct-dcard-foot .ct-hist-line { color: var(--md-sys-color-on-surface-variant); }
+/* v4.223.0: Platz-Drills Stufe 2 – Drills-Seite „Platz“ */
+.ct-intro { display: flex; flex-direction: column; gap: 0.55rem; }
+.ct-intro .ct-icon, .ct-teaser .ct-icon { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .ct-intro .md-filled-btn { align-self: flex-start; }
 .md-home-card.ct-teaser { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.7rem; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .ct-teaser .ct-head-text { flex: 1; min-width: 0; text-align: left; }
 .ct-teaser .ct-head-text span { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
+
+/* v4.224.0: Platz-Drills aufgeräumt – kompakte Liste statt Einzelkarten */
+.ct-list { gap: 0; padding: 0.35rem 0.4rem 0.4rem; }
+.ct-list-head { padding: 0.45rem 0.6rem 0.3rem; font-size: 0.78rem; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.ct-li { display: flex; align-items: flex-start; gap: 0.2rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.ct-list-head + .ct-li { border-top: 0; }
+.ct-li details { flex: 1; min-width: 0; }
+.ct-li summary { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; cursor: pointer; list-style: none; }
+.ct-li summary::-webkit-details-marker { display: none; }
+.ct-li .ct-icon { width: 2.1rem; height: 2.1rem; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.ct-li .ct-icon .material-symbols-rounded { font-size: 18px; }
+.ct-li .ct-head-text strong { font-size: 0.92rem; }
+.ct-li .ct-head-text small { font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.ct-tag { font-weight: 700; color: var(--md-sys-color-primary); }
+.ct-chev { font-size: 20px; color: var(--md-sys-color-on-surface-variant); transition: transform 0.15s; }
+.ct-li details[open] .ct-chev { transform: rotate(180deg); }
+.ct-li details .ct-how { padding: 0 0.6rem 0.6rem 3.3rem; color: var(--md-sys-color-on-surface-variant); }
+.ct-mark { flex: 0 0 auto; width: 2.75rem; height: 2.75rem; margin-top: 0.2rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--md-sys-color-on-surface-variant); cursor: pointer; }
+.ct-mark.on { color: var(--md-sys-color-primary); background-color: var(--md-sys-color-primary-container); }
+.ct-mark:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.ct-intro-foot { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.ct-facts { font-size: 0.78rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.ct-list-hint { display: flex; align-items: center; gap: 0.35rem; margin: 0 0.25rem; }
+.ct-list-hint .material-symbols-rounded { font-size: 16px; }
+.ct-card .ct-status { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+.ct-card .ct-status span { font-size: 0.74rem; opacity: 0.8; }
