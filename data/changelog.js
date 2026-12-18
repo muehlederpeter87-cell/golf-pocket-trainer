@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.239.0',
+    version: 'v4.240.0',
     date: 'Aktuell',
-    title: 'Alte Warm-up-Seite entfernt',
+    title: 'Live-Scoring mit Golffreunden',
     latest: true,
+    notes: [
+      'Spielst du mit verbundenen Golffreunden, können sie deine Scorekarte live mitverfolgen: Schläge je Loch, Wertung und den Zwischenstand der Spielform. Du zählst für den ganzen Flight.',
+      'Eingeschaltet wird es beim Start der Runde unter den Mitspielern („Live-Scoring“). Ohne Netz wird der Stand nachgeschickt, sobald wieder Netz da ist.',
+      'Deine Golffreunde finden die Live-Runde unter Runden. Laufen sie mit einer eigenen Runde, steht der Live-Stand aufklappbar in ihrer Loch-Eingabe.',
+      'Wer seine eigene Runde mittrackt (mit Putts, Fairways, GPS), führt sie am Schluss mit deiner zusammen: Die Details bleiben, Schläge, Mitspieler und Spielformen kommen vom Zähler.',
+      'Hochgeladen werden nur Platz, Pars, Vorgaben, Schläge und Spielformen – keine Putts, kein GPS. Nach 3 Tagen ist die Live-Runde wieder gelöscht.'
+    ]
+  },
+  {
+    version: 'v4.239.0',
+    date: 'Vorherige Version',
+    title: 'Alte Warm-up-Seite entfernt',
+    latest: false,
     notes: [
       'Die frühere Warm-up-Seite mit eigenem Countdown, Zeitstrahl und Phasen-Checkliste ist weg – Aufwärmen läuft nur noch als Training im Start-Fenster.',
       'Der Setup-Check vor dem ersten Ball (Griff, Ausrichtung, Ballposition, Routine) steht jetzt im Aufwärm-Fenster.',
@@ -15,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.238.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Aufwärmen wie ein Training',
     latest: false,
     notes: [
