@@ -3,28 +3,28 @@
    ========================================================================== */
 :root,
 [data-theme="light"] {
-  --md-sys-color-background: #F5F7F4;
-  --md-sys-color-surface: #F5F7F4;
+  --md-sys-color-background: #ECF0EB;
+  --md-sys-color-surface: #ECF0EB;
   --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #FAFBF9;
-  --md-sys-color-surface-container: #F0F3EF;
-  --md-sys-color-surface-container-high: #E9EDE8;
-  --md-sys-color-surface-container-highest: #DFE4DE;
+  --md-sys-color-surface-container-low: #F6F8F5;
+  --md-sys-color-surface-container: #EEF2ED;
+  --md-sys-color-surface-container-high: #E3E9E2;
+  --md-sys-color-surface-container-highest: #D7DFD6;
 
-  --md-sys-color-primary: #0B7A43;
+  --md-sys-color-primary: #11633D;
   --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #D9F5C6;
-  --md-sys-color-on-primary-container: #0B2E17;
+  --md-sys-color-primary-container: #DCEEDF;
+  --md-sys-color-on-primary-container: #0A2F1D;
 
   --md-sys-color-secondary: #56615A;
   --md-sys-color-on-secondary: #FFFFFF;
-  --md-sys-color-secondary-container: #E8EDE7;
+  --md-sys-color-secondary-container: #E3E9E2;
   --md-sys-color-on-secondary-container: #1A211C;
 
   --md-sys-color-tertiary: #2F6FED;
   --md-sys-color-on-tertiary: #FFFFFF;
-  --md-sys-color-tertiary-container: #E2EBFF;
-  --md-sys-color-on-tertiary-container: #0A2361;
+  --md-sys-color-tertiary-container: #F7EFD6;
+  --md-sys-color-on-tertiary-container: #3F3206;
 
   --md-sys-color-error: #BA1A1A;
   --md-sys-color-on-error: #FFFFFF;
@@ -32,14 +32,14 @@
   --md-sys-color-on-error-container: #410002;
 
   --md-sys-color-outline: #858C87;
-  --md-sys-color-outline-variant: #DDE2DC;
-  --md-sys-color-on-surface: #121613;
-  --md-sys-color-on-surface-variant: #555C57;
+  --md-sys-color-outline-variant: #D3DBD3;
+  --md-sys-color-on-surface: #13201A;
+  --md-sys-color-on-surface-variant: #4E5B54;
 
   /* State Layers (Material 3) */
   --md-state-hover: rgba(24, 29, 24, 0.08);
   --md-state-pressed: rgba(24, 29, 24, 0.12);
-  --md-state-primary-hover: rgba(20, 108, 56, 0.08);
+  --md-state-primary-hover: rgba(17, 99, 61, 0.08);
 
   /* Elevation Tokens (Subtle Material 3 Tonal + Light Shadow) */
   --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px 1px rgba(0, 0, 0, 0.04);
@@ -56,21 +56,6 @@
   --svg-line-dashed: #C0C9BF;
   --svg-text-main: #181D18;
   --svg-text-sub: #414942;
-  --svg-golfer-skin-hi: #f2c6a0;
-  --svg-golfer-skin: #df9f74;
-  --svg-golfer-skin-shade: #b4754d;
-  --svg-golfer-polo-hi: #2d744f;
-  --svg-golfer-polo: #1E563A;
-  --svg-golfer-polo-dark: #113523;
-  --svg-golfer-polo-sage-hi: #85a892;
-  --svg-golfer-polo-sage: #6B8E78;
-  --svg-golfer-polo-sage-dark: #496654;
-  --svg-golfer-pants-hi: #9aa3ae;
-  --svg-golfer-pants: #78828D;
-  --svg-golfer-pants-dark: #4f5863;
-  --svg-golfer-cap: #6b7280;
-  --svg-golfer-cap-shade: #4b5563;
-  --svg-golfer-cap-trim: #1f2937;
   --svg-golfer-shoe: #ffffff;
   --svg-overlay-shaft: #9e9d24;
   --svg-overlay-spine: #0284c7;
@@ -78,31 +63,50 @@
   --svg-overlay-tertiary: #3A6470;
   --svg-ball-fill: #ffffff;
   --svg-ball-stroke: #181D18;
+
+  /* App-eigene Farben, Schriften und Formen. Akzent: Bunkersand,
+     Hinweis-Kästen (tertiary-container) ebenfalls Sand. */
+  --gpt-accent: #E9D49C;
+  --gpt-card-bg: #FFFFFF;
+  --gpt-card-border: #D3DBD3;
+  --gpt-card-shadow: none;
+  --gpt-font-display: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gpt-font-text: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gpt-hero: #0B3324;
+  --gpt-hero-from: #0B3324;
+  --gpt-hero-to: #0B3324;
+  --gpt-on-accent: #2A2208;
+  --gpt-page-max: 1120px;
+  --gpt-radius-btn: 12px;
+  --gpt-radius-card: 14px;
+  --gpt-radius-tile: 10px;
+  --gpt-sand-deep: #C7A548;
+  --gpt-tile: #EFF3EE;
 }
 
 [data-theme="dark"] {
-  --md-sys-color-background: #0D100E;
-  --md-sys-color-surface: #0D100E;
-  --md-sys-color-surface-container-lowest: #111412;
-  --md-sys-color-surface-container-low: #141815;
-  --md-sys-color-surface-container: #1A1F1B;
-  --md-sys-color-surface-container-high: #232924;
-  --md-sys-color-surface-container-highest: #2D342E;
+  --md-sys-color-background: #09100C;
+  --md-sys-color-surface: #09100C;
+  --md-sys-color-surface-container-lowest: #101612;
+  --md-sys-color-surface-container-low: #131A15;
+  --md-sys-color-surface-container: #18201A;
+  --md-sys-color-surface-container-high: #202A23;
+  --md-sys-color-surface-container-highest: #2A352D;
 
-  --md-sys-color-primary: #5FD891;
-  --md-sys-color-on-primary: #00391C;
-  --md-sys-color-primary-container: #11502F;
-  --md-sys-color-on-primary-container: #C9F7D6;
+  --md-sys-color-primary: #7BD3A2;
+  --md-sys-color-on-primary: #00341D;
+  --md-sys-color-primary-container: #16392A;
+  --md-sys-color-on-primary-container: #CDEFD8;
 
   --md-sys-color-secondary: #B4C2B8;
   --md-sys-color-on-secondary: #203126;
-  --md-sys-color-secondary-container: #29312B;
+  --md-sys-color-secondary-container: #26302A;
   --md-sys-color-on-secondary-container: #DCE6DE;
 
   --md-sys-color-tertiary: #9DB8FF;
   --md-sys-color-on-tertiary: #0A2361;
-  --md-sys-color-tertiary-container: #1E3A7A;
-  --md-sys-color-on-tertiary-container: #DCE6FF;
+  --md-sys-color-tertiary-container: #2E2814;
+  --md-sys-color-on-tertiary-container: #F1E4BC;
 
   --md-sys-color-error: #FFB4AB;
   --md-sys-color-on-error: #690005;
@@ -110,14 +114,14 @@
   --md-sys-color-on-error-container: #FFDAD6;
 
   --md-sys-color-outline: #8A928C;
-  --md-sys-color-outline-variant: #343B35;
-  --md-sys-color-on-surface: #E6EAE6;
-  --md-sys-color-on-surface-variant: #B9C1BB;
+  --md-sys-color-outline-variant: #26312A;
+  --md-sys-color-on-surface: #E7ECE7;
+  --md-sys-color-on-surface-variant: #AEB9B1;
 
   /* State Layers (Material 3 Dark) */
   --md-state-hover: rgba(224, 228, 221, 0.08);
   --md-state-pressed: rgba(224, 228, 221, 0.12);
-  --md-state-primary-hover: rgba(134, 216, 157, 0.10);
+  --md-state-primary-hover: rgba(116, 215, 160, 0.10);
 
   --md-sys-elevation-1: 0 1px 3px 1px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
   --md-sys-elevation-2: 0 2px 6px 2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -133,21 +137,6 @@
   --svg-line-dashed: #414942;
   --svg-text-main: #E0E4DD;
   --svg-text-sub: #C0C9BF;
-  --svg-golfer-skin-hi: #e8b892;
-  --svg-golfer-skin: #cf9268;
-  --svg-golfer-skin-shade: #9e6540;
-  --svg-golfer-polo-hi: #3b82f6;
-  --svg-golfer-polo: #25548a;
-  --svg-golfer-polo-dark: #163357;
-  --svg-golfer-polo-sage-hi: #64748b;
-  --svg-golfer-polo-sage: #475569;
-  --svg-golfer-polo-sage-dark: #293548;
-  --svg-golfer-pants-hi: #94a3b8;
-  --svg-golfer-pants: #64748b;
-  --svg-golfer-pants-dark: #334155;
-  --svg-golfer-cap: #6b7280;
-  --svg-golfer-cap-shade: #4b5563;
-  --svg-golfer-cap-trim: #0f172a;
   --svg-golfer-shoe: #f1f5f9;
   --svg-overlay-shaft: #eab308;
   --svg-overlay-spine: #38bdf8;
@@ -155,6 +144,14 @@
   --svg-overlay-tertiary: #8FC3CF;
   --svg-ball-fill: #ffffff;
   --svg-ball-stroke: #86D89D;
+
+  /* App-eigene Farben (dunkel) */
+  --gpt-card-bg: #111914;
+  --gpt-card-border: #223028;
+  --gpt-hero: #0C2C20;
+  --gpt-hero-from: #0C2C20;
+  --gpt-hero-to: #0C2C20;
+  --gpt-tile: #18221C;
 }
 
 /* ==========================================================================
@@ -2961,30 +2958,10 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 }
 
 /* ==========================================================================
-   12. FARBEN „FAIRWAY FRESH“ (v4.39.0)
-   Neutrale Flächen, weiße Karten mit weichem Schatten, sattes Smaragd als
-   Hauptfarbe. Kopfbereiche (Golf-Form, Warm-up-Timer, Level) sind dunkle
-   Smaragd-Blöcke mit Limetten-Akzent.
+   12. KARTEN & KOPFBEREICHE (v4.39.0)
+   Weiße Karten auf neutralen Flächen, dunkle Kopfbereiche (Golf-Form,
+   Warm-up-Timer, Level). Die Farbwerte stehen in Abschnitt 1.
    ========================================================================== */
-:root, [data-theme="light"] {
-  --gpt-hero-from: #0E8A4C;
-  --gpt-hero-to: #065A31;
-  --gpt-accent: #B8F27C;
-  --gpt-on-accent: #0B2E17;
-  --gpt-card-bg: #FFFFFF;
-  --gpt-card-border: transparent;
-  --gpt-card-shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 4px 16px rgba(16, 24, 20, 0.06);
-}
-[data-theme="dark"] {
-  --gpt-hero-from: #0F6238;
-  --gpt-hero-to: #072B19;
-  --gpt-accent: #B8F27C;
-  --gpt-on-accent: #0B2E17;
-  --gpt-card-bg: #161A17;
-  --gpt-card-border: rgba(255, 255, 255, 0.06);
-  --gpt-card-shadow: none;
-}
-
 /* Oberste Karten: weiß (dunkel: leicht abgesetzt), weicher Schatten statt Rand */
 .md-home-card,
 .md-checkin-card,
@@ -3071,78 +3048,10 @@ input[type="range"].md-slider::-webkit-slider-thumb {
 .md-gamification-hero .md-assist-badge { background-color: var(--gpt-accent) !important; color: var(--gpt-on-accent) !important; }
 
 /* ==========================================================================
-   13. CLUBHAUS-DESIGN (v4.62.0)
-   Idee: Scorekarte & Leaderboard. Eine Schriftfamilie in zwei Breiten:
-   Barlow für Text, Barlow Condensed für Überschriften und große Zahlen
-   (wie die Anzeigetafeln am 18. Grün). Kopfbereiche sind dunkelgrün wie das
-   Clubhaus, mit hellen Mähstreifen; Akzent ist das Gelb der Fahne.
-   Karten-Hierarchie: Seite (Nebel) → Karte (weiß, Haarlinie, kein Schatten)
-   → Kachel in der Karte (tonal, ohne Rand).
+   13. CLUBHAUS: SCHRIFT, KACHELN & ANZEIGETAFELN (v4.62.0)
+   Karten-Hierarchie: Seite → Karte (Haarlinie, kein Schatten) → Kachel in der
+   Karte (tonal, ohne Rand). Die Farbwerte stehen in Abschnitt 1.
    ========================================================================== */
-:root, [data-theme="light"] {
-  --md-sys-color-background: #EEF1EC;
-  --md-sys-color-surface: #EEF1EC;
-  --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #F7F8F5;
-  --md-sys-color-surface-container: #F0F3EE;
-  --md-sys-color-surface-container-high: #E6EBE4;
-  --md-sys-color-surface-container-highest: #DCE2DA;
-  --md-sys-color-primary: #0A6B3B;
-  --md-sys-color-primary-container: #D8EEDB;
-  --md-sys-color-on-primary-container: #08311B;
-  --md-sys-color-secondary-container: #E3E9E2;
-  --md-sys-color-outline-variant: #DCE2DA;
-  --md-sys-color-on-surface: #142019;
-  --md-sys-color-on-surface-variant: #515C55;
-  --md-state-primary-hover: rgba(10, 107, 59, 0.08);
-  /* Hinweis-Kästen: Bunkersand statt Blau */
-  --md-sys-color-tertiary-container: #F7EFD6;
-  --md-sys-color-on-tertiary-container: #3F3206;
-
-  --gpt-font-text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --gpt-font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
-  --gpt-hero-from: #0E4029;
-  --gpt-hero-to: #0E4029;
-  --gpt-hero: #0E4029;
-  --gpt-accent: #F3C843;
-  --gpt-on-accent: #2B2100;
-  --gpt-card-bg: #FFFFFF;
-  --gpt-card-border: #DDE3DB;
-  --gpt-card-shadow: none;
-  --gpt-tile: #F1F4EF;
-  --gpt-radius-card: 1.25rem;
-  --gpt-radius-tile: 0.9rem;
-  --gpt-page-max: 1120px;
-}
-[data-theme="dark"] {
-  --md-sys-color-background: #0B100D;
-  --md-sys-color-surface: #0B100D;
-  --md-sys-color-surface-container-lowest: #101612;
-  --md-sys-color-surface-container-low: #131A15;
-  --md-sys-color-surface-container: #18201A;
-  --md-sys-color-surface-container-high: #202A23;
-  --md-sys-color-surface-container-highest: #2A352D;
-  --md-sys-color-primary: #74D7A0;
-  --md-sys-color-on-primary: #003920;
-  --md-sys-color-primary-container: #173D29;
-  --md-sys-color-on-primary-container: #CDEFD8;
-  --md-sys-color-secondary-container: #26302A;
-  --md-sys-color-outline-variant: #2A342D;
-  --md-sys-color-on-surface: #E7ECE7;
-  --md-sys-color-on-surface-variant: #AEB9B1;
-  --md-state-primary-hover: rgba(116, 215, 160, 0.10);
-  --md-sys-color-tertiary-container: #2E2814;
-  --md-sys-color-on-tertiary-container: #F1E4BC;
-
-  --gpt-hero-from: #0D3021;
-  --gpt-hero-to: #0D3021;
-  --gpt-hero: #0D3021;
-  --gpt-card-bg: #131A15;
-  --gpt-card-border: #232D26;
-  --gpt-card-shadow: none;
-  --gpt-tile: #1B241E;
-}
-
 /* Schrift */
 html, body { font-family: var(--gpt-font-text); }
 h1, h2, h3, h4 { line-height: 1.15; }
@@ -3333,59 +3242,12 @@ h1, h2, h3, h4, .font-display, .md-brand-title, .md-card-title, .md-lib-title, .
 /* ==========================================================================
    14. GREEN-BUCH-DESIGN (v4.71.0)
    Idee: das Yardage- und Green-Buch aus der Hosentasche. Kopfbereiche zeigen
-   Höhenlinien wie die Grün-Skizzen im Buch, Akzent ist Bunkersand statt
-   Fahnen-Gelb. Eine Schriftfamilie (Archivo) in zwei Breiten: normal für
-   Text, breit und kräftig für Überschriften und Zahlen – wie die Schrift
-   auf Abschlagtafeln und Entfernungsmarkern.
-   Formen werden straffer: Karten 14 px, Kacheln 10 px, Knöpfe 12 px.
+   Höhenlinien wie die Grün-Skizzen im Buch, Akzent ist Bunkersand.
+   Schrift: Roboto (seit v4.162.0). Formen: Karten 14 px, Kacheln 10 px,
+   Knöpfe 12 px. Die Farbwerte stehen in Abschnitt 1.
    ========================================================================== */
 :root {
-  /* v4.162.0: Roboto statt Archivo – ruhiger, schmaler, auf Android die Systemschrift */
-  --gpt-font-text: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --gpt-font-display: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --gpt-accent: #E9D49C;
-  --gpt-on-accent: #2A2208;
-  --gpt-sand-deep: #C7A548;
-  --gpt-radius-card: 14px;
-  --gpt-radius-tile: 10px;
-  --gpt-radius-btn: 12px;
   --gpt-contour: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='xMaxYMin slice'><g fill='none' stroke='%23A6DDB8' stroke-opacity='.13' stroke-width='1.2'><path d='M370.1 70.0C371 72 371 74 371 77C371 79 371 81 370 83C370 86 369 88 368 90C366 92 365 95 363 96C361 98 358 100 355 100C353 101 349 102 346 101C343 101 340 100 337 100C335 99 332 98 330 97C328 96 326 95 324 95C322 94 320 94 318 94C316 93 313 93 311 93C309 92 306 92 304 91C302 90 300 88 299 87C297 85 296 84 294 82C293 80 292 78 291 76C290 74 290 72 289 70C288 68 288 66 288 63C288 61 289 59 290 57C291 55 293 53 295 51C297 50 299 48 301 47C304 46 306 45 308 44C310 43 313 42 315 41C317 40 320 39 322 38C325 38 327 37 330 37C333 37 335 38 338 39C340 40 342 41 344 43C346 44 347 46 349 48C350 49 351 51 352 52C354 53 355 54 357 56C359 57 361 58 362 59C364 61 366 62 367 64C368 66 369 68 370 70Z'/><path d='M402.4 70.0C403 74 404 78 404 82C404 86 405 90 404 95C403 99 403 104 401 108C398 112 395 116 391 119C387 122 382 124 376 125C371 126 364 126 359 126C353 125 348 124 343 122C338 121 334 119 330 118C326 117 322 117 319 116C315 115 311 115 307 114C303 113 299 113 296 111C292 110 288 108 284 107C281 105 277 102 274 100C270 98 267 95 263 92C260 89 256 86 253 82C251 79 248 74 247 70C246 66 245 61 247 57C248 53 251 48 254 45C257 41 262 39 266 36C271 33 275 32 280 30C284 28 288 26 292 24C296 22 299 20 303 18C307 17 312 15 316 14C321 13 325 13 330 13C335 13 339 15 343 16C348 18 351 20 355 22C359 24 362 26 365 28C369 30 372 31 376 33C379 35 383 38 386 40C389 43 392 46 394 49C397 52 398 55 400 59C401 62 402 66 402 70Z'/><path d='M428.9 70.0C430 75 431 81 431 86C432 92 432 98 431 104C430 109 429 116 425 121C421 126 416 131 410 134C404 137 396 140 389 141C382 142 374 142 367 142C361 142 354 142 348 141C341 141 336 140 330 139C324 138 319 138 314 136C308 135 303 134 298 132C293 130 289 127 284 125C279 123 275 121 270 118C265 116 259 114 253 111C248 108 241 105 235 102C229 98 222 93 218 88C214 83 210 76 210 70C209 64 210 57 213 51C216 46 221 40 226 36C232 31 238 28 244 24C250 21 256 18 262 15C267 13 273 10 278 8C284 5 289 3 295 2C300 0 306 -1 312 -1C318 -2 324 -1 330 -1C336 -0 341 1 347 2C353 2 358 3 364 4C370 5 376 6 382 8C388 9 395 11 400 14C405 17 411 21 415 25C418 29 421 34 423 39C425 44 426 49 427 55C428 60 428 65 429 70Z'/><path d='M459.1 70.0C460 77 461 84 460 91C460 98 459 105 456 112C453 118 448 125 442 130C437 135 429 140 422 143C414 147 406 150 399 152C391 155 383 156 376 158C368 160 361 161 353 162C345 163 337 163 330 163C323 162 315 160 308 158C301 156 295 152 289 149C283 146 278 142 272 139C266 136 260 134 253 131C246 129 238 127 230 123C222 120 212 117 205 112C197 106 190 100 185 93C181 86 179 78 179 70C179 62 182 54 185 47C189 40 195 33 201 27C207 22 214 16 221 12C228 7 235 3 242 -0C249 -4 257 -7 264 -9C272 -10 280 -11 288 -12C295 -12 303 -12 310 -11C317 -11 323 -11 330 -11C337 -11 343 -12 351 -13C358 -13 366 -15 374 -15C383 -16 392 -16 401 -15C409 -13 418 -10 425 -6C432 -2 438 4 443 10C447 16 449 23 452 30C454 36 455 43 456 50C457 57 458 63 459 70Z'/><path d='M500.4 70.0C500 79 498 88 495 96C491 104 485 112 479 119C472 126 464 132 456 137C448 143 440 147 432 152C425 157 417 161 410 165C402 170 395 175 386 179C378 183 369 187 359 189C350 190 340 191 330 190C320 189 311 186 302 183C293 180 285 175 277 171C270 168 262 164 254 161C246 158 237 155 227 152C218 149 207 146 198 141C188 136 178 130 171 123C163 116 157 107 154 98C150 89 150 79 150 70C151 61 153 51 157 42C160 34 165 25 171 17C176 9 183 2 191 -4C199 -11 208 -16 218 -20C228 -23 239 -26 249 -27C260 -28 271 -27 280 -26C290 -26 298 -24 307 -24C315 -24 322 -25 330 -27C338 -28 346 -32 356 -34C366 -37 377 -40 388 -41C399 -42 411 -42 422 -40C433 -38 443 -33 452 -28C461 -22 468 -14 474 -7C480 1 484 9 488 18C492 26 495 35 497 43C499 52 501 61 500 70Z'/><path d='M550.1 70.0C547 81 539 93 531 102C523 111 511 119 501 127C491 134 480 139 471 146C462 152 455 157 447 164C439 170 433 177 425 184C417 191 409 199 399 204C390 210 378 215 367 217C355 220 342 220 330 219C318 219 306 216 294 213C283 211 272 208 260 205C249 202 237 199 225 195C214 192 201 188 190 182C178 177 167 170 158 162C149 154 141 144 136 134C130 125 127 113 124 103C122 92 121 81 121 70C121 59 121 48 123 37C125 26 128 15 133 5C139 -5 146 -15 156 -23C166 -30 179 -37 192 -40C205 -44 220 -45 233 -46C246 -47 259 -45 270 -45C282 -45 291 -45 301 -47C311 -48 320 -51 330 -55C340 -58 352 -63 364 -65C376 -68 390 -71 403 -71C416 -71 431 -69 444 -66C456 -62 469 -57 480 -50C492 -44 502 -36 512 -27C521 -19 530 -9 537 1C544 12 549 23 552 35C554 46 553 59 550 70Z'/><path d='M594.4 70.0C587 83 574 96 562 107C550 118 535 126 523 134C512 142 501 149 491 156C482 164 475 172 467 180C459 188 452 197 442 205C433 212 423 220 411 226C399 233 386 237 372 241C359 244 345 246 330 248C315 249 301 250 285 251C270 251 253 251 237 249C221 247 204 244 189 239C174 233 159 225 147 216C136 207 127 194 120 183C112 171 109 157 105 144C102 132 100 119 98 107C95 95 93 83 91 70C90 57 87 44 89 32C90 19 93 5 99 -6C106 -18 116 -29 128 -38C140 -46 157 -52 171 -57C186 -62 202 -64 216 -66C230 -69 243 -70 256 -73C269 -75 280 -79 292 -82C305 -85 317 -90 330 -93C343 -96 358 -99 372 -100C387 -101 402 -101 417 -99C432 -97 448 -93 463 -89C478 -85 494 -80 509 -73C524 -67 540 -59 554 -50C568 -40 582 -29 590 -16C599 -4 605 12 606 26C607 40 602 57 594 70Z'/><path d='M621.7 70.0C612 85 598 99 586 111C574 123 561 133 549 143C538 153 528 162 518 171C508 180 499 189 489 197C478 205 468 213 456 221C444 228 431 234 418 240C405 246 391 252 377 258C362 264 347 270 330 276C313 282 294 288 275 292C255 295 233 298 213 296C193 294 172 288 155 280C138 271 123 258 112 244C101 231 95 214 89 199C84 183 82 168 79 153C76 139 73 125 71 111C68 97 65 84 64 70C63 56 62 41 65 28C68 14 74 0 83 -12C91 -24 104 -35 116 -44C129 -54 143 -61 157 -68C170 -76 184 -82 197 -89C211 -96 223 -103 237 -109C251 -115 266 -121 281 -125C297 -129 314 -132 330 -133C346 -134 363 -133 380 -131C396 -129 412 -125 429 -121C446 -118 463 -115 481 -110C499 -106 518 -102 537 -95C555 -89 576 -81 592 -70C608 -59 623 -45 631 -30C639 -15 643 4 641 20C640 37 631 55 622 70Z'/><path d='M634.7 70.0C628 86 618 101 609 114C600 128 591 141 581 153C570 165 560 176 547 186C535 196 521 204 507 212C494 219 479 225 465 231C451 237 437 243 423 250C409 257 397 266 381 276C366 285 349 297 330 306C311 315 288 326 265 330C243 335 216 336 194 333C172 329 149 319 132 308C114 296 100 279 89 263C78 247 71 229 65 212C58 195 54 179 51 162C47 146 44 131 43 116C42 100 41 85 44 70C47 55 52 40 59 27C66 13 76 1 85 -11C95 -23 105 -34 115 -45C125 -56 134 -67 144 -79C154 -91 163 -104 175 -115C188 -126 202 -139 218 -147C234 -156 253 -162 271 -166C290 -169 311 -169 330 -167C349 -166 368 -161 386 -157C405 -153 422 -149 441 -145C460 -141 480 -138 500 -133C520 -128 542 -123 561 -115C580 -107 601 -96 615 -82C629 -69 641 -52 647 -35C653 -18 653 1 651 19C649 36 642 54 635 70Z'/></g></svg>");
-}
-:root:not([data-theme="dark"]) {
-  --md-sys-color-background: #ECF0EB;
-  --md-sys-color-surface: #ECF0EB;
-  --md-sys-color-surface-container-low: #F6F8F5;
-  --md-sys-color-surface-container: #EEF2ED;
-  --md-sys-color-surface-container-high: #E3E9E2;
-  --md-sys-color-surface-container-highest: #D7DFD6;
-  --md-sys-color-primary: #11633D;
-  --md-sys-color-primary-container: #DCEEDF;
-  --md-sys-color-on-primary-container: #0A2F1D;
-  --md-sys-color-outline-variant: #D3DBD3;
-  --md-sys-color-on-surface: #13201A;
-  --md-sys-color-on-surface-variant: #4E5B54;
-  --md-state-primary-hover: rgba(17, 99, 61, 0.08);
-
-  --gpt-hero: #0B3324;
-  --gpt-hero-from: #0B3324;
-  --gpt-hero-to: #0B3324;
-  --gpt-card-border: #D3DBD3;
-  --gpt-tile: #EFF3EE;
-}
-[data-theme="dark"] {
-  --md-sys-color-background: #09100C;
-  --md-sys-color-surface: #09100C;
-  --md-sys-color-primary: #7BD3A2;
-  --md-sys-color-on-primary: #00341D;
-  --md-sys-color-primary-container: #16392A;
-  --md-sys-color-on-primary-container: #CDEFD8;
-  --md-sys-color-outline-variant: #26312A;
-  --gpt-hero: #0C2C20;
-  --gpt-hero-from: #0C2C20;
-  --gpt-hero-to: #0C2C20;
-  --gpt-card-bg: #111914;
-  --gpt-card-border: #223028;
-  --gpt-tile: #18221C;
 }
 
 /* Schrift: Roboto für Text, Überschriften & Zahlen (v4.162.0) */
