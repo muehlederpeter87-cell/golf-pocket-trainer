@@ -3,10 +3,23 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.219.0',
+    version: 'v4.220.0',
     date: 'Aktuell',
-    title: 'Art der Runde und eigener Titel',
+    title: 'Trainingsrunde mit Aufgaben',
     latest: true,
+    notes: [
+      'Eine Trainingsrunde kann jetzt einen Trainingsplan haben: je 3 Löcher eine Aufgabe – 6 bei 18 Loch, 3 bei 9 Loch.',
+      'Ziele wie „Gegen dein Handicap“, „Bogey-Bremse“, „Par-Jagd“, „Kein 3-Putt“, „Fairway-Serie“ und „Grün-Treffer“ wertet die App selbst aus deinen Eingaben aus.',
+      'Regeln wie „Nur Eisen“, „Ein Schläger plus Putter“, „Immer Grünmitte“, „Bump & Run“, „Sicher vom Abschlag“ und „Volle Routine“ spielst du – am Ende des Blocks tippst du, ob du sie eingehalten hast.',
+      'Beim Start mischt die App einen Plan, abwechselnd Ziel und Regel. Du kannst jede Aufgabe ändern, neu mischen oder ohne Aufgaben spielen.',
+      'Während der Runde steht die aktuelle Aufgabe über der Loch-Eingabe, mit Stand und Ergebnis. In der Runde siehst du danach, wie viele Aufgaben du geschafft hast.'
+    ]
+  },
+  {
+    version: 'v4.219.0',
+    date: 'Vorherige Version',
+    title: 'Art der Runde und eigener Titel',
+    latest: false,
     notes: [
       'Jede Runde hat jetzt eine Art: Freie Runde, Turnierrunde, Cup-Runde, Spaßrunde oder Trainingsrunde – dazu auf Wunsch einen eigenen Titel wie „Clubmeisterschaft Tag 2“.',
       'Die App wählt die Art selbst: Steht im Kalender an dem Tag ein Turnier, ist es eine Turnierrunde, zählt die Runde in einem Cup, eine Cup-Runde, sonst eine Freie Runde. Du kannst sie beim Start, während der Runde (Einstellungen) und danach in der Runde ändern.',
@@ -16,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.218.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Gespielte Löcher auf einen Blick',
     latest: false,
     notes: [

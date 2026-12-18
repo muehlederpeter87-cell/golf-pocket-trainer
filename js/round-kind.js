@@ -107,6 +107,7 @@ function newRoundKindHtml() {
   return `<div class="sc-field rk-field"><span>Art der Runde</span>
       ${roundKindPickerHtml(sanitizeRoundKind(f.kind), auto, k => `setFormRoundKind('${k}')`, 'setFormRoundKind(null)')}
     </div>
+    ${(sanitizeRoundKind(f.kind) || auto) === 'training' && typeof newRoundPlanHtml === 'function' ? newRoundPlanHtml(f) : ''}
     ${roundTitleFieldHtml(f.title, "setFormRoundTitle(this.value)")}`;
 }
 
@@ -130,6 +131,7 @@ function roundKindSectionHtml(r, bare) {
   const id = typeof escRound === 'function' ? escRound(r.id) : r.id;
   const auto = roundKindAuto(roundKindContext(r));
   const body = `${roundKindPickerHtml(sanitizeRoundKind(r.kind), auto, k => `setRoundKind('${id}', '${k}')`, `setRoundKind('${id}', null)`)}
+    ${typeof ctPlanSectionHtml === 'function' ? ctPlanSectionHtml(r) : ''}
     ${roundTitleFieldHtml(r.title, `setRoundTitle('${id}', this.value)`)}`;
   if (bare) return body;
   return `<div class="md-home-section">Art der Runde</div>

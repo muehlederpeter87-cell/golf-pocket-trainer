@@ -8,7 +8,7 @@
    - Bewegungserkennung der Schwunganalyse (jsdelivr + Google-Modell, feste Version): cache-first.
    - Alles andere (z. B. YouTube-Player) wird nicht angefasst.
    Bei jedem Release VERSION erhöhen, damit der Shell-Cache erneuert wird. */
-const VERSION = 'v4.219.0';
+const VERSION = 'v4.220.0';
 const SHELL_CACHE = `gpg-shell-${VERSION}`;
 const RUNTIME_CACHE = 'gpg-runtime-v1';
 const RUNTIME_MAX_ENTRIES = 80;
@@ -23,6 +23,7 @@ const SHELL_FILES = [
   './data/technique.js',
   './data/warmups.js',
   './data/drills.js',
+  './data/course-drills.js',
   './data/rules.js',
   './data/scratch.js',
   './data/challenge.js',
@@ -31,6 +32,7 @@ const SHELL_FILES = [
   './js/round-stats.js',
   './js/game-modes.js',
   './js/round-kind.js',
+  './js/course-training.js',
   './js/rounds.js',
   './js/cup-sync.js',
   './js/account-sync.js',
