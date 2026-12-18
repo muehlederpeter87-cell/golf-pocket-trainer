@@ -571,8 +571,8 @@ function setComparator(idx, playAnimation = false) {
       <text x="${rightFoot}" y="${groundY + 18}" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-weight="700">Rechte Ferse</text>
 
       ${ghost ? `
-        <path d="M ${ghost.lowPointX + 135} 82 Q ${ghost.lowPointX} ${groundY + 14} ${ghost.lowPointX - 135} 82" fill="none" stroke="var(--svg-overlay-tertiary, #3A6470)" stroke-width="2" stroke-dasharray="4 4" opacity="0.55" />
-        <circle cx="${ghost.ballX}" cy="${groundY - 7 - ghost.teeH}" r="6.5" fill="none" stroke="var(--svg-tertiary, #3A6470)" stroke-width="2" stroke-dasharray="2 2" opacity="0.8" />
+        <path d="M ${ghost.lowPointX + 135} 82 Q ${ghost.lowPointX} ${groundY + 14} ${ghost.lowPointX - 135} 82" fill="none" stroke="var(--svg-overlay-tertiary)" stroke-width="2" stroke-dasharray="4 4" opacity="0.55" />
+        <circle cx="${ghost.ballX}" cy="${groundY - 7 - ghost.teeH}" r="6.5" fill="none" stroke="var(--svg-overlay-tertiary)" stroke-width="2" stroke-dasharray="2 2" opacity="0.8" />
         <text x="${ghost.ballX}" y="${groundY - 22 - ghost.teeH}" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9" font-weight="700" opacity="0.85">${ghost.shortName}</text>
       ` : ''}
 

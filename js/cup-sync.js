@@ -1333,7 +1333,7 @@ function cupCardHtml() {
   const s = loadCupState();
   const multi = st.cups.length > 1;
   const head = `<div class="md-home-section">${multi ? `Gemeinsame Cups (${st.cups.length})` : 'Gemeinsamer Cup'}</div>`;
-  const err = cupUi.error ? `<p class="sc-hint" style="margin: 0; color: var(--md-error, #b3261e);">${escRound(cupUi.error)}</p>` : '';
+  const err = cupUi.error ? `<p class="sc-hint" style="margin: 0; color: var(--md-sys-color-error);">${escRound(cupUi.error)}</p>` : '';
   const busy = cupUi.busy ? ' disabled' : '';
   if (['join', 'create', 'pick'].includes(cupUi.form)) return cupFormHtml(err, busy);
   // Einladungen von Golffreunden mit Konto (v4.177.0, js/friends-online.js)
