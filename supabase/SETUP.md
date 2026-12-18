@@ -148,3 +148,17 @@ Voraussetzung: Das Supabase-Projekt ist in `data/cup-config.js` eingetragen (wie
 - Ohne Internet bleibt die Meldung auf dem Gerät und wird beim nächsten Online-Sein gesendet.
 - Ist `feedback.sql` noch nicht ausgeführt, bleiben die Meldungen auf den Geräten in der Warteschlange und
   kommen an, sobald das Skript läuft.
+
+---
+
+# Garmin-Runden direkt ins Konto (ab v4.215.0)
+
+Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/import.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Fertig. Das Garmin-Programm (`tools/garmin/garmin_export.py … --hochladen`) legt Runden nun im Eingang des
+   jeweiligen Kontos ab, die App übernimmt sie beim nächsten Abgleich und leert den Eingang.
+
+Jeder sieht nur seinen eigenen Eingang. Gespeichert wird dort nur, was auch in der Runden-Datei steht (Datum, Platz,
+Schläge, Putts, Fairways, Strafschläge, Par, Abschlag), und nur so lange, bis die App die Runde übernommen hat.

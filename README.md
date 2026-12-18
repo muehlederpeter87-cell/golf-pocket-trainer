@@ -67,8 +67,8 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
                       und der Start der App (wird als Letztes geladen)
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
-tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei für den Import (eigene Anleitung)
-supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich), friends.sql (Freunde mit Konto) und Anleitung SETUP.md
+tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei oder direkt ins Konto (eigene Anleitung)
+supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich), friends.sql (Freunde mit Konto), import.sql (Runden-Eingang fürs Garmin-Skript) und Anleitung SETUP.md
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

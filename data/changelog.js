@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.214.0',
+    version: 'v4.215.0',
     date: 'Aktuell',
-    title: 'Kalender aufgeräumt',
+    title: 'Garmin-Runden direkt ins Konto',
     latest: true,
+    notes: [
+      'Das Garmin-Programm am Computer kann deine Runden jetzt direkt in dein Konto laden – ohne Datei, die du aufs Handy schicken musst.',
+      'Die App übernimmt sie beim nächsten Öffnen von selbst, wie beim Import: keine doppelten Runden, deine eigenen Einträge bleiben.',
+      'Das klappt für jeden mit Konto, auch für Golffreunde: Jeder lässt das Programm mit der eigenen Garmin-Anmeldung und dem eigenen Konto laufen.'
+    ]
+  },
+  {
+    version: 'v4.214.0',
+    date: 'Vorherige Version',
+    title: 'Kalender aufgeräumt',
+    latest: false,
     notes: [
       'Die Legende unter dem Monat zeigt nur noch die Arten, die in diesem Monat vorkommen – ohne Termine gar keine.',
       'An einem Termin stehen nur die wichtigsten Knöpfe (z. B. Tagestraining, Vorbereiten, Erledigt). Ändern, In Handy-Kalender und Löschen findest du hinter „…“.',
@@ -17,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.213.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Neu: Was die App kann',
     latest: false,
     notes: [

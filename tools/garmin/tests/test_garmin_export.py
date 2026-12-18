@@ -135,3 +135,64 @@ class CheckAndShareTest(unittest.TestCase):
                 report = z.read('pruefbericht.txt').decode()
                 self.assertIn('Putts 10/10', report)
                 self.assertNotIn('Beispielplatz', report)
+
+
+class UploadTest(unittest.TestCase):
+    def rounds(self):
+        (sc, snap), = list(G.scorecards_from_detail(sample()))
+        rnd, _ = G.convert_scorecard(sc, snap)
+        other = json.loads(json.dumps(rnd))
+        other['id'] = 'rother'
+        other['date'] = '2026-06-21'
+        return [rnd, other]
+
+    def test_items_are_round_files(self):
+        items = G.upload_items(self.rounds())
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]['key'], items[0]['payload']['rounds'][0]['id'])
+        self.assertEqual(items[0]['payload']['app'], 'golf-pocket-trainer')
+        self.assertEqual(items[0]['payload']['source'], 'garmin')
+        self.assertEqual(len(items[0]['payload']['rounds']), 1)
+
+    def test_only_new_or_changed_rounds(self):
+        import tempfile
+        rounds = self.rounds()
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            sent = Path(d) / 'sent.json'
+            self.assertEqual(G.upload(rounds, 'tok', sent, post=calls.append), 2)
+            self.assertEqual(G.upload(rounds, 'tok', sent, post=calls.append), 0)
+            rounds[1]['h'][0]['p'] = 3  # Garmin hat die Scorecard geändert
+            self.assertEqual(G.upload(rounds, 'tok', sent, post=calls.append), 1)
+        self.assertEqual([len(c) for c in calls], [2, 1])
+        self.assertEqual(calls[1][0]['key'], 'rother')
+
+    def test_failed_batch_is_retried(self):
+        import tempfile
+        rounds = self.rounds()
+
+        def fail(items):
+            raise G.KontoError('weg')
+        with tempfile.TemporaryDirectory() as d:
+            sent = Path(d) / 'sent.json'
+            with self.assertRaises(G.KontoError):
+                G.upload(rounds, 'tok', sent, post=fail)
+            self.assertEqual(G.upload(rounds, 'tok', sent, post=lambda items: None), 2)
+
+    def test_error_texts(self):
+        self.assertIn('Passwort', G.konto_error_text(400, 'invalid_credentials', ''))
+        self.assertIn('import.sql', G.konto_error_text(404, 'PGRST202', ''))
+        self.assertIn('App', G.konto_error_text(400, 'P0001', 'inbox full'))
+        self.assertIn('neu anmelden', G.konto_error_text(400, 'refresh_token_not_found', 'Invalid Refresh Token'))
+
+    def test_upload_needs_account_first(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(G.KontoError) as cm:
+                G.konto_login(None, str(Path(d) / 'konto.json'))
+            self.assertIn('--konto', str(cm.exception))
+
+    def test_hochladen_only_with_convert_commands(self):
+        with self.assertRaises(SystemExit) as cm:
+            G.main(['pruefen', '--hochladen'])
+        self.assertIn('--hochladen', str(cm.exception.code))
