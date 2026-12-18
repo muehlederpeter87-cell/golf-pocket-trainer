@@ -3,7 +3,7 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.220.0',
+    version: 'v4.221.0',
     date: 'Aktuell',
     title: 'Trainingsrunde mit Aufgaben',
     latest: true,
@@ -16,8 +16,19 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.219.0',
+    version: 'v4.220.0',
     date: 'Vorherige Version',
+    title: 'Neue Runde aufgeräumt',
+    latest: false,
+    notes: [
+      'Das Formular für eine neue Runde ist in drei klare Blöcke geteilt: Platz und Abschlag, Mitspieler, Art der Runde.',
+      'Unter Abschlag und Handicap stehen nur noch die Kennzahlen (Par, Länge, CR, Slope) – die Spielvorgabe als kleines Schild daneben.',
+      'Die Art der Runde wählst du in einer Zeile mit fünf Kacheln. Den Titel blendest du mit „Titel hinzufügen“ ein, wenn du einen brauchst.'
+    ]
+  },
+  {
+    version: 'v4.219.0',
+    date: 'Ältere Version',
     title: 'Art der Runde und eigener Titel',
     latest: false,
     notes: [

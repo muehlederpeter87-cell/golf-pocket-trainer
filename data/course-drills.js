@@ -1,4 +1,4 @@
-/* Golf Pocket Trainer – Inhaltsdaten: Platz-Drills für die Trainingsrunde (v4.220.0).
+/* Golf Pocket Trainer – Inhaltsdaten: Platz-Drills für die Trainingsrunde (v4.221.0).
    Klassisches Skript, wird vor js/app.js geladen; die Konstanten sind dort global verfügbar.
    type 'score': die App wertet aus den normalen Eingaben aus (Score, Putts, Fairway).
    type 'rule':  du spielst mit einer Regel und bestätigst am Ende des Blocks, ob du sie eingehalten hast.
