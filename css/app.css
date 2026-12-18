@@ -5296,3 +5296,14 @@ button.sc-more-row { cursor: pointer; }
 .fb-hist .hub-row-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .fb-hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fb-hist-meta { font-size: 0.72rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+/* Heute aufgeräumt (v4.206.0): Schnellstart-Kacheln und „Für dich“ */
+.td-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; }
+.td-quick:not(:has(> :not(.hidden))) { display: none; }
+.td-quick-btn { flex-direction: column; align-items: flex-start; gap: 0.55rem; width: 100%; min-height: 0; padding: 0.85rem; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; }
+.td-quick-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.td-quick-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; width: 100%; }
+.td-quick-text strong { font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+.td-quick-text small { font-size: 0.74rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.td-notices { display: flex; flex-direction: column; gap: 1rem; }
+.td-notices:not(:has(> :not(.hidden):not(.md-home-section))) { display: none; }
+.td-quick:has(> .hidden) .td-quick-btn { flex-direction: row; align-items: center; gap: 0.8rem; }
