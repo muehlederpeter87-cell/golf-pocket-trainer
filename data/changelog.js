@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.218.0',
+    version: 'v4.219.0',
     date: 'Aktuell',
-    title: 'Gespielte Löcher auf einen Blick',
+    title: 'Art der Runde und eigener Titel',
     latest: true,
+    notes: [
+      'Jede Runde hat jetzt eine Art: Freie Runde, Turnierrunde, Cup-Runde, Spaßrunde oder Trainingsrunde – dazu auf Wunsch einen eigenen Titel wie „Clubmeisterschaft Tag 2“.',
+      'Die App wählt die Art selbst: Steht im Kalender an dem Tag ein Turnier, ist es eine Turnierrunde, zählt die Runde in einem Cup, eine Cup-Runde, sonst eine Freie Runde. Du kannst sie beim Start, während der Runde (Einstellungen) und danach in der Runde ändern.',
+      'Die Trainingsrunde wählst nur du – sie zählt nicht in Statistik, Coach und Handicap-Prognose. Serie und XP zählen weiter. Ob sie im Cup zählt, stellst du wie bisher unter „Zählt im Cup“ ein.',
+      'In der Liste deiner Runden steht die Art als kleines Schild, mit Titel daneben.'
+    ]
+  },
+  {
+    version: 'v4.218.0',
+    date: 'Vorherige Version',
+    title: 'Gespielte Löcher auf einen Blick',
+    latest: false,
     notes: [
       'In der Loch-Auswahl unter der Eingabe sind gespielte Löcher jetzt gefüllt und zeigen Lochnummer und Score – markiert wie in der Scorekarte: Kreis für Birdie, Doppelkreis für Eagle, Quadrat für Bogey, rotes Doppelquadrat für Doppelbogey und mehr.',
       'Noch offene Löcher sind blass mit gestricheltem Rand, so siehst du sofort, was noch fehlt.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.217.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'GPS als Schalter, Fremddaten einbinden',
     latest: false,
     notes: [

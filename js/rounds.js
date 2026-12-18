@@ -91,6 +91,9 @@ function sanitizeScoredRounds(raw) {
       ...sanitizeRoundCourseInfo(r),
       pl,
       ...(games.length ? { games } : {}),
+      // v4.219.0: eigene Rundenart und Titel (js/round-kind.js) – ohne eigene Wahl bestimmt die App die Art selbst
+      ...(typeof sanitizeRoundKind === 'function' && sanitizeRoundKind(r.kind) ? { kind: r.kind } : {}),
+      ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(r.title) ? { title: sanitizeRoundTitle(r.title) } : {}),
       // v4.127.0: fertige Runde, die gerade nachbearbeitet wird
       ...(r.status === 'active' && r.edit === true ? { edit: true } : {})
     });
@@ -161,8 +164,9 @@ function finishedRounds() {
 
 // Runden für die persönliche Statistik: alle mit eigenem Score. Löcher eines Vierers, Greensomes oder
 // Scrambles haben keinen Einzel-Score und zählen deshalb nicht mit.
+// v4.219.0: bewusst gewählte Trainingsrunden zählen nicht (Statistik, Coach, Handicap-Prognose, Kalender-Vorschläge)
 function statRounds() {
-  return finishedRounds();
+  return finishedRounds().filter(r => typeof roundCountsInStats !== 'function' || roundCountsInStats(r));
 }
 
 // Alle abgeschlossenen Runden – auch reine Team-Ball-Runden ohne eigenen Score (Liste, Jahreswertung)
@@ -610,7 +614,9 @@ function startScoredRound() {
     cur: 0,
     pl: sanitizePartners((f.pl || []).map(p => ({ n: p.n, hi: parseHcpInput(p.hi), s: [], ...partnerTeeFor(p) })), f.holes),
     ...(f.k && f.k !== 'stroke' ? { games: sanitizeRoundGames({ games: [{ id: 'g1', k: f.k, t: formTeams(f), gross: !!f.gross, nc: !!f.nc, from: 0, end: null, ts: isTeamBallMode(f.k) ? [[], []] : undefined }] }, 1 + plNames.length, f.holes) } : {}),
-    h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null }))
+    h: pars.map(par => ({ par, s: null, p: null, fw: null, pen: 0, sand: null, ap: null, d1: null, cl: null })),
+    ...(typeof sanitizeRoundKind === 'function' && sanitizeRoundKind(f.kind) ? { kind: f.kind } : {}),
+    ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(f.title) ? { title: sanitizeRoundTitle(f.title) } : {})
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
   const newFriends = rememberPartnersAsFriends(scoredRounds[0].pl);
@@ -1690,10 +1696,11 @@ function gameCardHtml(r, g, live) {
 }
 
 /* Einstellungen während der Runde (v4.175.0): zugeklappt, damit die Loch-Eingabe ruhig bleibt.
-   Spielformen ändern, beenden, fortsetzen, löschen, ein weiteres Spiel starten und die Cup-Wahl. */
+   Spielformen ändern, beenden, fortsetzen, löschen, ein weiteres Spiel starten und die Cup-Wahl.
+   v4.219.0: immer da (auch ohne Mitspieler) – mit Art und Titel der Runde. */
 function roundSettingsHtml(r) {
-  if (!r.pl || !r.pl.length) return '';
-  const res = roundGameResults(r);
+  const withPl = !!(r.pl && r.pl.length);
+  const res = withPl ? roundGameResults(r) : [];
   const editing = roundsUi.gameEdit && roundsUi.gameEdit.rid === r.id;
   const newOpen = roundsUi.gameNew && roundsUi.gameNew.rid === r.id;
   const btn = (icon, label, fn) => `<button type="button" class="md-text-btn" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
@@ -1713,12 +1720,13 @@ function roundSettingsHtml(r) {
   }).join('');
   const anyRunning = res.some(g => g.issue || isGameRunning(g));
   const editor = editing || newOpen ? roundGameEditorHtml(r) : '';
-  const start = !newOpen && !anyRunning
+  const start = withPl && !newOpen && !anyRunning
     ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="openNewGame('${r.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">add</span><span>${res.length ? 'Weiteres Spiel starten' : 'Spielform dazuwählen'}</span></button></div>`
     : '';
-  const cup = typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r, true) : '';
-  const body = `${rows ? `<article class="md-home-card">${rows}</article>` : ''}${editor}${start}${cup ? `<div class="md-home-section">Zählt im Cup</div><article class="md-home-card">${cup}</article>` : ''}`;
-  const sum = [res.length ? `${res.length} ${res.length === 1 ? 'Spielform' : 'Spielformen'}` : '', cup ? 'Cup' : ''].filter(Boolean).join(' · ');
+  const cup = withPl && typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r, true) : '';
+  const kind = typeof roundKindSectionHtml === 'function' ? roundKindSectionHtml(r) : '';
+  const body = `${kind}${rows ? `<article class="md-home-card">${rows}</article>` : ''}${editor}${start}${cup ? `<div class="md-home-section">Zählt im Cup</div><article class="md-home-card">${cup}</article>` : ''}`;
+  const sum = [typeof roundKindOf === 'function' ? ROUND_KINDS[roundKindOf(r)].label : '', res.length ? `${res.length} ${res.length === 1 ? 'Spielform' : 'Spielformen'}` : '', cup ? 'Cup' : ''].filter(Boolean).join(' · ');
   // nicht gemerkt: beim nächsten Öffnen der Runde wieder zu, außer ein Spiel wird gerade bearbeitet
   return `<details class="sc-extra sc-card-fold" ${editing || newOpen ? 'open' : ''}>
     <summary><span class="material-symbols-rounded" aria-hidden="true">expand_more</span><span>Einstellungen</span>${sum ? `<span class="sc-extra-sum">${sum}</span>` : ''}</summary>
@@ -1780,6 +1788,7 @@ function renderNewRoundHtml() {
     <p id="scCourseHint" class="sc-hint">${newRoundCourseHint()}</p>
     ${newRoundPartnersHtml()}
     <div id="newRoundGame" style="display: contents;">${newRoundGameHtml()}</div>
+    ${typeof newRoundKindHtml === 'function' ? newRoundKindHtml() : ''}
     <div class="md-home-btns">
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>
       <button type="button" class="md-filled-btn" onclick="startScoredRound()"><span class="material-symbols-rounded" style="font-size: 18px;">play_arrow</span><span>Runde starten</span></button>
@@ -2087,12 +2096,14 @@ function renderRoundDetailHtml(r) {
       <div style="min-width: 0;">
         <div class="md-today-label">${formatRoundDate(r.date)} · ${tb.played} von ${r.holes} Loch · Team-Ball</div>
         <div class="font-display" style="font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere;">${escRound(r.course)}</div>
+        ${typeof roundKindBadgeHtml === 'function' ? `<div class="rk-head">${roundKindBadgeHtml(r)}${r.title ? `<span>${escRound(r.title)}</span>` : ''}</div>` : ''}
       </div>
       <div class="sc-total"><strong style="font-size: 1.9rem;">${tb.strokes}</strong>Team ${formatToPar(tb.toPar)} · Par ${tb.par}</div>
     </div>
     ${teamMeta}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Serie und XP.</div>` : ''}
   </article>
+  ${typeof roundKindSectionHtml === 'function' ? roundKindSectionHtml(r) : ''}
   ${gameSectionHtml(r, false)}
   ${typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r) : ''}
   ${roundDetailButtonsHtml(r)}`;
@@ -2103,6 +2114,7 @@ function renderRoundDetailHtml(r) {
       <div style="min-width: 0;">
         <div class="md-today-label">${formatRoundDate(r.date)} · ${st.played} von ${r.holes} Loch</div>
         <div class="font-display" style="font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere;">${escRound(r.course)}</div>
+        ${typeof roundKindBadgeHtml === 'function' ? `<div class="rk-head">${roundKindBadgeHtml(r)}${r.title ? `<span>${escRound(r.title)}</span>` : ''}</div>` : ''}
       </div>
       <div class="sc-total"><strong style="font-size: 1.9rem;">${st.strokes}</strong>${formatToPar(st.toPar)} · Par ${st.par}${hcpHead && hcpHead.stb !== null ? `<br>${hcpHead.stb} Stableford netto` : ''}</div>
     </div>
@@ -2116,6 +2128,7 @@ function renderRoundDetailHtml(r) {
     ${r.src === 'garmin' ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">download_done</span> Aus Garmin übernommen.</div>` : ''}
     ${credit && (hasRepOn('round', '18', r.date) || hasRepOn('round', '9', r.date)) ? `<div class="md-home-meta"><span class="material-symbols-rounded" style="font-size: 15px; vertical-align: -3px;">check_circle</span> Zählt als ${credit}-Loch-Runde für Golf-Form, Serie und XP.</div>` : ''}
   </article>
+  ${typeof roundKindSectionHtml === 'function' ? roundKindSectionHtml(r) : ''}
   ${gameSectionHtml(r, false)}
   ${typeof cupRoundPickHtml === 'function' ? cupRoundPickHtml(r) : ''}
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
@@ -2420,6 +2433,7 @@ function roundListItemHtml(r) {
     <span class="sc-round-score">${tb ? tb.strokes : st.strokes}<small>${tb ? `Team ${formatToPar(tb.toPar)}` : formatToPar(st.toPar)}</small></span>
     <span class="sc-round-main">
       <strong>${escRound(r.course)}</strong>
+      ${typeof roundKindBadgeHtml === 'function' ? `<span class="rk-line">${roundKindBadgeHtml(r)}${r.title ? `<span class="rk-title">${escRound(r.title)}</span>` : ''}</span>` : ''}
       <span>${formatRoundDate(r.date)} · ${tb ? `${tb.played}/${r.holes} Loch` : st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${roundGameList(r).length ? ` · ${roundGameList(r).map(g => gameModeInfo(g.k).short).join(' + ')}` : st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
     </span>
     <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
