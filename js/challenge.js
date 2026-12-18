@@ -467,7 +467,7 @@ function buildCustomChallengeSessions(rawConfig) {
         const t = progCfg?.tests?.[fk]?.[variant] || CHALLENGE_TESTS[fk]?.[variant];
         if (!t) return;
         const min = 5;
-        blocks.push({ type: 'test', min, focus: fk, testKey: `${fk}-${variant}`, title: (isFirst ? 'Eingangstest · ' : 'Abschlusstest · ') + t.title, text: t.how, max: t.max, unit: t.unit || '', gear: t.gear || [] });
+        blocks.push({ type: 'test', min, focus: fk, testKey: `${fk}-${variant}`, title: (isFirst ? 'Eingangstest · ' : 'Abschlusstest · ') + t.title, text: t.how, max: t.max, unit: t.unit || '', gear: t.gear || [], metronome: t.metronome || null });
         remaining -= min;
       });
     }
@@ -1113,6 +1113,7 @@ function customChallengeSteps(s) {
       return { min: b.min, title: b.title, tag: 'Test', meta: `${b.min} Min.`, body: `
         <div class="ck-info">${b.text}</div>
         ${b.gear && b.gear.length ? `<div class="ck-info"><strong>Material:</strong> ${mergeGear(b.gear).map(k => GOLF_GEAR[k].label).join(', ')}</div>` : ''}
+        ${b.metronome && typeof drillMetronomeHtml === 'function' ? drillMetronomeHtml({ id: `test-${b.testKey}`, metronome: b.metronome }) : ''}
         <label class="md-chal-test-input" onclick="event.stopPropagation()">
           <span>Ergebnis</span>
           <input type="number" inputmode="numeric" min="0" max="${b.max}" value="${val === null ? '' : val}" onchange="setChallengeTestResult(${s.day}, '${b.testKey}', this.value)" aria-label="Ergebnis ${b.title}" />

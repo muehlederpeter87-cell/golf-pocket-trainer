@@ -57,7 +57,7 @@ js/today.js           Plans → Heute (was ansteht, Spontanes Training, Runde sp
 js/performance.js     Performance (eine Seite): Handicap, Coach mit direktem Challenge-Knopf, „Deine Zahlen“ als Liste (je Zeile eine Unterseite), letzte Runde
 js/celebrate.js       Erfolgsmeldung mit Ton (Training, Runde, Challenge geschafft)
 js/session-timer.js   Trainings-Timer (läuft bei Training/Challenge-Einheit mit, Bildschirm bleibt an)
-js/metronome.js       Eingebautes Metronom für Rhythmus-Drills (3:1-Schwung, Putt-Rhythmus; Tempo je Drill gemerkt; getestet)
+js/metronome.js       Eingebautes Metronom für Rhythmus-Drills und den Rhythmus-Test (3:1-Schwung, Putt-Rhythmus; Tempo je Drill gemerkt, beim Test fest; getestet)
 js/data-manage.js     Menü ⋮ → Daten verwalten: der einzige Ort, um Fortschritt im Ganzen zurückzusetzen
 js/whats-new.js       Dialog „Was ist neu?“ – zeigt die neuen Einträge aus data/changelog.js
 js/tour.js            Tour beim ersten Start: wofür die App ist, 5 Fragen (Ziel, Spielstärke, Handicap, Profil, Coach), ein erster Schritt (getestet)
