@@ -70,7 +70,7 @@ function foProfileDiffers(remote, fields) {
 
 /* Bestätigte Freunde mit den Golffreunden zusammenführen.
    local: Golffreunde [{ id, n, hi, av, col, uid?, un? }], online: Einträge aus friends_list (alle Beziehungen),
-   opts: { max, avatarKeys, colors, makeFriend(n) } → { friends, changed, added: [Namen] } */
+   opts: { max, avatarKeys, avatarKey(key), colors, makeFriend(n) } → { friends, changed, added: [Namen] } */
 function foMergeFriends(local, online, opts) {
   const o = opts || {};
   const max = o.max || 30;
@@ -106,7 +106,8 @@ function foMergeFriends(local, online, opts) {
     set(f, 'un', x.username);
     // Bild und Farbe kommen aus dem Profil des Freundes (v4.184.0: bei dir nicht mehr änderbar).
     // Ohne gültiges Bild im Profil: Initialen.
-    if (x.avatar !== undefined) set(f, 'av', keys.includes(x.avatar) ? x.avatar : '');
+    // Entfernte Avatare (v4.235.0) bekommen über o.avatarKey ihren Ersatz
+    if (x.avatar !== undefined) set(f, 'av', typeof o.avatarKey === 'function' ? o.avatarKey(x.avatar) : keys.includes(x.avatar) ? x.avatar : '');
     if (Number.isInteger(x.col)) set(f, 'col', ((x.col % colors) + colors) % colors);
     if (x.hcp !== null && x.hcp !== undefined && Number.isFinite(Number(x.hcp))) set(f, 'hi', Math.round(Number(x.hcp) * 10) / 10);
   });
@@ -222,6 +223,7 @@ function foApplyLinks() {
   const res = foMergeFriends(golfFriends, fo.list, {
     max: FRIENDS_MAX,
     avatarKeys: friendAvatarKeys(),
+    avatarKey: friendAvatarKey,
     colors: FRIEND_COLORS,
     makeFriend: n => newFriend(n, null)
   });
@@ -568,8 +570,7 @@ function foInvitesHtml() {
 /* --- Anzeige auf der Seite Golffreunde --- */
 
 function foPersonHtml(x, actions) {
-  const keys = friendAvatarKeys();
-  const look = { n: x.name || x.username, av: keys.includes(x.avatar) ? x.avatar : '', col: Number.isInteger(x.col) ? ((x.col % FRIEND_COLORS) + FRIEND_COLORS) % FRIEND_COLORS : friendDefaultCol(x.username) };
+  const look = { n: x.name || x.username, av: friendAvatarKey(x.avatar), col: Number.isInteger(x.col) ? ((x.col % FRIEND_COLORS) + FRIEND_COLORS) % FRIEND_COLORS : friendDefaultCol(x.username) };
   return `<div class="fo-person">
     ${friendAvatarHtml(look, 'md')}
     <span class="fo-person-txt"><strong>${escRound(x.name || x.username)}</strong><span>@${escRound(x.username)}${typeof x.hcp === 'number' ? ` · HCP ${formatHcp(x.hcp)}` : ''}</span></span>

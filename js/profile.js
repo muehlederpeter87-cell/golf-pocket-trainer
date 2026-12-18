@@ -5,6 +5,7 @@
 
 // Golfer-Avatare (js/avatars.js); in Node für die Tests per require
 const pfAvatarKeys = (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').GOLFER_AVATAR_KEYS : GOLFER_AVATAR_KEYS;
+const pfAvatarKey = (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').golferAvatarKey : golferAvatarKey;
 
 const PROFILE_TEES = [['weiss', 'Weiß', '#F4F4F4'], ['gelb', 'Gelb', '#F2C200'], ['blau', 'Blau', '#2D6BD6'], ['rot', 'Rot', '#D23B3B']];
 const PROFILE_COLORS = ['#146C38', '#2F6FED', '#C2410C', '#7C3AED', '#0E7490', '#B45309'];
@@ -31,7 +32,7 @@ function sanitizeProfile(raw) {
   const goal = Number(raw.goal);
   if (raw.goal !== null && raw.goal !== '' && Number.isFinite(goal) && goal >= -10 && goal <= 54) p.goal = Math.round(goal * 10) / 10;
   if (Number.isInteger(raw.col) && raw.col >= 0 && raw.col < PROFILE_COLORS.length) p.col = raw.col;
-  if (pfAvatarKeys.includes(raw.av)) p.av = raw.av;
+  p.av = pfAvatarKey(raw.av);   // entfernte Avatare → Ersatz (v4.235.0)
   if (typeof raw.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.since)) p.since = raw.since;
   p.skip = raw.skip === true;
   if (typeof raw.snz === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.snz)) p.snz = raw.snz;

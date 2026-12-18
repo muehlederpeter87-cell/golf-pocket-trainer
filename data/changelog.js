@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.234.0',
+    version: 'v4.235.0',
     date: 'Aktuell',
-    title: 'Farben korrigiert und aufgeräumt',
+    title: '20 neue Golfer-Avatare',
     latest: true,
+    notes: [
+      'Beim Profilbild, beim Coach und bei Golffreunden stehen jetzt 43 gezeichnete Golfer zur Auswahl, 20 davon neu: mit Visor, Sonnenbrille, Brille, Bart und in vielen Farben.',
+      'Ein Golfer mit Markenlogo auf der Kappe ist raus. Wer ihn gewählt hatte, sieht jetzt automatisch einen ähnlichen Golfer.',
+      'Der Golfer mit Navy-Kappe und weißem Polo trägt keine Markenlogos mehr.'
+    ]
+  },
+  {
+    version: 'v4.234.0',
+    date: 'Vorherige Version',
+    title: 'Farben korrigiert und aufgeräumt',
+    latest: false,
     notes: [
       'Der laufende Metronom-Knopf zeigt wieder weiße Schrift auf Rot statt dunkler Schrift.',
       'Fehlermeldungen bei Konto und Saison-Cup sind im Dunkelmodus besser lesbar, der Vergleichs-Schläger im Komparator ist im Dunkelmodus gut zu sehen.',
@@ -18,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.233.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Abschlag aufs Logo',
     latest: false,
     notes: [

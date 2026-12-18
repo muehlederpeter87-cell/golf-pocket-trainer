@@ -11,6 +11,11 @@ function friendAvatarKeys() {
   if (typeof GOLFER_AVATAR_KEYS !== 'undefined') return GOLFER_AVATAR_KEYS;
   return (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').GOLFER_AVATAR_KEYS : [];
 }
+// Gespeicherter Avatar → gültiger Schlüssel; entfernte Avatare bekommen ihren Ersatz (v4.235.0)
+function friendAvatarKey(key) {
+  if (typeof golferAvatarKey === 'function') return golferAvatarKey(key);
+  return (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').golferAvatarKey(key) : '';
+}
 
 // Feste, aber je Name unterschiedliche Startfarbe – damit nicht alle Freunde gleich aussehen
 function friendDefaultCol(name) {
@@ -31,7 +36,7 @@ function sanitizeFriends(raw) {
     const n = typeof f.n === 'string' ? f.n.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
     if (!n || out.some(x => x.n.toLowerCase() === n.toLowerCase())) return;
     const hi = typeof f.hi === 'number' ? sanitizeHcp(f.hi) : null;
-    const av = friendAvatarKeys().includes(f.av) ? f.av : '';
+    const av = friendAvatarKey(f.av);
     const col = Number.isInteger(f.col) && f.col >= 0 && f.col < FRIEND_COLORS ? f.col : friendDefaultCol(n);
     const item = { id: f.id, n, hi: typeof hi === 'number' ? hi : null, av, col };
     // Verknüpftes Konto (v4.177.0): uid aus Supabase, un = Spielername
