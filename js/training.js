@@ -573,8 +573,9 @@ function renderDrillsView() {
   const filtered = filteredDrills();
   const badgeEl = document.getElementById('drillsHeaderBadge');
   const titleEl = document.getElementById('drillsHeaderTitle');
-  if (badgeEl) badgeEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Übung' : 'Übungen'}${currentDrillPlace === 'any' ? '' : ` · ${place.label}`}`;
   const todayCount = filtered.filter(d => hasRepOn('drill', d.id)).length;
+  // v4.207.0: „Heute trainiert“ als kurzer Zusatz statt Balken über alle Übungen
+  if (badgeEl) badgeEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Übung' : 'Übungen'}${currentDrillPlace === 'any' ? '' : ` · ${place.label}`}${todayCount ? ` · heute ${todayCount} trainiert` : ''}`;
   if (titleEl) titleEl.textContent = meta.heading;
 
   // Filter als zwei Auswahlfelder (v4.102.0): Thema und Ort, darunter heutiger Fortschritt und Performance-Tipp
@@ -589,17 +590,14 @@ function renderDrillsView() {
     const topicOpts = DRILL_FILTERS.map(f => `<option value="${f.key}"${f.key === currentTrainingFilter ? ' selected' : ''}>${escRound(f.label)} (${filteredDrills(f.key).length})</option>`).join('');
     const placeOpts = DRILL_PLACES.map(p => `<option value="${p.key}"${p.key === currentDrillPlace ? ' selected' : ''}>${escRound(p.label)} (${filteredDrills(currentTrainingFilter, p.key).length})</option>`).join('');
     const tip = drillPerformanceTip();
-    const pct = filtered.length ? Math.round((todayCount / filtered.length) * 100) : 0;
+    // Der Coach-Hinweis nur, wenn gefiltert ist – ungefiltert sagt „Für dich empfohlen“ oben dasselbe
+    const filteredView = currentTrainingFilter !== 'all' || currentDrillPlace !== 'any';
     pillsEl.innerHTML = `
       <div class="drill-selects">
         ${field('drillTopicSelect', 'Thema', meta.label, 'setTrainingFilter(this.value)', topicOpts)}
         ${field('drillPlaceSelect', 'Ort', place.label, 'setDrillPlace(this.value)', placeOpts)}
       </div>
-      <div class="drill-today">
-        <div class="drill-today-head"><span>Heute trainiert</span><b id="trainingSessionProgress">${todayCount} / ${filtered.length}</b></div>
-        <div class="drill-today-bar" role="progressbar" aria-label="Heute trainierte Drills" aria-valuemin="0" aria-valuemax="${filtered.length}" aria-valuenow="${todayCount}"><i style="width: ${todayCount ? Math.max(pct, 3) : 0}%;"></i></div>
-      </div>
-      ${tip && tip.key !== currentTrainingFilter ? drillCoachTipHtml(tip) : ''}`;
+      ${tip && filteredView && tip.key !== currentTrainingFilter ? drillCoachTipHtml(tip) : ''}`;
   }
 
   const grid = document.getElementById('drillsGrid');
@@ -620,15 +618,18 @@ function renderDrillsView() {
   // der Rest kommt mit „Alle zeigen“ – vorher war die Seite rund 24 Bildschirme lang
   const unfiltered = currentTrainingFilter === 'all' && currentDrillPlace === 'any';
   const picks = unfiltered ? drillPicksForYouNow() : [];
-  const forYou = picks.length ? `
+  const forYouEl = document.getElementById('drillsForYou');
+  if (forYouEl) {
+    forYouEl.classList.toggle('hidden', !picks.length);
+    forYouEl.innerHTML = picks.length ? `
     <section class="drill-foryou" aria-labelledby="drillForYouTitle">
       <div class="drill-foryou-head">
         <span class="material-symbols-rounded filled" aria-hidden="true">recommend</span>
         <div><h3 id="drillForYouTitle" class="font-display">Für dich empfohlen</h3><p>${escRound(drillPicksReason())}</p></div>
       </div>
       ${picks.map(d => drillCardHtml(d, false)).join('')}
-    </section>
-    <h3 class="drill-all-title font-display">Die ganze Liste</h3>` : '';
+    </section>` : '';
+  }
   const capped = unfiltered && !drillsShowAll && filtered.length > DRILLS_PREVIEW_COUNT;
   const shown = capped ? filtered.slice(0, DRILLS_PREVIEW_COUNT) : filtered;
   const moreBtn = capped ? `
@@ -638,7 +639,7 @@ function renderDrillsView() {
     </button>
     <p class="drill-show-all-hint">Oder oben nach Thema und Ort filtern.</p>` : '';
 
-  grid.innerHTML = fitnessNote + emptyNote + forYou + shown.map(d => drillCardHtml(d)).join('') + moreBtn;
+  grid.innerHTML = fitnessNote + emptyNote + shown.map(d => drillCardHtml(d)).join('') + moreBtn;
 }
 
 let drillsShowAll = false;
@@ -693,26 +694,23 @@ function drillCardHtml(d, withId = true) {
     ? `Noch ${m.toNext} ${m.toNext === 1 ? 'Trainingstag' : 'Trainingstage'} bis ${m.next.icon} ${m.next.label}`
     : 'Gold erreicht – halte das Niveau mit regelmäßigen Wiederholungen';
   // v4.141.0: kompakt – Details, Video und Start im Start-Fenster
+  // v4.207.0: eine Zeile pro Drill, ganz antippbar; Fortschrittsbalken erst ab dem ersten Trainingstag
   const placeIcon = drillPlaces(d).includes('home') ? 'home' : drillPlaces(d).includes('gym') ? 'fitness_center' : drillPlaces(d).includes('green') && !drillPlaces(d).includes('range') ? 'flag' : 'sports_golf';
+  const label = `${d.title.replace(/"/g, '&quot;')} öffnen${isDone ? ', heute trainiert' : `, +${gain} XP`}`;
   return `
     <article ${withId ? `id="drillcard-${d.id}" ` : ''}class="md-drill-card drill-compact ${isDone ? 'completed' : ''}">
-      <button type="button" class="drill-c-main" onclick="openStartSheet('drill', '${d.id}')" aria-label="${d.title.replace(/"/g, '&quot;')} öffnen">
+      <button type="button" class="drill-c-main" onclick="openStartSheet('drill', '${d.id}')" aria-label="${label}">
         <span class="md-drill-thumb drill-c-thumb" aria-hidden="true">
           <img src="https://i.ytimg.com/vi/${d.videoId}/mqdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src=THUMB_FALLBACK" />
         </span>
         <span class="drill-c-text">
-          <span class="drill-c-meta"><span class="material-symbols-rounded" aria-hidden="true">${placeIcon}</span>${d.disciplineLabel} · ${d.durationBalls}</span>
+          <span class="drill-c-meta"><span class="material-symbols-rounded" aria-hidden="true">${placeIcon}</span>${d.disciplineLabel} · ${escRound((String(d.durationBalls).match(/ca\.\s*\d+\s*Min\./) || [d.durationBalls])[0])}</span>
           <span class="drill-c-title font-display">${d.title}</span>
-          <span class="drill-c-rep">${tierPill}<span>${m.reps}× · ${lastLabel}</span>${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}</span>
+          <span class="drill-c-rep">${tierPill}<span>${m.reps ? `${m.reps}× · ${lastLabel}` : `+${gain} XP`}</span>${due ? '<span class="md-rep-due">Wieder fällig</span>' : ''}</span>
+          ${m.reps ? `<span class="md-rep-track drill-c-track" title="${nextLabel}"><span class="md-rep-fill" style="width: ${m.pct}%;"></span></span>` : ''}
         </span>
+        <span class="material-symbols-rounded drill-c-go${isDone ? ' done filled' : ''}" aria-hidden="true">${isDone ? 'check_circle' : 'play_circle'}</span>
       </button>
-      <div class="drill-c-foot">
-        <div class="md-rep-track drill-c-track" title="${nextLabel}"><div class="md-rep-fill" style="width: ${m.pct}%;"></div></div>
-        <button type="button" class="${isDone ? 'md-tonal-btn' : 'md-filled-btn'} drill-c-start" onclick="openStartSheet('drill', '${d.id}')">
-          <span class="material-symbols-rounded" style="font-size: 18px;" aria-hidden="true">${isDone ? 'check_circle' : 'play_arrow'}</span>
-          <span>${isDone ? 'Heute trainiert' : 'Starten'}</span>${isDone ? '' : `<small>+${gain} XP</small>`}
-        </button>
-      </div>
     </article>
   `;
 }
