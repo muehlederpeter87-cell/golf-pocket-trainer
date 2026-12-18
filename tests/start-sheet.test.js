@@ -33,3 +33,20 @@ test('Timer akzeptiert Drills', () => {
   assert.equal(t.plannedMin, 10);
   assert.equal(T.sanitizeSessionTimer({ kind: 'foo', ref: 'x', startedAt: 1000 }), null);
 });
+
+// v4.238.0: Aufwärmen als Training
+test('Aufwärmen: Timer-Bezug hin und zurück', () => {
+  assert.equal(S.startSheetWarmupRef('round15', '2026-12-18'), 'warmup-round15@2026-12-18');
+  assert.equal(S.startSheetWarmupKeyFromRef('warmup-round15@2026-12-18'), 'round15');
+  assert.equal(S.startSheetWarmupKeyFromRef('drill-x@2026-12-18'), null);
+  assert.equal(S.startSheetWarmupKeyFromRef('warmup-round15'), null);
+});
+
+test('Aufwärmen: aktuelle Phase, Zeit bis zur nächsten und Ende', () => {
+  const phases = [{ startMin: 0, endMin: 3 }, { startMin: 3, endMin: 6 }, { startMin: 6, endMin: 10 }];
+  assert.deepEqual(S.startSheetWarmupState(phases, 10, 0), { idx: 0, untilNext: 180, done: false });
+  assert.deepEqual(S.startSheetWarmupState(phases, 10, 200000), { idx: 1, untilNext: 160, done: false });
+  assert.deepEqual(S.startSheetWarmupState(phases, 10, 9.5 * 60000), { idx: 2, untilNext: 30, done: false });
+  assert.equal(S.startSheetWarmupState(phases, 10, 600000).done, true);
+  assert.equal(S.startSheetWarmupState(phases, 10, 600000).idx, 3);
+});

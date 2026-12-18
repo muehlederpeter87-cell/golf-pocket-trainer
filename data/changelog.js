@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.237.0',
+    version: 'v4.238.0',
     date: 'Aktuell',
-    title: 'Farb-Themes statt Hauptfarbe',
+    title: 'Aufwärmen wie ein Training',
     latest: true,
+    notes: [
+      'Aufwärmen öffnet jetzt dasselbe Start-Fenster wie ein Drill: Ablauf mit allen Phasen und Minuten, Dauer 5, 15 oder 45 Min. wählbar, grüner Start-Knopf mit XP.',
+      'Nach dem Start läuft der Trainings-Timer unten mit – mit Pause und Stopp, der Bildschirm bleibt an. Die aktuelle Phase ist hervorgehoben, beim Phasenwechsel gibt es Ton und Vibration.',
+      'Abschließen mit „Aufwärmen abschließen“ oder von selbst, wenn die Zeit um ist. Im Verlauf steht ein Eintrag mit der gemessenen Zeit statt einem je Phase.',
+      'Schon aufgewärmt? „Nur eintragen“ hakt es ohne Timer ab.'
+    ]
+  },
+  {
+    version: 'v4.237.0',
+    date: 'Vorherige Version',
+    title: 'Farb-Themes statt Hauptfarbe',
+    latest: false,
     notes: [
       'Unter Menü ⋮ → Einstellungen → „Farbe & Design“ gibt es jetzt vier fertige Themes: Fairway (Grün & Bunkersand), Links (warm, Moos & Gold), Küste (Petrol & Meeresgrün) und Graphit (schlicht, Grau & Bernstein).',
       'Jedes Theme stimmt alle Farben aufeinander ab – Flächen, Karten, Kopfbereiche, Knöpfe und Skizzen – und hat eine eigene helle und dunkle Fassung.',
@@ -16,7 +28,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.236.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Golfer mit schwarzer Kappe ist zurück',
     latest: false,
     notes: [

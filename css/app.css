@@ -4618,6 +4618,17 @@ body.on-course .sc-line-label + .sc-sub { margin-top: -0.1rem; }
 .ss-state { display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 700; color: var(--md-sys-color-primary); }
 .ss-state .material-symbols-rounded { font-size: 20px; }
 .ss-secondary { align-self: center; }
+/* v4.238.0: Aufwärmen im Start-Fenster */
+.wu-sheet-pick { align-self: stretch; display: flex; }
+.wu-sheet-pick .md-segmented-btn { flex: 1 1 0; }
+.wu-sheet-list li > span:nth-child(2) { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.wu-sheet-list li em { font-style: normal; font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
+.wu-sheet-list li.wu-cur { margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 0.8rem; background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.wu-sheet-list li.wu-cur .ck-prev-n { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.wu-sheet-list li.wu-cur em, .wu-sheet-list li.wu-cur small { color: inherit; }
+.wu-sheet-details { font-size: 0.82rem; line-height: 1.4; margin-top: 0.2rem; }
+.wu-sheet-next { text-align: center; font-size: 0.82rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.wu-sheet-next.soon { color: var(--md-sys-color-primary); }
 #startSheetCard .ck-timer { margin-top: 0; }
 
 /* Drill-Karten kompakt: Bild, Titel, Stufe – Start öffnet das Start-Fenster */
@@ -5643,7 +5654,7 @@ button.sc-more-row { cursor: pointer; }
 .metro-bpm.fixed { align-items: flex-start; }
 
 /* ======================================================================
-   ABSCHLAG AUFS LOGO (v4.233.0): Tee wackelt, Ball fliegt, Hole-in-One-Konfetti
+   ABSCHLAG AUFS LOGO (v4.238.0): Tee wackelt, Ball fliegt, Hole-in-One-Konfetti
    ====================================================================== */
 button.tee-btn { border: 0; padding: 0; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
 button.tee-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }

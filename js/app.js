@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4.237.0';
+const APP_VERSION = 'v4.238.0';
 
 const WARMUP_ROUTINE_KEYS = Object.keys(WARMUP_ROUTINES);
 const WARMUP_PHASE_TOTAL = WARMUP_ROUTINE_KEYS.reduce((sum, k) => sum + WARMUP_ROUTINES[k].phases.length, 0);
@@ -933,6 +933,8 @@ function openTodayChallenge() {
 }
 
 function switchMainTab(tabKey) {
+  // v4.238.0: Aufwärmen ist keine eigene Seite mehr, sondern ein Training im Start-Fenster
+  if (tabKey === 'warmup' && typeof openWarmupSheet === 'function') { openWarmupSheet(activeWarmupKey); return; }
   if (currentMainTab === 'video' && tabKey !== 'video') {
     stopSwingCamera(false);
   }

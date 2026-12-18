@@ -58,10 +58,9 @@ function renderWarmupRoundPrompt() {
   </div>`;
 }
 
+// v4.238.0: Aufwärmen öffnet das Start-Fenster wie ein Training (Ablauf ansehen, dann starten)
 function startWarmupFromHome(key) {
-  switchMainTab('warmup');
-  selectWarmupRoutine(key);
-  startWarmupTimer();
+  openWarmupSheet(key);
 }
 
 /* --- Heute (v4.107.0): Kopf, „Was steht heute an?“, Spontanes Training, „Als Nächstes“ --- */

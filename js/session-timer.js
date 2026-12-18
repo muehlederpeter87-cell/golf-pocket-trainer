@@ -6,7 +6,7 @@
    wird, per Stopp-Knopf – oder von selbst nach der doppelten geplanten Zeit.
    Oben reine Funktionen (getestet in tests/session-timer.test.js), unten der App-Teil. */
 
-const SESSION_TIMER_KINDS = ['checkin', 'challenge', 'drill']; // v4.141.0: auch einzelne Drills
+const SESSION_TIMER_KINDS = ['checkin', 'challenge', 'drill', 'warmup']; // v4.141.0: auch einzelne Drills, v4.238.0: Aufwärmen
 const SESSION_TIMER_MIN_LIMIT = 30;   // Minuten: frühestens dann stoppt der Timer von selbst
 const SESSION_TIMER_MAX_LIMIT = 180;  // Minuten: spätestens dann
 const SESSION_PAUSE_MAX_MIN = 120;    // v4.129.0: längere Pause beendet das Training (Zeit bis zur Pause zählt)
@@ -280,6 +280,9 @@ function openSessionTimerTarget() {
   } else if (sessionTimer.kind === 'drill') {
     const id = startSheetDrillIdFromRef(sessionTimer.ref);
     if (id) openStartSheet('drill', id);
+  } else if (sessionTimer.kind === 'warmup') {
+    const key = startSheetWarmupKeyFromRef(sessionTimer.ref);
+    if (key) openStartSheet('warmup', key);
   } else {
     openSpontanSheet();
   }
@@ -298,6 +301,7 @@ function updateSessionTimerTime() {
   const el = document.getElementById('sessionTimerTime');
   if (el) el.textContent = sessionTimerFormat(r.elapsedMs);
   document.querySelectorAll('[data-st-time]').forEach(x => { x.textContent = sessionTimerFormat(r.elapsedMs); });
+  if (sessionTimer.kind === 'warmup') { if (typeof warmupSheetTick === 'function') warmupSheetTick(r.elapsedMs); return; }
   // v4.112.0: Coach meldet nach 45 Minuten eine kurze Pause
   if (typeof coachTrainingMinute === 'function') coachTrainingMinute(Math.floor(r.elapsedMs / 60000));
 }
