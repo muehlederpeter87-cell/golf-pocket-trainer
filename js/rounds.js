@@ -926,9 +926,9 @@ function scorecardTableHtml(r, highlight) {
     const anyP = r.h.some(x => x.p !== null);
     const puttRow = anyP ? row('Putts', 'sc-card-sec', i => cell(i, r.h[i].p === null ? '·' : r.h[i].p), i => r.h[i].p) : '';
     const fwSym = { hit: '✓', left: '←', right: '→' };
-    const fwRow = full && r.h.some(x => x.fw) ? row('Fairway', '', i => { const x = r.h[i]; return cell(i, x.par === 3 ? '' : x.fw ? fwSym[x.fw] : '·', `${x.fw === 'hit' ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${x.par === 3 ? 'Par 3' : x.fw === 'hit' ? 'Fairway getroffen' : x.fw === 'left' ? 'links verfehlt' : x.fw === 'right' ? 'rechts verfehlt' : 'kein Eintrag'}"`); }, i => (r.h[i].fw ? (r.h[i].fw === 'hit' ? 1 : 0) : null)) : '';
+    const fwRow = full && r.h.some(x => x.fw) ? row('Fairway', '', i => { const x = r.h[i]; return cell(i, x.par === 3 ? '' : x.fw ? fwSym[x.fw] : '·', `${x.fw === 'hit' ? ' style="color: var(--gpt-good); font-weight: 700;"' : ''} aria-label="${x.par === 3 ? 'Par 3' : x.fw === 'hit' ? 'Fairway getroffen' : x.fw === 'left' ? 'links verfehlt' : x.fw === 'right' ? 'rechts verfehlt' : 'kein Eintrag'}"`); }, i => (r.h[i].fw ? (r.h[i].fw === 'hit' ? 1 : 0) : null)) : '';
     const girKnown = (x) => x.s !== null && x.p !== null;
-    const girRow = full && anyP ? row('GIR', '', i => { const x = r.h[i]; const hit = girKnown(x) && holeHitGir(x); return cell(i, !girKnown(x) ? '·' : hit ? '✓' : '–', `${hit ? ' style="color: var(--sc-good); font-weight: 700;"' : ''} aria-label="${!girKnown(x) ? 'kein Eintrag' : hit ? 'Grün in Regulation' : 'Grün nicht in Regulation'}"`); }, i => (girKnown(r.h[i]) ? (holeHitGir(r.h[i]) ? 1 : 0) : null)) : '';
+    const girRow = full && anyP ? row('GIR', '', i => { const x = r.h[i]; const hit = girKnown(x) && holeHitGir(x); return cell(i, !girKnown(x) ? '·' : hit ? '✓' : '–', `${hit ? ' style="color: var(--gpt-good); font-weight: 700;"' : ''} aria-label="${!girKnown(x) ? 'kein Eintrag' : hit ? 'Grün in Regulation' : 'Grün nicht in Regulation'}"`); }, i => (girKnown(r.h[i]) ? (holeHitGir(r.h[i]) ? 1 : 0) : null)) : '';
     const sandRow = full && r.h.some(x => typeof x.sand === 'number' && x.sand > 0) ? row('Sand', '', i => cell(i, typeof r.h[i].sand === 'number' ? r.h[i].sand : '·'), i => (typeof r.h[i].sand === 'number' ? r.h[i].sand : null)) : '';
     const clRow = full && r.h.some(x => x.cl) ? row('Grün mit', 'sc-card-club', i => cell(i, r.h[i].cl ? escRound(clubShort(r.h[i].cl)) : '·'), null, { noSum: true }) : '';
     const hcpRow = r.si ? row('Hcp', 'sc-card-hcp', i => cell(i, r.si[i]), null, { noSum: true }) : '';
@@ -1969,7 +1969,7 @@ function renderRoundPlayHtml(r) {
     </div>` : ''}
 
     <div class="sc-line">
-      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün · Par 3' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--sc-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
+      <div class="sc-line-label"><span>${x.par === 3 ? 'Abschlag ins Grün · Par 3' : 'Schlag ins Grün'}</span>${x.s !== null && x.p !== null ? `<span style="text-transform: none; letter-spacing: 0; color: ${gir ? 'var(--gpt-good)' : 'inherit'};">${gir ? 'Grün in Regulation ✓' : 'Grün nicht in Regulation'}</span>` : ''}</div>
       <div class="sc-sub">${x.cl ? `Schläger: <b>${escRound(x.cl)}</b>` : 'Mit welchem Schläger?'}</div>
       <div class="sc-club-chips sc-club-chips-dense" role="group" aria-label="Schläger für den Schlag ins Grün">${approachClubOptions(x.cl).map((n, i) => `<button type="button" class="sc-chip ${x.cl === n ? 'on' : ''}" aria-pressed="${x.cl === n}" aria-label="${escRound(n)}" title="${escRound(n)}" onclick="editHole('clIdx', ${i})">${escRound(clubShort(n))}</button>`).join('')}</div>
       ${!myBag.length || bagIsDefault ? '<p class="sc-hint" style="margin: 0;">Standard-Bag – anpassen unter Mein Bag (Menü ⋮ → Profil).</p>' : ''}
