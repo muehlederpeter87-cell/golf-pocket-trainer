@@ -1062,7 +1062,7 @@ function recentPartners() {
 function addFormPartner(name, hi) {
   const f = roundsUi.form;
   if (!f || f.pl.length >= PARTNERS_MAX) return;
-  f.pl.push({ n: name || '', hi: typeof hi === 'number' ? formatHcp(hi) : '' });
+  f.pl.push({ n: name || '', hi: typeof hi === 'number' ? formatHcp(hi) : '', fix: !!name });
   f.t = null;
   renderRoundsView();
   if (!name) {
@@ -1142,32 +1142,60 @@ function formPartnerChText(f, p) {
   return ch === null ? '' : `Vorgabe ${ch < 0 ? `+${-ch}` : ch}`;
 }
 
+/* Mitspieler im Startformular (v4.232.0 aufgeräumt): gewählte Golffreunde und frühere Mitspieler stehen als
+   kompakte Zeile (Bild, Name, HCP, Abschlag, Vorgabe) – kein zweites Mal als Chip und keine Eingabefelder.
+   Antippen des Namens öffnet die Felder; „Jemand anderes“ startet direkt mit Feldern. */
+function newRoundPartnerRowHtml(f, p, i, preset) {
+  const label = escRound(p.n.trim() || `Mitspieler ${i + 1}`);
+  const tee = preset ? teeSelectHtml(preset, f.holes, formPartnerTeeSel(f, p), `updateFormPartner(${i}, 'teeChoice', this.value)`, `Abschlag ${p.n.trim() || `Mitspieler ${i + 1}`}`) : '';
+  const ch = f.holes === 18 ? `<span class="sc-pl-ch" id="scPlCh${i}">${formPartnerChText(f, p)}</span>` : '';
+  const del = `<button type="button" class="sc-pl-del" aria-label="${label} entfernen" onclick="removeFormPartner(${i})"><span class="material-symbols-rounded">close</span></button>`;
+  const hi = parseHcpInput(p.hi);
+  if (p.fix && p.n.trim() && (typeof hi === 'number' || f.holes !== 18)) {
+    return `<div class="nr-pl">
+      ${partnerAvatarHtml(p.n)}
+      <button type="button" class="nr-pl-who" aria-label="${label}: Name und HCP ändern" onclick="editFormPartner(${i})"><b>${label}</b><span>${typeof hi === 'number' ? `HCP ${formatHcp(hi)}` : 'ohne HCP'}</span></button>
+      ${del}
+      ${tee ? `<div class="nr-pl-tee">${tee}${ch}</div>` : ''}
+    </div>`;
+  }
+  return `<div class="sc-pl-form">
+      <div class="sc-pl-row">
+        <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
+        <input class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="${partnerHcpPlaceholder()}" aria-label="Handicap-Index Mitspieler ${i + 1}" value="${escRound(p.hi)}" oninput="updateFormPartner(${i}, 'hi', this.value)" />
+        ${del}
+      </div>
+      ${tee ? `<div class="sc-pl-tee">${tee}${ch}</div>` : ''}
+    </div>`;
+}
+
+function editFormPartner(i) {
+  const f = roundsUi.form;
+  if (!f || !f.pl[i]) return;
+  f.pl[i].fix = false;
+  renderRoundsView();
+  const inputs = document.querySelectorAll('.sc-pl-name');
+  const inp = [...inputs].find(x => x.getAttribute('aria-label') === `Name Mitspieler ${i + 1}`);
+  if (inp) inp.focus();
+}
+
 function newRoundPartnersHtml() {
   const f = roundsUi.form;
   const preset = presetFor(f.course);
   const taken = new Set(f.pl.map(p => p.n.trim().toLowerCase()));
   const friends = sortedFriends();
+  const room = f.pl.length < PARTNERS_MAX;
+  const freeFriends = friends.filter(fr => !taken.has(fr.n.toLowerCase()));
   const recent = recentPartners().map((p, i) => ({ ...p, i })).filter(p => !taken.has(p.n.toLowerCase()) && !friendByName(p.n));
-  return `<div class="sc-field"><span class="nr-head"><span>Mitspieler</span><span class="nr-opt">optional · bis zu ${PARTNERS_MAX}</span></span>
-      ${friends.length ? `<div class="sc-chips" role="group" aria-label="Golffreunde auswählen" style="justify-content: flex-start; flex-wrap: wrap;">
-        ${friends.map(fr => { const on = taken.has(fr.n.toLowerCase()); return `<button type="button" class="sc-chip ${on ? 'on' : ''}" aria-pressed="${on}" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="toggleFormFriend('${fr.id}')">${on ? '<span class="material-symbols-rounded">check</span>' : friendAvatarHtml(fr, 'xs')}${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}</button>`; }).join('')}
-      </div>` : ''}
-      ${f.pl.map((p, i) => `<div class="sc-pl-form">
-      <div class="sc-pl-row">
-        <input class="sc-input sc-pl-name" type="text" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name Mitspieler ${i + 1}" value="${escRound(p.n)}" oninput="updateFormPartner(${i}, 'n', this.value)" />
-        <input class="sc-input sc-pl-hi" type="text" inputmode="decimal" placeholder="${partnerHcpPlaceholder()}" aria-label="Handicap-Index Mitspieler ${i + 1}" value="${escRound(p.hi)}" oninput="updateFormPartner(${i}, 'hi', this.value)" />
-        <button type="button" class="sc-pl-del" aria-label="Mitspieler ${i + 1} entfernen" onclick="removeFormPartner(${i})"><span class="material-symbols-rounded">close</span></button>
-      </div>
-      ${preset ? `<div class="sc-pl-tee">
-        ${teeSelectHtml(preset, f.holes, formPartnerTeeSel(f, p), `updateFormPartner(${i}, 'teeChoice', this.value)`, `Abschlag ${p.n.trim() || `Mitspieler ${i + 1}`}`)}
-        ${f.holes === 18 ? `<span class="sc-pl-ch" id="scPlCh${i}">${formPartnerChText(f, p)}</span>` : ''}
-      </div>` : ''}
-      </div>`).join('')}
-      ${f.pl.length < PARTNERS_MAX ? `<div class="sc-chips" style="justify-content: flex-start; flex-wrap: wrap;">
-        <button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addFormPartner('', null)"><span class="material-symbols-rounded">person_add</span>${friends.length ? 'Jemand anderes' : 'Mitspieler'}</button>
-        ${recent.slice(0, 5).map(p => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="addRecentPartner(${p.i})">${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}</button>`).join('')}
-      </div>` : ''}
-      ${!friends.length ? '<p class="sc-hint" style="margin: 0;">Feste Mitspieler legst du unter Golffreunde (Menü ⋮ → Profil) an.</p>' : ''}
+  const chip = (inner, onclick) => `<button type="button" class="sc-chip" style="flex: 0 1 auto; padding: 0 0.75rem;" onclick="${onclick}">${inner}</button>`;
+  const picks = room ? [
+    ...freeFriends.map(fr => chip(`${friendAvatarHtml(fr, 'xs')}${escRound(fr.n)}${typeof fr.hi === 'number' ? ` · ${formatHcp(fr.hi)}` : ''}`, `toggleFormFriend('${fr.id}')`)),
+    ...recent.slice(0, Math.max(0, 5 - freeFriends.length)).map(p => chip(`${escRound(p.n)}${typeof p.hi === 'number' ? ` · ${formatHcp(p.hi)}` : ''}`, `addRecentPartner(${p.i})`)),
+    chip(`<span class="material-symbols-rounded">person_add</span>${freeFriends.length || recent.length ? 'Jemand anderes' : 'Mitspieler'}`, "addFormPartner('', null)")
+  ].join('') : '';
+  return `<div class="sc-field"><span class="nr-head"><span>Mitspieler</span><span class="nr-opt">${f.pl.length ? `${f.pl.length} von ${PARTNERS_MAX}` : `optional · bis zu ${PARTNERS_MAX}`}</span></span>
+      ${f.pl.map((p, i) => newRoundPartnerRowHtml(f, p, i, preset)).join('')}
+      ${picks ? `<div class="sc-chips" role="group" aria-label="Mitspieler dazunehmen" style="justify-content: flex-start; flex-wrap: wrap;">${picks}</div>` : ''}
       ${f.pl.length && f.holes !== 18 ? '<p class="sc-hint" style="margin: 0;">Bei 9 Loch zählt brutto.</p>' : ''}
     </div>`;
 }
@@ -1347,16 +1375,14 @@ function gameEditorHtml({ k, t, gross, nc, names, canNet, act, noStroke }) {
       ${k !== 'stroke' ? `<p class="sc-hint" style="margin: 0;">${info.desc}</p>` : ''}
       ${issue ? `<p class="sc-hint sc-game-issue" style="margin: 0;"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">info</span> ${issue}</p>` : ''}
       ${teams}
-      ${k !== 'stroke' ? `<div class="sc-chips" role="group" aria-label="Mit oder ohne Vorgabe" style="justify-content: flex-start;">
-        <button type="button" class="sc-chip ${!gross ? 'on' : ''}" aria-pressed="${!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(false)}">Netto (mit Vorgabe)</button>
-        <button type="button" class="sc-chip ${gross ? 'on' : ''}" aria-pressed="${!!gross}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.gross(true)}">Brutto</button>
+      ${k !== 'stroke' ? `<div class="nr-opts">
+        <div class="nr-seg" role="group" aria-label="Mit oder ohne Vorgabe">
+          <button type="button" class="${!gross ? 'on' : ''}" aria-pressed="${!gross}" onclick="${act.gross(false)}">Netto</button>
+          <button type="button" class="${gross ? 'on' : ''}" aria-pressed="${!!gross}" onclick="${act.gross(true)}">Brutto</button>
+        </div>
+        ${act.cup ? `<button type="button" class="sc-chip nr-cup ${!nc ? 'on' : ''}" aria-pressed="${!nc}" title="${nc ? 'Zählt weder in deinen Cups noch in der Jahreswertung.' : 'Zählt in deinen Cups und in der Jahreswertung.'}" onclick="${act.cup(!!nc)}"><span class="material-symbols-rounded">${nc ? 'emoji_events' : 'check'}</span>Zählt im Cup</button>` : ''}
       </div>
-      ${!gross ? `<p class="sc-hint" style="margin: 0;">${canNet ? 'Vorgaben nach WHS – jeder braucht einen HCP-Index.' : 'Netto nur auf hinterlegtem Platz mit 18 Loch.'}</p>` : ''}` : ''}
-      ${k !== 'stroke' && act.cup ? `<div class="sc-chips" role="group" aria-label="Zählt im Cup?" style="justify-content: flex-start;">
-        <button type="button" class="sc-chip ${!nc ? 'on' : ''}" aria-pressed="${!nc}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.cup(true)}"><span class="material-symbols-rounded">emoji_events</span>Zählt im Cup</button>
-        <button type="button" class="sc-chip ${nc ? 'on' : ''}" aria-pressed="${!!nc}" style="flex: 0 1 auto; padding: 0 0.85rem;" onclick="${act.cup(false)}">Nur zum Spaß</button>
-      </div>
-      <p class="sc-hint" style="margin: 0;">${nc ? 'Zählt weder in deinen Cups noch in der Jahreswertung.' : 'Zählt in deinen Cups und in der Jahreswertung.'}</p>` : ''}
+      ${!gross && !canNet ? '<p class="sc-hint" style="margin: 0;">Netto nur auf hinterlegtem Platz mit 18 Loch.</p>' : ''}` : ''}
     </div>`;
 }
 
@@ -1380,7 +1406,7 @@ function newRoundGameHtml() {
     names: ['Ich', ...f.pl.filter(p => p.n.trim()).map(p => p.n.trim())],
     canNet: f.holes === 18 && !!presetFor(f.course),
     act: { game: (k) => `setFormGame('${k}')`, team: (i) => `toggleFormTeam(${i})`, gross: (v) => `setFormGross(${v})`, cup: (v) => `setFormCup(${v})` }
-  })}${f.pl.some(p => p.n.trim()) ? '<p class="sc-hint" style="margin: 0;">Lässt sich während der Runde ändern oder beenden.</p>' : ''}`;
+  })}`;
 }
 
 /* Spielformen als zusätzliche Spiele (v4.87.0): Das Einzel-Scoring läuft immer. Dazu kommen beliebig
@@ -1811,7 +1837,6 @@ function renderNewRoundHtml() {
     <div class="nr-sep" role="presentation"></div>
     ${newRoundPartnersHtml()}
     <div id="newRoundGame" style="display: contents;">${newRoundGameHtml()}</div>
-    <div class="nr-sep" role="presentation"></div>
     ${typeof newRoundKindHtml === 'function' ? newRoundKindHtml() : ''}
     <div class="md-home-btns nr-actions">
       <button type="button" class="md-text-btn" onclick="setRoundsMode('list')">Abbrechen</button>

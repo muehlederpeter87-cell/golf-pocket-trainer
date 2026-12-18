@@ -113,16 +113,26 @@ function focusRoundTitle(id) {
   if (inp) inp.focus();
 }
 
-// Startformular
+/* Startformular. v4.232.0: Art und Titel zugeklappt – die App wählt die Art meist selbst richtig.
+   Offen, sobald man sie aufklappt, eine Trainingsrunde gewählt hat oder einen Titel eingibt. */
 function newRoundKindHtml() {
   const f = typeof roundsUi !== 'undefined' ? roundsUi.form : null;
   if (!f) return '';
   const auto = roundKindAuto(roundKindFormContext(f));
-  return `<div class="sc-field rk-field"><span>Art der Runde</span>
-      ${roundKindPickerHtml(sanitizeRoundKind(f.kind), auto, k => `setFormRoundKind('${k}')`, 'setFormRoundKind(null)')}
-    </div>
-    ${(sanitizeRoundKind(f.kind) || auto) === 'training' && typeof newRoundPlanHtml === 'function' ? newRoundPlanHtml(f) : ''}
-    ${roundTitleSlotHtml(f.title, "setFormRoundTitle(this.value)", f.titleOpen, 'scRoundTitle', 'openFormRoundTitle()')}`;
+  const chosen = sanitizeRoundKind(f.kind);
+  const cur = chosen || auto;
+  const esc = typeof escRound === 'function' ? escRound : String;
+  const title = sanitizeRoundTitle(f.title);
+  const sum = [ROUND_KINDS[cur].label, chosen ? '' : 'automatisch', title ? `„${esc(title)}“` : ''].filter(Boolean).join(' · ');
+  const open = f.kindOpen || cur === 'training' || f.titleOpen;
+  return `<details class="sc-extra nr-more" ${open ? 'open' : ''} ontoggle="roundsUi.form && (roundsUi.form.kindOpen = this.open)">
+      <summary><span class="material-symbols-rounded" aria-hidden="true">${ROUND_KINDS[cur].icon}</span><span>Art der Runde</span><span class="sc-extra-sum">${sum}</span></summary>
+      <div class="sc-fold-stack">
+        ${roundKindPickerHtml(chosen, auto, k => `setFormRoundKind('${k}')`, 'setFormRoundKind(null)')}
+        ${cur === 'training' && typeof newRoundPlanHtml === 'function' ? newRoundPlanHtml(f) : ''}
+        ${roundTitleSlotHtml(f.title, "setFormRoundTitle(this.value)", f.titleOpen, 'scRoundTitle', 'openFormRoundTitle()')}
+      </div>
+    </details>`;
 }
 
 function openFormRoundTitle() {

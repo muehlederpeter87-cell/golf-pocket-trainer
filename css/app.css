@@ -5411,6 +5411,25 @@ button.sc-more-row { cursor: pointer; }
 .nr-opt { font-weight: 400; font-size: 0.74rem; }
 .nr-add { padding-left: 0.2rem; min-height: 0; }
 .nr-actions { margin-top: 0.2rem; }
+/* v4.232.0: Startformular entschlackt – Mitspieler als kompakte Zeile, Optionen in einer Zeile, Art zugeklappt */
+.nr-pl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.6rem; row-gap: 0.15rem; margin-top: 0.4rem; padding: 0.35rem 0.35rem 0.35rem 0.6rem; border-radius: 0.9rem; background-color: var(--md-sys-color-surface-container); }
+.nr-pl + .nr-pl, .sc-pl-form + .nr-pl, .nr-pl + .sc-pl-form { margin-top: 0.35rem; }
+.nr-pl-who { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0.2rem 0; border: 0; background: none; color: var(--md-sys-color-on-surface); font: inherit; text-align: left; cursor: pointer; line-height: 1.25; }
+.nr-pl-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+.nr-pl-who span { font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
+.nr-pl .sc-pl-del { width: 2.5rem; height: 2.5rem; background-color: transparent; }
+.nr-pl-tee { grid-column: 2 / 4; display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding-right: 0.5rem; }
+.nr-pl-tee .sc-input { flex: 0 1 auto; min-width: 0; height: 2.25rem; padding-top: 0; padding-bottom: 0; font-size: 0.82rem; border-radius: 0.6rem; background-color: var(--md-sys-color-surface); }
+.nr-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.nr-seg { display: inline-flex; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 0.7rem; overflow: hidden; }
+.nr-seg button { min-height: 40px; padding: 0 0.9rem; border: 0; background-color: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.nr-seg button + button { border-left: 1px solid var(--md-sys-color-outline-variant); }
+.nr-seg button.on { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.sc-chip.nr-cup { flex: 0 1 auto; padding: 0 0.8rem; }
+.nr-more > summary > span:nth-child(2) { white-space: nowrap; }
+.nr-more[open] > summary .material-symbols-rounded { transform: none; }
+.nr-more .sc-extra-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
+.nr-more > .sc-fold-stack { padding: 0 0.6rem 0.7rem; }
 
 /* Einstellungen der laufenden Runde (v4.221.0): ein Feld, drei Abschnitte mit Trennlinie */
 .rs-panel { display: flex; flex-direction: column; border-radius: 1rem; background-color: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
@@ -5526,3 +5545,47 @@ button.sc-more-row { cursor: pointer; }
 .metro-toggle { margin-left: auto; min-height: 2.9rem; min-width: 6.5rem; justify-content: center; font-size: 1.02rem; }
 .metro-toggle.on { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
 .metro-bpm.fixed { align-items: flex-start; }
+
+/* ======================================================================
+   ABSCHLAG AUFS LOGO (v4.233.0): Tee wackelt, Ball fliegt, Hole-in-One-Konfetti
+   ====================================================================== */
+button.tee-btn { border: 0; padding: 0; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+button.tee-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+button.tee-btn:active { transform: scale(0.92); }
+.tee-btn.tee-hit .material-symbols-rounded { animation: tee-wobble 0.45s ease; }
+@keyframes tee-wobble {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  55% { transform: rotate(9deg); }
+  80% { transform: rotate(-4deg); }
+  100% { transform: rotate(0); }
+}
+.tee-ball {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 45%, #d9d9d9 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 3200;
+}
+.tee-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3050; }
+.tee-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation-name: tee-confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes tee-confetti-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--tee-drift), 105vh) rotate(var(--tee-spin)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tee-btn.tee-hit .material-symbols-rounded { animation: none; }
+}

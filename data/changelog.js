@@ -3,11 +3,13 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.232.0',
+    version: 'v4.234.0',
     date: 'Aktuell',
-    title: 'Farben aufgeräumt',
+    title: 'Farben korrigiert und aufgeräumt',
     latest: true,
     notes: [
+      'Der laufende Metronom-Knopf zeigt wieder weiße Schrift auf Rot statt dunkler Schrift.',
+      'Fehlermeldungen bei Konto und Saison-Cup sind im Dunkelmodus besser lesbar, der Vergleichs-Schläger im Komparator ist im Dunkelmodus gut zu sehen.',
       'Gut, schwach und Fokus haben jetzt überall dieselben Farben: in der Statistik, beim Coach und auf der Scorekarte.',
       'Im Dunkelmodus sind Warnhinweise beim Coach kein heller Fleck mehr.',
       'Zwischenstand-Tafel, Schläger-Balken und Challenge-Farbe im Kalender folgen jetzt der gewählten Hauptfarbe, auch im Dunkelmodus.',
@@ -15,15 +17,25 @@ const CHANGELOG_ENTRIES = [
     ]
   },
   {
-    version: 'v4.231.1',
+    version: 'v4.233.0',
     date: 'Vorherige Version',
-    title: 'Farben korrigiert',
+    title: 'Abschlag aufs Logo',
     latest: false,
     notes: [
-      'Der laufende Metronom-Knopf zeigt wieder weiße Schrift auf Rot statt dunkler Schrift.',
-      'Fehlermeldungen bei Konto und Saison-Cup sind im Dunkelmodus besser lesbar.',
-      'Im Schlägervergleich ist der Vergleichs-Schläger im Dunkelmodus gut zu sehen.',
-      'Die großen Zahlen im Trainings-Timer nutzen dieselbe Schrift wie der Rest der App.'
+      'Tipp oben links auf das Logo mit Tee und Ball: Der Ball fliegt vom Tee, dazu kommt eine zufällige Drive-Weite. Dein weitester Drive wird als Rekord gespeichert.',
+      'Ab und zu geht einer daneben, getoppt oder als Slice. Ganz selten gelingt ein Monster-Drive.',
+      'Kleines Geheimnis: Wer das Logo fünfmal schnell hintereinander antippt, wird überrascht.'
+    ]
+  },
+  {
+    version: 'v4.232.0',
+    date: 'Ältere Version',
+    title: 'Neue Runde aufgeräumt',
+    latest: false,
+    notes: [
+      'Mitspieler stehen als kompakte Zeile mit Bild, HCP, Abschlag und Vorgabe – nicht mehr doppelt als Chip und Eingabefelder. Antippen des Namens öffnet die Felder zum Ändern.',
+      'Netto/Brutto und „Zählt im Cup“ stehen in einer Zeile, ohne zusätzliche Erklärtexte.',
+      'Art der Runde und Titel sind zugeklappt – die App wählt die Art meist selbst. Die Zeile zeigt, was gerade gilt.'
     ]
   },
   {
