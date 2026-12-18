@@ -55,16 +55,15 @@ test('Profilbild: nur bekannte Avatare', () => {
   assert.equal(A.golferAvatarHtml('gibtsnicht'), '');
 });
 
-test('Avatar mit Markenlogo ist raus, gespeicherte bekommen Ersatz', () => {
+test('Alle 44 Avatare da, ohne Markenlogos; Ersatz für entfernte greift', () => {
   const A = require('../js/avatars.js');
-  for (const old of ['golfer8']) {
+  assert.equal(A.GOLFER_AVATARS.length, 44);
+  for (let i = 1; i <= 44; i++) assert.ok(A.GOLFER_AVATAR_KEYS.includes(`golfer${i}`), `golfer${i} fehlt`);
+  assert.equal(P.sanitizeProfile({ av: 'golfer8' }).av, 'golfer8', 'golfer8 ist ohne Logo zurück');
+  for (const [old, rep] of Object.entries(A.GOLFER_AVATAR_REPLACED)) {
     assert.ok(!A.GOLFER_AVATAR_KEYS.includes(old), `${old} steht noch in der Auswahl`);
-    assert.ok(A.GOLFER_AVATAR_KEYS.includes(A.GOLFER_AVATAR_REPLACED[old]), `${old}: Ersatz fehlt`);
-    assert.equal(P.sanitizeProfile({ av: old }).av, A.GOLFER_AVATAR_REPLACED[old]);
-    assert.match(A.golferAvatarHtml(old), /golfer-(2|13)\.webp/);
+    assert.equal(A.golferAvatarKey(old), rep);
   }
-  assert.equal(A.GOLFER_AVATARS.length, 43);
-  assert.ok(A.GOLFER_AVATAR_KEYS.includes('golfer12'), 'golfer12 ist ohne Logos zurück');
   assert.equal(A.golferAvatarKey('golfer44'), 'golfer44');
   assert.equal(A.golferAvatarKey('toString'), '');
 });
