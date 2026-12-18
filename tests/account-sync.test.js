@@ -145,3 +145,21 @@ test('Hinweis auf die anderen Geräte nur mit Konto', () => {
   assert.equal(A.accountAllDevicesNote(true), `\n\n${A.ACCOUNT_ALL_DEVICES_NOTE}`);
   assert.match(A.ACCOUNT_ALL_DEVICES_NOTE, /anderen Geräten/);
 });
+
+test('Runden-Eingang: Runden aus allen Einträgen sammeln, alle Einträge erledigen', () => {
+  const round = id => ({ id, date: '2026-06-14', h: [] });
+  const rows = [
+    { id: 'a', payload: { app: 'golf-pocket-trainer', rounds: [round('r1')] } },
+    { id: 'b', payload: { app: 'golf-pocket-trainer', rounds: [round('r2'), null] } },
+    { id: 'c', payload: { app: 'etwas-anderes', rounds: [round('r3')] } },
+    { id: 'd', payload: 'kaputt' },
+    { payload: { app: 'golf-pocket-trainer', rounds: [round('r4')] } },
+    null
+  ];
+  const { payload, ids } = A.accountInboxPayload(rows);
+  assert.deepEqual(ids, ['a', 'b', 'c', 'd']);
+  assert.equal(payload.app, 'golf-pocket-trainer');
+  assert.deepEqual(payload.rounds.map(r => r.id), ['r1', 'r2']);
+  assert.deepEqual(A.accountInboxPayload([{ id: 'x', payload: { app: 'golf-pocket-trainer', rounds: [] } }]), { payload: null, ids: ['x'] });
+  assert.deepEqual(A.accountInboxPayload(null), { payload: null, ids: [] });
+});

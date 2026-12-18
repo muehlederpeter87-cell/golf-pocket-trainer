@@ -14,6 +14,8 @@ Dauer: etwa 15 Minuten beim ersten Mal. Du brauchst einen Windows-PC oder Mac.
 - Das Programm ist inoffiziell: Garmin bietet für Golfdaten keine offizielle Schnittstelle.
   Es liest nur, es ändert nichts in deinem Garmin-Konto.
 - Deine Runden müssen in Garmin Connect angekommen sein (Uhr mit dem Handy synchronisiert).
+- Hast du das Programm schon vor April 2026 benutzt: Garmin hat die Anmeldung geändert. Einmal
+  `pip install -U garminconnect` ausführen (wie in Schritt 4, nur mit `-U`) und dich neu anmelden.
 
 ---
 
@@ -84,11 +86,42 @@ Im Ordner liegt jetzt `garmin-pruefen.zip`. Die schickst du zurück (Mail oder W
 deine Scorecards ohne Platznamen, Orte, GPS-Punkte und Personen-Daten, dazu ein kurzer Prüfbericht.
 Schläge, Putts, Pars und Datum bleiben drin, damit sich prüfen lässt, ob alles richtig gelesen wird.
 
-## 7. Optional: Runden in die App laden
+## 7. Runden in die App bringen
+
+Es gibt zwei Wege. Beide legen keine Runden doppelt an und lassen deine eigenen Einträge in Ruhe.
+
+**A) Direkt ins Konto (empfohlen, wenn du in der App ein Konto hast)**
+
+`du@example.com` hier durch die E-Mail deines Kontos im Golf Pocket Trainer ersetzen (das kann eine
+andere sein als bei Garmin):
+
+**Windows:** `venv\Scripts\python garmin_export.py sync --hochladen --konto du@example.com`
+
+**Mac:** `venv/bin/python garmin_export.py sync --hochladen --konto du@example.com`
+
+Beim ersten Mal fragt das Programm nach dem Passwort deines App-Kontos. Es wird nicht gespeichert; das
+Programm merkt sich nur eine Anmeldung in der Datei `.golf-pocket-trainer-konto.json` in deinem
+Benutzerordner (löschen = abgemeldet). Ab dann reicht:
+
+**Windows:** `venv\Scripts\python garmin_export.py sync --hochladen`
+
+**Mac:** `venv/bin/python garmin_export.py sync --hochladen`
+
+Öffne danach die App auf dem Handy (angemeldet mit demselben Konto): Die neuen Runden kommen von selbst.
+Schon hochgeladene Runden schickt das Programm nicht noch einmal (es merkt sich das in
+`garmin-hochgeladen.json` im Ordner).
+
+**B) Mit einer Datei (ohne Konto)**
 
 Im Ordner liegt auch `garmin-runden.json`. Schick sie dir aufs Handy, öffne in der App
-**Verlauf → Runden → Runden importieren** und wähle die Datei. Runden, die schon in der App sind, werden
-nicht doppelt angelegt.
+**Menü → Einstellungen → Daten & Backup → Runden importieren** und wähle die Datei.
+
+## Für Golffreunde
+
+Jeder Golffreund mit Garmin-Uhr kann das genauso machen: dieselbe Anleitung, auf dem eigenen Rechner,
+mit der **eigenen** Garmin-Anmeldung und dem **eigenen** App-Konto. Die Runden landen dann nur in seinem
+Konto. Weitergeben musst du nur den Link zu dieser Anleitung, niemals Passwörter oder die Dateien
+`.garminconnect` und `.golf-pocket-trainer-konto.json`.
 
 ---
 
