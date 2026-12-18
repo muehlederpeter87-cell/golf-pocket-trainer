@@ -62,7 +62,8 @@ const XP_RULES = {
   challenge: 50,           // Challenge-Einheit (einmaliger Programm-Meilenstein)
   round9: 25,              // Golfrunde über 9 Loch (je Tag)
   round18: 40,             // Golfrunde über 18 Loch (je Tag)
-  scratch: 60              // Strategie-Prinzip „kann ich“ (einmaliger Meilenstein)
+  scratch: 60,             // Strategie-Prinzip „kann ich“ (einmaliger Meilenstein)
+  courseDrill: 15          // v4.223.0: Platz-Aufgabe auf einer Trainingsrunde geschafft (js/course-training.js)
 };
 
 // Stufen je Drill, gezählt in verschiedenen Trainingstagen
@@ -163,7 +164,8 @@ function computeXpBreakdown() {
     weekly: weekly.reached * XP_RULES.weeklyGoal,
     challenge: (completedChallengeDays.size + challengeArchivedSessions) * XP_RULES.challenge,
     scratch: masteredScratchPillars.size * XP_RULES.scratch,
-    round: repDates('round', '9').length * XP_RULES.round9 + repDates('round', '18').length * XP_RULES.round18
+    round: repDates('round', '9').length * XP_RULES.round9 + repDates('round', '18').length * XP_RULES.round18,
+    courseDrill: (typeof ctOkCount === 'function' ? ctOkCount() : 0) * XP_RULES.courseDrill
   };
   const total = Object.values(parts).reduce((a, b) => a + b, 0);
   return Object.assign({ total, drillReps, warmupReps, checklistDays, weeklyGoalsReached: weekly.reached, weeklyState: weekly }, parts);

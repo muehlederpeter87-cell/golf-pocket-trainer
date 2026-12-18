@@ -588,7 +588,7 @@ function renderDrillsView() {
         <select id="${id}" onchange="${onchange}">${options}</select>
       </label>`;
     const topicOpts = DRILL_FILTERS.map(f => `<option value="${f.key}"${f.key === currentTrainingFilter ? ' selected' : ''}>${escRound(f.label)} (${filteredDrills(f.key).length})</option>`).join('');
-    const placeOpts = DRILL_PLACES.map(p => `<option value="${p.key}"${p.key === currentDrillPlace ? ' selected' : ''}>${escRound(p.label)} (${filteredDrills(currentTrainingFilter, p.key).length})</option>`).join('');
+    const placeOpts = DRILL_PLACES.map(p => `<option value="${p.key}"${p.key === currentDrillPlace ? ' selected' : ''}>${escRound(p.label)} (${p.key === 'course' && typeof COURSE_DRILLS !== 'undefined' ? COURSE_DRILLS.length : filteredDrills(currentTrainingFilter, p.key).length})</option>`).join('');
     const tip = drillPerformanceTip();
     // Der Coach-Hinweis nur, wenn gefiltert ist – ungefiltert sagt „Für dich empfohlen“ oben dasselbe
     const filteredView = currentTrainingFilter !== 'all' || currentDrillPlace !== 'any';
@@ -602,6 +602,16 @@ function renderDrillsView() {
 
   const grid = document.getElementById('drillsGrid');
   if (!grid) return;
+
+  // v4.223.0: Ort „Platz“ – die Platz-Drills für die Trainingsrunde (js/course-training.js)
+  if (currentDrillPlace === 'course' && typeof ctDrillsPageHtml === 'function') {
+    const n = typeof COURSE_DRILLS !== 'undefined' ? COURSE_DRILLS.length : 0;
+    if (badgeEl) badgeEl.textContent = `${n} Aufgaben · Platz`;
+    const forYou = document.getElementById('drillsForYou');
+    if (forYou) { forYou.classList.add('hidden'); forYou.innerHTML = ''; }
+    grid.innerHTML = ctDrillsPageHtml();
+    return;
+  }
 
   // Fitness (v4.79.0): Hinweis zu Aufbau und Sicherheit über den Übungen
   const fitnessNote = currentTrainingFilter === 'fitness' ? `
@@ -639,7 +649,8 @@ function renderDrillsView() {
     </button>
     <p class="drill-show-all-hint">Oder oben nach Thema und Ort filtern.</p>` : '';
 
-  grid.innerHTML = fitnessNote + emptyNote + shown.map(d => drillCardHtml(d)).join('') + moreBtn;
+  const courseTeaser = unfiltered && typeof ctDrillsTeaserHtml === 'function' ? ctDrillsTeaserHtml() : '';
+  grid.innerHTML = courseTeaser + fitnessNote + emptyNote + shown.map(d => drillCardHtml(d)).join('') + moreBtn;
 }
 
 let drillsShowAll = false;
