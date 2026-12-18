@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golf Pocket Trainer" />
   <meta name="application-name" content="Golf Pocket Trainer" />
-  <meta name="description" content="Golf Pocket Trainer v4.207.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
-  <title>Golf Pocket Trainer (v4.207.0)</title>
+  <meta name="description" content="Golf Pocket Trainer v4.208.0 – Material Design 3 Golf Technik-, Trainings-, Rules-, Spielstrategie-, Handicap-Challenge-, Longhitter-, Komparator-, Warm-up-, Video-Analyse-, 40-Tage-Challenge- & Gamification-Statistik-Begleiter" />
+  <title>Golf Pocket Trainer (v4.208.0)</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
@@ -566,20 +566,14 @@
     <!-- ======================================================================
          TAB 7: TOOL – VIDEO-SCHWUNGANALYSE (ÜBER MENÜ "F")
          ====================================================================== -->
-    <section id="tabVideo" class="hidden" style="display: flex; flex-direction: column; gap: 1.15rem;">
-      <article class="md-card-elevated md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-          <div>
-            <span class="md-assist-badge">Tool &bull; Zeitlupe &amp; Referenzlinien</span>
-            <h2 class="font-display" style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;">Video-Schwunganalyse</h2>
-          </div>
-          <span id="swingCameraStatusText" class="font-mono" style="font-size: 0.76rem; font-weight: 700; color: var(--md-sys-color-primary);">Bereit für Clip-Upload oder Kamera</span>
-        </div>
-        <p style="font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">Video laden oder live aufnehmen – in Zeitlupe prüfen oder automatisch auswerten.</p>
-      </article>
-
+    <section id="tabVideo" class="hidden vid-empty" style="display: flex; flex-direction: column; gap: 1.15rem;">
       <div class="md-video-studio-grid">
         <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <!-- v4.208.0: Titel und Status in der Videokarte statt einer eigenen Kopfkarte -->
+          <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+            <h2 class="font-display" style="font-size: 1.2rem; font-weight: 800;">Video-Schwunganalyse</h2>
+            <span id="swingCameraStatusText" style="font-size: 0.78rem; font-weight: 700; color: var(--md-sys-color-primary);">Bereit für Clip-Upload oder Kamera</span>
+          </div>
           <div id="swingViewport" class="md-swing-viewport">
             <video id="swingVideoPlayer" playsinline onloadedmetadata="onSwingVideoLoaded()" ontimeupdate="updateSwingScrubberUI()" onplay="updateSwingScrubberUI()" onpause="updateSwingScrubberUI()"></video>
             <canvas id="swingOverlayCanvas" class="swing-overlay-canvas"></canvas>
@@ -614,6 +608,8 @@
             </button>
           </div>
 
+          <!-- v4.208.0: Wiedergabe erst mit geladenem Clip -->
+          <div class="vid-playback">
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700;">
               <span id="swingCurrentTimeReadout" class="font-mono">0,00 s</span>
@@ -639,20 +635,32 @@
               <button type="button" class="md-segmented-btn swing-speed-btn selected" data-rate="1" onclick="setSwingPlaybackRate(1)" style="height: 2rem; padding: 0 0.6rem;">1.0x</button>
             </div>
           </div>
+          </div>
         </article>
 
         <div style="display: flex; flex-direction: column; gap: 1rem;">
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <!-- v4.208.0: ohne Video nur ein kurzer Überblick statt aller Werkzeuge -->
+          <article class="md-card-outlined md-card-pad vid-intro">
+            <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Mit deinem Video kannst du</h3>
+            <ul class="vid-intro-list">
+              <li><span class="material-symbols-rounded" aria-hidden="true">slow_motion_video</span><span><strong>Zeitlupe &amp; Key-Frames</strong>Bild für Bild bis 0,1×, Setup, Top, Treffmoment und Finish markieren</span></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">accessibility_new</span><span><strong>Automatische Analyse</strong>Tempo, Kopf, Oberkörper und Hände messen – direkt auf dem Handy</span></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">conversion_path</span><span><strong>Flugkurve</strong>Abflug, höchsten Punkt und Landung antippen</span></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">straighten</span><span><strong>Referenzlinien</strong>Wirbelsäule, Schwung-Ebene und Hüfte einblenden – auch live</span></li>
+            </ul>
+            <p class="vid-intro-tip"><span class="material-symbols-rounded" aria-hidden="true">tips_and_updates</span><span>Handy auf Hüfthöhe, ganzer Körper im Bild, von vorne oder von hinten in Schwungrichtung.</span></p>
+          </article>
+          <article class="md-card-outlined md-card-pad vid-tool vid-clip" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <h3 class="font-display" style="font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.4rem;"><span class="material-symbols-rounded" style="font-size: 20px; color: var(--md-sys-color-primary);">accessibility_new</span>Automatische Analyse</h3>
             <div id="swingAutoRoot" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
           </article>
 
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <article class="md-card-outlined md-card-pad vid-tool vid-clip" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <h3 class="font-display" style="font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.4rem;"><span class="material-symbols-rounded" style="font-size: 20px; color: #FF3B2F;">conversion_path</span>Flugkurve</h3>
             <div id="swingTracerRoot" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
           </article>
 
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <article class="md-card-outlined md-card-pad vid-tool vid-lines" style="display: flex; flex-direction: column; gap: 0.85rem;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Referenzlinien &amp; Winkel</h3>
               <button type="button" onclick="resetSwingOverlayLines()" class="md-text-btn">Reset</button>
@@ -690,7 +698,7 @@
             </div>
           </article>
 
-          <article class="md-card-outlined md-card-pad" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <article class="md-card-outlined md-card-pad vid-tool vid-clip" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <h3 class="font-display" style="font-size: 1rem; font-weight: 800;">Key-Frame-Marker</h3>
             <p style="font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant);">Speichere die 4 wichtigsten Positionen deines Schwungs.</p>
             <div id="swingKeyframesGrid" class="md-keyframe-grid"></div>
@@ -956,7 +964,7 @@
         </button>
         <button type="button" class="hub-row" onclick="openChangelogModal()">
           <span class="material-symbols-rounded hub-row-icon" aria-hidden="true">history</span>
-          <span class="hub-row-text">Versionsverlauf</span><span id="settingsVersionBadge" class="md-menu-badge">v4.207.0</span>
+          <span class="hub-row-text">Versionsverlauf</span><span id="settingsVersionBadge" class="md-menu-badge">v4.208.0</span>
           <span class="material-symbols-rounded hub-go" aria-hidden="true">chevron_right</span>
         </button>
         <button type="button" class="hub-row" onclick="openFeedback()">
@@ -1102,7 +1110,7 @@
        ======================================================================== -->
   <footer class="md-footer">
     <div class="md-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.207.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
+      <span><strong>Golf Pocket Trainer</strong> (<span class="font-mono">v4.208.0</span>) &bull; Dein interaktiver Trainings- &amp; Platzbegleiter</span>
       <button type="button" onclick="openChangelogModal()" class="md-text-btn" style="height: 1.85rem;">Versionsverlauf ansehen</button>
     </div>
   </footer>
