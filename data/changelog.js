@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.228.0',
+    version: 'v4.229.0',
     date: 'Aktuell',
-    title: 'Metronom auch beim Rhythmus-Test',
+    title: 'Neuer Putt-Rhythmus-Test mit Metronom',
     latest: true,
+    notes: [
+      'Neu: Putt-Rhythmus-Test – 10 Putts aus 2 m im Takt des eingebauten Metronoms, Rückschwung auf den Klick, Treffen auf den hohen Ton.',
+      'Er kommt in Challenges mit Putten zuhause als zweiter Eingangs- und Abschlusstest dazu, wenn die Einheit mindestens 30 Minuten dauert.',
+      'Das Tempo ist fest auf 75 Schläge pro Minute, damit du Anfang und Ende vergleichen kannst.'
+    ]
+  },
+  {
+    version: 'v4.228.0',
+    date: 'Vorherige Version',
+    title: 'Metronom auch beim Rhythmus-Test',
+    latest: false,
     notes: [
       'Der Rhythmus-Test (Eingangs- und Abschlusstest bei „Fairway treffen“ zuhause) hat jetzt das eingebaute Metronom im 3:1-Takt.',
       'Das Tempo ist fest auf 76 Schläge pro Minute, damit Eingangs- und Abschlusstest vergleichbar sind.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.227.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Eingebautes Metronom, alle Übungen gut lesbar',
     latest: false,
     notes: [

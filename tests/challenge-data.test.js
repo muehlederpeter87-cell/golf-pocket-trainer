@@ -77,3 +77,11 @@ test('Fit für 18 Löcher (v4.121.0): Fitnessstudio zuerst, Tests für beide Ber
   }
   assert.ok(W.GOLF_WARMUPS.gym, 'Warm-up fürs Fitnessstudio fehlt');
 });
+
+test('Zweiter Test zuhause beim Putten: Putt-Rhythmus mit festem Metronom (v4.229.0)', () => {
+  const x = C.CHALLENGE_TESTS.putting.homeExtra;
+  assert.ok(x && /Putt-Rhythmus/.test(x.title), 'Putt-Rhythmus-Test fehlt');
+  assert.deepEqual(x.metronome, { pattern: 'putt', bpm: 75, fixed: true });
+  for (const g of x.gear) assert.ok(D.GOLF_GEAR[g], `Material ${g}`);
+  assert.ok(x.max > 0);
+});

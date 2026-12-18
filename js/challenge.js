@@ -467,8 +467,14 @@ function buildCustomChallengeSessions(rawConfig) {
         const t = progCfg?.tests?.[fk]?.[variant] || CHALLENGE_TESTS[fk]?.[variant];
         if (!t) return;
         const min = 5;
-        blocks.push({ type: 'test', min, focus: fk, testKey: `${fk}-${variant}`, title: (isFirst ? 'Eingangstest · ' : 'Abschlusstest · ') + t.title, text: t.how, max: t.max, unit: t.unit || '', gear: t.gear || [], metronome: t.metronome || null });
-        remaining -= min;
+        const pushTest = (x, key) => {
+          blocks.push({ type: 'test', min, focus: fk, testKey: key, title: (isFirst ? 'Eingangstest · ' : 'Abschlusstest · ') + x.title, text: x.how, max: x.max, unit: x.unit || '', gear: x.gear || [], metronome: x.metronome || null });
+          remaining -= min;
+        };
+        pushTest(t, `${fk}-${variant}`);
+        // Zweiter Test am Ort (z. B. Putt-Rhythmus zuhause), nur wenn die Einheit lang genug ist (v4.229.0)
+        const extra = progCfg?.tests?.[fk]?.[variant + 'Extra'] || CHALLENGE_TESTS[fk]?.[variant + 'Extra'];
+        if (extra && cfg.minutes >= 30) pushTest(extra, `${fk}-${variant}-extra`);
       });
     }
 
