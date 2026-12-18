@@ -96,6 +96,8 @@ function sanitizeScoredRounds(raw) {
       ...(typeof sanitizeRoundTitle === 'function' && sanitizeRoundTitle(r.title) ? { title: sanitizeRoundTitle(r.title) } : {}),
       // v4.220.0: Trainingsplan (js/course-training.js)
       ...(typeof sanitizeTrainingPlan === 'function' && sanitizeTrainingPlan(r.plan, r.holes) ? { plan: sanitizeTrainingPlan(r.plan, r.holes) } : {}),
+      // v4.240.0: Live-Scoring (js/live-round.js) – ich zähle, verbundene Golffreunde schauen mit
+      ...(typeof sanitizeLiveInfo === 'function' && sanitizeLiveInfo(r.live) ? { live: sanitizeLiveInfo(r.live) } : {}),
       // v4.127.0: fertige Runde, die gerade nachbearbeitet wird
       ...(r.status === 'active' && r.edit === true ? { edit: true } : {})
     });
@@ -350,7 +352,7 @@ function syncRoundCreditForDay(day, keepManual) {
 // Spielen → Cups (standings, seit v4.159.0), Performance → Unterseite eines Bereichs (roundstats, v4.158.0).
 // Welcher Bereich zu einem Modus passt; null = im aktuellen Bereich bleiben.
 function roundsTabForMode(mode) {
-  if (mode === 'play' || mode === 'new') return 'rounds';
+  if (mode === 'play' || mode === 'new' || mode === 'live') return 'rounds';
   if (mode === 'metric' || mode === 'detail') {
     // Aus der Performance heraus bleibt man in deren Unterseite, „Zurück“ führt wieder dorthin
     if (currentMainTab === 'performance') return 'roundstats';
@@ -626,6 +628,9 @@ function startScoredRound() {
   });
   scoredRounds = scoredRounds.slice(0, ROUNDS_MAX);
   const newFriends = rememberPartnersAsFriends(scoredRounds[0].pl);
+  // v4.240.0: Live-Scoring, wenn verbundene Golffreunde mitspielen (js/live-round.js)
+  const liveInfo = typeof lvLiveForStart === 'function' ? lvLiveForStart(f, scoredRounds[0]) : null;
+  if (liveInfo) scoredRounds[0].live = liveInfo;
   savePersistedState();
   if (newFriends.length) showToast(`${newFriends.join(', ')} als Golffreund${newFriends.length > 1 ? 'e' : ''} gespeichert.`, 3000);
   roundsUi.form = null;
@@ -634,11 +639,12 @@ function startScoredRound() {
   renderTodayRoundCard();
   // v4.111.0: Coach-Briefing vor dem ersten Abschlag
   if (typeof coachOnRoundStart === 'function') coachOnRoundStart(scoredRounds[0]);
+  if (liveInfo && typeof lvTick === 'function') lvTick();
 }
 
 /* Aufklappbare Bereiche unter der Loch-Eingabe (v4.135.0 Scorekarte, v4.136.0 Spiel und Wertung).
    Standardmäßig zu; ob offen oder zu, wird je Bereich auf dem Gerät gemerkt. */
-const PLAY_FOLD_KEYS = { card: 'gpg_play_card_open', game: 'gpg_play_game_open', lb: 'gpg_play_lb_open' };
+const PLAY_FOLD_KEYS = { card: 'gpg_play_card_open', game: 'gpg_play_game_open', lb: 'gpg_play_lb_open', live: 'gpg_play_live_open' };
 
 function playFoldOpen(k) {
   try { return localStorage.getItem(PLAY_FOLD_KEYS[k]) === '1'; } catch (e) { return false; }
@@ -800,6 +806,7 @@ function finishScoredRound() {
   setRoundsMode('detail', r.id);
   const fin = computeRoundStats(r);
   const tbFin = teamBallSummary(r);
+  if (typeof lvAfterFinish === 'function') lvAfterFinish(r);
   celebrate('Runde abgeschlossen!', `${cleanCourseName(r.course) || 'Golfrunde'} · ${fin.played ? `${fin.strokes} Schläge (${formatToPar(fin.toPar)})` : `Team-Score ${tbFin.strokes} (${formatToPar(tbFin.toPar)})`}`, { icon: 'flag' });
   if (typeof cupAfterRoundChange === 'function') cupAfterRoundChange();
 }
@@ -810,6 +817,7 @@ function discardActiveRound() {
   if (!window.confirm('Laufende Runde verwerfen? Alle eingetragenen Löcher gehen verloren.')) return;
   scoredRounds = scoredRounds.filter(x => x !== r);
   savePersistedState();
+  if (typeof lvAfterDiscard === 'function') lvAfterDiscard(r);
   showToast('Runde verworfen.');
   updateMenuBadges();
   renderTodayShortcuts();
@@ -962,6 +970,7 @@ function renderRoundsView() {
   const detail = mode === 'detail' ? scoredRounds.find(r => r.id === roundsUi.id && r.status === 'done') : null;
   if (mode === 'detail' && !detail) mode = 'list';
   if (mode === 'metric' && !ROUND_METRICS[roundsUi.id]) mode = 'list';
+  if (mode === 'live' && typeof lvViewHtml !== 'function') mode = 'list';
   roundsUi.mode = mode;
   // Platz-Modus: schmale Kopfzeile, keine Reiter, große Schlagzahl (v4.93.0)
   document.body.classList.toggle('on-course', mode === 'play');
@@ -969,6 +978,7 @@ function renderRoundsView() {
   else if (mode === 'new') root.innerHTML = renderNewRoundHtml();
   else if (mode === 'detail') root.innerHTML = renderRoundDetailHtml(detail);
   else if (mode === 'metric') root.innerHTML = renderRoundMetricHtml(roundsUi.id);
+  else if (mode === 'live') root.innerHTML = lvViewHtml(roundsUi.id);
   else if (tab === 'roundlog') root.innerHTML = renderRoundLogHtml();
   else if (tab === 'roundstats') root.innerHTML = renderRoundStatsHtml();
   else if (tab === 'standings') root.innerHTML = renderStandingsPageHtml();
@@ -1197,6 +1207,7 @@ function newRoundPartnersHtml() {
       ${f.pl.map((p, i) => newRoundPartnerRowHtml(f, p, i, preset)).join('')}
       ${picks ? `<div class="sc-chips" role="group" aria-label="Mitspieler dazunehmen" style="justify-content: flex-start; flex-wrap: wrap;">${picks}</div>` : ''}
       ${f.pl.length && f.holes !== 18 ? '<p class="sc-hint" style="margin: 0;">Bei 9 Loch zählt brutto.</p>' : ''}
+      ${typeof lvFormHtml === 'function' ? lvFormHtml(f) : ''}
     </div>`;
 }
 
@@ -1916,6 +1927,7 @@ function renderRoundPlayHtml(r) {
       <div class="sc-board-stats">${roundBoardStats(r, st, tb, ch).map(c => `<div><b>${c.v}</b><span>${c.l}</span></div>`).join('')}</div>
     </div>
     ${editing ? '<div class="sc-edit-note"><span class="material-symbols-rounded" aria-hidden="true">edit_note</span><span><b>Runde nachbearbeiten</b>Änderungen werden sofort gespeichert. GPS und Coach sind dabei aus.</span></div>' : ''}
+    ${typeof lvHostNoteHtml === 'function' ? lvHostNoteHtml(r) : ''}
     ${!editing && typeof coachBubbleHtml === 'function' ? coachBubbleHtml(r) : ''}
     ${!editing && typeof ctPlayCardHtml === 'function' ? ctPlayCardHtml(r) : ''}
     ${gameLineHtml(r)}
@@ -2013,6 +2025,7 @@ function renderRoundPlayHtml(r) {
   </article>
 
   ${gameSectionHtml(r, true)}
+  ${!editing && typeof lvPlayFoldHtml === 'function' ? lvPlayFoldHtml(r) : ''}
   ${r.pl && r.pl.length && roundHasSingles(r) ? playFoldHtml('lb', 'Wertung · Einzel', leaderboardFoldSum(r), leaderboardHtml(r, true)) : ''}
   ${playFoldHtml('card', 'Scorekarte', st.played ? `${st.strokes} Schläge · ${formatToPar(st.toPar)} · ${st.played} Loch` : 'noch kein Loch', scorecardTableHtml(r, r.cur))}
   ${roundSettingsHtml(r)}
@@ -2539,7 +2552,9 @@ function renderRoundsStartHtml(active) {
     <div class="md-home-section">Zuletzt gespielt</div>
     <div class="md-home-stack">${roundListItemHtml(last)}</div>` : '';
   // v4.238.0: ein laufendes Aufwärmen zeigt die Trainings-Leiste unten – keine eigene Karte mehr
-  return `${top}${lastHtml}`;
+  // v4.240.0: Live-Runden von Golffreunden, bei denen ich mitspiele
+  const liveHtml = typeof lvCardsHtml === 'function' ? lvCardsHtml() : '';
+  return `${liveHtml}${top}${lastHtml}`;
 }
 
 /* Performance → Unterseite eines Bereichs (v4.158.0; vorher Reiter „Statistik“ seit v4.120.0).

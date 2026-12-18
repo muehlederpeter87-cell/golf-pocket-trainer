@@ -162,3 +162,18 @@ Voraussetzung: Der Konto-Abgleich ist eingerichtet (`account.sql` ausgeführt).
 
 Jeder sieht nur seinen eigenen Eingang. Gespeichert wird dort nur, was auch in der Runden-Datei steht (Datum, Platz,
 Schläge, Putts, Fairways, Strafschläge, Par, Abschlag), und nur so lange, bis die App die Runde übernommen hat.
+
+---
+
+# Live-Scoring mit Golffreunden (ab v4.240.0)
+
+Voraussetzung: Konto und Freunde sind eingerichtet (`account.sql` und `friends.sql` ausgeführt).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/live.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Fertig. Wer eine Runde mit verbundenen Golffreunden startet, kann „Live-Scoring“ einschalten. Die Golffreunde
+   sehen die Runde dann unter **Spielen → Runde** und in ihrer eigenen Loch-Eingabe.
+
+Einer zählt den ganzen Flight, nur er kann ändern. Sehen können die Runde nur die bestätigten Freunde, die in ihr
+mitspielen. Gespeichert werden Platz, Pars, Vorgaben, Schläge je Loch und Spielformen – keine Putts, kein GPS.
+Beendete Live-Runden sind 12 Stunden sichtbar, nach 3 Tagen wird alles gelöscht.

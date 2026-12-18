@@ -175,6 +175,11 @@ async function rsLoadInbox() {
     const prev = st.got[`${it.from_uid}:${it.key}`];
     // Dieselbe Fassung schon übernommen oder abgelehnt (z. B. auf einem anderen Gerät): still erledigen
     if (prev && prev.hash === hash) { accountRpc('round_inbox_done', { p_id: it.id }).catch(() => {}); continue; }
+    // v4.240.0: Ich habe diese Runde live gezählt – meine Scorekarte gilt, die Fassung des Mitspielers braucht es nicht
+    if (!prev) {
+      const own = rsFindDuplicate(scoredRounds, rsFlipItem(it, 'rcheck'));
+      if (own && own.live && own.live.h) { accountRpc('round_inbox_done', { p_id: it.id }).catch(() => {}); continue; }
+    }
     keep.push({ ...it, hash, update: !!(prev && prev.id && scoredRounds.some(r => r.id === prev.id)) });
   }
   rs.inbox = keep;
@@ -261,21 +266,33 @@ async function rsAccept(id) {
   const st = rsStore();
   const gotKey = `${it.from_uid}:${it.key}`;
   const prev = st.got[gotKey];
-  const replaceId = prev && prev.id && scoredRounds.some(r => r.id === prev.id) ? prev.id : null;
-  const newId = replaceId || `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-  const round = (sanitizeScoredRounds([rsFlipItem(it, newId)]) || [])[0];
+  let replaceId = prev && prev.id && scoredRounds.some(r => r.id === prev.id) ? prev.id : null;
+  let newId = replaceId || `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  let round = (sanitizeScoredRounds([rsFlipItem(it, newId)]) || [])[0];
   if (!round) { showToast('Diese Runde lässt sich nicht übernehmen.'); return; }
-  if (!replaceId) {
-    const dup = rsFindDuplicate(scoredRounds, round);
-    if (dup && !window.confirm(`Du hast am ${formatRoundDate(dup.date)} schon eine Runde auf ${dup.course || 'diesem Platz'}.\n\nTrotzdem übernehmen? Dann hast du sie zweimal.`)) return;
+  /* v4.240.0: Selbst mitgetrackt (gleicher Tag und Platz)? Dann zusammenführen statt doppelt: deine Details bleiben,
+     Schläge, Mitspieler und Spielformen kommen vom Absender (js/live-round.js). Spätere Änderungen ebenso. */
+  const target = replaceId ? (prev.merged ? scoredRounds.find(r => r.id === replaceId) : null) : rsFindDuplicate(scoredRounds, round);
+  let diffs = [];
+  if (target && typeof lvMergeRounds === 'function') {
+    if (target.status === 'active') { showToast('Beende zuerst deine laufende Runde – dann kannst du sie zusammenführen.', 4000); return; }
+    const m = lvMergeRounds(target, round);
+    const merged = (sanitizeScoredRounds([m.round]) || [])[0];
+    if (!merged) { showToast('Diese Runde lässt sich nicht zusammenführen.'); return; }
+    round = merged;
+    diffs = m.diffs;
+    replaceId = target.id;
+    newId = target.id;
   }
+  const isMerge = !!(target && replaceId === target.id);
   withXpFeedback(() => {
     if (replaceId) scoredRounds = scoredRounds.map(r => (r.id === replaceId ? round : r));
     else scoredRounds = [round, ...scoredRounds].slice(0, ROUNDS_MAX);
-    if (typeof syncRoundCreditForDay === 'function' && round.date.slice(0, 4) === localDateKey().slice(0, 4)) syncRoundCreditForDay(round.date, true);
+    if (!replaceId && typeof syncRoundCreditForDay === 'function' && round.date.slice(0, 4) === localDateKey().slice(0, 4)) syncRoundCreditForDay(round.date, true);
     savePersistedState();
-  }, () => (replaceId ? 'Runde aktualisiert' : `Runde mit ${rsSenderName(it)} übernommen ⛳`));
-  st.got[gotKey] = { hash: it.hash, id: newId };
+  }, () => (isMerge ? `Runde mit ${rsSenderName(it)} zusammengeführt ⛳` : replaceId ? 'Runde aktualisiert' : `Runde mit ${rsSenderName(it)} übernommen ⛳`));
+  if (diffs.length && typeof lvDiffText === 'function') setTimeout(() => showToast(lvDiffText(diffs), 6000), 2500);
+  st.got[gotKey] = { hash: it.hash, id: newId, ...(isMerge ? { merged: true } : {}) };
   rsSaveStore(st);
   rs.inbox = rs.inbox.filter(x => x.id !== id);
   accountRpc('round_inbox_done', { p_id: id }).catch(() => {});
@@ -313,9 +330,9 @@ function rsInboxHtml() {
       <span>${it.update
         ? `<b>${who}</b> hat eure Runde vom ${escRound(formatRoundDate(flipped.date))} geändert.`
         : `<b>${who}</b> hat am ${escRound(formatRoundDate(flipped.date))} auf <b>${escRound(flipped.course || 'einem Platz')}</b> mit dir gespielt (${flipped.holes} Loch).`}
-        Du: ${escRound(rsScoreText(res))}.${dup ? ' <b>Du hast an diesem Tag schon eine Runde auf diesem Platz.</b>' : ''}</span>
+        Du: ${escRound(rsScoreText(res))}.${dup ? ` <b>Du hast diese Runde selbst getrackt.</b> Beim Zusammenführen bleiben deine Putts, Fairways und GPS-Daten, Schläge, Mitspieler und Spielformen kommen von ${who}.` : ''}</span>
       <span class="fo-invite-btns">
-        <button type="button" class="md-filled-btn" onclick="rsAccept('${escRound(it.id)}')"><span>${it.update ? 'Aktualisieren' : dup ? 'Trotzdem übernehmen' : 'Übernehmen'}</span></button>
+        <button type="button" class="md-filled-btn" onclick="rsAccept('${escRound(it.id)}')"><span>${it.update ? 'Aktualisieren' : dup ? 'Zusammenführen' : 'Übernehmen'}</span></button>
         <button type="button" class="md-text-btn" onclick="rsDecline('${escRound(it.id)}')"><span>Nein danke</span></button>
       </span>
     </div>`;
