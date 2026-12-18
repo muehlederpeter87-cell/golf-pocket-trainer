@@ -177,6 +177,7 @@ function startSheetDrillView(drillId) {
         ${d.videoId ? `<button type="button" class="ck-prev-edit" onclick="openDrillVideo('${d.id}')"><span class="material-symbols-rounded" aria-hidden="true">smart_display</span>Video</button>` : ''}
       </div>
       <div class="ss-info"><strong>Aufbau:</strong> ${d.setupMaterial}</div>
+      ${typeof drillMetronomeHtml === 'function' ? drillMetronomeHtml(d) : ''}
       <ol class="ck-prev-list ss-steps" aria-label="Ablauf">
         ${d.steps.map((st, n) => `<li><span class="ck-prev-n" aria-hidden="true">${n + 1}</span><span>${st}</span><small></small></li>`).join('')}
       </ol>

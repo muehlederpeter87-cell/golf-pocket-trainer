@@ -5626,3 +5626,33 @@ button.sc-more-row { cursor: pointer; }
 .ck-step.cur .ck-cur-done { min-height: 3.5rem; font-size: 1.05rem; margin-top: 0.5rem; }
 /* Während einer Challenge-Einheit: Karte ohne eigenen Innenabstand, die Übung nutzt die Breite */
 #tabChallenge.chal-running #challengeSessionDetailCard { padding: 0.6rem; }
+
+/* v4.227.0: Auch die übrigen Übungen im Training (Danach, Erledigt) gut lesbar */
+.ck-steps { gap: 0.5rem; }
+.ck-step:not(.cur) { padding: 0.8rem 0.85rem; gap: 0.7rem; align-items: center; }
+.ck-step:not(.cur).open { align-items: flex-start; }
+.ck-step:not(.cur) .ck-time { min-width: 3.6rem; font-size: 0.88rem; padding-top: 0; }
+.ck-step:not(.cur) .ck-title { font-size: 1.08rem; line-height: 1.3; }
+.ck-step:not(.cur) .ck-meta { font-size: 0.88rem; }
+.ck-step:not(.cur) .ck-check { width: 2.75rem; height: 2.75rem; margin: -0.3rem -0.3rem -0.3rem 0; }
+.ck-step:not(.cur) .ck-check .material-symbols-rounded { font-size: 28px; }
+.ck-step.open:not(.cur) .ck-detail { font-size: 1.05rem; line-height: 1.5; gap: 0.45rem; margin: 0.5rem 0 0.2rem 1.3rem; }
+.ck-step.open:not(.cur) .ck-info { font-size: 0.98rem; line-height: 1.45; color: var(--md-sys-color-on-surface); }
+.ck-next-label { font-size: 0.85rem; margin-top: 0.5rem; }
+.ck-done-toggle { min-height: 3rem; font-size: 0.98rem; }
+.ck-tag { font-size: 0.75rem; }
+
+/* v4.227.0: eingebautes Metronom in Rhythmus-Drills (js/metronome.js) */
+.metro { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.5rem; padding: 0.75rem 0.85rem; border-radius: 1rem; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); cursor: default; }
+.metro-head { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 1rem; }
+.metro-head .material-symbols-rounded { font-size: 20px; }
+.metro-dots { display: flex; gap: 0.3rem; margin-left: auto; }
+.metro-dot { min-width: 1.9rem; padding: 0.15rem 0.45rem; border-radius: 999px; text-align: center; font-size: 0.8rem; font-weight: 800; background: rgba(0, 0, 0, 0.08); transition: background-color 0.06s, color 0.06s; }
+.metro-dot.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.metro-row { display: flex; align-items: center; gap: 0.5rem; }
+.metro-step { flex: 0 0 auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-size: 1.4rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.metro-bpm { display: flex; flex-direction: column; align-items: center; min-width: 4.2rem; line-height: 1.1; }
+.metro-bpm .font-mono { font-size: 1.5rem; font-weight: 800; }
+.metro-bpm small { font-size: 0.72rem; opacity: 0.8; }
+.metro-toggle { margin-left: auto; min-height: 2.9rem; min-width: 6.5rem; justify-content: center; font-size: 1.02rem; }
+.metro-toggle.on { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }

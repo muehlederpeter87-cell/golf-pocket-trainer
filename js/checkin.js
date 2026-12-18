@@ -505,6 +505,7 @@ function renderDailyCheckinCard() {
             <ol class="ck-detail">${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>
             <div class="ck-info"><strong>Material:</strong> ${d.setupMaterial}</div>
             <div class="ck-info"><strong>Ziel:</strong> ${d.successGoal}</div>
+            ${typeof drillMetronomeHtml === 'function' ? drillMetronomeHtml(d) : ''}
             ${d.videoId ? `<button type="button" class="md-tonal-btn ck-video" onclick="openCheckinDrillVideo('${d.id}', event)"><span class="material-symbols-rounded" style="font-size: 18px;">smart_display</span><span>Video ansehen</span></button>` : ''}` : ''}
         </div>
         <button type="button" class="ck-check" onclick="toggleCheckinBlockDone(${i}, event)" aria-label="Erledigt"><span class="material-symbols-rounded ${isDone ? 'filled' : ''}">${isDone ? 'check_circle' : 'radio_button_unchecked'}</span></button>

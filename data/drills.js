@@ -936,9 +936,10 @@ const TRAINING_DRILLS = [
     disciplineLabel: 'Putten',
     title: 'Putt-Rhythmus im Takt (Metronom)',
     durationBalls: '20 Putts · ca. 8 Min.',
-    setupMaterial: 'Putter, Ball, Metronom-App (ca. 75 Schläge pro Minute)',
+    setupMaterial: 'Putter, Ball – das Metronom ist in der Übung eingebaut',
+    metronome: { pattern: 'putt', bpm: 75 },
     steps: [
-      'Stelle das Metronom auf etwa 75 Schläge pro Minute.',
+      'Starte das Metronom in der Übung (ca. 75 Schläge pro Minute).',
       'Auf „Klick 1“ startet der Rückschwung, auf „Klick 2“ triffst du den Ball – für jede Länge im selben Takt.',
       'Ändere nur die Länge des Rückschwungs, um kürzer oder länger zu putten, nie das Tempo.'
     ],
@@ -993,11 +994,12 @@ const TRAINING_DRILLS = [
     disciplineLabel: 'Grundlagen',
     title: 'Schwungrhythmus 3:1 mit Metronom',
     durationBalls: '20 Schwünge · ca. 8 Min.',
-    setupMaterial: 'Kurzes Eisen oder umgedrehter Schläger, Metronom-App – vorher Platz zur Decke prüfen!',
+    setupMaterial: 'Kurzes Eisen oder umgedrehter Schläger – vorher Platz zur Decke prüfen! Das Metronom ist in der Übung eingebaut.',
+    metronome: { pattern: 'swing31', bpm: 76 },
     steps: [
-      'Stelle eine Tempo-App oder ein Metronom so ein, dass dein Rückschwung 3 Schläge dauert und der Abschwung 1 Schlag.',
+      'Starte das Metronom in der Übung: Der Rückschwung dauert 3 Klicks, der Abschwung 1 – der hohe Ton ist der Treffmoment.',
       'Schwinge im Takt mit 70 % Tempo: „eins – zwei – drei“ bis zum Top, „vier“ im Treffmoment.',
-      'Halte nach jedem Schwung das Finish 3 Sekunden.'
+      'Danach bleibt das Metronom 4 Schläge still: Halte so lange dein Finish, dann startet der nächste Schwung.'
     ],
     successGoal: '20 Schwünge im 3:1-Takt mit stabilem Finish.',
     videoId: 'Ql1yw5eMQl8',
@@ -1763,10 +1765,10 @@ const DRILL_GEAR = {
   'drill-indoor-slowmo': ['iron9', 'mirror'],
   'drill-indoor-putt-gate': ['putter', 'balls', 'books', 'cup'],
   'drill-indoor-putt-ladder': ['putter', 'balls', 'coins'],
-  'drill-indoor-putt-rhythm': ['putter', 'balls', 'metronome'],
+  'drill-indoor-putt-rhythm': ['putter', 'balls'],
   'drill-indoor-putt-onehand': ['putter', 'balls', 'cup'],
   'drill-indoor-pump': ['iron9', 'mirror'],
-  'drill-indoor-metronome': ['iron9', 'metronome'],
+  'drill-indoor-metronome': ['iron9'],
   'drill-indoor-speed': ['driver'],
   'drill-indoor-impact': ['iron9', 'impactbag'],
   'drill-indoor-chip-basket': ['wedge', 'foamballs', 'basket', 'mat'],
