@@ -8,7 +8,8 @@ const pfAvatarKeys = (typeof module !== 'undefined' && module.exports) ? require
 const pfAvatarKey = (typeof module !== 'undefined' && module.exports) ? require('./avatars.js').golferAvatarKey : golferAvatarKey;
 
 const PROFILE_TEES = [['weiss', 'Weiß', '#F4F4F4'], ['gelb', 'Gelb', '#F2C200'], ['blau', 'Blau', '#2D6BD6'], ['rot', 'Rot', '#D23B3B']];
-const PROFILE_COLORS = ['#146C38', '#2F6FED', '#C2410C', '#7C3AED', '#0E7490', '#B45309'];
+// Erste Farbe = Theme-Farbe (v4.237.0), die übrigen sind fest
+const PROFILE_COLORS = ['var(--gpt-avatar)', '#2F6FED', '#C2410C', '#7C3AED', '#0E7490', '#B45309'];
 
 /* ---------- Reine Funktionen (ohne DOM, getestet) ---------- */
 

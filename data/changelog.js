@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.236.0',
+    version: 'v4.237.0',
     date: 'Aktuell',
-    title: 'Golfer mit schwarzer Kappe ist zurück',
+    title: 'Farb-Themes statt Hauptfarbe',
     latest: true,
+    notes: [
+      'Unter Menü ⋮ → Einstellungen → „Farbe & Design“ gibt es jetzt vier fertige Themes: Fairway (Grün & Bunkersand), Links (warm, Moos & Gold), Küste (Petrol & Meeresgrün) und Graphit (schlicht, Grau & Bernstein).',
+      'Jedes Theme stimmt alle Farben aufeinander ab – Flächen, Karten, Kopfbereiche, Knöpfe und Skizzen – und hat eine eigene helle und dunkle Fassung.',
+      'Wer bisher eine Hauptfarbe gewählt hatte, landet im passenden Theme: Ozean und Lagune werden Küste, Graphit bleibt Graphit, die übrigen Farben werden Fairway.',
+      'Das Profil-Symbol in der Standardfarbe passt sich dem Theme an.'
+    ]
+  },
+  {
+    version: 'v4.236.0',
+    date: 'Vorherige Version',
+    title: 'Golfer mit schwarzer Kappe ist zurück',
+    latest: false,
     notes: [
       'Der Golfer mit schwarzer Kappe und blauem Polo ist wieder da, jetzt ohne Markenlogo. Wer ihn gewählt hatte, sieht wieder sein eigenes Bild.',
       'Damit stehen 44 gezeichnete Golfer zur Auswahl.'
@@ -14,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.235.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: '20 neue Golfer-Avatare',
     latest: false,
     notes: [
