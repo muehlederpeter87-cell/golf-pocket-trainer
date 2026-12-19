@@ -14,6 +14,7 @@ const LV_RETRY_MS = 20 * 1000;
 const LV_VIEW_POLL_MS = 15 * 1000;
 const LV_LIST_POLL_MS = 45 * 1000;
 const LV_SEEN_KEY = 'gpg_live_seen';
+const LV_DEVICE_KEY = 'gpg_live_dev';
 const LV_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const lvLib = (typeof module !== 'undefined' && module.exports)
@@ -22,11 +23,25 @@ const lvLib = (typeof module !== 'undefined' && module.exports)
 
 /* ---------- Reine Funktionen (getestet) ---------- */
 
-// Was an der Runde gespeichert wird: { id: '' (noch nicht gestartet) oder UUID, h: true (ich zähle) }
+/* Was an der Runde gespeichert wird: { id: '' (noch nicht gestartet) oder UUID, h: true (ich zähle),
+   dev: Gerät, das hochlädt (v4.241.0) – andere eigene Geräte bekommen die Runde per Konto-Abgleich verspätet
+   und dürften den Live-Stand nicht mit einem älteren überschreiben } */
 function sanitizeLiveInfo(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x) || x.h !== true) return null;
   const id = typeof x.id === 'string' && LV_UUID.test(x.id) ? x.id.toLowerCase() : '';
-  return { id, h: true };
+  const dev = typeof x.dev === 'string' && /^[a-z0-9]{6,24}$/.test(x.dev) ? x.dev : '';
+  return { id, h: true, ...(dev ? { dev } : {}) };
+}
+
+// Lädt dieses Gerät hoch? Ohne Gerätekennung (Runden aus v4.240.0): ja
+function lvIsUploader(live, dev) {
+  return !!live && (!live.dev || live.dev === dev);
+}
+
+// Gibt es eine Runde, mit der zusammengeführt werden kann? Gleicher Tag und Platz und gleiche Lochzahl.
+function lvMergeTarget(rounds, flipped, findDuplicate) {
+  const dup = findDuplicate(rounds, flipped);
+  return dup && dup.holes === flipped.holes ? dup : null;
 }
 
 // Konto-ID je Mitspieler (null ohne verbundenen Golffreund) – zugeordnet über den Namen wie bei gemeinsamen Runden
@@ -131,15 +146,29 @@ function lvHash(x) {
 
 /* --- Zähler --- */
 
+function lvDeviceId() {
+  try {
+    let id = localStorage.getItem(LV_DEVICE_KEY);
+    if (!id || !/^[a-z0-9]{6,24}$/.test(id)) {
+      id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(LV_DEVICE_KEY, id);
+    }
+    return id;
+  } catch (e) { return ''; }
+}
+
+// Laufende Runde, die ich live zähle und die dieses Gerät hochlädt
 function lvHostRound() {
   const r = typeof activeScoredRound === 'function' ? activeScoredRound() : null;
-  return r && r.live && r.live.h && !r.edit ? r : null;
+  return r && r.live && r.live.h && !r.edit && lvIsUploader(r.live, lvDeviceId()) ? r : null;
 }
 
 // Beim Start der Runde (aus startScoredRound): Live, wenn gewünscht und mindestens ein verbundener Golffreund dabei ist
 function lvLiveForStart(f, r) {
   if (!f || f.live === false || !lvAvailable()) return null;
-  return lvPartnerUids(r, golfFriends).some(Boolean) ? { id: '', h: true } : null;
+  if (!lvPartnerUids(r, golfFriends).some(Boolean)) return null;
+  const dev = lvDeviceId();
+  return { id: '', h: true, ...(dev ? { dev } : {}) };
 }
 
 function lvFormLiveNames(f) {
@@ -164,7 +193,7 @@ function lvFormHtml(f) {
 
 // Stand hochladen. finish: Runde beenden (mit letztem Stand)
 async function lvPushRound(r, finish) {
-  if (!r || !r.live || !r.live.h || !lvAvailable()) return false;
+  if (!r || !r.live || !r.live.h || !lvAvailable() || !lvIsUploader(r.live, lvDeviceId())) return false;
   if (lv.pushing) return false;
   const rid = r.id;
   const payload = lvPayload(r, lvPartnerUids(r, golfFriends));
@@ -206,7 +235,7 @@ function lvAfterFinish(r) {
 
 // Runde verworfen: Live-Runde schließen
 function lvAfterDiscard(r) {
-  if (!r || !r.live || !r.live.id || !lvAvailable()) return;
+  if (!r || !r.live || !r.live.id || !lvAvailable() || !lvIsUploader(r.live, lvDeviceId())) return;
   accountRpc('live_finish', { p_id: r.live.id, p_round: null }).catch(() => {});
 }
 
@@ -215,7 +244,8 @@ function lvHostNoteHtml(r) {
   const names = (r.pl || []).filter((p, i) => lvPartnerUids(r, golfFriends)[i]).map(p => p.n);
   const who = names.join(', ') || 'Deine Golffreunde';
   let state;
-  if (!lvAvailable()) state = 'Melde dich an, damit deine Golffreunde mitschauen können.';
+  if (!lvIsUploader(r.live, lvDeviceId())) state = 'Die Runde wurde auf einem anderen Gerät gestartet – nur von dort geht sie live. Zähl am besten dort weiter.';
+  else if (!lvAvailable()) state = 'Melde dich an, damit deine Golffreunde mitschauen können.';
   else if (lv.missing) state = 'Live-Scoring ist im Supabase-Projekt noch nicht eingerichtet (supabase/live.sql ausführen).';
   else if (!r.live.id) state = lv.err === 'offline' ? 'Kein Netz – Live startet, sobald wieder Netz da ist.' : 'Live startet …';
   else if (lv.err === 'offline') state = 'Kein Netz – der Stand wird nachgeschickt.';
@@ -257,7 +287,7 @@ async function lvLoad() {
       const fresh = lv.list.filter(it => it.status === 'live' && !seen.includes(it.id));
       if (fresh.length) {
         const v = lvViewOf(fresh[0]);
-        showToast(`${v.senderName} zählt live auf ${fresh[0].round.round.course || 'dem Platz'} – unter Runden mitschauen.`, 5000);
+        showToast(`${v.senderName} zählt live auf ${fresh[0].round.round.course || 'dem Platz'} – mitschauen unter Spielen → Runde.`, 5000);
         try { localStorage.setItem(LV_SEEN_KEY, JSON.stringify([...fresh.map(it => it.id), ...seen].slice(0, 30))); } catch (e) { /* egal */ }
       }
       if (JSON.stringify(lv.list.map(x => [x.id, x.at, x.status])) !== before) lvRerender('view');
@@ -305,6 +335,32 @@ function lvLeadText(fr) {
   return g && !g.issue ? g.headline : '';
 }
 
+/* Nach dem Ende (v4.241.0): Die Runde des Zählers kommt als gemeinsame Runde (js/round-share.js).
+   → { inbox: Eintrag im Postfach oder null, taken: schon übernommen oder abgelehnt, target: eigene Runde zum
+   Zusammenführen, busy: die eigene Runde läuft noch } */
+function lvHandoff(it) {
+  const key = `${it.host}:${it.round.round.id}`;
+  const inbox = typeof rs !== 'undefined' ? rs.inbox.find(x => x.from_uid === it.host && x.key === it.round.round.id) || null : null;
+  const st = typeof rsStore === 'function' ? rsStore() : { got: {} };
+  const taken = !inbox && !!st.got[key];
+  let target = null;
+  if (inbox && typeof rsFlipItem === 'function') target = lvMergeTarget(scoredRounds, rsFlipItem(inbox, 'rpreview'), rsFindDuplicate);
+  return { inbox, taken, target, busy: !!(target && target.status === 'active') };
+}
+
+async function lvAccept(inboxId) {
+  if (typeof rsAccept !== 'function') return;
+  await rsAccept(inboxId);
+  renderRoundsView();
+}
+
+// Beendete Live-Runde: Postfach einmal frisch laden, falls die gemeinsame Runde noch nicht da ist
+function lvAskInbox(it) {
+  if (lv.asked === it.id || typeof rsLoadInbox !== 'function' || !lvAvailable()) return;
+  lv.asked = it.id;
+  rsLoadInbox().then(() => lvRerender('view')).catch(() => {});
+}
+
 // Karten auf der Runden-Startseite
 function lvCardsHtml() {
   if (!lv.list.length) return '';
@@ -314,12 +370,28 @@ function lvCardsHtml() {
     const played = lvPlayedHoles(it.round.round);
     const live = it.status === 'live';
     const lead = lvLeadText(v.fr);
+    if (!live) {
+      // Beendet: nur zeigen, bis die Runde übernommen (bzw. zusammengeführt) oder abgelehnt ist
+      const h = lvHandoff(it);
+      if (h.taken) return '';
+      const title = h.inbox ? (h.target ? (h.busy ? 'Beende deine Runde, dann zusammenführen' : 'Mit deiner Runde zusammenführen') : 'Runde übernehmen') : `Endstand${lead ? ` · ${lead}` : ''}`;
+      return `<article class="md-home-card md-chal-promo lv-card" role="button" tabindex="0" onclick="setRoundsMode('live', '${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRoundsMode('live', '${it.id}');}">
+        <div class="md-home-row">
+          <span class="md-today-icon"><span class="material-symbols-rounded filled">flag</span></span>
+          <span class="md-today-text">
+            <span class="md-today-label">Beendet · Runde von ${escRound(v.senderName)} · ${escRound(v.fr.course)}</span>
+            <span class="md-today-title">${escRound(title)}</span>
+          </span>
+          <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
+        </div>
+      </article>`;
+    }
     return `<article class="md-home-card md-chal-promo lv-card" role="button" tabindex="0" onclick="setRoundsMode('live', '${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRoundsMode('live', '${it.id}');}">
         <div class="md-home-row">
           <span class="md-today-icon"><span class="material-symbols-rounded filled">${live ? 'sensors' : 'flag'}</span></span>
           <span class="md-today-text">
-            <span class="md-today-label">${live ? 'Live' : 'Beendet'} · ${escRound(v.senderName)} zählt · ${escRound(v.fr.course)}</span>
-            <span class="md-today-title">${played ? `${live ? 'Nach' : 'Bis'} Loch ${played} von ${v.fr.holes}` : 'Noch kein Loch eingetragen'}${lead ? ` · ${escRound(lead)}` : ''}</span>
+            <span class="md-today-label">Live · ${escRound(v.senderName)} zählt · ${escRound(v.fr.course)}</span>
+            <span class="md-today-title">${played ? `Nach Loch ${played} von ${v.fr.holes}` : 'Noch kein Loch eingetragen'}${lead ? ` · ${escRound(lead)}` : ''}</span>
           </span>
           <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
         </div>
@@ -359,7 +431,7 @@ function lvViewHtml(id) {
         <div class="sc-hole-num">${played ? `Loch ${played}` : 'Start'}<span class="sc-board-of"> / ${fr.holes}</span></div>
         <span class="sc-board-par"><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: -3px;">${live ? 'sensors' : 'flag'}</span> ${live ? 'Live' : 'Beendet'}</span>
       </div>
-      <div class="sc-board-label">${escRound(v.senderName)} zählt · aktualisiert ${lvAgo(it.at)}</div>
+      <div class="sc-board-label">${live ? `${escRound(v.senderName)} zählt · aktualisiert ${lvAgo(it.at)}` : `Gezählt von ${escRound(v.senderName)} · beendet ${lvAgo(it.at)}`}</div>
       ${st.played ? `<div class="sc-board-stats"><div><b>${st.strokes}</b><span>Deine Schläge</span></div><div><b>${formatToPar(st.toPar)}</b><span>zu Par</span></div><div><b>${st.played}</b><span>Löcher</span></div></div>` : ''}
     </div>
   </article>
@@ -367,8 +439,30 @@ function lvViewHtml(id) {
   ${fr.pl.length ? `<div class="md-home-section">Wertung</div><article class="md-home-card">${leaderboardHtml(fr, false)}</article>` : ''}
   <div class="md-home-section">Scorekarte</div>
   <article class="md-home-card">${scorecardTableHtml(fr, live ? Math.max(0, played - 1) : -1)}</article>
-  ${live && !active ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="lvTrackOwn('${it.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">sports_golf</span><span>Eigene Runde mittracken</span></button></div>` : ''}
-  <p class="sc-hint">${live ? 'Aktualisiert sich alle 15 Sekunden. ' : ''}Trackst du deine eigene Runde mit (mit Putts, Fairways, GPS), führst du sie am Schluss mit der Runde von ${escRound(v.senderName)} zusammen – sie kommt unter Golffreunde.</p>`;
+  ${live ? `${!active ? `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="lvTrackOwn('${it.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">sports_golf</span><span>Eigene Runde mittracken</span></button></div>` : ''}
+  <p class="sc-hint">Aktualisiert sich alle 15 Sekunden. Trackst du deine eigene Runde mit (mit Putts, Fairways, GPS), führst du sie am Schluss hier mit der Runde von ${escRound(v.senderName)} zusammen.</p>` : lvDoneActionsHtml(it, v)}`;
+}
+
+// Beendete Live-Runde: übernehmen oder mit der eigenen zusammenführen
+function lvDoneActionsHtml(it, v) {
+  const h = lvHandoff(it);
+  const who = escRound(v.senderName);
+  if (h.taken) return '<p class="sc-hint">Diese Runde hast du schon übernommen.</p>';
+  if (!h.inbox) {
+    lvAskInbox(it);
+    return `<p class="sc-hint">Die Runde von ${who} kommt in Kürze – dann kannst du sie hier übernehmen oder mit deiner eigenen zusammenführen.</p>`;
+  }
+  if (h.busy) {
+    return `<div class="md-home-btns"><button type="button" class="md-outlined-btn" onclick="setRoundsMode('play')"><span class="material-symbols-rounded" style="font-size: 18px;">sports_golf</span><span>Zu deiner Runde</span></button></div>
+  <p class="sc-hint">Beende zuerst deine eigene Runde – dann führst du sie hier mit der Runde von ${who} zusammen.</p>`;
+  }
+  const btn = (label, icon, fn, cls) => `<button type="button" class="${cls}" onclick="${fn}"><span class="material-symbols-rounded" style="font-size: 18px;">${icon}</span><span>${label}</span></button>`;
+  const id = escRound(h.inbox.id);
+  return `<div class="md-home-btns" style="flex-wrap: wrap;">
+    ${h.target ? btn('Mit deiner Runde zusammenführen', 'merge', `lvAccept('${id}')`, 'md-filled-btn') : btn('Runde übernehmen', 'download', `lvAccept('${id}')`, 'md-filled-btn')}
+    ${btn('Nein danke', 'close', `rsDecline('${id}'); renderRoundsView()`, 'md-text-btn')}
+  </div>
+  <p class="sc-hint">${h.target ? `Deine Putts, Fairways und GPS-Daten bleiben. Schläge, Mitspieler und Spielformen kommen von ${who}.` : `Die Runde kommt aus deiner Sicht in deine Liste – deine Schläge, ${who} und die anderen als Mitspieler.`}</p>`;
 }
 
 // In der eigenen Loch-Eingabe: Live-Stand des Zählers aufklappbar
@@ -384,7 +478,9 @@ function lvPlayFoldHtml(r) {
       ${v.fr.pl.length ? leaderboardHtml(v.fr, false) : ''}
       <button type="button" class="md-text-btn" style="align-self: flex-start;" onclick="setRoundsMode('live', '${it.id}')"><span class="material-symbols-rounded" style="font-size: 18px;">table</span><span>Ganze Scorekarte</span></button>
     </div>`;
-  return playFoldHtml('live', `Live · ${escRound(v.senderName)}`, `${played ? `Loch ${played}` : 'Start'}${lead ? ` · ${escRound(lead)}` : ''}`, body);
+  let firstTime = false;
+  try { firstTime = localStorage.getItem(PLAY_FOLD_KEYS.live) === null; } catch (e) { /* egal */ }
+  return playFoldHtml('live', `Live · ${escRound(v.senderName)}`, `${played ? `Loch ${played}` : 'Start'}${lead ? ` · ${escRound(lead)}` : ''}`, body, firstTime);
 }
 
 /* --- Takt: hochladen (Zähler) und Live-Runden laden (Mitspieler) --- */
@@ -413,5 +509,5 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && !(typeof
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { sanitizeLiveInfo, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText };
+  module.exports = { sanitizeLiveInfo, lvIsUploader, lvMergeTarget, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText };
 }

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sanitizeLiveInfo, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText } = require('../js/live-round.js');
+const { sanitizeLiveInfo, lvIsUploader, lvMergeTarget, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText } = require('../js/live-round.js');
 
 const HOST = '00000000-0000-0000-0000-000000000000';
 const MAX = '11111111-1111-1111-1111-111111111111';
@@ -36,6 +36,25 @@ test('Live-Info an der Runde wird geprüft', () => {
   assert.equal(sanitizeLiveInfo({ id: MAX }), null);
   assert.equal(sanitizeLiveInfo(null), null);
   assert.equal(sanitizeLiveInfo([1]), null);
+  assert.deepEqual(sanitizeLiveInfo({ id: '', h: true, dev: 'dabc123' }), { id: '', h: true, dev: 'dabc123' });
+  assert.deepEqual(sanitizeLiveInfo({ id: '', h: true, dev: 'X<script>' }), { id: '', h: true });
+});
+
+test('Nur das Gerät, das die Runde gestartet hat, lädt hoch', () => {
+  assert.equal(lvIsUploader({ id: '', h: true, dev: 'dabc123' }, 'dabc123'), true);
+  assert.equal(lvIsUploader({ id: '', h: true, dev: 'dabc123' }, 'dzzz999'), false, 'anderes eigenes Gerät (per Konto-Abgleich)');
+  assert.equal(lvIsUploader({ id: '', h: true }, 'dzzz999'), true, 'Runden ohne Gerätekennung');
+  assert.equal(lvIsUploader(null, 'dabc123'), false);
+});
+
+test('Zusammenführen nur bei gleicher Lochzahl', () => {
+  const find = (rounds, f) => rounds.find(r => r.date === f.date && r.course === f.course) || null;
+  const own9 = { id: 'r9', date: '2026-12-18', course: 'Sterngartl', holes: 9 };
+  const own18 = { id: 'r18', date: '2026-12-18', course: 'Sterngartl', holes: 18 };
+  const scorer = { date: '2026-12-18', course: 'Sterngartl', holes: 9 };
+  assert.equal(lvMergeTarget([own9], scorer, find), own9);
+  assert.equal(lvMergeTarget([own18], scorer, find), null);
+  assert.equal(lvMergeTarget([], scorer, find), null);
 });
 
 test('Mitspieler mit Konto über den Namen (Groß-/Kleinschreibung egal)', () => {

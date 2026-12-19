@@ -272,9 +272,15 @@ async function rsAccept(id) {
   if (!round) { showToast('Diese Runde lässt sich nicht übernehmen.'); return; }
   /* v4.240.0: Selbst mitgetrackt (gleicher Tag und Platz)? Dann zusammenführen statt doppelt: deine Details bleiben,
      Schläge, Mitspieler und Spielformen kommen vom Absender (js/live-round.js). Spätere Änderungen ebenso. */
-  const target = replaceId ? (prev.merged ? scoredRounds.find(r => r.id === replaceId) : null) : rsFindDuplicate(scoredRounds, round);
+  const canMerge = typeof lvMergeTarget === 'function';
+  const target = replaceId ? (prev.merged ? scoredRounds.find(r => r.id === replaceId) : null) : canMerge ? lvMergeTarget(scoredRounds, round, rsFindDuplicate) : null;
+  // Gleicher Tag und Platz, aber andere Lochzahl (z. B. 9 selbst, 18 gezählt): nicht zusammenführen, nur nachfragen
+  if (!replaceId && !target) {
+    const other = rsFindDuplicate(scoredRounds, round);
+    if (other && !window.confirm(`Du hast am ${formatRoundDate(other.date)} schon eine Runde auf ${other.course || 'diesem Platz'} (${other.holes} Loch, diese hat ${round.holes}).\n\nTrotzdem übernehmen? Dann hast du beide.`)) return;
+  }
   let diffs = [];
-  if (target && typeof lvMergeRounds === 'function') {
+  if (target && canMerge) {
     if (target.status === 'active') { showToast('Beende zuerst deine laufende Runde – dann kannst du sie zusammenführen.', 4000); return; }
     const m = lvMergeRounds(target, round);
     const merged = (sanitizeScoredRounds([m.round]) || [])[0];
@@ -323,16 +329,17 @@ function rsInboxHtml() {
   return `<span class="md-today-label">Gemeinsame Runden</span>` + rs.inbox.map(it => {
     const flipped = rsFlipItem(it, 'rpreview');
     const res = rsLib.playerRoundResult(flipped, flipped.h.map(x => x.s), flipped.hi);
-    const dup = !it.update && rsFindDuplicate(scoredRounds, flipped);
+    const dup = !it.update && (typeof lvMergeTarget === 'function' ? lvMergeTarget(scoredRounds, flipped, rsFindDuplicate) : null);
+    const other = !it.update && !dup && rsFindDuplicate(scoredRounds, flipped);
     const who = escRound(rsSenderName(it));
     return `<div class="cup-names-note fo-invite rs-inbox">
       <span class="material-symbols-rounded" aria-hidden="true">${it.update ? 'update' : 'golf_course'}</span>
       <span>${it.update
         ? `<b>${who}</b> hat eure Runde vom ${escRound(formatRoundDate(flipped.date))} geändert.`
         : `<b>${who}</b> hat am ${escRound(formatRoundDate(flipped.date))} auf <b>${escRound(flipped.course || 'einem Platz')}</b> mit dir gespielt (${flipped.holes} Loch).`}
-        Du: ${escRound(rsScoreText(res))}.${dup ? ` <b>Du hast diese Runde selbst getrackt.</b> Beim Zusammenführen bleiben deine Putts, Fairways und GPS-Daten, Schläge, Mitspieler und Spielformen kommen von ${who}.` : ''}</span>
+        Du: ${escRound(rsScoreText(res))}.${dup ? (dup.status === 'active' ? ` <b>Du trackst diese Runde gerade selbst.</b> Beende sie zuerst, dann kannst du zusammenführen.` : ` <b>Du hast diese Runde selbst getrackt.</b> Beim Zusammenführen bleiben deine Putts, Fairways und GPS-Daten, Schläge, Mitspieler und Spielformen kommen von ${who}.`) : other ? ` <b>Du hast an diesem Tag schon eine Runde auf diesem Platz (${other.holes} Loch).</b>` : ''}</span>
       <span class="fo-invite-btns">
-        <button type="button" class="md-filled-btn" onclick="rsAccept('${escRound(it.id)}')"><span>${it.update ? 'Aktualisieren' : dup ? 'Zusammenführen' : 'Übernehmen'}</span></button>
+        <button type="button" class="md-filled-btn" onclick="rsAccept('${escRound(it.id)}')"><span>${it.update ? 'Aktualisieren' : dup ? 'Zusammenführen' : other ? 'Trotzdem übernehmen' : 'Übernehmen'}</span></button>
         <button type="button" class="md-text-btn" onclick="rsDecline('${escRound(it.id)}')"><span>Nein danke</span></button>
       </span>
     </div>`;
