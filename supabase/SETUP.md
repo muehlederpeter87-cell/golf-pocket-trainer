@@ -178,6 +178,9 @@ Einer zählt den ganzen Flight, nur er kann ändern. Sehen können die Runde nur
 mitspielen. Gespeichert werden Platz, Pars, Vorgaben, Schläge je Loch und Spielformen – keine Putts, kein GPS.
 Beendete Live-Runden sind 12 Stunden sichtbar, nach 3 Tagen wird alles gelöscht.
 
+**Ab v4.243.0** (alle Golffreunde dürfen zuschauen, 👏 für Birdies): `live.sql` **noch einmal** ausführen.
+Mit „Alle Golffreunde dürfen zuschauen“ sehen alle bestätigten Freunde des Zählers die Runde, nicht nur der Flight.
+
 ---
 
 # Kudos für Runden (ab v4.242.0)

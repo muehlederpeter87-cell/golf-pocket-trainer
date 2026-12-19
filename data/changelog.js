@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.242.0',
+    version: 'v4.243.0',
     date: 'Aktuell',
-    title: 'Kudos für Runden deiner Golffreunde',
+    title: 'Golffreunde schauen live zu – und feiern Birdies',
     latest: true,
+    notes: [
+      'Neu beim Start einer Runde: „Alle Golffreunde dürfen zuschauen“. Dann sehen auch Freunde, die nicht mitspielen, deine Runde live unter Spielen → Runde – mit Scorekarte, Wertung und Spielform. Geht auch, wenn du allein spielst.',
+      'Spielst du ein Birdie (oder besser), bekommen deine Zuschauer einen Hinweis und können es mit 👏 feiern. Du siehst in der Loch-Eingabe, wer gefeiert hat.',
+      'Der Schalter ist standardmäßig aus. Mitspieler im Flight sehen die Runde wie bisher über „Live-Scoring“.'
+    ]
+  },
+  {
+    version: 'v4.242.0',
+    date: 'Vorherige Version',
+    title: 'Kudos für Runden deiner Golffreunde',
+    latest: false,
     notes: [
       'Tippe eine Runde eines Golffreundes auf (unter Golffreunde oder im Verlauf) und feiere sie mit „👏 Kudos“. Nochmal tippen nimmt es zurück.',
       'Feiert ein Freund deine Runde, bekommst du einen Hinweis. In der Runde steht, wer sie feiert, in der Rundenliste die Anzahl 👏.',
@@ -15,7 +26,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.241.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Live-Scoring nachgeschärft',
     latest: false,
     notes: [

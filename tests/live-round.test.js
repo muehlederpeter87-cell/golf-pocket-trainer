@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sanitizeLiveInfo, lvIsUploader, lvMergeTarget, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText } = require('../js/live-round.js');
+const { sanitizeLiveInfo, lvIsUploader, lvMergeTarget, lvSpectatorRound, lvBirdies, lvNewBirdies, lvPartnerUids, lvPayload, lvPlayedHoles, lvViewRound, lvMergeRounds, lvDiffText } = require('../js/live-round.js');
 
 const HOST = '00000000-0000-0000-0000-000000000000';
 const MAX = '11111111-1111-1111-1111-111111111111';
@@ -139,4 +139,37 @@ test('Hinweis auf abweichende Löcher', () => {
   assert.match(lvDiffText([{ hole: 2, own: 6, scorer: 5 }]), /^Ein Loch weicht vom Zähler ab \(Loch 2: 6 → 5\)/);
   const many = [1, 2, 3, 4, 5].map(h => ({ hole: h, own: 5, scorer: 4 }));
   assert.match(lvDiffText(many), /^5 Löcher weichen .* …\) – es gilt der Zähler\.$/);
+});
+
+test('Offen für alle Golffreunde wird an der Runde gemerkt', () => {
+  assert.deepEqual(sanitizeLiveInfo({ id: '', h: true, open: true }), { id: '', h: true, open: true });
+  assert.deepEqual(sanitizeLiveInfo({ id: '', h: true, open: true, nf: true }), { id: '', h: true, open: true, nf: true });
+  assert.deepEqual(sanitizeLiveInfo({ id: '', h: true, nf: true }), { id: '', h: true }, 'nf nur zusammen mit open');
+});
+
+test('Zuschauer ohne eigenen Platz in der Runde: Sicht des Zählers mit seinem Namen', () => {
+  const item = { host: HOST, round: lvPayload(hostRound(), [MAX, null, TOM]) };
+  const sp = lvSpectatorRound(item, { hostName: 'Peter', nameOf: uid => (uid === TOM ? 'Tommy' : '') });
+  assert.equal(sp.spec, 'Peter');
+  assert.equal(sp.status, 'active');
+  assert.equal(sp.cur, 2);
+  assert.deepEqual(sp.h.slice(0, 3).map(x => x.s), [4, 4, 3]);
+  assert.deepEqual(sp.pl.map(p => p.n), ['Max', 'Eva', 'Tommy']);
+  assert.deepEqual(sp.games[0].t, [0, 1, 0, 1], 'Teams wie beim Zähler');
+  assert.equal(lvSpectatorRound({ round: {} }, {}), null);
+});
+
+test('Birdies und besser des Zählers', () => {
+  const h = [{ par: 4, s: 3 }, { par: 5, s: 3 }, { par: 3, s: 1 }, { par: 4, s: 4 }, { par: 5, s: 2 }, { par: 4, s: null }];
+  assert.deepEqual(lvBirdies({ h }), [
+    { hole: 0, label: 'Birdie' }, { hole: 1, label: 'Eagle' }, { hole: 2, label: 'Hole-in-One' }, { hole: 4, label: 'Albatros' }
+  ]);
+  assert.deepEqual(lvBirdies(null), []);
+});
+
+test('Neue Birdies nur bei schon bekannten, laufenden Runden', () => {
+  const round = { round: { h: [{ par: 4, s: 3 }, { par: 4, s: 4 }, { par: 3, s: 2 }] } };
+  const items = [{ id: 'a', status: 'live', round }, { id: 'b', status: 'live', round }, { id: 'c', status: 'done', round }];
+  const out = lvNewBirdies(items, ['a:0'], ['a', 'c']);
+  assert.deepEqual(out.map(b => `${b.id}:${b.hole}:${b.label}`), ['a:2:Birdie']);
 });

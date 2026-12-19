@@ -928,7 +928,7 @@ function scorecardTableHtml(r, highlight) {
     };
     const player = (name, title, scores, ch) => `<tr class="sc-card-player"><td${title ? ` title="${escRound(title)}"` : ''}>${name}</td>${idx.map(i => scoreCell(scores[i], i)).join('')}${sumCells(i => scores[i])}</tr>${ptsRow(scores, ch)}`;
     const players = [
-      player(r.pl && r.pl.length ? 'Ich' : 'Score', '', r.h.map(x => x.s), myCh),
+      player(r.spec ? escRound(r.spec.length > 9 ? `${r.spec.slice(0, 8)}…` : r.spec) : r.pl && r.pl.length ? 'Ich' : 'Score', r.spec || '', r.h.map(x => x.s), myCh),
       ...(r.pl || []).map(p => player(escRound(p.n.length > 9 ? `${p.n.slice(0, 8)}…` : p.n), p.n, p.s, playerCourseHcp(r, p.hi, p.tee)))
     ].join('');
     const anyP = r.h.some(x => x.p !== null);
@@ -1316,7 +1316,7 @@ function leaderboardHtml(r, removable) {
     <tr><th>#</th><th style="text-align: left;">Spieler</th><th>Loch</th><th>Brutto</th>${anyStb ? '<th>Vorg.</th><th>Stbl.</th>' : ''}${removable ? '<th></th>' : ''}</tr>
     ${lb.rows.map(x => `<tr${x.me ? ' class="me"' : ''}>
       <td>${x.rank ?? '–'}</td>
-      <td style="text-align: left; overflow-wrap: anywhere;">${x.me ? '<b>Ich</b>' : escRound(x.name)}</td>
+      <td style="text-align: left; overflow-wrap: anywhere;">${x.me ? (r.spec ? `<b>${escRound(r.spec)}</b>` : '<b>Ich</b>') : escRound(x.name)}</td>
       <td>${x.played}</td>
       <td>${x.played ? `${x.strokes} <span style="color: var(--md-sys-color-on-surface-variant);">(${formatToPar(x.toPar)})</span>` : '–'}</td>
       ${anyStb ? `<td>${x.ch === null ? '–' : x.ch < 0 ? `+${-x.ch}` : x.ch}</td><td><b>${x.stb ?? '–'}</b></td>` : ''}
@@ -1424,7 +1424,8 @@ function newRoundGameHtml() {
    viele Spiele nacheinander – jedes mit Startloch, beendbar (z. B. bei zu großem Rückstand),
    danach lässt sich auf derselben Runde ein weiteres Spiel starten. */
 function gameNames(r, forShare) {
-  return [forShare ? myShareName() : 'Ich', ...(r.pl || []).map(p => p.n)];
+  // v4.243.0: r.spec = Name des Spielers, wenn ich nur zuschaue (Live-Runde eines Golffreundes, js/live-round.js)
+  return [r.spec || (forShare ? myShareName() : 'Ich'), ...(r.pl || []).map(p => p.n)];
 }
 
 function roundGameList(r) {

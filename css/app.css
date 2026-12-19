@@ -5546,3 +5546,7 @@ button.tee-btn:active { transform: scale(0.92); }
 @media (prefers-reduced-motion: reduce) {
   .tee-btn.tee-hit .material-symbols-rounded { animation: none; }
 }
+
+/* Live-Scoring: Birdies mit 👏 feiern (v4.243.0) */
+.lv-cheers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lv-cheers .kd-btn { gap: 0.4rem; }
