@@ -209,6 +209,8 @@ function foRefresh(force) {
       if (typeof fsPublish === 'function') await fsPublish();
       // Runden mit Freunden (v4.178.0, js/round-share.js): Postfach, geteilte Liste, gemeinsame Runden senden
       if (typeof rsAfterRefresh === 'function') await rsAfterRefresh();
+      // Kudos (v4.242.0, js/kudos.js)
+      if (typeof kdAfterRefresh === 'function') await kdAfterRefresh(force);
     } catch (e) {
       if (!e.offline) fo.error = foErrorText(e);
     } finally {

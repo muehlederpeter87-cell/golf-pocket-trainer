@@ -2197,6 +2197,7 @@ function renderRoundDetailHtml(r) {
   ${r.pl && r.pl.length && roundHasSingles(r) ? `<div class="md-home-section">Wertung · Einzel</div>${leaderboardHtml(r, false)}` : ''}
   ${typeof coachDebriefHtml === 'function' ? coachDebriefHtml(r) : ''}
   ${scorecardTableHtml(r, -1)}
+  ${typeof kdRoundHtml === 'function' ? kdRoundHtml(r) : ''}
   ${roundDetailButtonsHtml(r)}`;
 }
 
@@ -2497,7 +2498,7 @@ function roundListItemHtml(r) {
     <span class="sc-round-main">
       <strong>${escRound(r.course)}</strong>
       ${typeof roundKindBadgeHtml === 'function' ? `<span class="rk-line">${roundKindBadgeHtml(r)}${r.title ? `<span class="rk-title">${escRound(r.title)}</span>` : ''}</span>` : ''}
-      <span>${formatRoundDate(r.date)} · ${tb ? `${tb.played}/${r.holes} Loch` : st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${roundGameList(r).length ? ` · ${roundGameList(r).map(g => gameModeInfo(g.k).short).join(' + ')}` : st.puttHoles ? ` · ${st.putts} Putts` : ''}</span>
+      <span>${formatRoundDate(r.date)} · ${tb ? `${tb.played}/${r.holes} Loch` : st.played === r.holes ? `${r.holes} Loch` : `${st.played}/${r.holes} Loch`}${roundGameList(r).length ? ` · ${roundGameList(r).map(g => gameModeInfo(g.k).short).join(' + ')}` : st.puttHoles ? ` · ${st.putts} Putts` : ''}${typeof kdListBadge === 'function' ? kdListBadge(r) : ''}</span>
     </span>
     <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">chevron_right</span>
   </button>`;
