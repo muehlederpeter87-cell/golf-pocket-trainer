@@ -3,10 +3,21 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.241.0',
+    version: 'v4.242.0',
     date: 'Aktuell',
-    title: 'Live-Scoring nachgeschärft',
+    title: 'Kudos für Runden deiner Golffreunde',
     latest: true,
+    notes: [
+      'Tippe eine Runde eines Golffreundes auf (unter Golffreunde oder im Verlauf) und feiere sie mit „👏 Kudos“. Nochmal tippen nimmt es zurück.',
+      'Feiert ein Freund deine Runde, bekommst du einen Hinweis. In der Runde steht, wer sie feiert, in der Rundenliste die Anzahl 👏.',
+      'Geht nur zwischen bestätigten Freunden, die beide „Runden mit Freunden teilen“ eingeschaltet haben. Gespeichert wird nur, wer wem für welche Runde Kudos gegeben hat.'
+    ]
+  },
+  {
+    version: 'v4.241.0',
+    date: 'Vorherige Version',
+    title: 'Live-Scoring nachgeschärft',
+    latest: false,
     notes: [
       'Nach dem Ende einer Live-Runde steht unter Spielen → Runde „Mit deiner Runde zusammenführen“ bzw. „Runde übernehmen“ – du musst nicht mehr unter Golffreunde suchen.',
       'Nur das Handy, auf dem die Live-Runde gestartet wurde, lädt hoch. Ein zweites eigenes Gerät mit älterem Stand überschreibt den Live-Stand nicht mehr.',
@@ -16,7 +27,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.240.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Live-Scoring mit Golffreunden',
     latest: false,
     notes: [

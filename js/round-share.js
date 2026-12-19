@@ -412,7 +412,7 @@ function rsFriendRoundsHtml(f) {
         <span class="friend-game-res rs-score">${x.played ? x.strokes : '–'}</span>
         <span class="friend-game-txt"><strong>${escRound(x.course || 'Runde')}</strong><span>${escRound(formatRoundDate(x.date))} · ${x.holes} Loch · ${escRound(rsScoreText(x))}${x.with ? ` · mit ${x.with} ${x.with === 1 ? 'Mitspieler' : 'Mitspielern'}` : ''}</span></span>
         <span class="material-symbols-rounded" style="font-size: 18px; color: var(--md-sys-color-on-surface-variant);">${v.open === x.id ? 'expand_less' : 'expand_more'}</span>
-      </button>${v.open === x.id ? rsMiniCardHtml(x) : ''}`).join('')}
+      </button>${v.open === x.id ? `${rsMiniCardHtml(x)}${typeof kdButtonHtml === 'function' ? kdButtonHtml(f.uid, x.id, f.n) : ''}` : ''}`).join('')}
     </div>`;
 }
 
@@ -528,7 +528,7 @@ function rsFeedItemHtml(f, x) {
         <span>${formatRoundDate(x.date)} · ${holes}${x.stb !== null && x.stb !== undefined ? ` · ${x.stb} Stableford` : ''}</span>
       </span>
       <span class="material-symbols-rounded md-today-chevron" aria-hidden="true">${open ? 'expand_less' : 'expand_more'}</span>
-    </button>${open ? rsMiniCardHtml(x) : ''}
+    </button>${open ? `${rsMiniCardHtml(x)}${typeof kdButtonHtml === 'function' ? kdButtonHtml(f.uid, x.id, f.n) : ''}` : ''}
   </div>`;
 }
 

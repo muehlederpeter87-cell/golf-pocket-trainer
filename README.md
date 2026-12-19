@@ -31,6 +31,7 @@ js/friends.js         Golffreunde (feste Mitspieler mit Handicap-Index, Avatar, 
 js/friends-online.js  Freunde mit Konto: Spielername, Suche, Einladungslink, Anfragen, Verknüpfung mit den Golffreunden (Avatar, Handicap), Cup-Einladungen (getestet)
 js/round-share.js     Runden mit Freunden: geteilte Runden ansehen, gemeinsame Runde an verbundene Mitspieler schicken und aus ihrer Sicht übernehmen, Runden der Freunde im Verlauf einblenden (getestet)
 js/live-round.js      Live-Scoring: einer zählt den Flight, verbundene Golffreunde schauen live mit (Wertung, Spielform, Scorekarte); eigene mitgetrackte Runde wird am Schluss mit der des Zählers zusammengeführt (getestet)
+js/kudos.js           Kudos für Runden von Golffreunden: 👏 an aufgeklappten Runden der Freunde, Hinweis und Anzeige in den eigenen Runden (getestet)
 js/form-share.js      Golf-Form & Statistik teilen, Rangliste unter Freunden (auch in der Statistik) (getestet)
 js/avatars.js         Golfer-Avatare fürs Profilbild, für Golffreunde und den Coach (Liste der Bilder in img/avatars)
 js/profile.js         Mein Profil (Name, Heimatclub/-platz, Abschlag, Wertung, Spielhand, Ziel-Handicap, Profilbild)
@@ -70,7 +71,7 @@ js/app.js             Kern: Speichern/Laden, Backup, Design-Modus, Navigation, D
 tests/                Tests mit dem eingebauten Node-Testrunner
 sw.js                 Service Worker (Offline-Cache)
 tools/garmin/         Skript für den Rechner: Garmin-Golf-Runden → Runden-Datei oder direkt ins Konto (eigene Anleitung)
-supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich), friends.sql (Freunde mit Konto), import.sql (Runden-Eingang fürs Garmin-Skript), live.sql (Live-Scoring) und Anleitung SETUP.md
+supabase/             cup.sql (gemeinsamer Cup), account.sql (Konto & Geräte-Abgleich), friends.sql (Freunde mit Konto), import.sql (Runden-Eingang fürs Garmin-Skript), live.sql (Live-Scoring), kudos.sql (Kudos) und Anleitung SETUP.md
 manifest.webmanifest  PWA-Manifest
 icons/                App-Icons
 img/avatars/          Golfer-Avatare (WebP, 192 px)

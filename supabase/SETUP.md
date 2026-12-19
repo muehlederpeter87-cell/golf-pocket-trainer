@@ -177,3 +177,16 @@ Voraussetzung: Konto und Freunde sind eingerichtet (`account.sql` und `friends.s
 Einer zählt den ganzen Flight, nur er kann ändern. Sehen können die Runde nur die bestätigten Freunde, die in ihr
 mitspielen. Gespeichert werden Platz, Pars, Vorgaben, Schläge je Loch und Spielformen – keine Putts, kein GPS.
 Beendete Live-Runden sind 12 Stunden sichtbar, nach 3 Tagen wird alles gelöscht.
+
+---
+
+# Kudos für Runden (ab v4.242.0)
+
+Voraussetzung: Konto und Freunde sind eingerichtet (`account.sql` und `friends.sql` ausgeführt).
+
+1. Im Projekt links **SQL Editor** → **New query**, den ganzen Inhalt von `supabase/kudos.sql` einfügen und
+   **Run** drücken. Es sollte „Success“ erscheinen.
+2. Fertig. Unter jeder aufgeklappten Runde eines Golffreundes steht „👏 Kudos“.
+
+Gespeichert wird nur, wer wem für welche Runde Kudos gegeben hat und wann. Nur zwischen bestätigten Freunden,
+nach 180 Tagen wird ein Kudos gelöscht.
