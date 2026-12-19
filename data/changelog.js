@@ -3,10 +3,22 @@
 
 const CHANGELOG_ENTRIES = [
   {
-    version: 'v4.240.0',
+    version: 'v4.241.0',
     date: 'Aktuell',
-    title: 'Live-Scoring mit Golffreunden',
+    title: 'Live-Scoring nachgeschärft',
     latest: true,
+    notes: [
+      'Nach dem Ende einer Live-Runde steht unter Spielen → Runde „Mit deiner Runde zusammenführen“ bzw. „Runde übernehmen“ – du musst nicht mehr unter Golffreunde suchen.',
+      'Nur das Handy, auf dem die Live-Runde gestartet wurde, lädt hoch. Ein zweites eigenes Gerät mit älterem Stand überschreibt den Live-Stand nicht mehr.',
+      'Zusammengeführt wird nur bei gleicher Lochzahl. Läuft deine eigene Runde noch, sagt die App, dass du sie zuerst beenden musst.',
+      'Der Live-Stand in deiner eigenen Loch-Eingabe ist beim ersten Mal aufgeklappt.'
+    ]
+  },
+  {
+    version: 'v4.240.0',
+    date: 'Vorherige Version',
+    title: 'Live-Scoring mit Golffreunden',
+    latest: false,
     notes: [
       'Spielst du mit verbundenen Golffreunden, können sie deine Scorekarte live mitverfolgen: Schläge je Loch, Wertung und den Zwischenstand der Spielform. Du zählst für den ganzen Flight.',
       'Eingeschaltet wird es beim Start der Runde unter den Mitspielern („Live-Scoring“). Ohne Netz wird der Stand nachgeschickt, sobald wieder Netz da ist.',
@@ -17,7 +29,7 @@ const CHANGELOG_ENTRIES = [
   },
   {
     version: 'v4.239.0',
-    date: 'Vorherige Version',
+    date: 'Ältere Version',
     title: 'Alte Warm-up-Seite entfernt',
     latest: false,
     notes: [
